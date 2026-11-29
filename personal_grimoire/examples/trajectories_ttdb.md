@@ -597,11 +597,15 @@ refs from its `acts` grammar record, longest first; `actOf(S, text, lang?)` read
 an act, at its head and before the chain — `{ lang, actuator, args, targets, missing, error }` —
 or `null`. `planOf(S, rec, host?)` compiles a scene into `{ calls, errors, cls, hash, stale, pin,
 grammar, log, loop, advance }`, each call `{ step, action, actuator, args, cls, hold, advance,
-expect, branches, next, missing, unresolved, each }`, an edge scene as the selects it walks; the
-rejected steps are in `errors`, each `{ step, reason, cause, said }`, `cause` the reason or which
+expect, branches, next, missing, unresolved, each, caption }`, an edge scene as the selects it
+walks; the rejected steps are in `errors`, each `{ step, reason, cause, said }`, `cause` the reason or which
 of `unsafe`'s three it is (`not_act`, `ask_tells`, `far_reach`); `rejectText(S, error)` says one
-in the store's words, by the key `scene_reject_<cause>`. `nextCall(plan, i, key)` is where a run
-goes after a call whose reply had `key`, or -1. `runStart(S, plan)` begins a run;
+in the store's words, by the key `scene_reject_<cause>`, and `outcomeText(G, key)` says a verdict or
+an outcome (`done`, `blocked`, `refused`, or `-` for a step never reached) by `outcome_<key>`, as
+the expectation note and the drift report print them. A call's `caption` is its step's
+`caption:` field, the author's line on what the step shows; the page prints it above what the
+step says, and a generator's first step alone carries it. It is not in the plan's hash.
+`nextCall(plan, i, key)` is where a run goes after a call whose reply had `key`, or -1. `runStart(S, plan)` begins a run;
 `actCall(S, plan, run, i, now)` makes the calls that read or write the store — `ask`, `reread`,
 `tell`, a told sentence an episode whose `source:` names the scene, the step and the run, with
 an `act_edge` to the scene — and hands back every other as `host: true`, its arguments resolved;
@@ -1092,7 +1096,19 @@ act_no_target: Not done: nothing in your words is {words}.
 act_not_done: Read as said, not done: {acts}
 scene_consent: This scene would {class} with {steps}. Go on?
 scene_stale: The grammar has changed since this scene was pinned ({hash}); these steps read as it reads them now: {steps}
-scene_expect: Step {step} expected {expected} and the reply was {got}.
+scene_expect: Step {step} expected “{expected}”, and the reply was “{got}”.
+outcome_affirm: yes, as you said
+outcome_deny: no, as you said
+outcome_affirm_inferred: probably yes, inferred from your words
+outcome_deny_inferred: probably not, inferred from your words
+outcome_contest: your words disagree
+outcome_unknown: your words don't reach it
+outcome_deny_superseded: no longer, since you said otherwise
+outcome_nothing_found: nothing in your words fits
+outcome_done: done
+outcome_blocked: could not be done
+outcome_refused: not done, since you said no
+outcome_unreached: not reached
 scene_reject_shape: Step {step} was left out: its line is missing a part, or has one too many.
 scene_reject_actuator: Step {step} was left out: it calls something this store does not declare.
 scene_reject_class: The page does more with {step} than this store says it does, so the page's word stands.
@@ -1560,7 +1576,19 @@ act_no_target: No hecho: nada en tus palabras es {words}.
 act_not_done: Leído como dicho, no hecho: {acts}
 scene_consent: Esta escena haría {class} con {steps}. ¿Sigo?
 scene_stale: La gramática ha cambiado desde que se fijó esta escena ({hash}); estos pasos se leen como ella los lee ahora: {steps}
-scene_expect: El paso {step} esperaba {expected} y la respuesta fue {got}.
+scene_expect: El paso {step} esperaba «{expected}», y la respuesta fue «{got}».
+outcome_affirm: sí, como dijiste
+outcome_deny: no, como dijiste
+outcome_affirm_inferred: probablemente sí, se sigue de tus palabras
+outcome_deny_inferred: probablemente no, se sigue de tus palabras
+outcome_contest: tus palabras no coinciden
+outcome_unknown: tus palabras no llegan a eso
+outcome_deny_superseded: ya no, dijiste otra cosa después
+outcome_nothing_found: nada en tus palabras encaja
+outcome_done: hecho
+outcome_blocked: no se pudo hacer
+outcome_refused: no hecho, porque dijiste que no
+outcome_unreached: no se llegó
 scene_reject_shape: Se omitió el paso {step}: a su línea le falta una parte, o le sobra una.
 scene_reject_actuator: Se omitió el paso {step}: llama a algo que este almacén no declara.
 scene_reject_class: La página hace más con {step} de lo que este almacén dice, así que vale lo que dice la página.
@@ -1720,18 +1748,18 @@ changes, the re-reading names this scene, and pinning it again is how you take t
 ```ttdb-scene
 advance: hand
 log: true
-grammar: ef648ffcba4e7c0d
+grammar: b9ae33234d3a4900
 
-step: pixel   | say: Show Pixel.
-step: chain   | ask: Is Pixel an animal?   | expect: affirm_inferred
-step: why     | say: Light up that.
-step: penguin | say: Show the penguin.
-step: fly     | ask: Can penguins fly?     | expect: deny
-step: coffee  | ask: Do I like coffee?     | expect: contest
-step: doubts  | each: contested | do: select | max: 3
-step: whale   | ask: Is a whale a fish?    | on_unknown: home
-step: never   | say: Show the whale.
-step: home    | say: Show me.
+step: pixel   | say: Show Pixel.            | caption: An act: saying “Show Pixel.” turns the globe to Pixel. Nothing is written.
+step: chain   | ask: Is Pixel an animal?   | expect: affirm_inferred | caption: You never said Pixel is an animal, but you said Pixel is a cat, cats are mammals and mammals are animals, so the answer is inferred.
+step: why     | say: Light up that.        | caption: The sayings that answer came from light up on the globe.
+step: penguin | say: Show the penguin.     | caption: On to the penguin.
+step: fly     | ask: Can penguins fly?     | expect: deny | caption: A no you said yourself, not one the store worked out.
+step: coffee  | ask: Do I like coffee?     | expect: contest | caption: You have said both yes and no, so the store keeps both and believes neither.
+step: doubts  | each: contested | do: select | max: 3 | caption: The globe visits each thing your words disagree about. Say one of them again and it drops out.
+step: whale   | ask: Is a whale a fish?    | on_unknown: home | caption: Your words say nothing about whales yet, so this lesson skips the whale and goes home.
+step: never   | say: Show the whale.       | caption: You reach this step only once you have said something about whales.
+step: home    | say: Show me.              | caption: Back to you.
 ```
 
 ---

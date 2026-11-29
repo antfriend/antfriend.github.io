@@ -209,7 +209,8 @@ section("acts, and scenes that do (TTG-RFC-0007)");
     const X = PG.openStore(STORE.replace("| ask: Can penguins fly?     | expect: deny", "| ask: Can penguins fly?     | expect: affirm"));
     const xp = PG.planOf(X, PG.records(X.st).find(r => r.id === "@LAT96LON1"));
     const out = PG.actCall(X, xp, PG.runStart(X, xp), xp.calls.findIndex(c => c.step === "fly"), T0);
-    ok(out.key === "deny" && out.notes.some(n => n.includes("affirm") && n.includes("deny")), "an ask that replies otherwise than expected says so (§10.1)");
+    ok(out.key === "deny" && out.notes.some(n => n.includes("“" + PG.outcomeText(X.G, "affirm") + "”") && n.includes("“" + PG.outcomeText(X.G, "deny") + "”")),
+       "an ask that replies otherwise than expected says so (§10.1), in plain words");
   }
   const walk = PG.planOf(S, byId("@LAT96LON0"));
   ok(!walk.steps && walk.calls.length === 8 && walk.calls[0].args.target === "@LAT-53.1LON174" && walk.calls[7].args.target === "@LAT0LON0",
@@ -1857,6 +1858,19 @@ section("the example stores and the release page (examples/, release.html)");
        "the English line is said to be no act here, in English and in Spanish", said.join(" / "));
     const bare = PG.openStore(text.replace(/^scene_reject_.*\n/gm, ""));
     ok(PG.rejectText(bare, PG.planOf(bare, PG.scenesOf(bare.st)[4], HOSTS).errors[0]) === "show · unsafe", "and without the keys it is the step and the code");
+    // every step the scenes play carries its caption, a generator's on its first step only, and a caption is not in the plan's hash
+    const uncaptioned = plans.flatMap(p => p.calls.filter(c => !c.caption !== /\.(?:[2-9]|\d{2,})$/.test(c.step)).map(c => p.scene + ":" + c.step));
+    ok(!uncaptioned.length, "every step of the five scenes and the walk is captioned, a generator once", uncaptioned.join(" "));
+    const plain = PG.openStore(text.replace(/ *\| caption: [^\n]*/g, ""));
+    ok(PG.scenesOf(plain.st).every((r, i) => PG.planOf(plain, r, HOSTS).hash === plans[i].hash && PG.planOf(plain, r, HOSTS).calls.every(c => c.caption === "")),
+       "and without the captions every plan is the same plan");
+    // a verdict is said in plain words, in either language; a store without the keys prints the code as before
+    const words = ["affirm_inferred", "deny", "-"].map(k => PG.outcomeText(S.G, k));
+    ok(words.join(" / ") === "probably yes, inferred from your words / no, as you said / not reached" &&
+       PG.withGrammar(S, es, () => PG.outcomeText(S.G, "deny")) === "no, como dijiste",
+       "a verdict is said in plain words, in English and in Spanish", words.join(" / "));
+    const coded = PG.openStore(text.replace(/^outcome_.*\n/gm, ""));
+    ok(PG.outcomeText(coded.G, "affirm_inferred") === "affirm_inferred" && PG.outcomeText(coded.G, "-") === "-", "and without the keys it is the code");
     ok(plans[5].stale && !plans.slice(0, 5).some(p => p.stale) && PG.reread(S).scenes.map(x => x.scene).join() === "@LAT96LON5",
        "the fifth is pinned to an older grammar, and a re-reading names it");
     ok(plans[0].cls === "write" && plans[2].cls === "view" && plans[2].calls.length > 5, "the walk writes; the doubts scene only views, and its generators fill it");
@@ -1874,6 +1888,9 @@ section("the example stores and the release page (examples/, release.html)");
     const runs = PG.runsOf(S, "@LAT96LON0"), d = PG.driftOf(S, runs[0], runs[1]);
     ok(runs.length === 2 && d.steps.some(x => x.step === "ostrich" && x.was.outcome === "affirm_inferred" && x.now.outcome === "deny"),
        "and two playings of the walk differ at the ostrich", d && JSON.stringify(d.steps.map(x => x.step)));
+    const o = d.steps.find(x => x.step === "ostrich");
+    ok(PG.outcomeText(S.G, o.was.outcome) + " → " + PG.outcomeText(S.G, o.now.outcome) === "probably yes, inferred from your words → no, as you said",
+       "and the drift says how in plain words");
   }
   // ?store= opens a file in the examples folder and nothing else
   ok(PG.examplePath("examples/clauses_ttdb.md") === "examples/clauses_ttdb.md", "?store= takes an example by its path");

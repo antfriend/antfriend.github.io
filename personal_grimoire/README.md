@@ -352,6 +352,20 @@ re-reading and pinning it again takes the new reading. A step's act that names n
 the whale.*, before you have said a word about whales — is shown with what it lacks, and the
 scene goes on.
 
+A step can carry a `caption:`, the author's line on what it shows:
+
+```
+step: fly     | ask: Can penguins fly?     | expect: deny | caption: A no you said yourself, not one the store worked out.
+```
+
+The panel prints each step's caption under it, and while the scene plays the caption leads
+what the step says in the conversation and is the bar's hint, so a reader who has never seen
+a scene knows what each slide is for. A caption changes nothing the scene does: it is not in
+the plan's hash, so adding one is not drift and moves no pin. Verdicts are said in plain words
+too, by the reply keys `outcome_<key>`: a step that expected a no and got an inferred yes says
+so in those words, and a drift report reads *ostrich: probably yes, inferred from your words →
+no, as you said* rather than in the verdicts' codes.
+
 [The scenes store](index.html?store=examples/scenes_ttdb.md) opens on a walk that plays five
 scenes, one after another. They cover a lesson that branches on your words, a review that takes
 its stops from your doubts, a write that asks first and records which scene told it, a Spanish

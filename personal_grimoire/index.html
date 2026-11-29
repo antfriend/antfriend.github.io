@@ -92,7 +92,7 @@ button.primary:hover{color:var(--bg);box-shadow:0 0 18px rgb(var(--glow) / .55)}
 .turn-a{max-width:100%}
 /* the librarian's line is brighter than your echo, and opens on a lit character */
 .verdict{font-size:1rem;font-weight:700;margin-bottom:4px}
-.turn-a>.verdict:first-child::first-letter{color:var(--accent);text-shadow:0 0 6px rgb(var(--glow) / .6)}
+.turn-a>.verdict:first-child::first-letter,.turn-a>.caption:first-child+.verdict::first-letter{color:var(--accent);text-shadow:0 0 6px rgb(var(--glow) / .6)}
 .grounds{list-style:none;margin:6px 0 0;padding:0 0 0 1.5em;display:flex;flex-direction:column;gap:6px;clear:left}
 .g{position:relative;border-left:3px solid var(--accent);padding:3px 0 3px 10px;font-size:.9rem}
 /* a reader's mark in the margin beside each line: said, therefore, both ways,
@@ -223,6 +223,8 @@ input[type=search]{flex:1;min-width:120px;caret-color:var(--accent)}
 .scene a{color:var(--accent);text-decoration:none}
 .scene .x{color:var(--warn,#c80)}
 .scene q{color:var(--ink)}
+.scene .cap{flex-basis:100%;padding-left:calc(6.5em + 6px);color:var(--dim);font-size:.76rem;line-height:1.35}
+.turn-a>.caption{margin:2px 0 6px;color:var(--ink);font-size:.86rem;line-height:1.4;font-style:italic}
 .g.done .lab{color:var(--dim)}
 .edges{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:.8rem}
 .edges b{display:block;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin-bottom:5px}
@@ -607,7 +609,7 @@ const CLASSES = ["view", "query", "write", "device"];
 const classRank = c => CLASSES.indexOf(c);
 const PARAM_TYPES = ["record", "records", "sentence", "int", "float", "path"];
 const STEP_ACTIONS = ["say", "ask", "tell", "do", "each"];
-const STEP_FIELDS = ["hold_ms", "advance", "expect", "next", "duration_ms", "travel_px", "dir_x", "dir_y", "beats", "priority", "max"];
+const STEP_FIELDS = ["caption", "hold_ms", "advance", "expect", "next", "duration_ms", "travel_px", "dir_x", "dir_y", "beats", "priority", "max"];
 const ADVANCES = ["hold", "hand", "beat"];
 const SOURCES = ["contested", "eps_top", "superseded", "answer", "episodes"];
 // the three ways a step is unsafe (§7): a say that is no act, an ask that tells, a reach past view into another store
@@ -618,6 +620,9 @@ function rejectText(S, e){
   const step = e.step || e.line || "";
   return say(S.G, "scene_reject_" + (e.cause || e.reason), { step, said:e.said || "", max:S.G.num.scene_max_steps }) || step + " · " + e.reason;
 }
+/* An outcome (a verdict, or done, blocked or refused; `-` for a step a run never reached) as the store
+   says it, by the key `outcome_<key>`; a store without the key gets the code, as before.   */
+function outcomeText(G, key){ return say(G, "outcome_" + (!key || key === "-" ? "unreached" : key)) || key || "-"; }
 // the reply keys a step may branch on or expect (TTG-RFC-0003 §4); an ask never tells, so no noted key is one
 const VERDICTS = ["affirm", "deny", "affirm_inferred", "deny_inferred", "contest", "unknown", "deny_superseded", "nothing_found"];
 // the actuators the engine makes itself, because they read or write the store (§3.3); every other is the host's
@@ -750,7 +755,7 @@ function sourceItems(S, src, max){
 function callOf(A, step, action, actuator, args, f, extra){
   const get = k => f ? f.get(k) : undefined;
   return { step, action, actuator, args, cls:A ? A.cls : CLASSES[0], hold:+get("hold_ms") > 0 ? +get("hold_ms") : HOLD_DEFAULT,
-           advance:get("advance") || "", beats:+get("beats") > 0 ? +get("beats") : 1, expect:get("expect") || "",
+           caption:get("caption") || "", advance:get("advance") || "", beats:+get("beats") > 0 ? +get("beats") : 1, expect:get("expect") || "",
            branches:{}, next:get("next") || "", source:"", lang:null, missing:A && A.missing ? actuator : null, unresolved:[],
            each:null, transition:f ? Object.fromEntries(["duration_ms", "travel_px", "dir_x", "dir_y"].filter(k => f.has(k)).map(k => [k, +f.get(k)])) : {},
            priority:+get("priority") || 0, ...extra };
@@ -826,8 +831,8 @@ function planOf(S, rec, host){
       const max = Math.min(+f.get("max") > 0 ? +f.get("max") : Infinity, N.scene_each_max);
       if (f.get("each") === ANSWER){ plan.calls.push({ ...base, each:{ source:ANSWER, max, param:tp.name } }); continue; }
       const items = sourceItems(S, f.get("each"), max);
-      // only the last of a generator's steps carries where it goes next
-      items.forEach((id, k) => plan.calls.push({ ...base, step:st.name + "." + (k + 1), args:{ ...args, [tp.name]:id },
+      // only the last of a generator's steps carries where it goes next, and only the first its caption
+      items.forEach((id, k) => plan.calls.push({ ...base, step:st.name + "." + (k + 1), args:{ ...args, [tp.name]:id }, caption:k ? "" : base.caption,
         branches:k === items.length - 1 ? base.branches : {}, next:k === items.length - 1 ? base.next : "" }));
     }
     for (const c of plan.calls) for (const to of Object.values(c.branches).concat(c.next ? [c.next] : []))
@@ -879,7 +884,7 @@ function actCall(S, plan, run, i, now){
     out.reply = r; out.key = r.key; out.outcome = r.key || out.outcome;
     out.grounds = [...new Set(r.items.flatMap(g => (g.quotes || []).map(q => q.ep + "#" + q.n)))];
     run.answer = r.records.filter(id => { const x = parseId(id); return x && Math.abs(x.lat) < 90; });
-    if (c.expect && r.key !== c.expect) out.notes.push(say(G, "scene_expect", { step:c.step, expected:c.expect, got:r.key || "-" }));
+    if (c.expect && r.key !== c.expect) out.notes.push(say(G, "scene_expect", { step:c.step, expected:outcomeText(G, c.expect), got:outcomeText(G, r.key) }));
   } else if (c.actuator === STORE_ACTS.reread){
     const p = A.params.find(x => x.type === "record");
     out.report = reread(S, p ? c.args[p.name] : undefined);
@@ -4154,7 +4159,7 @@ const PG = { parseStore, serializeStore, parseRecord, parseBlock, openStore, loa
   portrait, searchSaid, interpret, answer, trajectoryOf, TRAJ, paceOf, paceText, PACE, replyText, ingestFile, startEmpty, markAsked, records, epsOf, say, SLOT,
   pickGrammar, withGrammar, shapeOf, shapeText, readingsOf, amend, amendReply, reread, takeRereads,
   epsTop, sceneOf, scenesOf, placeTerm, examplePath,
-  actuatorsOf, actsOf, actOf, planOf, rejectText, nextCall, runStart, actCall, runNote, playPlan, writeRun, runsOf, driftOf, pinScene };
+  actuatorsOf, actsOf, actOf, planOf, rejectText, outcomeText, nextCall, runStart, actCall, runNote, playPlan, writeRun, runsOf, driftOf, pinScene };
 
 /* ====================================================================== *
  * The page. Everything below touches the DOM; everything above does not,
@@ -4644,9 +4649,10 @@ function stepsHtml(rec, stop){
   if (runs.length > 1){
     const d = driftOf(S, runs[runs.length - 2], runs[runs.length - 1]);
     if (d && d.steps.length) notes.push(`<div class="note">${esc(say(G, "drift_head", { scene:rec.title,
-      steps:d.steps.map(s => s.step + " " + (s.was ? s.was.outcome : "-") + " → " + (s.now ? s.now.outcome : "-")).join(", ") }))}</div>`);
+      steps:d.steps.map(s => s.step + ": " + outcomeText(G, s.was && s.was.outcome) + " → " + outcomeText(G, s.now && s.now.outcome)).join("; ") }))}</div>`);
   }
-  return `<ol class="scene">` + plan.calls.map(c => `<li><em>${esc(c.step)}</em>${body(c)}</li>`).join("") + `</ol>` + notes.join("");
+  return `<ol class="scene">` + plan.calls.map(c => `<li><em>${esc(c.step)}</em>${body(c)}` +
+    (c.caption ? `<span class="cap">${esc(c.caption)}</span>` : "") + `</li>`).join("") + `</ol>` + notes.join("");
 }
 
 /* ---------- walking a scene (TTCP-RFC-0002 §10.3) -------------------------- *
@@ -4697,14 +4703,18 @@ function hostCall(c, out){
   if (c.each) for (const id of out.items){ const r = parseId(id); if (r) select(r.key, true); }
 }
 // what a call the engine made says, in the log: a reply as a reply, a report as its count, a note as a note
+// a step's caption, the scene author's word on what it shows, leads whatever the step says (TTG-RFC-0007 §5.2)
 function showCall(c, out){
+  let cap = c.caption ? `<div class="caption">${esc(c.caption)}</div>` : "";
+  const turn = (q, html) => { appendTurn(q, cap + html); cap = ""; };
   if (out.reply){
     lit = new Set(out.reply.records.map(id => parseId(id)).filter(Boolean).map(x => x.key));
     litFrom(out.reply);
-    appendTurn(c.said || "", replyHtml(out.reply));
+    turn(c.said || "", replyHtml(out.reply));
   }
-  if (out.report){ const el = $("rereads"); if (el) appendTurn(c.said || "", esc((el.dataset.label || "").replace("{n}", out.report.changed.filter(x => !x.amended).length))); }
-  if (out.notes.length) appendTurn("", out.notes.map(n => `<div class="note">${esc(n)}</div>`).join(""));
+  if (out.report){ const el = $("rereads"); if (el) turn(c.said || "", esc((el.dataset.label || "").replace("{n}", out.report.changed.filter(x => !x.amended).length))); }
+  if (out.notes.length) turn("", out.notes.map(n => `<div class="note">${esc(n)}</div>`).join(""));
+  if (cap) turn(c.said || "", "");
 }
 function planStart(rec){
   const plan = planOf(S, rec, HOST);
@@ -4752,7 +4762,9 @@ function planEnd(why){
   playing = null;
   P.run.stopped = why;
   const wrote = writeRun(S, P.plan, P.run, unixNow());
-  if (wrote || P.wrote) after(); else refreshScene();
+  // the bar is refreshed either way, so a logged run that ends does not leave its last step named
+  if (wrote || P.wrote) after();
+  refreshScene();
 }
 function sceneAt(key){
   if (!playing) return;
@@ -4787,8 +4799,12 @@ function refreshScene(){
     b.hidden = false;
     b.textContent = ((P.waiting !== false ? b.dataset.next : b.dataset.step) || "")
       .replace("{n}", String(P.i + 1)).replace("{total}", String(P.plan.calls.length)).replace("{name}", c ? c.step : "");
+    // the bar's hint is the step's caption while it plays, the switch's own hint otherwise
+    if (b.dataset.title == null) b.dataset.title = b.title || "";
+    b.title = c && c.caption ? c.caption : b.dataset.title;
     return;
   }
+  if (b.dataset.title != null){ b.title = b.dataset.title; delete b.dataset.title; }
   if (playing){
     // on the last stop there is no leg left to name, so the walk reads as finished
     const es = playing.sc.edges, j = playing.next >= 0 ? playing.next : es.length - 1;

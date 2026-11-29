@@ -594,11 +594,15 @@ refs from its `acts` grammar record, longest first; `actOf(S, text, lang?)` read
 an act, at its head and before the chain — `{ lang, actuator, args, targets, missing, error }` —
 or `null`. `planOf(S, rec, host?)` compiles a scene into `{ calls, errors, cls, hash, stale, pin,
 grammar, log, loop, advance }`, each call `{ step, action, actuator, args, cls, hold, advance,
-expect, branches, next, missing, unresolved, each }`, an edge scene as the selects it walks; the
-rejected steps are in `errors`, each `{ step, reason, cause, said }`, `cause` the reason or which
+expect, branches, next, missing, unresolved, each, caption }`, an edge scene as the selects it
+walks; the rejected steps are in `errors`, each `{ step, reason, cause, said }`, `cause` the reason or which
 of `unsafe`'s three it is (`not_act`, `ask_tells`, `far_reach`); `rejectText(S, error)` says one
-in the store's words, by the key `scene_reject_<cause>`. `nextCall(plan, i, key)` is where a run
-goes after a call whose reply had `key`, or -1. `runStart(S, plan)` begins a run;
+in the store's words, by the key `scene_reject_<cause>`, and `outcomeText(G, key)` says a verdict or
+an outcome (`done`, `blocked`, `refused`, or `-` for a step never reached) by `outcome_<key>`, as
+the expectation note and the drift report print them. A call's `caption` is its step's
+`caption:` field, the author's line on what the step shows; the page prints it above what the
+step says, and a generator's first step alone carries it. It is not in the plan's hash.
+`nextCall(plan, i, key)` is where a run goes after a call whose reply had `key`, or -1. `runStart(S, plan)` begins a run;
 `actCall(S, plan, run, i, now)` makes the calls that read or write the store — `ask`, `reread`,
 `tell`, a told sentence an episode whose `source:` names the scene, the step and the run, with
 an `act_edge` to the scene — and hands back every other as `host: true`, its arguments resolved;
@@ -1089,7 +1093,19 @@ act_no_target: Not done: nothing in your words is {words}.
 act_not_done: Read as said, not done: {acts}
 scene_consent: This scene would {class} with {steps}. Go on?
 scene_stale: The grammar has changed since this scene was pinned ({hash}); these steps read as it reads them now: {steps}
-scene_expect: Step {step} expected {expected} and the reply was {got}.
+scene_expect: Step {step} expected “{expected}”, and the reply was “{got}”.
+outcome_affirm: yes, as you said
+outcome_deny: no, as you said
+outcome_affirm_inferred: probably yes, inferred from your words
+outcome_deny_inferred: probably not, inferred from your words
+outcome_contest: your words disagree
+outcome_unknown: your words don't reach it
+outcome_deny_superseded: no longer, since you said otherwise
+outcome_nothing_found: nothing in your words fits
+outcome_done: done
+outcome_blocked: could not be done
+outcome_refused: not done, since you said no
+outcome_unreached: not reached
 scene_reject_shape: Step {step} was left out: its line is missing a part, or has one too many.
 scene_reject_actuator: Step {step} was left out: it calls something this store does not declare.
 scene_reject_class: The page does more with {step} than this store says it does, so the page's word stands.
@@ -1557,7 +1573,19 @@ act_no_target: No hecho: nada en tus palabras es {words}.
 act_not_done: Leído como dicho, no hecho: {acts}
 scene_consent: Esta escena haría {class} con {steps}. ¿Sigo?
 scene_stale: La gramática ha cambiado desde que se fijó esta escena ({hash}); estos pasos se leen como ella los lee ahora: {steps}
-scene_expect: El paso {step} esperaba {expected} y la respuesta fue {got}.
+scene_expect: El paso {step} esperaba «{expected}», y la respuesta fue «{got}».
+outcome_affirm: sí, como dijiste
+outcome_deny: no, como dijiste
+outcome_affirm_inferred: probablemente sí, se sigue de tus palabras
+outcome_deny_inferred: probablemente no, se sigue de tus palabras
+outcome_contest: tus palabras no coinciden
+outcome_unknown: tus palabras no llegan a eso
+outcome_deny_superseded: ya no, dijiste otra cosa después
+outcome_nothing_found: nada en tus palabras encaja
+outcome_done: hecho
+outcome_blocked: no se pudo hacer
+outcome_refused: no hecho, porque dijiste que no
+outcome_unreached: no se llegó
 scene_reject_shape: Se omitió el paso {step}: a su línea le falta una parte, o le sobra una.
 scene_reject_actuator: Se omitió el paso {step}: llama a algo que este almacén no declara.
 scene_reject_class: La página hace más con {step} de lo que este almacén dice, así que vale lo que dice la página.
@@ -2250,7 +2278,8 @@ src: RFCs/TTG-RFC-0007-Acts-and-Scenes.md §5–§8
 Start here. Press **play the scene** and this walk takes you through the five scenes beside
 it, one after another, on this one page. Each part opens on its scene's own record, so the
 panel tells you what that part shows while the globe goes where its steps send it. Press
-**next** to turn a slide. Three of the steps run by themselves, flying the globe from one
+**next** to turn a slide. Each step's caption, in the conversation beside the globe, says what
+that step shows. Three of the steps run by themselves, flying the globe from one
 record to the next. One step writes a sentence into this store, and the page asks you before
 it does. Any hand on the globe stops the walk.
 
@@ -2269,31 +2298,31 @@ said, and it is wrong.
 5. [Pinned to an older grammar](lat96lon5): a scene the grammar has moved on from.
 
 The walk keeps a log. Play it twice and its panel names the slide that changed between the
-two playings, *ostrich: affirm_inferred → deny*, because of what part three wrote the first
+two playings, *ostrich: probably yes, inferred from your words → no, as you said*, because of what part three wrote the first
 time.
 
 ```ttdb-scene
 advance: hand
 log: true
 
-step: one     | do: select | target: @LAT96LON1
-step: fly     | ask: Can penguins fly?    | expect: deny
-step: ostrich | ask: Can an ostrich fly?
-step: why     | say: Light up that.
-step: two     | do: select | target: @LAT96LON2
-step: doubts  | each: contested  | do: select | max: 3 | advance: hold | hold_ms: 2200
-step: moved   | each: superseded | do: select | max: 3 | advance: hold | hold_ms: 2200
-step: weight  | each: eps_top    | do: select | max: 3 | advance: hold | hold_ms: 1600
-step: three   | do: select | target: @LAT96LON3
-step: fix     | tell: Ostriches do not fly.
-step: again   | ask: Can an ostrich fly?    | expect: deny
-step: source  | say: Light up that.
-step: four    | do: select | target: @LAT96LON4
-step: gato    | say: Muestra a Pixel.
-step: animal  | ask: ¿Es Pixel un animal?
-step: luz     | say: Ilumina eso.
-step: five    | do: select | target: @LAT96LON5
-step: home    | say: Show me.
+step: one     | do: select | target: @LAT96LON1 | caption: Part 1 of 5: slides that follow your words. The panel shows this part's scene; press next to ask its first question.
+step: fly     | ask: Can penguins fly?    | expect: deny | caption: You said penguins do not fly, so this is a no you said yourself.
+step: ostrich | ask: Can an ostrich fly? | caption: You never said. You said an ostrich is a bird and birds can fly, so the store infers yes. That is wrong, and part 3 corrects it.
+step: why     | say: Light up that. | caption: The sayings that yes came from light up on the globe: an ostrich is a bird, and birds can fly.
+step: two     | do: select | target: @LAT96LON2 | caption: Part 2 of 5: going over your doubts. After next, the stops play by themselves.
+step: doubts  | each: contested  | do: select | max: 3 | advance: hold | hold_ms: 2200 | caption: The globe visits what your words disagree about: you (coffee) and Pixel (milk).
+step: moved   | each: superseded | do: select | max: 3 | advance: hold | hold_ms: 2200 | caption: Then what your words have moved on from: the cloud (sky, then server) and Pixel (garden, then kitchen).
+step: weight  | each: eps_top    | do: select | max: 3 | advance: hold | hold_ms: 1600 | caption: Then the terms that weigh most in your words right now.
+step: three   | do: select | target: @LAT96LON3 | caption: Part 3 of 5: a write that asks first. The next step would add a sentence to your words, so the page will ask you.
+step: fix     | tell: Ostriches do not fly. | caption: If you said yes, this is now an episode, marked as told by this walk. If you said no, nothing was written and the walk stopped.
+step: again   | ask: Can an ostrich fly?    | expect: deny | caption: The same question after the correction: now a no you said.
+step: source  | say: Light up that. | caption: The new episode is among the sayings lit up. Open it from the reply to see which scene told it.
+step: four    | do: select | target: @LAT96LON4 | caption: Part 4 of 5: the same kind of lesson, in Spanish.
+step: gato    | say: Muestra a Pixel. | caption: “Muestra” is Spanish's own word for show, not a translation of the English one, and the globe turns to Pixel.
+step: animal  | ask: ¿Es Pixel un animal? | caption: Asked in Spanish of sayings made in English. Pixel is a cat, cats are mammals and mammals are animals, so it is an inferred yes.
+step: luz     | say: Ilumina eso. | caption: “Ilumina eso.” lights the sayings that answer came from.
+step: five    | do: select | target: @LAT96LON5 | caption: Part 5 of 5: a scene pinned to an older grammar. Its panel says the pin is stale and which steps now read differently.
+step: home    | say: Show me. | caption: Back to you, and the walk is over. Play it again and its panel names the slide that changed: the ostrich, from an inferred yes to a no you said.
 ```
 
 ---
@@ -2327,12 +2356,12 @@ holds the episode it was played after and the sayings behind each slide.
 advance: hand
 log: true
 
-step: penguin | say: Show the penguin.
-step: fly     | ask: Can penguins fly?    | expect: deny
-step: ostrich | ask: Can an ostrich fly?  | on_deny: fixed
-step: wrong   | say: Light up that.       | next: home
-step: fixed   | say: Show the ostrich.
-step: home    | say: Show me.
+step: penguin | say: Show the penguin.    | caption: An act: saying “Show the penguin.” turns the globe to it. Nothing is written.
+step: fly     | ask: Can penguins fly?    | expect: deny | caption: A no you said yourself.
+step: ostrich | ask: Can an ostrich fly?  | on_deny: fixed | caption: Your words imply yes. Once the ostrich is corrected the answer is no, and the lesson goes to the ostrich instead.
+step: wrong   | say: Light up that.       | next: home | caption: The sayings the inferred yes came from: an ostrich is a bird, and birds can fly.
+step: fixed   | say: Show the ostrich.    | caption: You reach this slide only after saying that ostriches do not fly.
+step: home    | say: Show me.             | caption: Back to you.
 ```
 
 ---
@@ -2366,11 +2395,11 @@ contradict yourself and a new stop appears. `max` sets how many stops a generato
 ```ttdb-scene
 advance: hold
 
-step: start  | say: Show me.                                   | hold_ms: 1800
-step: doubts | each: contested  | do: select | max: 5          | hold_ms: 2400
-step: moved  | each: superseded | do: select | max: 3          | hold_ms: 2400
-step: weight | each: eps_top    | do: select | max: 3          | hold_ms: 1800
-step: home   | say: Show me.                                   | hold_ms: 1200
+step: start  | say: Show me.                                   | hold_ms: 1800 | caption: A review that plays itself: each stop holds a moment, then moves on.
+step: doubts | each: contested  | do: select | max: 5          | hold_ms: 2400 | caption: What your words disagree about: you (coffee) and Pixel (milk).
+step: moved  | each: superseded | do: select | max: 3          | hold_ms: 2400 | caption: What your words have moved on from: where the cloud is, and where Pixel is.
+step: weight | each: eps_top    | do: select | max: 3          | hold_ms: 1800 | caption: The terms that weigh most in your words right now.
+step: home   | say: Show me.                                   | hold_ms: 1200 | caption: Back to you. Settle a doubt by saying it again, and its stop drops out next time.
 ```
 
 ---
@@ -2403,11 +2432,11 @@ If you say no, the walk stops at that step and nothing is written.
 advance: hand
 log: true
 
-step: before | ask: Can an ostrich fly?
-step: why    | say: Light up that.
-step: fix    | tell: Ostriches do not fly.
-step: after  | ask: Can an ostrich fly?    | expect: deny
-step: source | say: Light up that.
+step: before | ask: Can an ostrich fly?    | caption: Your words imply yes.
+step: why    | say: Light up that.         | caption: The sayings that yes came from.
+step: fix    | tell: Ostriches do not fly. | caption: This step writes, so the page asked you first. If you said yes, the sentence is now an episode, marked as told by this scene.
+step: after  | ask: Can an ostrich fly?    | expect: deny | caption: The same question now gets a no you said.
+step: source | say: Light up that.         | caption: The new episode is among the sayings lit up. Open it from the reply to see which scene told it.
 ```
 
 ---
@@ -2441,10 +2470,10 @@ is the same inferred yes, with the same records behind it.
 advance: hand
 lang: es
 
-step: gato   | say: Muestra a Pixel.
-step: animal | ask: ¿Es Pixel un animal?   | expect: affirm_inferred
-step: luz    | say: Ilumina eso.
-step: casa   | say: Muéstrame a mí.
+step: gato   | say: Muestra a Pixel.      | caption: “Muestra” is Spanish's own word for show, and the globe turns to Pixel.
+step: animal | ask: ¿Es Pixel un animal?   | expect: affirm_inferred | caption: Asked in Spanish of sayings made in English. Pixel and animal are spelled the same in both, so it is the same inferred yes.
+step: luz    | say: Ilumina eso.          | caption: “Ilumina eso.” lights the sayings that answer came from.
+step: casa   | say: Muéstrame a mí.       | caption: “Muéstrame a mí.” is show me: back to you.
 step: show   | say: Show Pixel.
 ```
 
@@ -2480,9 +2509,9 @@ your own store it is kept.
 advance: hand
 grammar: 6892e5d7933fff1c
 
-step: ostrich | ask: Can an ostrich fly?
-step: why     | say: Light up that.
-step: home    | say: Show me.
+step: ostrich | ask: Can an ostrich fly? | caption: This scene is pinned to an older grammar. The note at its start says which steps now read differently.
+step: why     | say: Light up that.      | caption: The older grammar read “Light up that.” as a mention. The current one reads it as an act, so it lights the sayings.
+step: home    | say: Show me.            | caption: Back to you. Pin the scene to accept the current reading, or leave the pin to keep the warning.
 ```
 
 ---

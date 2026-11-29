@@ -52,7 +52,7 @@ function host(missing, before){
   step("draw", () => g.draw());
   step("send a question", () => g.send("Does Pixel chase mice?"));
   step("send a statement", () => g.send("Mice eat cheese."));
-  return { g, dom, thrown };
+  return { g, dom, thrown, ctx };
 }
 section("the engine runs as a host runs it");
 {
@@ -108,6 +108,26 @@ section("what a host replaces (TTG-RFC-0001 §10)");
   ok(run(f => "/static/pg/" + f).includes("/static/pg/README.md"),
      "a host that keeps it elsewhere says so through includeUrl");
   ok(run(() => "").length === 0, "and a host that serves no include files makes no request at all");
+}
+
+section("a scene's captions are shown where its steps are (TTG-RFC-0007 §5.2)");
+{
+  const { g, dom, thrown, ctx } = host([]);
+  const html = el => (el.innerHTML || "") + (el.children || []).map(html).join("");
+  const key = g.idKey(96, 1), first = "An act: saying “Show Pixel.” turns the globe to Pixel. Nothing is written.";
+  g.select(key, false);
+  ok(html(dom.el("panel")).includes(`<span class="cap">${g.esc(first)}</span>`), "the scene's panel lists each step with its caption");
+  const bar = dom.el("scene"), hint = bar.title;
+  g.sceneStart(vm.runInContext("recOf(" + JSON.stringify(key) + ")", ctx));
+  const log = () => html(dom.el("log"));
+  ok(log().includes(`<div class="caption">${g.esc(first)}</div>`), "the step being played says its caption in the conversation");
+  ok(bar.title === first, "and the bar's hint is that caption while it waits", bar.title);
+  g.planNext();
+  ok(log().includes("You never said Pixel is an animal") && log().indexOf("You never said") < log().lastIndexOf('class="verdict'),
+     "next shows the next step's caption, above its reply");
+  g.sceneStop();
+  ok((bar.title || "") === (hint || "") && bar.dataset.title == null && !thrown.length, "and once the walk is stopped the bar's own hint is back", thrown.join(" ; "));
+  ok(bar.textContent === bar.dataset.play, "and the bar offers to play again rather than naming the last step", bar.textContent);
 }
 
 section("every id is accounted for");
