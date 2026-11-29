@@ -687,10 +687,15 @@ selects a record on click (one delegated listener); the value is `lat|lon` to fo
 `#storeinfo[data-seed|data-local|data-opened]`, `#mode[data-<intent in kebab case>]`,
 `#reset[data-confirm]`, `#empty[data-confirm]`, `#files[data-confirm-store]`, `#log[data-quota]`,
 `#rereads[data-label|data-confirm|data-done]` (the store bar's count of re-readings not yet ruled on, `{n}` filled in),
-`#scene[data-play|data-step|data-next]` (shown when the record selected holds a `ttdb-scene` block, and while one is
-being walked, with `{n}`, `{total}` and `{name}` filled in, `data-next` while a step waits for the reader's hand; a scene record's panel carries the same switch as a
+`#scene[data-play|data-step|data-next|data-resume]` (shown when the record selected holds a `ttdb-scene` block, and while one is
+being walked, with `{n}`, `{total}` and `{name}` filled in, `data-next` while a step waits for the reader's hand and
+`data-resume` while the walk is paused; a hand on the globe, another record chosen or a question asked pauses a walk, and
+this resumes it where it paused; a scene record's panel carries the same switch as a
 button of its own, marked `data-scene` with the record's key and labelled from these two strings, so a walk can
-be started where it is described and stopped from the bar, which is what stays in view once it has moved on), `#lens[data-label]` and `#web[data-label]` (the two
+be started where it is described and stopped from the bar, which is what stays in view once it has moved on),
+`#scenestop` (shown while a walk plays or is paused, and ends it), `#steps[data-head|data-paused]` (while a scene with
+steps plays, its steps under the globe: the step it is on marked and captioned, the ones played dimmed, `{scene}` in the
+head and `{n}`, `{total}` in the paused note), `#lens[data-label]` and `#web[data-label]` (the two
 readings of the sphere, each carrying `aria-pressed`), `#nudge[data-ask]` (the term of highest weight, `{term}`
 filled in, carrying the `data-key` that selects it),
 `#preview[data-nounish|data-verbish|data-aside|data-join|data-keep|data-amended|data-reread|data-accept|data-accepted|data-pick|data-reading]` — the labels of a reading's
@@ -2279,14 +2284,16 @@ Start here. Press **play the scene** and this walk takes you through the five sc
 it, one after another, on this one page. Each part opens on its scene's own record, so the
 panel tells you what that part shows while the globe goes where its steps send it. Press
 **next** to turn a slide. Each step's caption, in the conversation beside the globe, says what
-that step shows. Three of the steps run by themselves, flying the globe from one
-record to the next. One step writes a sentence into this store, and the page asks you before
-it does. Any hand on the globe stops the walk.
+that step shows, and the walk's steps are listed under the globe with the one it is on marked.
+Three of the steps run by themselves, flying the globe from one record to the next. One step
+writes a sentence into this store, and the page asks you before it does. A hand on the globe,
+a record you open or a question you ask pauses the walk; **resume** takes it back to where it
+was, and **stop** ends it.
 
-The store holds thirteen sayings about birds, Pixel, coffee and the weather. One thread runs
+The store holds thirteen sayings about birds, Pixel (a cat), coffee and the weather. One thread runs
 through all five parts: *Can an ostrich fly?* Your words say birds can fly and an ostrich is
-a bird, so the store infers that an ostrich can fly. That is a reasonable reading of what you
-said, and it is wrong.
+a bird, so the store infers that an ostrich can fly. A reasonable reading of what was
+said, yet it is wrong.
 
 1. [Slides that follow your words](lat96lon1): every question is asked again each time a
    slide is shown.

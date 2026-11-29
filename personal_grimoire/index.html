@@ -224,6 +224,13 @@ input[type=search]{flex:1;min-width:120px;caret-color:var(--accent)}
 .scene .x{color:var(--warn,#c80)}
 .scene q{color:var(--ink)}
 .scene .cap{flex-basis:100%;padding-left:calc(6.5em + 6px);color:var(--dim);font-size:.76rem;line-height:1.35}
+#steps{position:relative;margin-top:10px;max-height:16em;overflow-y:auto;padding:8px 10px;border:1px solid var(--line);border-radius:6px}
+#steps .head{font-size:.72rem;letter-spacing:.06em;color:var(--dim)}
+#steps .paused{margin-top:4px;font-size:.8rem;color:var(--warn,#c80)}
+#steps .scene li{padding:2px 4px;border-left:2px solid transparent}
+#steps .scene li.prev{opacity:.55}
+#steps .scene li.cur{border-left-color:var(--accent);background:rgb(var(--glow) / .08)}
+#steps .scene li.cur em{color:var(--accent)}
 .turn-a>.caption{margin:2px 0 6px;color:var(--ink);font-size:.86rem;line-height:1.4;font-style:italic}
 .g.done .lab{color:var(--dim)}
 .edges{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:.8rem}
@@ -303,9 +310,10 @@ footer{margin-top:26px;font-size:.8rem;color:var(--dim);border-top:1px solid var
   <input type="file" id="openstore" accept=".md" hidden>
   <button type="button" id="reset" data-confirm-example="Read the example store again, as it was?" data-confirm="Forget the local copy, and everything added to it, and reload the seed file?" title="Forget the local copy and reload the seed file">Reset to seed</button>
   <button type="button" id="empty" data-confirm="Delete every episode and every term, keeping the grammar and the blueprint?" title="Keep the grammar and blueprint; delete every episode and term">Start empty</button>
-  <button type="button" id="scene" hidden data-play="▶ play the scene" data-step="■ {n}/{total} · {name}" data-next="▶ next · {n}/{total} · {name}"
-    data-pin="Pin to the grammar as it is now"
-    title="Walk the scene: the globe turns to each record in turn, and any hand on it stops the walk">▶</button>
+  <button type="button" id="scene" hidden data-play="▶ play the scene" data-step="❚❚ {n}/{total} · {name}" data-next="▶ next · {n}/{total} · {name}"
+    data-resume="▶ resume · {n}/{total} · {name}" data-pin="Pin to the grammar as it is now"
+    title="Walk the scene: the globe turns to each record in turn. Any hand on the globe pauses the walk, and this resumes it">▶</button>
+  <button type="button" id="scenestop" hidden title="Stop the walk here; it starts again from its first step">■ stop</button>
   <button type="button" id="rereads" hidden data-label="↻ {n} read differently now" data-confirm="Take the grammar's new reading of {n} sentences you have not amended? They are taken in order, each read again after the ones before it, so a later sentence may come to read differently and be taken too. Each becomes an amendment that names the grammar it came from."
     data-done="Took the grammar's reading of {n} sentences." title="The grammar and your words now read some sentences differently from when they were written">↻</button>
 </div>
@@ -353,6 +361,7 @@ footer{margin-top:26px;font-size:.8rem;color:var(--dim);border-top:1px solid var
       <button type="button" id="web" aria-pressed="false" data-label="every relation"
         title="Draw every relation at once, not only the ones being read. Zooming in does the same">every relation</button>
     </div>
+    <div id="steps" hidden data-head="Playing: {scene}" data-paused="Paused at step {n} of {total}. Resume to go on from here, or stop."></div>
     <div class="legend"><span><i style="background:var(--thing)"></i>things (east)</span>
       <span><i style="background:var(--vector)"></i>vectors (west)</span>
       <span><i style="background:var(--grammar)"></i>grammars (meridian, antimeridian)</span>
@@ -4613,11 +4622,7 @@ function recordHtml(rec){
 function sceneHtml(rec){
   const sc = sceneOf(rec);
   if (!sc) return "";
-  const stop = ref => {
-    const t = recOf(ref.key);
-    return t ? `<a href="#" data-key="${t.key}">${esc(t.title)}</a>`
-             : `<span class="x" title="target does not exist in this store">${esc(ref.id)}</span>`;
-  };
+  const stop = stopLink;
   // The walk starts from the record that describes it, where a reader is when they
   // decide to take it; the store bar's control is the same switch, and is the one
   // still in view once the walk has moved on to its first stop. A host that supplies
@@ -4634,12 +4639,21 @@ function sceneHtml(rec){
    step says what it lacks, and a rejected line is named with its reason. */
 // a rejected line, in the store's words, its reason's code kept in the title
 function rejectHtml(e, rec){ return `<div class="note" title="${esc(e.reason)}">${esc(rejectText(S, { ...e, step:e.step || e.line || rec.id }))}</div>`; }
-function stepsHtml(rec, stop){
-  const plan = planOf(S, rec, HOST), G = S.G, bar = $("scene");
-  const reach = v => String(v).split(" ").map(id => { const r = parseId(id); return r && r.id === id ? stop(r) : esc(id); }).join(" ");
-  const body = c => (c.said ? `<q>${esc(c.said)}</q>` : `<span>${esc(c.actuator)}</span> ` + Object.values(c.args).map(reach).join(" ")) +
+// a step as the line it was written as, or its actuator and what it reaches, with what blocks it
+function stepBody(c, stop){
+  const G = S.G, reach = v => String(v).split(" ").map(id => { const r = parseId(id); return r && r.id === id ? stop(r) : esc(id); }).join(" ");
+  return (c.said ? `<q>${esc(c.said)}</q>` : `<span>${esc(c.actuator)}</span> ` + Object.values(c.args).map(reach).join(" ")) +
     (c.missing ? ` <span class="x">${esc(say(G, "act_blocked", { actuator:c.missing }))}</span>` : "") +
     c.unresolved.map(w => ` <span class="x">${esc(say(G, "act_no_target", { words:w }))}</span>`).join("");
+}
+function stopLink(ref){
+  const t = recOf(ref.key);
+  return t ? `<a href="#" data-key="${t.key}">${esc(t.title)}</a>`
+           : `<span class="x" title="target does not exist in this store">${esc(ref.id)}</span>`;
+}
+function stepsHtml(rec, stop){
+  const plan = planOf(S, rec, HOST), G = S.G, bar = $("scene");
+  const body = c => stepBody(c, stop);
   const notes = plan.errors.map(e => rejectHtml(e, rec));
   if (plan.stale){
     notes.push(`<div class="note">${esc(say(G, "scene_stale", { hash:plan.pin, steps:plan.calls.filter(c => c.said).map(c => c.step).join(", ") }))}</div>`);
@@ -4663,13 +4677,37 @@ function stepsHtml(rec, stop){
  * is the leg's, taken at its start, as §10.2 defines it; the last record keeps
  * the last leg's hold before the walk ends, so it is not shown and dropped in
  * the same instant. Any hand on the globe, any other record chosen and any
- * question asked stops the walk: it is an offer, never a thing to be caught in. */
+ * question asked pauses the walk, and the reader resumes or stops it: it is an
+ * offer, never a thing to be caught in, and a glance away does not lose it.   */
 let playing = null;
 function sceneStop(){
   if (!playing) return;
   if (playing.plan) return planEnd("hand");
   clearTimeout(playing.timer);
   playing = null;
+  refreshScene();
+}
+/* A hand on the globe, another record chosen or a question asked pauses a walk
+   rather than ending it (TTG-RFC-0007 §6.2): the page keeps the step it was on and
+   the record it stood on, and resuming turns back there and goes on, the step it
+   paused in held again from the start. Stopping is the reader's own choice.      */
+function scenePause(){
+  const P = playing;
+  if (!P || P.paused) return;
+  clearTimeout(P.timer);
+  P.paused = { key:selectedKey };
+  refreshScene();
+}
+function sceneResume(){
+  const P = playing;
+  if (!P || !P.paused) return;
+  const key = P.paused.key;
+  P.paused = null;
+  if (key) select(key, true);
+  if (playing !== P) return;
+  if (P.plan){
+    if (P.waiting === false) P.timer = setTimeout(() => { if (playing === P) planAt(P.ahead); }, P.hold);
+  } else edgeWait();
   refreshScene();
 }
 function sceneStart(rec){
@@ -4686,7 +4724,7 @@ function sceneStart(rec){
  * (§3.2). The engine makes the ones that read or write the store and hands back
  * the rest; the page selects, lights, waits and plays. A step holds its time,
  * or waits for the reader's next; a write asks first, once a run; any hand on
- * the globe, any other record chosen and any question asked stops the run, and
+ * the globe, any other record chosen and any question asked pauses the run, and
  * a scene that keeps a log writes down what it showed, however it ended.     */
 const HOST = { select:"view", highlight:"view", hold:"view", play:"view", ask:"query", reread:"query", tell:"write" };
 function hostCall(c, out){
@@ -4749,11 +4787,13 @@ function planAt(i){
   if (playing !== P) return;
   if (c.advance === "hand"){ P.waiting = next; refreshScene(); return; }
   refreshScene();
-  const hold = c.actuator === "hold" && +out.args.ms > 0 ? +out.args.ms : c.hold;
-  // a browser hears no fleet's pulse, so a beat is held as its step's own time
-  P.timer = setTimeout(() => { if (playing === P) planAt(next); }, hold);
+  // a browser hears no fleet's pulse, so a beat is held as its step's own time; where it goes and
+  // how long it holds are kept, so a paused run can hold the step again
+  P.hold = c.actuator === "hold" && +out.args.ms > 0 ? +out.args.ms : c.hold;
+  P.ahead = next;
+  if (!P.paused) P.timer = setTimeout(() => { if (playing === P) planAt(next); }, P.hold);
 }
-function planNext(){ const P = playing; if (P && P.plan && P.waiting !== false) planAt(P.waiting); }
+function planNext(){ const P = playing; if (P && P.plan && !P.paused && P.waiting !== false) planAt(P.waiting); }
 function planEnd(why){
   const P = playing;
   if (!P || !P.plan) return;
@@ -4774,30 +4814,39 @@ function sceneAt(key){
   let i = playing.i + 1;
   while (i < es.length && es[i].from.key !== key) i++;
   playing.next = i < es.length ? i : -1;
+  if (playing.next >= 0) playing.i = i;
   select(key, true);
   refreshScene();
-  if (playing.next < 0){                                // nowhere left to go (§10.3.6)
-    const last = es[es.length - 1].hold;
-    playing.timer = setTimeout(() => {
-      if (!playing) return;
-      if (!playing.sc.loop) return sceneStop();
-      playing.i = -1; sceneAt(playing.sc.start.key);
-    }, last);
+  edgeWait();
+}
+// the hold at a stop, then the leg that leaves it; on the last stop, the end or the loop (§10.3.6)
+function edgeWait(){
+  const P = playing;
+  if (!P || P.plan || P.paused) return;
+  const es = P.sc.edges;
+  if (P.next < 0){
+    P.timer = setTimeout(() => {
+      if (playing !== P) return;
+      if (!P.sc.loop) return sceneStop();
+      P.i = -1; sceneAt(P.sc.start.key);
+    }, es[es.length - 1].hold);
     return;
   }
-  playing.i = i;
-  playing.timer = setTimeout(() => { if (playing) sceneAt(es[i].to.key); }, es[i].hold);
+  P.timer = setTimeout(() => { if (playing === P) sceneAt(es[P.i].to.key); }, es[P.i].hold);
 }
 /* The control says what it will do, or where the walk has got to. It stays up
    while a walk is running, because by then the record showing is one of the
    stops and not the scene that named them. */
 function refreshScene(){
+  const stopper = $("scenestop");
+  if (stopper) stopper.hidden = !playing;
+  refreshSteps();
   const b = $("scene");
   if (!b) return;
   if (playing && playing.plan){
     const P = playing, c = P.plan.calls[P.i];
     b.hidden = false;
-    b.textContent = ((P.waiting !== false ? b.dataset.next : b.dataset.step) || "")
+    b.textContent = ((P.paused ? b.dataset.resume : P.waiting !== false ? b.dataset.next : b.dataset.step) || "")
       .replace("{n}", String(P.i + 1)).replace("{total}", String(P.plan.calls.length)).replace("{name}", c ? c.step : "");
     // the bar's hint is the step's caption while it plays, the switch's own hint otherwise
     if (b.dataset.title == null) b.dataset.title = b.title || "";
@@ -4809,13 +4858,38 @@ function refreshScene(){
     // on the last stop there is no leg left to name, so the walk reads as finished
     const es = playing.sc.edges, j = playing.next >= 0 ? playing.next : es.length - 1;
     b.hidden = false;
-    b.textContent = (b.dataset.step || "")
+    b.textContent = ((playing.paused ? b.dataset.resume : b.dataset.step) || "")
       .replace("{n}", String(j + 1)).replace("{total}", String(es.length)).replace("{name}", es[j] ? es[j].name : "");
     return;
   }
   const rec = S && selectedKey ? recOf(selectedKey) : null;
   b.hidden = !(rec && sceneOf(rec));
   b.textContent = b.dataset.play || "";
+}
+
+/* The steps of the scene being played, kept in view under the globe while the
+   panel shows each stop: the step it is on marked, the ones it has played dimmed,
+   and the caption of the step it is on beneath it. A walk that plays other scenes
+   is listed as its own steps, so the reader sees where the whole walk has got to. */
+function refreshSteps(){
+  const box = $("steps");
+  if (!box) return;
+  const P = playing;
+  if (!P || !P.plan){ box.hidden = true; box.innerHTML = ""; return; }
+  const calls = P.plan.calls, d = box.dataset;
+  const rows = calls.map((c, i) => {
+    const cls = i === P.i ? "cur" : P.run.visits.has(i) ? "prev" : "";
+    return `<li${cls ? ` class="${cls}"` : ""} data-step="${i}"><em>${esc(c.step)}</em>${stepBody(c, stopLink)}` +
+      (i === P.i && c.caption ? `<span class="cap">${esc(c.caption)}</span>` : "") + `</li>`;
+  }).join("");
+  const n = String(P.i + 1), total = String(calls.length);
+  box.innerHTML = `<div class="head">${esc((d.head || "").replace("{scene}", P.rec.title))}</div>` +
+    (P.paused ? `<div class="paused">${esc((d.paused || "").replace("{n}", n).replace("{total}", total))}</div>` : "") +
+    `<ol class="scene">${rows}</ol>`;
+  box.hidden = false;
+  // the step it is on, scrolled into the list's own view and never the page's
+  const now = box.querySelector && box.querySelector("li.cur");
+  if (now && box.clientHeight) box.scrollTop = Math.max(0, now.offsetTop - box.clientHeight / 3);
 }
 
 /* ---------- the panel as a sheet of record slides -------------------------- *
@@ -5339,7 +5413,7 @@ function wireSphere(){
   const pts = new Map();          // pointers on the globe: one turns it, two zoom it
   let drag = null, pinch = null;
   cv.addEventListener("pointerdown", e => {
-    sceneStop();
+    scenePause();
     cv.setPointerCapture(e.pointerId);
     pts.set(e.pointerId, { x:e.clientX, y:e.clientY });
     if (pts.size === 2){
@@ -5449,7 +5523,7 @@ function after(){
 }
 function send(text){
   if (!S || !text.trim()) return;
-  sceneStop();
+  scenePause();
   const shapes = pending && pending.text === text && pending.shapes.some(Boolean) ? pending.shapes : null;
   const r = answer(S, text, unixNow(), null, shapes);
   lit = new Set(r.records.map(id => parseId(id)).filter(Boolean).map(x => x.key));
@@ -5551,8 +5625,9 @@ function boot(){
     draw();
   });
   $("scene").addEventListener("click", () => {
+    if (playing && playing.paused) return sceneResume();
     if (playing && playing.plan && playing.waiting !== false) return planNext();
-    if (playing) return sceneStop();
+    if (playing) return scenePause();
     const rec = S && selectedKey ? recOf(selectedKey) : null;
     if (rec) sceneStart(rec);
   });
@@ -5583,13 +5658,16 @@ function boot(){
     if (sb && S){
       e.preventDefault();
       const rec = recOf(sb.dataset.scene);
-      if (playing) sceneStop(); else if (rec) sceneStart(rec);
+      // it carries the bar's label, so it does what the bar says: resume a paused walk, stop a playing one
+      if (playing && playing.paused) sceneResume(); else if (playing) sceneStop(); else if (rec) sceneStart(rec);
       return;
     }
     const a = e.target.closest("[data-key]");
     if (!a || !S || a.tagName === "CANVAS") return;
-    e.preventDefault(); sceneStop(); select(a.dataset.key, true);
+    e.preventDefault(); scenePause(); select(a.dataset.key, true);
   });
+  const stopper = $("scenestop");
+  if (stopper) stopper.addEventListener("click", sceneStop);
   wireSphere();
   window.addEventListener("resize", draw);
 

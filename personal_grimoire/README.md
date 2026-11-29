@@ -313,8 +313,12 @@ one line the librarian offers unprompted, above the terms.
 from `pixel` to the speaker, through the chain, the exception that breaks it, and the long arc
 west. Open it and it lists its legs under a **play the scene** button; the same switch appears
 in the store bar, which is where it stays once the walk has moved on to its first stop. The
-globe then turns to each stop in turn and holds while it is read. Any hand on the globe stops
-it, and so does asking anything.
+globe then turns to each stop in turn and holds while it is read. Any hand on the globe pauses
+it, and so do opening another record and asking anything: the bar then offers to **resume**,
+which turns back to the stop it was on and goes on from there, and **stop** ends the walk.
+While a scene with steps plays, its steps are listed under the globe, the one it is on marked
+and captioned and the ones played dimmed, so a walk that plays other scenes still shows where
+the whole walk has got to.
 
 ### A scene can act
 

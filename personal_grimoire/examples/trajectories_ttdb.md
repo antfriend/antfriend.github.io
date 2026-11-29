@@ -690,10 +690,15 @@ selects a record on click (one delegated listener); the value is `lat|lon` to fo
 `#storeinfo[data-seed|data-local|data-opened]`, `#mode[data-<intent in kebab case>]`,
 `#reset[data-confirm]`, `#empty[data-confirm]`, `#files[data-confirm-store]`, `#log[data-quota]`,
 `#rereads[data-label|data-confirm|data-done]` (the store bar's count of re-readings not yet ruled on, `{n}` filled in),
-`#scene[data-play|data-step|data-next]` (shown when the record selected holds a `ttdb-scene` block, and while one is
-being walked, with `{n}`, `{total}` and `{name}` filled in, `data-next` while a step waits for the reader's hand; a scene record's panel carries the same switch as a
+`#scene[data-play|data-step|data-next|data-resume]` (shown when the record selected holds a `ttdb-scene` block, and while one is
+being walked, with `{n}`, `{total}` and `{name}` filled in, `data-next` while a step waits for the reader's hand and
+`data-resume` while the walk is paused; a hand on the globe, another record chosen or a question asked pauses a walk, and
+this resumes it where it paused; a scene record's panel carries the same switch as a
 button of its own, marked `data-scene` with the record's key and labelled from these two strings, so a walk can
-be started where it is described and stopped from the bar, which is what stays in view once it has moved on), `#lens[data-label]` and `#web[data-label]` (the two
+be started where it is described and stopped from the bar, which is what stays in view once it has moved on),
+`#scenestop` (shown while a walk plays or is paused, and ends it), `#steps[data-head|data-paused]` (while a scene with
+steps plays, its steps under the globe: the step it is on marked and captioned, the ones played dimmed, `{scene}` in the
+head and `{n}`, `{total}` in the paused note), `#lens[data-label]` and `#web[data-label]` (the two
 readings of the sphere, each carrying `aria-pressed`), `#nudge[data-ask]` (the term of highest weight, `{term}`
 filled in, carrying the `data-key` that selects it),
 `#preview[data-nounish|data-verbish|data-aside|data-join|data-keep|data-amended|data-reread|data-accept|data-accepted|data-pick|data-reading]` — the labels of a reading's
@@ -1678,7 +1683,8 @@ src: RFCs/TTCP-RFC-0002-Globe-and-Navigation.md §10
 
 A record whose header says `type: scene` is a walk over the map. Press **play the scene** in
 the store bar and the globe turns to each stop in turn, holding long enough for the record to
-be read. Any hand on the globe stops it, and so does asking anything.
+be read. Any hand on the globe pauses it, and so does asking anything; the bar resumes it,
+and **stop** ends it.
 
 Seven legs. Six of them are edges some record carries in its `relates:`, drawn on the sphere
 while the walk passes along them — three with the arrow and three against it — and the
@@ -1731,7 +1737,7 @@ touched:1797379200
 src: RFCs/TTG-RFC-0007-Acts-and-Scenes.md §5
 
 The same ground as [the walk](lat96lon0), as a slideshow you turn yourself: each step waits for
-**next**, and any hand on the globe stops it. Its steps are said in your own language, and the
+**next**, and any hand on the globe pauses it until you resume. Its steps are said in your own language, and the
 grammar's [acts](lat-88lon0) read them, so *Show Pixel.* selects Pixel and *Light up that.*
 lights what the reply before it reached. Its questions are asked of your words each time it is
 shown, so the slides change as your words do: today *Is Pixel an animal?* is inferred, not said,

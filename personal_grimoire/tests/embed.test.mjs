@@ -130,6 +130,49 @@ section("a scene's captions are shown where its steps are (TTG-RFC-0007 §5.2)")
   ok(bar.textContent === bar.dataset.play, "and the bar offers to play again rather than naming the last step", bar.textContent);
 }
 
+section("a walk keeps its steps in view, and a hand pauses it (TTG-RFC-0007 §6.2)");
+{
+  const { g, dom, thrown, ctx } = host([]);
+  const at = expr => vm.runInContext(expr, ctx);
+  const key = g.idKey(96, 1), bar = dom.el("scene"), box = dom.el("steps"), stopper = dom.el("scenestop");
+  ok(box.hidden && stopper.hidden, "with nothing playing, there is no step list and no stop");
+  g.select(key, false);
+  g.sceneStart(at("recOf(" + JSON.stringify(key) + ")"));
+  g.planNext();
+  const second = "You never said Pixel is an animal";
+  ok(!box.hidden && box.innerHTML.includes('class="cur" data-step="1"') && box.innerHTML.includes('class="prev" data-step="0"') &&
+     box.innerHTML.includes(second) && !box.innerHTML.includes("Nothing is written."),
+     "while it plays, its steps are listed under the globe: the one it is on marked and captioned, the one played dimmed");
+  ok(!stopper.hidden, "and a stop is offered");
+  const stood = at("selectedKey");
+  g.scenePause();
+  ok(bar.textContent === bar.dataset.resume.replace("{n}", "2").replace("{total}", "10").replace("{name}", "chain") &&
+     box.innerHTML.includes('class="paused"'), "a hand on the globe pauses it, and the bar offers to resume at the step it was on", bar.textContent);
+  g.planNext();
+  g.select(g.idKey(90, 1), false);
+  ok(at("playing.i") === 1 && at("playing.paused") != null, "paused, next does nothing and choosing another record keeps it paused");
+  g.sceneResume();
+  ok(at("selectedKey") === stood && at("playing.paused") === null && bar.textContent.startsWith(bar.dataset.next.split("{")[0]),
+     "resuming turns back to where it stood and waits for next again", bar.textContent);
+  g.sceneStop();
+  ok(box.hidden && stopper.hidden && !at("playing") && !thrown.length, "stopping ends it, and the list and the stop go", thrown.join(" ; "));
+}
+{
+  // a scene that holds by itself: paused, it holds no further; resumed, it holds the step again and goes on
+  const { g, ctx } = host([]);
+  const at = expr => vm.runInContext(expr, ctx);
+  g.load(read("examples/scenes_ttdb.md"), "example");
+  g.sceneStart(at("recOf(" + JSON.stringify(g.idKey(96, 2)) + ")"));
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  g.scenePause();
+  await wait(2100);
+  const held = at("playing.i");
+  g.sceneResume();
+  await wait(2100);
+  ok(held === 0 && at("playing.i") === 1 && at("playing.paused") === null, "a held step waits out a pause, and goes on once resumed", held + " " + at("playing.i"));
+  g.sceneStop();
+}
+
 section("every id is accounted for");
 {
   ok(BOOT_ONLY.length > 0, "some ids only boot() reaches", BOOT_ONLY.map(i => "#" + i).join(" "));

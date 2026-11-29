@@ -13,14 +13,16 @@ Start here. Press **play the scene** and this walk takes you through the five sc
 it, one after another, on this one page. Each part opens on its scene's own record, so the
 panel tells you what that part shows while the globe goes where its steps send it. Press
 **next** to turn a slide. Each step's caption, in the conversation beside the globe, says what
-that step shows. Three of the steps run by themselves, flying the globe from one
-record to the next. One step writes a sentence into this store, and the page asks you before
-it does. Any hand on the globe stops the walk.
+that step shows, and the walk's steps are listed under the globe with the one it is on marked.
+Three of the steps run by themselves, flying the globe from one record to the next. One step
+writes a sentence into this store, and the page asks you before it does. A hand on the globe,
+a record you open or a question you ask pauses the walk; **resume** takes it back to where it
+was, and **stop** ends it.
 
-The store holds thirteen sayings about birds, Pixel, coffee and the weather. One thread runs
+The store holds thirteen sayings about birds, Pixel (a cat), coffee and the weather. One thread runs
 through all five parts: *Can an ostrich fly?* Your words say birds can fly and an ostrich is
-a bird, so the store infers that an ostrich can fly. That is a reasonable reading of what you
-said, and it is wrong.
+a bird, so the store infers that an ostrich can fly. A reasonable reading of what was
+said, yet it is wrong.
 
 1. [Slides that follow your words](lat96lon1): every question is asked again each time a
    slide is shown.
