@@ -33,8 +33,8 @@ said, yet it is wrong.
 4. [Una escena en español](lat96lon4): Spanish acts, which Spanish never borrows from English.
 5. [Pinned to an older grammar](lat96lon5): a scene the grammar has moved on from.
 
-The walk keeps a log. Play it twice and its panel names the slide that changed between the
-two playings, *ostrich: probably yes, inferred from your words → no, as you said*, because of what part three wrote the first
+The walk keeps a log. At its end a card sums up what it asked and what it wrote. Play it twice
+and the card, and this panel, name the slide that changed between the two playings, *ostrich: probably yes, inferred from your words → no, as you said*, because of what part three wrote the first
 time.
 
 ```ttdb-scene
@@ -58,7 +58,7 @@ step: gato    | say: Muestra a Pixel. | caption: “Muestra” is Spanish's own 
 step: animal  | ask: ¿Es Pixel un animal? | caption: Asked in Spanish of sayings made in English. Pixel is a cat, cats are mammals and mammals are animals, so it is an inferred yes.
 step: luz     | say: Ilumina eso. | caption: “Ilumina eso.” lights the sayings that answer came from.
 step: five    | do: select | target: @LAT96LON5 | caption: Part 5 of 5: a scene pinned to an older grammar. Its panel says the pin is stale and which steps now read differently.
-step: home    | say: Show me. | caption: Back to you, and the walk is over. Play it again and its panel names the slide that changed: the ostrich, from an inferred yes to a no you said.
+step: home    | say: Show me. | caption: Back to you, and the walk is over. The card below sums it up. Play it again and the card names the slide that changed: the ostrich, from an inferred yes to a no you said.
 ```
 
 ---

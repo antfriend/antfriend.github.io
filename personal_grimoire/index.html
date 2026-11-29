@@ -231,6 +231,9 @@ input[type=search]{flex:1;min-width:120px;caret-color:var(--accent)}
 #steps .scene li.prev{opacity:.55}
 #steps .scene li.cur{border-left-color:var(--accent);background:rgb(var(--glow) / .08)}
 #steps .scene li.cur em{color:var(--accent)}
+.endcard{margin:4px 0;padding:8px 12px;border:1px solid var(--accent);border-radius:6px}
+.endcard ul{margin:6px 0 0;padding-left:1.2em;font-size:.85rem}
+.endcard .drift{margin-top:6px;font-size:.82rem;color:var(--dim)}
 .turn-a>.caption{margin:2px 0 6px;color:var(--ink);font-size:.86rem;line-height:1.4;font-style:italic}
 .g.done .lab{color:var(--dim)}
 .edges{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:.8rem}
@@ -905,6 +908,40 @@ function actCall(S, plan, run, i, now){
     if (c.each) out.items = run.answer.slice(0, c.each.max);
   }
   return out;
+}
+/* The question before a call of a class the run has not been allowed (§6.3), as
+   the store says it: `scene_consent_<class>` with the sentences of every step of
+   that class quoted (`scene_quote`), so the reader is asked about the words that
+   would be written, not a class and step names; `scene_consent` where a store
+   has no such key, as before.                                                  */
+function consentText(S, plan, cls){
+  const G = S.G, calls = plan.calls.filter(x => x.cls === cls);
+  const text = c => c.said || Object.values(c.args).filter(v => typeof v === "string").join(" ") || c.step;
+  const said = [...new Set(calls.map(text))].map(t => say(G, "scene_quote", { said:t }) || t).join(" ");
+  return say(G, "scene_consent_" + cls, { said, scene:plan.title || "", steps:calls.map(x => x.step).join(", ") }) ||
+         say(G, "scene_consent", { class:cls, steps:calls.map(x => x.step).join(", ") });
+}
+/* What a run did, for the card at its end: how it ended and where, how many of
+   its steps it played, each question with the verdict it got the last time it
+   was asked, each sentence it told, and, for a scene that keeps a log, the drift
+   from the playing before it (null when there is none). Writes nothing.       */
+function endOf(S, plan, run, at){
+  const call = name => plan.calls.find(c => c.step === name);
+  const last = new Map();
+  for (const st of run.steps) last.set(st.step, st);
+  const asks = [], told = [];
+  for (const st of last.values()){
+    const c = call(st.step);
+    if (!c) continue;
+    if (c.actuator === STORE_ACTS.ask) asks.push({ step:st.step, said:c.said, outcome:st.outcome });
+    if (c.actuator === STORE_ACTS.tell && st.outcome !== "refused" && st.outcome !== "blocked") told.push(c.said);
+  }
+  const runs = plan.log ? runsOf(S, plan.scene) : [];
+  const mine = run.id ? runs.findIndex(r => r.id === run.id) : -1;
+  const drift = mine > 0 ? driftOf(S, runs[mine - 1], runs[mine]) : null;
+  const here = plan.calls[at] ? at : plan.calls.length - 1;
+  return { scene:plan.title, why:run.stopped || "end", step:here >= 0 ? plan.calls[here].step : "", at:here + 1, played:run.visits.size, total:plan.calls.length,
+           asks, told, logged:mine >= 0, first:mine === 0, drift };
 }
 function runNote(run, out){ run.steps.push({ step:out.step, actuator:out.actuator, outcome:out.outcome, grounds:out.grounds }); }
 /* A whole run at once, for tools and tests: host calls are taken as done, a
@@ -4168,7 +4205,7 @@ const PG = { parseStore, serializeStore, parseRecord, parseBlock, openStore, loa
   portrait, searchSaid, interpret, answer, trajectoryOf, TRAJ, paceOf, paceText, PACE, replyText, ingestFile, startEmpty, markAsked, records, epsOf, say, SLOT,
   pickGrammar, withGrammar, shapeOf, shapeText, readingsOf, amend, amendReply, reread, takeRereads,
   epsTop, sceneOf, scenesOf, placeTerm, examplePath,
-  actuatorsOf, actsOf, actOf, planOf, rejectText, outcomeText, nextCall, runStart, actCall, runNote, playPlan, writeRun, runsOf, driftOf, pinScene };
+  actuatorsOf, actsOf, actOf, planOf, rejectText, outcomeText, consentText, endOf, nextCall, runStart, actCall, runNote, playPlan, writeRun, runsOf, driftOf, pinScene };
 
 /* ====================================================================== *
  * The page. Everything below touches the DOM; everything above does not,
@@ -4774,8 +4811,7 @@ function planAt(i){
   if (isFinite(max) && v > max) return planEnd("visits");
   P.run.visits.set(i, v); P.i = i; P.waiting = false;
   if (!c.missing && !c.unresolved.length && classRank(c.cls) > classRank(P.run.consent)){
-    const steps = plan.calls.filter(x => x.cls === c.cls).map(x => x.step).join(", ");
-    if (!confirm(say(S.G, "scene_consent", { class:c.cls, steps }))) return planEnd("refused");
+    if (!confirm(consentText(S, plan, c.cls))) return planEnd("refused");
     P.run.consent = c.cls;
   }
   const out = actCall(S, plan, P.run, i, unixNow());
@@ -4793,6 +4829,21 @@ function planAt(i){
   P.ahead = next;
   if (!P.paused) P.timer = setTimeout(() => { if (playing === P) planAt(next); }, P.hold);
 }
+/* The card at a run's end (§6.2): how it ended, each question it asked and its
+   verdict in plain words, what it told, and what changed since the last playing,
+   or that this playing is the first one logged. Every line is the store's.     */
+function endHtml(e){
+  const G = S.G, line = (k, slots) => say(G, k, slots);
+  const head = line("scene_end_" + e.why, { scene:e.scene, step:e.step, at:e.at, n:e.played, total:e.total });
+  const asks = e.asks.map(a => `<li>${esc(line("scene_end_ask", { said:a.said, outcome:outcomeText(G, a.outcome) }) || a.said)}</li>`).join("");
+  const told = e.told.map(t => `<li>${esc(line("scene_end_told", { said:t }) || t)}</li>`).join("");
+  const d = e.drift;
+  const since = d && d.steps.length
+    ? line("drift_head", { scene:e.scene, steps:d.steps.map(s => s.step + ": " + outcomeText(G, s.was && s.was.outcome) + " → " + outcomeText(G, s.now && s.now.outcome)).join("; ") })
+    : d ? line("scene_end_same", {}) : e.first ? line("scene_end_first", {}) : "";
+  return `<div class="endcard">` + (head ? `<div class="verdict">${esc(head)}</div>` : "") +
+    (asks || told ? `<ul>${asks}${told}</ul>` : "") + (since ? `<div class="drift">${esc(since)}</div>` : "") + `</div>`;
+}
 function planNext(){ const P = playing; if (P && P.plan && !P.paused && P.waiting !== false) planAt(P.waiting); }
 function planEnd(why){
   const P = playing;
@@ -4802,6 +4853,7 @@ function planEnd(why){
   playing = null;
   P.run.stopped = why;
   const wrote = writeRun(S, P.plan, P.run, unixNow());
+  appendTurn(P.rec.title, endHtml(endOf(S, P.plan, P.run, P.i)));
   // the bar is refreshed either way, so a logged run that ends does not leave its last step named
   if (wrote || P.wrote) after();
   refreshScene();
@@ -5541,7 +5593,7 @@ function doActs(r){
   const run = runStart(S, plan);
   plan.calls.forEach((c, i) => {
     if (!c.missing && !c.unresolved.length && classRank(c.cls) > classRank(run.consent)){
-      if (!confirm(say(S.G, "scene_consent", { class:c.cls, steps:c.said }))) return;
+      if (!confirm(consentText(S, { ...plan, calls:[c] }, c.cls))) return;
       run.consent = c.cls;
     }
     const out = actCall(S, plan, run, i, unixNow());

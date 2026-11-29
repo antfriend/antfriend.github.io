@@ -1877,7 +1877,15 @@ section("the example stores and the release page (examples/, release.html)");
     // the bird lesson branches on the ostrich, before and after the walk corrects it
     const one = () => PG.playPlan(S, PG.planOf(S, rec("@LAT96LON1"), HOSTS), NOW + 900 * STEP).steps.map(x => x.step).join(" ");
     ok(one() === "penguin fly ostrich wrong home", "before the correction the lesson lights the inference", one());
-    const walk = n => { const p = PG.planOf(S, rec("@LAT96LON0"), HOSTS), run = PG.playPlan(S, p, NOW + n * STEP, "write"); PG.writeRun(S, p, run, NOW + n * STEP); return run; };
+    // the walk asks before it writes, about the words it would write, in either language; a store without the keys asks as before
+    const ask = PG.consentText(S, plans[0], "write");
+    ok(ask.includes("“Ostriches do not fly.”") && !ask.includes("{") && PG.withGrammar(S, es, () => PG.consentText(S, plans[0], "write")).includes("«Ostriches do not fly.»"),
+       "the walk asks before it writes, quoting the sentence it would add", ask);
+    const asked = PG.openStore(text.replace(/^scene_consent_.*\n/gm, "")), ap = PG.planOf(asked, PG.scenesOf(asked.st)[0], HOSTS);
+    ok(PG.consentText(asked, ap, "write") === PG.say(asked.G, "scene_consent", { class:"write", steps:"fix" }), "and without the keys it asks as before");
+    const ends = [];
+    const walk = n => { const p = PG.planOf(S, rec("@LAT96LON0"), HOSTS), run = PG.playPlan(S, p, NOW + n * STEP, "write"); PG.writeRun(S, p, run, NOW + n * STEP);
+      ends.push(PG.endOf(S, p, run, p.calls.length - 1)); return run; };
     const w1 = walk(901), out = k => (w1.steps.find(x => x.step === k) || {}).outcome;
     ok(w1.stopped === "end" && out("ostrich") === "affirm_inferred" && out("again") === "deny" && out("animal") === "affirm_inferred",
        "the walk plays to its end: the ostrich inferred, then denied once it is told, and the Spanish question answered");
@@ -1891,6 +1899,14 @@ section("the example stores and the release page (examples/, release.html)");
     const o = d.steps.find(x => x.step === "ostrich");
     ok(PG.outcomeText(S.G, o.was.outcome) + " → " + PG.outcomeText(S.G, o.now.outcome) === "probably yes, inferred from your words → no, as you said",
        "and the drift says how in plain words");
+    // the card at each playing's end: what it asked and got, what it told, and what changed since the last playing
+    const [e1, e2] = ends, got = (e, k) => (e.asks.find(a => a.step === k) || {}).outcome;
+    ok(e1.why === "end" && e1.played === e1.total && got(e1, "ostrich") === "affirm_inferred" && got(e1, "again") === "deny" &&
+       e1.told.join() === "Ostriches do not fly." && e1.first && !e1.drift,
+       "the first playing ends on a card: every step played, each question's verdict, the sentence it told, and that it is the first logged", JSON.stringify(e1.asks));
+    ok(!e2.first && e2.drift && e2.drift.steps.some(x => x.step === "ostrich"), "the second's card names the ostrich as the slide that changed");
+    const head = PG.say(S.G, "scene_end_end", { scene:e1.scene, n:e1.played, total:e1.total });
+    ok(head && !head.includes("{"), "and the store says how it ended", head);
   }
   // ?store= opens a file in the examples folder and nothing else
   ok(PG.examplePath("examples/clauses_ttdb.md") === "examples/clauses_ttdb.md", "?store= takes an example by its path");

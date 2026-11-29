@@ -599,7 +599,12 @@ walks; the rejected steps are in `errors`, each `{ step, reason, cause, said }`,
 of `unsafe`'s three it is (`not_act`, `ask_tells`, `far_reach`); `rejectText(S, error)` says one
 in the store's words, by the key `scene_reject_<cause>`, and `outcomeText(G, key)` says a verdict or
 an outcome (`done`, `blocked`, `refused`, or `-` for a step never reached) by `outcome_<key>`, as
-the expectation note and the drift report print them. A call's `caption` is its step's
+the expectation note and the drift report print them. `consentText(S, plan, class)` is the
+question before a call of a class the run has not been allowed, by `scene_consent_<class>` with
+every such step's sentence quoted by `scene_quote` (`scene_consent` where a store lacks the key).
+`endOf(S, plan, run, i)` is what a run did, `{ scene, why, step, at, played, total, asks,
+told, logged, first, drift }`, which the page prints as the card at a run's end by `scene_end_<why>`,
+`scene_end_ask`, `scene_end_told`, `scene_end_first` and `scene_end_same`. A call's `caption` is its step's
 `caption:` field, the author's line on what the step shows; the page prints it above what the
 step says, and a generator's first step alone carries it. It is not in the plan's hash.
 `nextCall(plan, i, key)` is where a run goes after a call whose reply had `key`, or -1. `runStart(S, plan)` begins a run;
@@ -1097,6 +1102,17 @@ act_blocked: Not done: this page has no {actuator}.
 act_no_target: Not done: nothing in your words is {words}.
 act_not_done: Read as said, not done: {acts}
 scene_consent: This scene would {class} with {steps}. Go on?
+scene_quote: “{said}”
+scene_consent_write: This scene would add to your words: {said} It is kept as an episode, marked as told by this scene; if you say no, the scene stops and nothing is written. Add it?
+scene_consent_device: This scene would make this device act: {said} Go on?
+scene_end_end: End of {scene}: {n} of its {total} steps played.
+scene_end_hand: {scene} stopped at step {at} of {total}.
+scene_end_refused: {scene} stopped at step {at} of {total}: you said no, so nothing was written.
+scene_end_visits: {scene} stopped at step {at} of {total}: it had come back to that step too many times.
+scene_end_ask: {said} — {outcome}
+scene_end_told: Added to your words: {said}
+scene_end_first: This playing is logged. Play the scene again and this card will say which slides changed.
+scene_end_same: Every slide answered as it did the last time it was played.
 scene_stale: The grammar has changed since this scene was pinned ({hash}); these steps read as it reads them now: {steps}
 scene_expect: Step {step} expected “{expected}”, and the reply was “{got}”.
 outcome_affirm: yes, as you said
@@ -1577,6 +1593,17 @@ act_blocked: No hecho: esta página no tiene {actuator}.
 act_no_target: No hecho: nada en tus palabras es {words}.
 act_not_done: Leído como dicho, no hecho: {acts}
 scene_consent: Esta escena haría {class} con {steps}. ¿Sigo?
+scene_quote: «{said}»
+scene_consent_write: Esta escena añadiría a tus palabras: {said} Se guarda como un episodio, marcado como dicho por esta escena; si dices que no, la escena se detiene y no se escribe nada. ¿Lo añado?
+scene_consent_device: Esta escena haría actuar a este aparato: {said} ¿Sigo?
+scene_end_end: Fin de {scene}: {n} de sus {total} pasos.
+scene_end_hand: {scene} se detuvo en el paso {at} de {total}.
+scene_end_refused: {scene} se detuvo en el paso {at} de {total}: dijiste que no, así que no se escribió nada.
+scene_end_visits: {scene} se detuvo en el paso {at} de {total}: había vuelto a ese paso demasiadas veces.
+scene_end_ask: {said} — {outcome}
+scene_end_told: Añadido a tus palabras: {said}
+scene_end_first: Esta vez queda registrada. Reprodúcela otra vez y esta tarjeta dirá qué diapositivas cambiaron.
+scene_end_same: Cada diapositiva respondió como la última vez.
 scene_stale: La gramática ha cambiado desde que se fijó esta escena ({hash}); estos pasos se leen como ella los lee ahora: {steps}
 scene_expect: El paso {step} esperaba «{expected}», y la respuesta fue «{got}».
 outcome_affirm: sí, como dijiste
@@ -2304,8 +2331,8 @@ said, yet it is wrong.
 4. [Una escena en español](lat96lon4): Spanish acts, which Spanish never borrows from English.
 5. [Pinned to an older grammar](lat96lon5): a scene the grammar has moved on from.
 
-The walk keeps a log. Play it twice and its panel names the slide that changed between the
-two playings, *ostrich: probably yes, inferred from your words → no, as you said*, because of what part three wrote the first
+The walk keeps a log. At its end a card sums up what it asked and what it wrote. Play it twice
+and the card, and this panel, name the slide that changed between the two playings, *ostrich: probably yes, inferred from your words → no, as you said*, because of what part three wrote the first
 time.
 
 ```ttdb-scene
@@ -2329,7 +2356,7 @@ step: gato    | say: Muestra a Pixel. | caption: “Muestra” is Spanish's own 
 step: animal  | ask: ¿Es Pixel un animal? | caption: Asked in Spanish of sayings made in English. Pixel is a cat, cats are mammals and mammals are animals, so it is an inferred yes.
 step: luz     | say: Ilumina eso. | caption: “Ilumina eso.” lights the sayings that answer came from.
 step: five    | do: select | target: @LAT96LON5 | caption: Part 5 of 5: a scene pinned to an older grammar. Its panel says the pin is stale and which steps now read differently.
-step: home    | say: Show me. | caption: Back to you, and the walk is over. Play it again and its panel names the slide that changed: the ostrich, from an inferred yes to a no you said.
+step: home    | say: Show me. | caption: Back to you, and the walk is over. The card below sums it up. Play it again and the card names the slide that changed: the ostrich, from an inferred yes to a no you said.
 ```
 
 ---

@@ -173,6 +173,30 @@ section("a walk keeps its steps in view, and a hand pauses it (TTG-RFC-0007 §6.
   g.sceneStop();
 }
 
+section("a run ends on a card, and asks about the words it would write (TTG-RFC-0007 §6.2, §6.3)");
+{
+  const { g, dom, ctx } = host([]);
+  const at = expr => vm.runInContext(expr, ctx), html = el => (el.innerHTML || "") + (el.children || []).map(html).join("");
+  const log = () => html(dom.el("log"));
+  // stopped partway: the card says where, and how far it got
+  g.sceneStart(at("recOf(" + JSON.stringify(g.idKey(96, 1)) + ")"));
+  g.planNext();
+  g.sceneStop();
+  ok(log().includes('class="endcard"') && log().includes("stopped at step 2 of 10.") && log().includes("Is Pixel an animal?"),
+     "a run stopped partway ends on a card saying where it stopped, with the question it asked", log().slice(log().lastIndexOf("endcard"), log().lastIndexOf("endcard") + 260));
+  // the write: asked about its sentence; refused, it stops and the card says nothing was written
+  const asked = [];
+  at("confirm = m => { globalThis.__asked = m; return false; }");
+  g.load(read("examples/scenes_ttdb.md"), "example");
+  const before = at("S.episodes.length");
+  g.sceneStart(at("recOf(" + JSON.stringify(g.idKey(96, 3)) + ")"));
+  g.planNext(); g.planNext();
+  asked.push(at("globalThis.__asked") || "");
+  ok(asked[0].includes("“Ostriches do not fly.”") && asked[0].includes("nothing is written"), "the write asks about the sentence it would add", asked[0]);
+  ok(!at("playing") && at("S.episodes.length") === before && log().includes("you said no, so nothing was written"),
+     "said no, the run stops, nothing is written, and its card says so");
+}
+
 section("every id is accounted for");
 {
   ok(BOOT_ONLY.length > 0, "some ids only boot() reaches", BOOT_ONLY.map(i => "#" + i).join(" "));

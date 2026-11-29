@@ -370,6 +370,12 @@ too, by the reply keys `outcome_<key>`: a step that expected a no and got an inf
 so in those words, and a drift report reads *ostrich: probably yes, inferred from your words →
 no, as you said* rather than in the verdicts' codes.
 
+A step that would write asks first, and the question quotes the words it would add: *This scene
+would add to your words: “Ostriches do not fly.” … Add it?* (`scene_consent_<class>`). However a
+run ends, a card in the conversation sums it up (`scene_end_<why>`): where it ended, each
+question it asked and the verdict it got, what it told, and what changed since the playing
+before it, or, the first time, that the next playing will be compared with this one.
+
 [The scenes store](index.html?store=examples/scenes_ttdb.md) opens on a walk that plays five
 scenes, one after another. They cover a lesson that branches on your words, a review that takes
 its stops from your doubts, a write that asks first and records which scene told it, a Spanish
