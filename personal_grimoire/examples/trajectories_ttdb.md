@@ -596,7 +596,7 @@ lacks is missing, which blocks a call and is shown. `actsOf(S, lang?)` gives a l
 refs from its `acts` grammar record, longest first; `actOf(S, text, lang?)` reads one sentence as
 an act, at its head and before the chain — `{ lang, actuator, args, targets, missing, error }` —
 or `null`. `planOf(S, rec, host?)` compiles a scene into `{ calls, errors, cls, hash, stale, pin,
-grammar, log, loop, advance }`, each call `{ step, action, actuator, args, cls, hold, advance,
+grammar, log, loop, advance, lang }`, each call `{ step, action, actuator, args, cls, hold, advance,
 expect, branches, next, missing, unresolved, each, caption }`, an edge scene as the selects it
 walks; the rejected steps are in `errors`, each `{ step, reason, cause, said }`, `cause` the reason or which
 of `unsafe`'s three it is (`not_act`, `ask_tells`, `far_reach`); `rejectText(S, error)` says one
@@ -608,6 +608,8 @@ every such step's sentence quoted by `scene_quote` (`scene_consent` where a stor
 `endOf(S, plan, run, i)` is what a run did, `{ scene, why, step, at, played, total, asks,
 told, logged, first, drift }`, which the page prints as the card at a run's end by `scene_end_<why>`,
 `scene_end_ask`, `scene_end_told`, `scene_end_already`, `scene_end_first` and `scene_end_same`.
+The consent question and the card are said in the scene's language (`lang`), as its replies
+are, and in the store's first language for a scene that names none.
 `saidAlready(S, text)` is whether the owner's words already hold every sentence of a text; a
 tell step whose sentence they do writes nothing, needs no consent and has the outcome
 `said_before` (`tell_already`). `driftText(G, drift)` says a drift report's steps, a verdict

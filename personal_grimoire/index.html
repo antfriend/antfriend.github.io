@@ -785,7 +785,7 @@ function planOf(S, rec, host){
   const sc = sceneOf(rec);
   if (!sc) return null;
   const C = host ? actuatorsOf(S, host) : S.actuators, N = S.G.num;
-  const plan = { scene:rec.id, title:rec.title, steps:!!sc.steps.length, loop:sc.loop, advance:sc.advance, log:sc.log, audio:sc.audio,
+  const plan = { scene:rec.id, title:rec.title, lang:sc.lang || null, steps:!!sc.steps.length, loop:sc.loop, advance:sc.advance, log:sc.log, audio:sc.audio,
                  pin:sc.grammar, grammar:grammarHash(S), stale:false, calls:[], errors:C.errors.slice(), cls:CLASSES[0], hash:"", rev:rec.rev };
   plan.stale = !!sc.grammar && sc.grammar !== plan.grammar;
   // the cause is the reason, or which of unsafe's three it is (§7); said is the step's sentence
@@ -923,10 +923,11 @@ function actCall(S, plan, run, i, now){
 /* The question before a call of a class the run has not been allowed (§6.3), as
    the store says it: `scene_consent_<class>` with the sentences of every step of
    that class quoted (`scene_quote`), so the reader is asked about the words that
-   would be written, not a class and step names; `scene_consent` where a store
+   would be written, not a class and step names, in the scene's own language
+   (`lang:`), as its replies are; `scene_consent` where a store
    has no such key, as before.                                                  */
 function consentText(S, plan, cls){
-  const G = S.G, calls = plan.calls.filter(x => x.cls === cls);
+  const G = grammarOf(S, plan.lang), calls = plan.calls.filter(x => x.cls === cls);
   const text = c => c.said || Object.values(c.args).filter(v => typeof v === "string").join(" ") || c.step;
   const said = [...new Set(calls.map(text))].map(t => say(G, "scene_quote", { said:t }) || t).join(" ");
   return say(G, "scene_consent_" + cls, { said, scene:plan.title || "", steps:calls.map(x => x.step).join(", ") }) ||
@@ -4871,9 +4872,10 @@ function planAt(i){
 }
 /* The card at a run's end (§6.2): how it ended, each question it asked and its
    verdict in plain words, what it told, and what changed since the last playing,
-   or that this playing is the first one logged. Every line is the store's.     */
-function endHtml(e){
-  const G = S.G, line = (k, slots) => say(G, k, slots);
+   or that this playing is the first one logged. Every line is the store's, in
+   the grammar G of the scene's language.                                       */
+function endHtml(e, G){
+  const line = (k, slots) => say(G, k, slots);
   const head = line("scene_end_" + e.why, { scene:e.scene, step:e.step, at:e.at, n:e.played, total:e.total });
   const asks = e.asks.map(a => `<li>${esc(line("scene_end_ask", { said:a.said, outcome:outcomeText(G, a.outcome) }) || a.said)}</li>`).join("");
   const told = e.told.map(t => `<li>${esc(line("scene_end_told", { said:t }) || t)}</li>`).join("") +
@@ -4894,7 +4896,8 @@ function planEnd(why){
   playing = null;
   P.run.stopped = why;
   const wrote = writeRun(S, P.plan, P.run, unixNow());
-  appendTurn(P.rec.title, endHtml(endOf(S, P.plan, P.run, P.i)));
+  // the card is said in the scene's language, as its replies were
+  appendTurn(P.rec.title, endHtml(endOf(S, P.plan, P.run, P.i), grammarOf(S, P.plan.lang)));
   // the bar is refreshed either way, so a logged run that ends does not leave its last step named
   if (wrote || P.wrote) after();
   refreshScene();

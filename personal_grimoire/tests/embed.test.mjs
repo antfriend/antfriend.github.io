@@ -195,6 +195,12 @@ section("a run ends on a card, and asks about the words it would write (TTG-RFC-
   ok(asked[0].includes("“Ostriches do not fly.”") && asked[0].includes("nothing is written"), "the write asks about the sentence it would add", asked[0]);
   ok(!at("playing") && at("S.episodes.length") === before && log().includes("you said no, so nothing was written"),
      "said no, the run stops, nothing is written, and its card says so");
+  // a scene in Spanish ends on a card in Spanish, as its replies were
+  g.sceneStart(at("recOf(" + JSON.stringify(g.idKey(96, 4)) + ")"));
+  for (let k = 0; k < 4; k++) g.planNext();
+  const card = log().slice(log().lastIndexOf('class="endcard"'));
+  ok(!at("playing") && card.includes("Fin de") && card.includes("de sus 4 pasos") && card.includes("probablemente sí, se sigue de tus palabras") && !card.includes("inferred"),
+     "a Spanish scene's card is in Spanish", card.slice(0, 240));
 }
 
 section("every id is accounted for");

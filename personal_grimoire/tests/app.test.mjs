@@ -1881,6 +1881,10 @@ section("the example stores and the release page (examples/, release.html)");
     const ask = PG.consentText(S, plans[0], "write");
     ok(ask.includes("“Ostriches do not fly.”") && !ask.includes("{") && PG.withGrammar(S, es, () => PG.consentText(S, plans[0], "write")).includes("«Ostriches do not fly.»"),
        "the walk asks before it writes, quoting the sentence it would add", ask);
+    // a scene in another language asks in that language, whatever grammar is in use
+    const askEs = PG.consentText(S, { ...plans[0], lang:"es" }, "write");
+    ok(plans[4].lang === "es" && askEs.includes("«Ostriches do not fly.»") && askEs.startsWith("Esta escena"),
+       "a Spanish scene would ask in Spanish", askEs);
     const asked = PG.openStore(text.replace(/^scene_consent_.*\n/gm, "")), ap = PG.planOf(asked, PG.scenesOf(asked.st)[0], HOSTS);
     ok(PG.consentText(asked, ap, "write") === PG.say(asked.G, "scene_consent", { class:"write", steps:"fix" }), "and without the keys it asks as before");
     const ends = [];
