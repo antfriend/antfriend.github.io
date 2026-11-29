@@ -1,6 +1,6 @@
 # TTG-RFC-0007: Acts and Scenes — Words That Do, and Sequences the Owner Can Run
 
-**Version:** 0.8
+**Version:** 0.9
 **Status:** Draft — implemented in the personal_grimoire reference runtime
 **RFC Number:** 0007
 **Project:** toot-toot-engineering
@@ -385,7 +385,11 @@ playing before it (`drift_head`), that nothing changed (`scene_end_same`), or, f
 logged playing, that the next one will be compared with it (`scene_end_first`). The reference
 runtime computes this as `endOf(S, plan, run, i)`, which writes nothing. The card is said in the
 scene's language (`lang:`, §5.1), as its replies are, and in the store's first language for a
-scene that names none; a Spanish scene's card is Spanish whatever grammar the page is in.
+scene that names none; a Spanish scene's card is Spanish whatever grammar the page is in. So
+are the host's notes on a scene — a rejected line (`scene_reject_<cause>`, §7), a stale pin
+(`scene_stale`, §8.2) and a drift (`drift_head`, §8.4) — so that a scene in one language is
+never introduced or summed up in another. A step's `caption` (§5.2) is the author's, in
+whatever language the author wrote it.
 
 A run also stops after `scene_max_visits` visits to one step, so a
 branch cannot loop forever; a plan longer than `scene_max_steps` calls is rejected (`length`).
@@ -682,6 +686,7 @@ episode (§4.3), which is what declaring acts asks for. Generic viewers skip `tt
 
 | Date | Change |
 |---|---|
+| 2026-11-29 | 0.9: the host's notes on a scene — a rejected line, a stale pin, a drift — are said in the scene's language too (§6.2). Implemented by the personal_grimoire reference runtime (antfriend.github.io `47f9fcc`), whose Spanish example scene now carries Spanish captions. |
 | 2026-11-29 | 0.8: the card at a run's end and the consent question are said in the scene's language, as its replies are (§6.2, §6.3); the reference runtime's plan carries `lang`. Implemented by the personal_grimoire reference runtime (antfriend.github.io `a3ced14`). |
 | 2026-11-29 | 0.7: a `tell` of what the owner's words already hold writes nothing, needs no consent and has the outcome `said_before` (§6.3, §8.4), so a scene that corrects the store can be played twice; a drift step whose verdict is unchanged and whose grounds differ is said by `drift_grounds` (§8.4); `tell_already`, `scene_end_already` (§9). Implemented by the personal_grimoire reference runtime (antfriend.github.io `71a50d5`). |
 | 2026-11-29 | 0.6: consent asked about the words a write would add, by `scene_consent_<class>` and `scene_quote`, `scene_consent` kept for a store without them (§6.3); the card at a run's end, by `scene_end_<stopped>`, `scene_end_ask`, `scene_end_told`, `scene_end_first` and `scene_end_same` (§6.2, §9). Implemented by the personal_grimoire reference runtime (antfriend.github.io `eda1835`). |
