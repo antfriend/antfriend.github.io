@@ -1,6 +1,6 @@
 # TTG-RFC-0007: Acts and Scenes — Words That Do, and Sequences the Owner Can Run
 
-**Version:** 0.4
+**Version:** 0.5
 **Status:** Draft — implemented in the personal_grimoire reference runtime
 **RFC Number:** 0007
 **Project:** toot-toot-engineering
@@ -368,8 +368,14 @@ The reference runtime exposes `actuatorsOf(S, host?)`, `actsOf(S, lang?)`, `actO
 The host runs a plan one call at a time. An `ask` call is answered by the engine against the
 store as it stands when the step is reached, so a branch depends on the corpus at run time while
 the plan stays pure. **Any hand on the globe, any other record chosen and any question asked
-stops the run** (TTCP-RFC-0002 §10.3, as the reference page does today), except the reader's
-*next* under `advance: hand`. A run also stops after `scene_max_visits` visits to one step, so a
+pauses the run**, except the reader's *next* under `advance: hand`. A paused run keeps the step
+it was on and the record the globe stood on. The host offers to **resume** it, which turns the
+globe back to that record and goes on from that step, a step that holds holding again from the
+start, and to **stop** it, which ends the run as `hand` (§8.4). A pause is not written: a run
+record says how a run ended, not how often its reader looked away. A host SHOULD keep the
+steps of the plan being run in view while it runs, the current step marked and captioned
+(§5.2), so that a scene which selects other records, including other scenes, still shows where
+the run has got to. A run also stops after `scene_max_visits` visits to one step, so a
 branch cannot loop forever; a plan longer than `scene_max_steps` calls is rejected (`length`).
 A host that hears no pulse holds a `beat` step for its own `hold_ms`.
 
@@ -642,6 +648,7 @@ episode (§4.3), which is what declaring acts asks for. Generic viewers skip `tt
 
 | Date | Change |
 |---|---|
+| 2026-11-29 | 0.5: a hand on the globe, another record chosen or a question asked pauses a run, and the reader resumes it at the step and record it paused on or stops it; a pause is not written; a host keeps the plan's steps in view, the current one marked and captioned (§6.2). Implemented by the personal_grimoire reference runtime (antfriend.github.io `dd0304c`). |
 | 2026-11-29 | 0.4: a step's `caption`, the author's line on what it shows, shown while the step is current and kept out of the plan's hash (§5.2); the reply keys `outcome_<key>`, which say a verdict or an outcome in plain words in `scene_expect` and the drift report (§8.4, §9). Implemented by the personal_grimoire reference runtime (antfriend.github.io `aee53ba`). |
 | 2026-11-27 | 0.3: a rejection's cause, which tells apart `unsafe`'s three (`not_act`, `ask_tells`, `far_reach`), and the reply keys `scene_reject_<cause>` that say it in the store's words, the code printed only where a store lacks the key (§7, §9). Implemented by the personal_grimoire reference runtime (antfriend.github.io `aba3f8d`). |
 | 2026-11-27 | 0.2: implemented by the personal_grimoire reference runtime (antfriend.github.io `23b5202`), with what implementing it settled: a `ref:` is matched before determiners are stripped, and the speaker straight after an act is who it is for (§4.2); an `act` reply's `calls` and `done`, and every reply's `key` (§4.3); `eps_top` walks the terms (§5.4); the runtime's calls named (§6.1); a beat held as its step's time where no pulse is heard (§6.2); where a run's consent starts (§6.3); a stale pin shows the steps as read now, since the pinned plan cannot be recomputed, and a pin to any grammar but the store's is refused (§8.2); the reference page shows a cross-store target as a link (§8.5); `run_title` (§9); merged scenes not yet told apart (§10.5). The reference store declares the contract in its Blueprint 9, English and Spanish acts, and a lesson scene. |
