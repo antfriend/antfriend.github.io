@@ -605,8 +605,9 @@ every such step's sentence quoted by `scene_quote` (`scene_consent` where a stor
 `endOf(S, plan, run, i)` is what a run did, `{ scene, why, step, at, played, total, asks,
 told, logged, first, drift }`, which the page prints as the card at a run's end by `scene_end_<why>`,
 `scene_end_ask`, `scene_end_told`, `scene_end_already`, `scene_end_first` and `scene_end_same`.
-The consent question and the card are said in the scene's language (`lang`), as its replies
-are, and in the store's first language for a scene that names none.
+The consent question, the card and the page's notes on a scene (a rejected line, a stale pin, a
+drift) are said in the scene's language (`lang`), as its replies are, and in the store's first
+language for a scene that names none; `rejectText(S, error, G?)` takes that grammar.
 `saidAlready(S, text)` is whether the owner's words already hold every sentence of a text; a
 tell step whose sentence they do writes nothing, needs no consent and has the outcome
 `said_before` (`tell_already`). `driftText(G, drift)` says a drift report's steps, a verdict
@@ -2497,7 +2498,7 @@ sal:96
 touched:1797206400
 [/ew]
 
-**Scene — una escena en español**
+**Escena — una escena en español**
 src: RFCs/TTG-RFC-0007-Acts-and-Scenes.md §4.1, §4.2
 
 The same kind of lesson, written in Spanish. *Muestra*, *ilumina* and *muéstrame* are
@@ -2518,10 +2519,10 @@ is the same inferred yes, with the same records behind it.
 advance: hand
 lang: es
 
-step: gato   | say: Muestra a Pixel.      | caption: “Muestra” is Spanish's own word for show, and the globe turns to Pixel.
-step: animal | ask: ¿Es Pixel un animal?   | expect: affirm_inferred | caption: Asked in Spanish of sayings made in English. Pixel and animal are spelled the same in both, so it is the same inferred yes.
-step: luz    | say: Ilumina eso.          | caption: “Ilumina eso.” lights the sayings that answer came from.
-step: casa   | say: Muéstrame a mí.       | caption: “Muéstrame a mí.” is show me: back to you.
+step: gato   | say: Muestra a Pixel.      | caption: «Muestra» es la palabra propia del español para mostrar, no una traducción de la inglesa, y el globo gira hacia Pixel.
+step: animal | ask: ¿Es Pixel un animal?   | expect: affirm_inferred | caption: Se pregunta en español sobre dichos hechos en inglés. Pixel y animal se escriben igual en los dos idiomas, así que es el mismo sí inferido.
+step: luz    | say: Ilumina eso.          | caption: «Ilumina eso.» ilumina los dichos de los que salió esa respuesta.
+step: casa   | say: Muéstrame a mí.       | caption: «Muéstrame a mí.» te devuelve a ti.
 step: show   | say: Show Pixel.
 ```
 

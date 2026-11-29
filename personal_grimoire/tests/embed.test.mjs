@@ -196,7 +196,11 @@ section("a run ends on a card, and asks about the words it would write (TTG-RFC-
   ok(!at("playing") && at("S.episodes.length") === before && log().includes("you said no, so nothing was written"),
      "said no, the run stops, nothing is written, and its card says so");
   // a scene in Spanish ends on a card in Spanish, as its replies were
+  const from = log().length;
   g.sceneStart(at("recOf(" + JSON.stringify(g.idKey(96, 4)) + ")"));
+  const opening = log().slice(from);
+  ok(opening.includes("Se omitió el paso show") && !opening.includes("was left out") && opening.includes("«Muestra» es la palabra propia del español"),
+     "a Spanish scene opens with its rejected line said in Spanish, and its caption is Spanish", opening.slice(0, 300));
   for (let k = 0; k < 4; k++) g.planNext();
   const card = log().slice(log().lastIndexOf('class="endcard"'));
   ok(!at("playing") && card.includes("Fin de") && card.includes("de sus 4 pasos") && card.includes("probablemente sí, se sigue de tus palabras") && !card.includes("inferred"),

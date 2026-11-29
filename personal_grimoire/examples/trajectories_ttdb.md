@@ -608,8 +608,9 @@ every such step's sentence quoted by `scene_quote` (`scene_consent` where a stor
 `endOf(S, plan, run, i)` is what a run did, `{ scene, why, step, at, played, total, asks,
 told, logged, first, drift }`, which the page prints as the card at a run's end by `scene_end_<why>`,
 `scene_end_ask`, `scene_end_told`, `scene_end_already`, `scene_end_first` and `scene_end_same`.
-The consent question and the card are said in the scene's language (`lang`), as its replies
-are, and in the store's first language for a scene that names none.
+The consent question, the card and the page's notes on a scene (a rejected line, a stale pin, a
+drift) are said in the scene's language (`lang`), as its replies are, and in the store's first
+language for a scene that names none; `rejectText(S, error, G?)` takes that grammar.
 `saidAlready(S, text)` is whether the owner's words already hold every sentence of a text; a
 tell step whose sentence they do writes nothing, needs no consent and has the outcome
 `said_before` (`tell_already`). `driftText(G, drift)` says a drift report's steps, a verdict

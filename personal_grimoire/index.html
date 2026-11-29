@@ -633,9 +633,9 @@ const SOURCES = ["contested", "eps_top", "superseded", "answer", "episodes"];
 const UNSAFE = ["not_act", "ask_tells", "far_reach"];
 /* A rejection as the store says it, `scene_reject_<cause>` with the step, its sentence and the plan's
    limit; a store without the key gets the step and the reason's code, as before.               */
-function rejectText(S, e){
+function rejectText(S, e, G = S.G){
   const step = e.step || e.line || "";
-  return say(S.G, "scene_reject_" + (e.cause || e.reason), { step, said:e.said || "", max:S.G.num.scene_max_steps }) || step + " · " + e.reason;
+  return say(G, "scene_reject_" + (e.cause || e.reason), { step, said:e.said || "", max:G.num.scene_max_steps }) || step + " · " + e.reason;
 }
 /* An outcome (a verdict, or done, blocked or refused; `-` for a step a run never reached) as the store
    says it, by the key `outcome_<key>`; a store without the key gets the code, as before.   */
@@ -4716,7 +4716,7 @@ function sceneHtml(rec){
    sentence it was written as, or the actuator and what it reaches; a blocked
    step says what it lacks, and a rejected line is named with its reason. */
 // a rejected line, in the store's words, its reason's code kept in the title
-function rejectHtml(e, rec){ return `<div class="note" title="${esc(e.reason)}">${esc(rejectText(S, { ...e, step:e.step || e.line || rec.id }))}</div>`; }
+function rejectHtml(e, rec, G){ return `<div class="note" title="${esc(e.reason)}">${esc(rejectText(S, { ...e, step:e.step || e.line || rec.id }, G))}</div>`; }
 // a step as the line it was written as, or its actuator and what it reaches, with what blocks it
 function stepBody(c, stop){
   const G = S.G, reach = v => String(v).split(" ").map(id => { const r = parseId(id); return r && r.id === id ? stop(r) : esc(id); }).join(" ");
@@ -4730,9 +4730,9 @@ function stopLink(ref){
            : `<span class="x" title="target does not exist in this store">${esc(ref.id)}</span>`;
 }
 function stepsHtml(rec, stop){
-  const plan = planOf(S, rec, HOST), G = S.G, bar = $("scene");
+  const plan = planOf(S, rec, HOST), G = grammarOf(S, plan.lang), bar = $("scene");
   const body = c => stepBody(c, stop);
-  const notes = plan.errors.map(e => rejectHtml(e, rec));
+  const notes = plan.errors.map(e => rejectHtml(e, rec, G));
   if (plan.stale){
     notes.push(`<div class="note">${esc(say(G, "scene_stale", { hash:plan.pin, steps:plan.calls.filter(c => c.said).map(c => c.step).join(", ") }))}</div>`);
     if (bar && bar.dataset.pin) notes.push(`<button type="button" class="scene-start" data-pin="${rec.key}">${esc(bar.dataset.pin)}</button>`);
@@ -4835,9 +4835,11 @@ function showCall(c, out){
 function planStart(rec){
   const plan = planOf(S, rec, HOST);
   if (!plan) return;
-  if (plan.errors.length) appendTurn(rec.title, plan.errors.map(e => rejectHtml(e, rec)).join(""));
+  // what the page says of a scene, it says in the scene's language, as its replies and its card are
+  const G = grammarOf(S, plan.lang);
+  if (plan.errors.length) appendTurn(rec.title, plan.errors.map(e => rejectHtml(e, rec, G)).join(""));
   if (!plan.calls.length) return;
-  if (plan.stale) appendTurn(rec.title, `<div class="note">${esc(say(S.G, "scene_stale", { hash:plan.pin, steps:plan.calls.filter(c => c.said).map(c => c.step).join(", ") }))}</div>`);
+  if (plan.stale) appendTurn(rec.title, `<div class="note">${esc(say(G, "scene_stale", { hash:plan.pin, steps:plan.calls.filter(c => c.said).map(c => c.step).join(", ") }))}</div>`);
   playing = { plan, rec, run:runStart(S, plan), i:-1, timer:0, waiting:false, audio:null, wrote:false };
   if (plan.audio){ try { playing.audio = new Audio(plan.audio); playing.audio.loop = true; playing.audio.play().catch(() => {}); } catch (err){ /* no audio */ } }
   planAt(0);
