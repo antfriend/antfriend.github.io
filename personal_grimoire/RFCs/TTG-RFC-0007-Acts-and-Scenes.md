@@ -1,6 +1,6 @@
 # TTG-RFC-0007: Acts and Scenes — Words That Do, and Sequences the Owner Can Run
 
-**Version:** 0.3
+**Version:** 0.4
 **Status:** Draft — implemented in the personal_grimoire reference runtime
 **RFC Number:** 0007
 **Project:** toot-toot-engineering
@@ -277,6 +277,7 @@ step: <name> | <action> [| <field>: <value>]…
 
 | Field | Value | Default |
 |---|---|---|
+| `caption` | the author's line on what the step shows, for the reader (below) | none |
 | `hold_ms` | how long the step holds once it is done | 1400 (TTCP-RFC-0002 §10.2) |
 | `advance` | overrides the scene's, for this step | the scene's |
 | `expect` | the verdict an `ask` step should reply with | none |
@@ -290,6 +291,15 @@ step: <name> | <action> [| <field>: <value>]…
 A verdict is one of TTG-RFC-0003 §4's reply keys (`affirm`, `deny`, `affirm_inferred`,
 `deny_inferred`, `contest`, `unknown`, `deny_superseded`, `nothing_found`), so a branch is written
 in schema keys and holds no word.
+
+**A caption** is prose, in whatever language the scene's author writes for its reader, and no
+grammar reads it. It tells a reader who has never seen the scene what the step is for: *A no you
+said yourself, not one the store worked out.* A host SHOULD show a step's caption while the step
+is current, ahead of what the step says, and MAY list it beside the step where the scene is
+shown. A caption changes nothing a scene does. It is not in the plan's hash (§6.1), so adding or
+rewording one is not drift and does not make a pin stale (§8.2). A generator's caption belongs
+to its first generated step only, so it is shown once and not once a stop. A caption cannot
+hold `|`, which separates fields.
 
 ### 5.3 Order
 
@@ -477,7 +487,9 @@ mentions, counts or weight, just as a `ttdb-episode` block off the episode lane 
 
 **Drift.** Two run records of one scene give a **drift report**: each step whose outcome or
 grounds differ, with the episodes after the earlier run's `after` that ground the later reply
-(`drift_head`). Where the two runs' `grammar` differ too, the report says so, which separates
+(`drift_head`). The report says each outcome by its `outcome_<key>` reply key (§9), so the
+reader sees *probably yes, inferred from your words → no, as you said*, not two codes; the run
+record keeps the codes. Where the two runs' `grammar` differ too, the report says so, which separates
 what the owner's words changed from what the grammar changed — the first is the corpus, the
 second a re-reading (§8.2). A drift report writes nothing. It is the slow-verb meter's question
 asked of a scene: which slides moved, and which words moved them.
@@ -507,7 +519,8 @@ shows such a target as a link the reader can follow, and does not open the other
 | `responses` | `act_not_done` | the acts a mixed input did not perform; slot `{acts}` |
 | `responses` | `scene_consent` | the question before a write or device call; slots `{class}`, `{steps}` |
 | `responses` | `scene_stale` | the grammar has changed since the pin; slots `{hash}`, `{steps}` |
-| `responses` | `scene_expect` | an `ask` that replied otherwise than expected; slots `{step}`, `{expected}`, `{got}` |
+| `responses` | `scene_expect` | an `ask` that replied otherwise than expected; slots `{step}`, `{expected}`, `{got}`, each verdict said by its `outcome_<key>` |
+| `responses` | `outcome_<key>` | a verdict or an outcome in plain words, one key for each verdict and for `done`, `blocked`, `refused` and `unreached` (a step a run never reached); a store without the key prints the code |
 | `responses` | `scene_reject_<cause>` | a rejected line (§7), one key for each cause; slots `{step}`, `{said}` (the step's sentence), `{max}` (`scene_max_steps`) |
 | `responses` | `drift_head` | the head of a drift report; slots `{scene}`, `{steps}` |
 | `responses` | `run_title` | a run record's title; slots `{n}`, `{scene}` |
@@ -629,6 +642,7 @@ episode (§4.3), which is what declaring acts asks for. Generic viewers skip `tt
 
 | Date | Change |
 |---|---|
+| 2026-11-29 | 0.4: a step's `caption`, the author's line on what it shows, shown while the step is current and kept out of the plan's hash (§5.2); the reply keys `outcome_<key>`, which say a verdict or an outcome in plain words in `scene_expect` and the drift report (§8.4, §9). Implemented by the personal_grimoire reference runtime (antfriend.github.io `aee53ba`). |
 | 2026-11-27 | 0.3: a rejection's cause, which tells apart `unsafe`'s three (`not_act`, `ask_tells`, `far_reach`), and the reply keys `scene_reject_<cause>` that say it in the store's words, the code printed only where a store lacks the key (§7, §9). Implemented by the personal_grimoire reference runtime (antfriend.github.io `aba3f8d`). |
 | 2026-11-27 | 0.2: implemented by the personal_grimoire reference runtime (antfriend.github.io `23b5202`), with what implementing it settled: a `ref:` is matched before determiners are stripped, and the speaker straight after an act is who it is for (§4.2); an `act` reply's `calls` and `done`, and every reply's `key` (§4.3); `eps_top` walks the terms (§5.4); the runtime's calls named (§6.1); a beat held as its step's time where no pulse is heard (§6.2); where a run's consent starts (§6.3); a stale pin shows the steps as read now, since the pinned plan cannot be recomputed, and a pin to any grammar but the store's is refused (§8.2); the reference page shows a cross-store target as a link (§8.5); `run_title` (§9); merged scenes not yet told apart (§10.5). The reference store declares the contract in its Blueprint 9, English and Spanish acts, and a lesson scene. |
 | 2026-11-27 | 0.1: initial draft. Actuators and their contract (§3); the `acts` kind, matched at a sentence's head before the chain (§4); scenes with steps, branches and generators (§5); plans, runs and consent (§6); safety (§7); provenance at five depths, with run records and drift (§8); keys (§9); domains (§10). Not yet implemented. §4.2's account of how imperatives read today is from the reference runtime at antfriend.github.io `7a53a97`. |
