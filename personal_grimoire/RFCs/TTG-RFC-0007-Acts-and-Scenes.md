@@ -1,6 +1,6 @@
 # TTG-RFC-0007: Acts and Scenes — Words That Do, and Sequences the Owner Can Run
 
-**Version:** 0.5
+**Version:** 0.6
 **Status:** Draft — implemented in the personal_grimoire reference runtime
 **RFC Number:** 0007
 **Project:** toot-toot-engineering
@@ -375,14 +375,28 @@ start, and to **stop** it, which ends the run as `hand` (§8.4). A pause is not 
 record says how a run ended, not how often its reader looked away. A host SHOULD keep the
 steps of the plan being run in view while it runs, the current step marked and captioned
 (§5.2), so that a scene which selects other records, including other scenes, still shows where
-the run has got to. A run also stops after `scene_max_visits` visits to one step, so a
+the run has got to.
+
+**The end of a run.** However a run ends, the host SHOULD show what it did: where it ended,
+as the step's position and never its name (`scene_end_<stopped>`); each `ask` it made, with
+the verdict it got the last time it was asked, said by `outcome_<key>` (`scene_end_ask`); each
+sentence it told (`scene_end_told`); and, for a scene that keeps a log, the drift from the
+playing before it (`drift_head`), that nothing changed (`scene_end_same`), or, for the first
+logged playing, that the next one will be compared with it (`scene_end_first`). The reference
+runtime computes this as `endOf(S, plan, run, i)`, which writes nothing.
+
+A run also stops after `scene_max_visits` visits to one step, so a
 branch cannot loop forever; a plan longer than `scene_max_steps` calls is rejected (`length`).
 A host that hears no pulse holds a `beat` step for its own `hold_ms`.
 
 ### 6.3 Consent
 
 Before the first call of class `write` or `device`, the host MUST ask the owner, once per run,
-naming the class and the steps of that class (`scene_consent`). A refusal stops the run before
+about what the calls of that class would do: `scene_consent_<class>`, with the sentence of each
+step of that class quoted by `scene_quote`, so the owner is asked about the words that would be
+written (*This scene would add to your words: “Ostriches do not fly.”*), not about a class and
+step names. A store without the key is asked by `scene_consent`, naming the class and the
+steps. A refusal stops the run before
 that call; the calls before it have already been shown. A `view` or `query` plan needs no
 consent: every call in it is safe to repeat. A run starts allowed as far as `query`, or as far as
 its plan's class if that is lower, and its record's `consent` is the highest class it reached.
@@ -523,7 +537,12 @@ shows such a target as a link the reader can follow, and does not open the other
 | `responses` | `act_blocked` | a step whose actuator is missing; slot `{actuator}` |
 | `responses` | `act_no_target` | an act whose target resolves to nothing; slot `{words}` |
 | `responses` | `act_not_done` | the acts a mixed input did not perform; slot `{acts}` |
-| `responses` | `scene_consent` | the question before a write or device call; slots `{class}`, `{steps}` |
+| `responses` | `scene_consent` | the question before a write or device call, where a store has no `scene_consent_<class>`; slots `{class}`, `{steps}` |
+| `responses` | `scene_consent_<class>` | the question before the first call of that class, one key for `write` and one for `device`; slots `{said}` (each such step's sentence, quoted), `{steps}`, `{scene}` |
+| `responses` | `scene_quote` | a quoted sentence; slot `{said}` |
+| `responses` | `scene_end_<stopped>` | the head of the card at a run's end, one key for each of `end`, `hand`, `refused`, `visits`; slots `{scene}`, `{at}` (the step's position), `{total}`, `{n}` (the steps played), `{step}` |
+| `responses` | `scene_end_ask`, `scene_end_told` | a question the run asked with its verdict, a sentence it told; slots `{said}`, `{outcome}` |
+| `responses` | `scene_end_first`, `scene_end_same` | the first logged playing; a playing whose slides all answered as the last one's did |
 | `responses` | `scene_stale` | the grammar has changed since the pin; slots `{hash}`, `{steps}` |
 | `responses` | `scene_expect` | an `ask` that replied otherwise than expected; slots `{step}`, `{expected}`, `{got}`, each verdict said by its `outcome_<key>` |
 | `responses` | `outcome_<key>` | a verdict or an outcome in plain words, one key for each verdict and for `done`, `blocked`, `refused` and `unreached` (a step a run never reached); a store without the key prints the code |
@@ -648,6 +667,7 @@ episode (§4.3), which is what declaring acts asks for. Generic viewers skip `tt
 
 | Date | Change |
 |---|---|
+| 2026-11-29 | 0.6: consent asked about the words a write would add, by `scene_consent_<class>` and `scene_quote`, `scene_consent` kept for a store without them (§6.3); the card at a run's end, by `scene_end_<stopped>`, `scene_end_ask`, `scene_end_told`, `scene_end_first` and `scene_end_same` (§6.2, §9). Implemented by the personal_grimoire reference runtime (antfriend.github.io `eda1835`). |
 | 2026-11-29 | 0.5: a hand on the globe, another record chosen or a question asked pauses a run, and the reader resumes it at the step and record it paused on or stops it; a pause is not written; a host keeps the plan's steps in view, the current one marked and captioned (§6.2). Implemented by the personal_grimoire reference runtime (antfriend.github.io `dd0304c`). |
 | 2026-11-29 | 0.4: a step's `caption`, the author's line on what it shows, shown while the step is current and kept out of the plan's hash (§5.2); the reply keys `outcome_<key>`, which say a verdict or an outcome in plain words in `scene_expect` and the drift report (§8.4, §9). Implemented by the personal_grimoire reference runtime (antfriend.github.io `aee53ba`). |
 | 2026-11-27 | 0.3: a rejection's cause, which tells apart `unsafe`'s three (`not_act`, `ask_tells`, `far_reach`), and the reply keys `scene_reject_<cause>` that say it in the store's words, the code printed only where a store lacks the key (§7, §9). Implemented by the personal_grimoire reference runtime (antfriend.github.io `aba3f8d`). |
