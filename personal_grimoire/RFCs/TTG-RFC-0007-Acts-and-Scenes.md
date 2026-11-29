@@ -1,6 +1,6 @@
 # TTG-RFC-0007: Acts and Scenes — Words That Do, and Sequences the Owner Can Run
 
-**Version:** 0.7
+**Version:** 0.8
 **Status:** Draft — implemented in the personal_grimoire reference runtime
 **RFC Number:** 0007
 **Project:** toot-toot-engineering
@@ -383,7 +383,9 @@ the verdict it got the last time it was asked, said by `outcome_<key>` (`scene_e
 sentence it told (`scene_end_told`); and, for a scene that keeps a log, the drift from the
 playing before it (`drift_head`), that nothing changed (`scene_end_same`), or, for the first
 logged playing, that the next one will be compared with it (`scene_end_first`). The reference
-runtime computes this as `endOf(S, plan, run, i)`, which writes nothing.
+runtime computes this as `endOf(S, plan, run, i)`, which writes nothing. The card is said in the
+scene's language (`lang:`, §5.1), as its replies are, and in the store's first language for a
+scene that names none; a Spanish scene's card is Spanish whatever grammar the page is in.
 
 A run also stops after `scene_max_visits` visits to one step, so a
 branch cannot loop forever; a plan longer than `scene_max_steps` calls is rejected (`length`).
@@ -395,8 +397,8 @@ Before the first call of class `write` or `device`, the host MUST ask the owner,
 about what the calls of that class would do: `scene_consent_<class>`, with the sentence of each
 step of that class quoted by `scene_quote`, so the owner is asked about the words that would be
 written (*This scene would add to your words: “Ostriches do not fly.”*), not about a class and
-step names. A store without the key is asked by `scene_consent`, naming the class and the
-steps.
+step names. The question is asked in the scene's language, as the card is (§6.2). A store
+without the key is asked by `scene_consent`, naming the class and the steps.
 
 **What is already said is not told again.** A `tell` call whose sentence the owner's words
 already hold — every sentence of it, as a said line reads back, case and spacing aside — writes
@@ -680,6 +682,7 @@ episode (§4.3), which is what declaring acts asks for. Generic viewers skip `tt
 
 | Date | Change |
 |---|---|
+| 2026-11-29 | 0.8: the card at a run's end and the consent question are said in the scene's language, as its replies are (§6.2, §6.3); the reference runtime's plan carries `lang`. Implemented by the personal_grimoire reference runtime (antfriend.github.io `a3ced14`). |
 | 2026-11-29 | 0.7: a `tell` of what the owner's words already hold writes nothing, needs no consent and has the outcome `said_before` (§6.3, §8.4), so a scene that corrects the store can be played twice; a drift step whose verdict is unchanged and whose grounds differ is said by `drift_grounds` (§8.4); `tell_already`, `scene_end_already` (§9). Implemented by the personal_grimoire reference runtime (antfriend.github.io `71a50d5`). |
 | 2026-11-29 | 0.6: consent asked about the words a write would add, by `scene_consent_<class>` and `scene_quote`, `scene_consent` kept for a store without them (§6.3); the card at a run's end, by `scene_end_<stopped>`, `scene_end_ask`, `scene_end_told`, `scene_end_first` and `scene_end_same` (§6.2, §9). Implemented by the personal_grimoire reference runtime (antfriend.github.io `eda1835`). |
 | 2026-11-29 | 0.5: a hand on the globe, another record chosen or a question asked pauses a run, and the reader resumes it at the step and record it paused on or stops it; a pause is not written; a host keeps the plan's steps in view, the current one marked and captioned (§6.2). Implemented by the personal_grimoire reference runtime (antfriend.github.io `dd0304c`). |
