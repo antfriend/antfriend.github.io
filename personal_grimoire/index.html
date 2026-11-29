@@ -894,6 +894,12 @@ function actCall(S, plan, run, i, now){
     for (const w of c.unresolved) out.notes.push(say(G, "act_no_target", { words:w }));
     return out;
   }
+  // what is already said is not told again, so it needs no consent and is never refused
+  if (c.actuator === STORE_ACTS.tell && saidAlready(S, toldText(S, c))){
+    out.outcome = SAID_BEFORE;
+    out.notes.push(say(G, "tell_already", { said:toldText(S, c) }));
+    return out;
+  }
   if (classRank(c.cls) > classRank(run.consent)){ out.outcome = "refused"; return out; }
   const text = sentenceParam(A) ? c.args[sentenceParam(A).name] : "";
   if (c.actuator === STORE_ACTS.ask){
@@ -934,19 +940,48 @@ function endOf(S, plan, run, at){
   const call = name => plan.calls.find(c => c.step === name);
   const last = new Map();
   for (const st of run.steps) last.set(st.step, st);
-  const asks = [], told = [];
+  const asks = [], told = [], before = [];
   for (const st of last.values()){
     const c = call(st.step);
     if (!c) continue;
     if (c.actuator === STORE_ACTS.ask) asks.push({ step:st.step, said:c.said, outcome:st.outcome });
-    if (c.actuator === STORE_ACTS.tell && st.outcome !== "refused" && st.outcome !== "blocked") told.push(c.said);
+    if (c.actuator === STORE_ACTS.tell && st.outcome === SAID_BEFORE) before.push(c.said);
+    else if (c.actuator === STORE_ACTS.tell && st.outcome !== "refused" && st.outcome !== "blocked") told.push(c.said);
   }
   const runs = plan.log ? runsOf(S, plan.scene) : [];
   const mine = run.id ? runs.findIndex(r => r.id === run.id) : -1;
   const drift = mine > 0 ? driftOf(S, runs[mine - 1], runs[mine]) : null;
   const here = plan.calls[at] ? at : plan.calls.length - 1;
   return { scene:plan.title, why:run.stopped || "end", step:here >= 0 ? plan.calls[here].step : "", at:here + 1, played:run.visits.size, total:plan.calls.length,
-           asks, told, logged:mine >= 0, first:mine === 0, drift };
+           asks, told, before, logged:mine >= 0, first:mine === 0, drift };
+}
+/* A told sentence the owner's words already hold, every sentence of it, as said
+   lines read back (case and spacing aside): telling it again would only write it
+   twice, so a tell step leaves it, with the outcome `said_before` (§6.3).       */
+const SAID_BEFORE = "said_before";
+function saidAlready(S, text){
+  const norm = t => String(t).toLowerCase().replace(/\s+/g, " ").trim();
+  const have = new Set();
+  for (const lines of S.said.values()) for (const [, t] of lines) have.add(norm(t));
+  const sens = sentencesOf(S, text, false);
+  return sens.length > 0 && sens.every(sen => have.has(norm(unmark(pickGrammar(S, sen), sen))));
+}
+const toldText = (S, c) => { const sp = sentenceParam(S.actuators.list.get(c.actuator)); return sp ? c.args[sp.name] : ""; };
+// whether a call needs the owner's word before it is made: a class not yet allowed, unless it is a tell of what is already said
+const needsConsent = (S, c, run) => !blocked(c) && classRank(c.cls) > classRank(run.consent) &&
+  !(c.actuator === STORE_ACTS.tell && saidAlready(S, toldText(S, c)));
+/* A drift report's steps in words: a changed verdict as the two verdicts; the same
+   verdict from other sayings by `drift_grounds`, so it does not read as a change
+   from a thing to itself. A store without the key prints both verdicts.       */
+function driftText(G, d){
+  return d.steps.map(s => {
+    const was = outcomeText(G, s.was && s.was.outcome), now = outcomeText(G, s.now && s.now.outcome);
+    if (s.was && s.now && s.was.outcome === s.now.outcome){
+      const t = say(G, "drift_grounds", { step:s.step, outcome:now });
+      if (t) return t;
+    }
+    return s.step + ": " + was + " → " + now;
+  }).join("; ");
 }
 function runNote(run, out){ run.steps.push({ step:out.step, actuator:out.actuator, outcome:out.outcome, grounds:out.grounds }); }
 /* A whole run at once, for tools and tests: host calls are taken as done, a
@@ -958,7 +993,7 @@ function playPlan(S, plan, now, consent){
     const c = plan.calls[i], v = (run.visits.get(i) || 0) + 1;
     if (isFinite(max) && v > max){ run.stopped = "visits"; break; }
     run.visits.set(i, v);
-    if (!blocked(c) && classRank(c.cls) > classRank(run.consent)){
+    if (needsConsent(S, c, run)){
       if (consent && classRank(consent) >= classRank(c.cls)) run.consent = c.cls;
       else { run.stopped = "refused"; break; }
     }
@@ -4210,7 +4245,7 @@ const PG = { parseStore, serializeStore, parseRecord, parseBlock, openStore, loa
   portrait, searchSaid, interpret, answer, trajectoryOf, TRAJ, paceOf, paceText, PACE, replyText, ingestFile, startEmpty, markAsked, records, epsOf, say, SLOT,
   pickGrammar, withGrammar, shapeOf, shapeText, readingsOf, amend, amendReply, reread, takeRereads,
   epsTop, sceneOf, scenesOf, placeTerm, examplePath,
-  actuatorsOf, actsOf, actOf, planOf, rejectText, outcomeText, consentText, endOf, nextCall, runStart, actCall, runNote, playPlan, writeRun, runsOf, driftOf, pinScene };
+  actuatorsOf, actsOf, actOf, planOf, rejectText, outcomeText, consentText, endOf, driftText, saidAlready, nextCall, runStart, actCall, runNote, playPlan, writeRun, runsOf, driftOf, pinScene };
 
 /* ====================================================================== *
  * The page. Everything below touches the DOM; everything above does not,
@@ -4705,7 +4740,7 @@ function stepsHtml(rec, stop){
   if (runs.length > 1){
     const d = driftOf(S, runs[runs.length - 2], runs[runs.length - 1]);
     if (d && d.steps.length) notes.push(`<div class="note">${esc(say(G, "drift_head", { scene:rec.title,
-      steps:d.steps.map(s => s.step + ": " + outcomeText(G, s.was && s.was.outcome) + " → " + outcomeText(G, s.now && s.now.outcome)).join("; ") }))}</div>`);
+      steps:driftText(G, d) }))}</div>`);
   }
   return `<ol class="scene">` + plan.calls.map(c => `<li><em>${esc(c.step)}</em>${body(c)}` +
     (c.caption ? `<span class="cap">${esc(c.caption)}</span>` : "") + `</li>`).join("") + `</ol>` + notes.join("");
@@ -4815,7 +4850,7 @@ function planAt(i){
   const c = plan.calls[i], v = (P.run.visits.get(i) || 0) + 1;
   if (isFinite(max) && v > max) return planEnd("visits");
   P.run.visits.set(i, v); P.i = i; P.waiting = false;
-  if (!c.missing && !c.unresolved.length && classRank(c.cls) > classRank(P.run.consent)){
+  if (needsConsent(S, c, P.run)){
     if (!confirm(consentText(S, plan, c.cls))) return planEnd("refused");
     P.run.consent = c.cls;
   }
@@ -4841,10 +4876,11 @@ function endHtml(e){
   const G = S.G, line = (k, slots) => say(G, k, slots);
   const head = line("scene_end_" + e.why, { scene:e.scene, step:e.step, at:e.at, n:e.played, total:e.total });
   const asks = e.asks.map(a => `<li>${esc(line("scene_end_ask", { said:a.said, outcome:outcomeText(G, a.outcome) }) || a.said)}</li>`).join("");
-  const told = e.told.map(t => `<li>${esc(line("scene_end_told", { said:t }) || t)}</li>`).join("");
+  const told = e.told.map(t => `<li>${esc(line("scene_end_told", { said:t }) || t)}</li>`).join("") +
+    e.before.map(t => `<li>${esc(line("scene_end_already", { said:t }) || t)}</li>`).join("");
   const d = e.drift;
   const since = d && d.steps.length
-    ? line("drift_head", { scene:e.scene, steps:d.steps.map(s => s.step + ": " + outcomeText(G, s.was && s.was.outcome) + " → " + outcomeText(G, s.now && s.now.outcome)).join("; ") })
+    ? line("drift_head", { scene:e.scene, steps:driftText(G, d) })
     : d ? line("scene_end_same", {}) : e.first ? line("scene_end_first", {}) : "";
   return `<div class="endcard">` + (head ? `<div class="verdict">${esc(head)}</div>` : "") +
     (asks || told ? `<ul>${asks}${told}</ul>` : "") + (since ? `<div class="drift">${esc(since)}</div>` : "") + `</div>`;
@@ -5608,7 +5644,7 @@ function doActs(r){
   for (const c of plan.calls) if (HOST[c.actuator] == null) c.missing = c.actuator;
   const run = runStart(S, plan);
   plan.calls.forEach((c, i) => {
-    if (!c.missing && !c.unresolved.length && classRank(c.cls) > classRank(run.consent)){
+    if (needsConsent(S, c, run)){
       if (!confirm(consentText(S, { ...plan, calls:[c] }, c.cls))) return;
       run.consent = c.cls;
     }

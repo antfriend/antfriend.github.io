@@ -1892,7 +1892,11 @@ section("the example stores and the release page (examples/, release.html)");
     const told = S.episodes[S.episodes.length - 1].rec.episode;
     ok(told.includes("source: @LAT96LON0 | step: fix | run: @LAT97LON1"), "the told episode names the walk, its step and its run");
     ok(one() === "penguin fly ostrich fixed home", "after it, the lesson takes its other branch");
-    walk(902);
+    const eps1 = S.episodes.length, r2 = walk(902);
+    // the second playing finds the ostrich already corrected: it writes nothing twice and asks nothing
+    ok(S.episodes.length === eps1 && r2.consent === "query" && r2.steps.find(x => x.step === "fix").outcome === "said_before" &&
+       PG.saidAlready(S, "Ostriches do not fly.") && PG.saidAlready(S, "ostriches  do not FLY.") && !PG.saidAlready(S, "Ostriches do not swim."),
+       "played again, the walk does not tell what is already said, and so does not ask", r2.consent + " " + (S.episodes.length - eps1));
     const runs = PG.runsOf(S, "@LAT96LON0"), d = PG.driftOf(S, runs[0], runs[1]);
     ok(runs.length === 2 && d.steps.some(x => x.step === "ostrich" && x.was.outcome === "affirm_inferred" && x.now.outcome === "deny"),
        "and two playings of the walk differ at the ostrich", d && JSON.stringify(d.steps.map(x => x.step)));
@@ -1904,7 +1908,15 @@ section("the example stores and the release page (examples/, release.html)");
     ok(e1.why === "end" && e1.played === e1.total && got(e1, "ostrich") === "affirm_inferred" && got(e1, "again") === "deny" &&
        e1.told.join() === "Ostriches do not fly." && e1.first && !e1.drift,
        "the first playing ends on a card: every step played, each question's verdict, the sentence it told, and that it is the first logged", JSON.stringify(e1.asks));
-    ok(!e2.first && e2.drift && e2.drift.steps.some(x => x.step === "ostrich"), "the second's card names the ostrich as the slide that changed");
+    ok(!e2.first && e2.drift && e2.drift.steps.some(x => x.step === "ostrich") && !e2.drift.steps.some(x => x.step === "again") &&
+       !e2.told.length && e2.before.join() === "Ostriches do not fly.",
+       "the second's card names the ostrich as the slide that changed, and the sentence as already said, not told", JSON.stringify(e2.drift.steps.map(x => x.step)));
+    // a verdict that stayed the same from other sayings is said as such, not as a change from itself to itself
+    const same = { steps:[{ step:"again", was:{ outcome:"deny" }, now:{ outcome:"deny" } }, { step:"ostrich", was:{ outcome:"affirm_inferred" }, now:{ outcome:"deny" } }] };
+    ok(PG.driftText(S.G, same) === "again: still “no, as you said”, but from different sayings; ostrich: probably yes, inferred from your words → no, as you said",
+       "a drift that kept its verdict says so", PG.driftText(S.G, same));
+    const unkeyed = PG.openStore(text.replace(/^drift_grounds:.*\n/gm, ""));
+    ok(PG.driftText(unkeyed.G, same).startsWith("again: no, as you said → no, as you said"), "and without the key it prints both verdicts");
     const head = PG.say(S.G, "scene_end_end", { scene:e1.scene, n:e1.played, total:e1.total });
     ok(head && !head.includes("{"), "and the store says how it ended", head);
   }

@@ -50,7 +50,7 @@ step: doubts  | each: contested  | do: select | max: 3 | advance: hold | hold_ms
 step: moved   | each: superseded | do: select | max: 3 | advance: hold | hold_ms: 2200 | caption: Then what your words have moved on from: the cloud (sky, then server) and Pixel (garden, then kitchen).
 step: weight  | each: eps_top    | do: select | max: 3 | advance: hold | hold_ms: 1600 | caption: Then the terms that weigh most in your words right now.
 step: three   | do: select | target: @LAT96LON3 | caption: Part 3 of 5: a write that asks first. The next step would add a sentence to your words, so the page will ask you.
-step: fix     | tell: Ostriches do not fly. | caption: If you said yes, this is now an episode, marked as told by this walk. If you said no, nothing was written and the walk stopped.
+step: fix     | tell: Ostriches do not fly. | caption: If you said yes, this is now an episode, marked as told by this walk. If your words already held it, from an earlier playing, nothing is written twice and you were not asked.
 step: again   | ask: Can an ostrich fly?    | expect: deny | caption: The same question after the correction: now a no you said.
 step: source  | say: Light up that. | caption: The new episode is among the sayings lit up. Open it from the reply to see which scene told it.
 step: four    | do: select | target: @LAT96LON4 | caption: Part 4 of 5: the same kind of lesson, in Spanish.

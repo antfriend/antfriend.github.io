@@ -604,7 +604,11 @@ question before a call of a class the run has not been allowed, by `scene_consen
 every such step's sentence quoted by `scene_quote` (`scene_consent` where a store lacks the key).
 `endOf(S, plan, run, i)` is what a run did, `{ scene, why, step, at, played, total, asks,
 told, logged, first, drift }`, which the page prints as the card at a run's end by `scene_end_<why>`,
-`scene_end_ask`, `scene_end_told`, `scene_end_first` and `scene_end_same`. A call's `caption` is its step's
+`scene_end_ask`, `scene_end_told`, `scene_end_already`, `scene_end_first` and `scene_end_same`.
+`saidAlready(S, text)` is whether the owner's words already hold every sentence of a text; a
+tell step whose sentence they do writes nothing, needs no consent and has the outcome
+`said_before` (`tell_already`). `driftText(G, drift)` says a drift report's steps, a verdict
+that stayed the same but rests on other sayings by `drift_grounds`. A call's `caption` is its step's
 `caption:` field, the author's line on what the step shows; the page prints it above what the
 step says, and a generator's first step alone carries it. It is not in the plan's hash.
 `nextCall(plan, i, key)` is where a run goes after a call whose reply had `key`, or -1. `runStart(S, plan)` begins a run;
@@ -1111,6 +1115,7 @@ scene_end_refused: {scene} stopped at step {at} of {total}: you said no, so noth
 scene_end_visits: {scene} stopped at step {at} of {total}: it had come back to that step too many times.
 scene_end_ask: {said} — {outcome}
 scene_end_told: Added to your words: {said}
+scene_end_already: Already in your words, so not added again: {said}
 scene_end_first: This playing is logged. Play the scene again and this card will say which slides changed.
 scene_end_same: Every slide answered as it did the last time it was played.
 scene_stale: The grammar has changed since this scene was pinned ({hash}); these steps read as it reads them now: {steps}
@@ -1126,6 +1131,9 @@ outcome_nothing_found: nothing in your words fits
 outcome_done: done
 outcome_blocked: could not be done
 outcome_refused: not done, since you said no
+outcome_said_before: already in your words, not added again
+tell_already: Already in your words: “{said}” Nothing was added.
+drift_grounds: {step}: still “{outcome}”, but from different sayings
 outcome_unreached: not reached
 scene_reject_shape: Step {step} was left out: its line is missing a part, or has one too many.
 scene_reject_actuator: Step {step} was left out: it calls something this store does not declare.
@@ -1602,6 +1610,7 @@ scene_end_refused: {scene} se detuvo en el paso {at} de {total}: dijiste que no,
 scene_end_visits: {scene} se detuvo en el paso {at} de {total}: había vuelto a ese paso demasiadas veces.
 scene_end_ask: {said} — {outcome}
 scene_end_told: Añadido a tus palabras: {said}
+scene_end_already: Ya estaba en tus palabras, así que no se añadió otra vez: {said}
 scene_end_first: Esta vez queda registrada. Reprodúcela otra vez y esta tarjeta dirá qué diapositivas cambiaron.
 scene_end_same: Cada diapositiva respondió como la última vez.
 scene_stale: La gramática ha cambiado desde que se fijó esta escena ({hash}); estos pasos se leen como ella los lee ahora: {steps}
@@ -1617,6 +1626,9 @@ outcome_nothing_found: nada en tus palabras encaja
 outcome_done: hecho
 outcome_blocked: no se pudo hacer
 outcome_refused: no hecho, porque dijiste que no
+outcome_said_before: ya en tus palabras, no se añade otra vez
+tell_already: Ya está en tus palabras: «{said}» No se añadió nada.
+drift_grounds: {step}: sigue siendo «{outcome}», pero a partir de otros dichos
 outcome_unreached: no se llegó
 scene_reject_shape: Se omitió el paso {step}: a su línea le falta una parte, o le sobra una.
 scene_reject_actuator: Se omitió el paso {step}: llama a algo que este almacén no declara.
@@ -2348,7 +2360,7 @@ step: doubts  | each: contested  | do: select | max: 3 | advance: hold | hold_ms
 step: moved   | each: superseded | do: select | max: 3 | advance: hold | hold_ms: 2200 | caption: Then what your words have moved on from: the cloud (sky, then server) and Pixel (garden, then kitchen).
 step: weight  | each: eps_top    | do: select | max: 3 | advance: hold | hold_ms: 1600 | caption: Then the terms that weigh most in your words right now.
 step: three   | do: select | target: @LAT96LON3 | caption: Part 3 of 5: a write that asks first. The next step would add a sentence to your words, so the page will ask you.
-step: fix     | tell: Ostriches do not fly. | caption: If you said yes, this is now an episode, marked as told by this walk. If you said no, nothing was written and the walk stopped.
+step: fix     | tell: Ostriches do not fly. | caption: If you said yes, this is now an episode, marked as told by this walk. If your words already held it, from an earlier playing, nothing is written twice and you were not asked.
 step: again   | ask: Can an ostrich fly?    | expect: deny | caption: The same question after the correction: now a no you said.
 step: source  | say: Light up that. | caption: The new episode is among the sayings lit up. Open it from the reply to see which scene told it.
 step: four    | do: select | target: @LAT96LON4 | caption: Part 4 of 5: the same kind of lesson, in Spanish.
