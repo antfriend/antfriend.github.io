@@ -4893,8 +4893,16 @@ function edgeWait(){
 }
 /* The control says what it will do, or where the walk has got to. It stays up
    while a walk is running, because by then the record showing is one of the
-   stops and not the scene that named them. */
+   stops and not the scene that named them. A scene record's own switch in the
+   panel carries the same label, set again here, since the panel is drawn when a
+   record is selected, which is before the run has moved on to its next step. */
 function refreshScene(){
+  refreshBar();
+  const b = $("scene");
+  if (!b || !document.querySelectorAll) return;
+  for (const x of document.querySelectorAll(".scene-start[data-scene]")) x.textContent = playing ? b.textContent : (b.dataset.play || "");
+}
+function refreshBar(){
   const stopper = $("scenestop");
   if (stopper) stopper.hidden = !playing;
   refreshSteps();
