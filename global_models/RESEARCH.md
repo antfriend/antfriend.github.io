@@ -10,10 +10,10 @@ link, and every number that is a *model output* rather than a *measurement* says
 Where the app simplifies a source, the simplification is written down as a simplification
 — see [§12 Known simplifications](#12-known-simplifications).
 
-**Selection rule.** Twenty-eight candidate renderings, ordered by how well understood the
+**Selection rule.** Twenty-nine candidate renderings, ordered by how well understood the
 underlying process is - after §0, which leads because it was asked to, and whose `conf`
 sits with the lowest here for reasons it states. The ordering is otherwise not editorial: it is the `conf`
-field of each record in the store, and the app displays it. Twenty-six are implemented; two are
+field of each record in the store, and the app displays it. Twenty-seven are implemented; two are
 recorded with their data and sources and are not yet drawn. Which one to build next is not a
 matter of taste either — it is the highest `EPS = sal × (255 − conf) / 255`, and that is
 currently **AMOC (§11)**, at EPS ≈ 129, roughly triple the next candidate.
@@ -881,6 +881,63 @@ quarters of everything it reports. Clean-power contracts (§0j) do not touch any
 
 ---
 
+## 0p. Data Center Water Stress Siting — the basin each site sits in, not the country *(implemented)*
+
+§0c draws national withdrawal ratios. A data center draws on one basin, so this places each
+mapped site in its own.
+
+**Method.** The 4,889 OpenStreetMap `telecom=data_center` sites of the 2026-12-01 snapshot
+(nodes, and ways and relations at their Overpass centres) are each placed in the **WRI
+Aqueduct 4.0** `baseline_annual` polygon that contains them — HydroBASINS level 6 cut by
+province — and take its **baseline water stress** class (`bws_cat`): withdrawals over available
+renewable supply, 1979–2019; low < 10 %, low–medium 10–20, medium–high 20–40, **high 40–80**,
+**extremely high > 80**. `tools/datacenter_water_siting.py` (Python: the geodatabase needs GDAL
+via pyogrio) re-runs it. 4,886 placed, 3 outside every polygon.
+
+| Class | Sites | Share |
+|---|---|---|
+| extremely high | 764 | 15.6 % |
+| high | 1,129 | 23.1 % |
+| medium–high | 643 | 13.2 % |
+| low–medium | 767 | 15.7 % |
+| low | 1,563 | 32.0 % |
+| arid and low water use | 15 | 0.3 % |
+| no data | 5 | 0.1 % |
+
+**High or extremely high: 1,893 of 4,886, 38.7 %.**
+
+**Countries with ≥ 30 mapped sites**, share in high or extremely high: South Africa 98.1 (53/54),
+Belgium 92.1, Mexico 88.6, Indonesia 85.3, India 82.2, Australia 72.0 (103/143), Spain 67.6,
+China 65.3 (141/216), United Kingdom 59.9 (173/289), Germany 59.0 (164/278), Russia 57.5, Canada
+52.2, **United States 38.5 (710/1,845)**, Italy 30.1, France 17.4 (63/363), Argentina 12.5, Sweden
+11.8, Netherlands 8.1; **0** in Brazil, Finland, Ireland (0/90), Japan (0/128), Malaysia, New
+Zealand, Singapore (0/70).
+
+**Single basins** (withdrawals / supply): Ashburn 0.06 (low), Amsterdam 0.08, Dublin 0.10, Paris
+0.13, Mumbai 0.13, Dallas 0.18, London and Slough 0.52 (high), Chicago 0.54, Frankfurt 0.55,
+Johannesburg 0.93 (extremely high), **Phoenix 2.48**.
+
+**What it shows.** Stress does not follow heat, and it does not follow the national average:
+Singapore is hot and all low; the UK is low nationally (§0c) and high where its data centers
+cluster. Within the US, Northern Virginia's basin is among the least stressed and Phoenix's
+among the most. Rosa et al.'s 25 % (§0, monthly, demand vs supply, 9,347 sites) and this 38.7 %
+(annual average, withdrawals vs supply, 4,886 OSM sites) measure different things and are
+never summed.
+
+**Simplifications, written down.**
+- **Mapped sites only**, unweighted by size; OSM covers ~55 % and is thin outside Europe and
+  North America.
+- **The basin's stress, not the site's use** — an air-cooled site in a stressed basin uses little.
+- **Rings at mean positions** of each country's sites.
+- **Counts ODbL**; Aqueduct CC BY 4.0.
+
+**Sources.**
+- WRI Aqueduct 4.0 — <https://www.wri.org/data/aqueduct-global-maps-40-data>, <https://www.wri.org/research/aqueduct-40-updated-decision-relevant-global-water-risk-indicators>
+- OpenStreetMap — <https://wiki.openstreetmap.org/wiki/Tag:telecom%3Ddata_center>, <https://www.openstreetmap.org/copyright>
+- Rosa et al. 2026 — <https://pubs.acs.org/doi/10.1021/acs.est.6c08088>
+
+---
+
 ## 1. Temperature Zones — Köppen-Geiger major classes *(implemented)*
 
 The five major Köppen-Geiger classes: **A** tropical, **B** arid, **C** temperate,
@@ -1496,7 +1553,7 @@ it can be counted and drawn.
 | The question a reader asks | What the store needs | Layers | Of those, take a year |
 |---|---|---|---|
 | *What does my latitude get, and when?* | a latitude | 6 | 5 |
-| *Which region am I in, and how does it compare?* | a named place | 17 | 1 |
+| *Which region am I in, and how does it compare?* | a named place | 18 | 1 |
 | *What is happening to the planet?* | nothing | 2 | 0 |
 
 **A latitude** is what every `zonal-*` layer needs, and everyone has one: §0 siting bands,
@@ -1505,7 +1562,7 @@ Five of the six also take a year; §4 is a climatology and reads the same in eve
 
 **A named place** is stricter, because the answer exists only where the science publishes a
 region: §9.3's 19 GlaMBIE basins, §9.2's three Antarctic longitude sectors, §11's mooring
-line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers, §0e's eight capacity markets, §0f's three national energy shares, §0g's 36 water sites, §0h's ten national heat-reuse factors, §0i's four construction markets, §0j's three countries' power contracts, §0k's ten counties' generator health costs, §0l's 400 cells of outlined land, §0m's four places' noise limits, §0n's 24 national e-waste rates, §0o's three companies' capital goods. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
+line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers, §0e's eight capacity markets, §0f's three national energy shares, §0g's 36 water sites, §0h's ten national heat-reuse factors, §0i's four construction markets, §0j's three countries' power contracts, §0k's ten counties' generator health costs, §0l's 400 cells of outlined land, §0m's four places' noise limits, §0n's 24 national e-waste rates, §0o's three companies' capital goods, §0p's 25 countries' sites by basin water stress. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
 year-2000 ice gone, the largest relative loss of any region on Earth**. A town on the plain
 a hundred km away resolves to nothing, and *the store has nothing for that place* is a
 different statement from *nothing is happening there*.
@@ -1519,9 +1576,9 @@ Arctic, or *ice-free by 2050*, or a Gulf Stream headline. It is asked more often
 of the three above and it is deliberately **not** a fourth bar.
 
 The reason is structural. The three questions above *select a layer*; this one *reads a
-layer already selected*, and all twenty-five answer it — from `conf:`, from `src:`, from the
+layer already selected*, and all twenty-six answer it — from `conf:`, from `src:`, from the
 `source:` links, and from the five records on the belief lane. A fourth term would turn a
-partition of twenty-five into a set of fifty and break the arithmetic check the composition
+partition of twenty-six into a set of fifty-two and break the arithmetic check the composition
 legend exists to perform, which is the check that catches a mistranscribed term.
 
 So it is answered elsewhere, and the answers are already written: **3.9 is a ratio of

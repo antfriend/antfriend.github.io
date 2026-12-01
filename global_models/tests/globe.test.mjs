@@ -140,7 +140,7 @@ ok(els.year.min === "1926" && els.year.max === "2126" && els.year.value === "202
 
 console.log("\n== renderings ==");
 const rs = X.renders();
-ok(rs.length === 28, "28 renderings", "got " + rs.length);
+ok(rs.length === 29, "29 renderings", "got " + rs.length);
 ok(rs[0].block.id === "data-centers" && rs[0].block.status === "implemented",
    "the first rendering is Data Centers, implemented");
 ok(rs[1].block.id === "datacenter-locations" && rs[1].block.status === "implemented",
@@ -167,11 +167,13 @@ ok(rs[11].block.id === "datacenter-ewaste" && rs[11].block.status === "implement
    "then Data Center E-Waste, where the servers go");
 ok(rs[12].block.id === "datacenter-embodied" && rs[12].block.status === "implemented",
    "then Data Center Embodied Carbon, what they are made of");
-ok(rs[13].block.id === "grid-carbon" && rs[13].block.status === "implemented",
+ok(rs[13].block.id === "datacenter-water-siting" && rs[13].block.status === "implemented",
+   "then Data Center Water Stress Siting, the basin each site sits in");
+ok(rs[14].block.id === "grid-carbon" && rs[14].block.status === "implemented",
    "then Grid Carbon Intensity, the third siting term, beside it");
-ok(rs[14].block.id === "water-stress" && rs[14].block.status === "implemented",
+ok(rs[15].block.id === "water-stress" && rs[15].block.status === "implemented",
    "then Water Stress, the second siting term");
-ok(rs[15].block.id === "temperature-zones" && rs[15].block.status === "implemented",
+ok(rs[16].block.id === "temperature-zones" && rs[16].block.status === "implemented",
    "then Temperature Zones, implemented");
 ok(els.pick.children.some(c => c.textContent === "Temperature Zones"), "selector lists Temperature Zones");
 const planned = rs.filter(r => r.block.status !== "implemented");
@@ -655,8 +657,9 @@ const computed = X.renders().filter(r => r.block.status === "implemented" &&
 ok(computed.length >= 1, "at least one drawn layer is computed", computed.map(c => c.block.id).join(","));
 for (const c of computed){
   ok(!!c.block.method && c.block.method.length > 60, c.block.id + " declares a method");
-  ok(/^node tools\//.test(c.block.recompute || "") &&
-     fs.existsSync(path.join(dir, c.block.recompute.replace(/^node /, ""))),
+  // node for most; python where the input is a geodatabase only GDAL reads
+  ok(/^(node|python) tools\//.test(c.block.recompute || "") &&
+     fs.existsSync(path.join(dir, c.block.recompute.replace(/^(node|python) /, ""))),
      c.block.id + " names a tool that exists", c.block.recompute);
 }
 const transcribed = X.renders().filter(r => r.block.status === "implemented" &&
@@ -1406,6 +1409,37 @@ pickKey("@LAT47.67LON-122.12");
 ok(els.legend.innerHTML.includes("account for 12 of 12"), "the bars account for the whole");
 ok(els.layerout.innerHTML.includes(">3<"), "the readout counts the companies");
 ok((els.source.innerHTML.match(/<a href/g) || []).length === 3, "three sources linked beside the legend");
+pickKey("@LAT1.35LON103.82");
+}
+
+console.log("\n== data center water stress siting: each site in its basin ==");
+{
+const wRec = recs.find(r => r.id === "@LAT51.51LON-0.13");
+const W = X.makeLayer(wRec), wB = X.parseBlock(wRec.render);
+ok(W.kind === "place-set" && W.marks.length === 25, "25 countries with at least 30 mapped sites", W.marks.length);
+// each ring is the share its own counts give
+ok(W.marks.every(m => { const g = m.reading.match(/^(\d+) of (\d+) mapped sites/);
+  return g && +g[2] >= 30 && (+g[1] / +g[2] * 100).toFixed(1) === m.n.toFixed(1); }),
+   "every share is its own two counts divided, from at least 30 sites");
+const uk = W.marks.find(m => m.label === "United Kingdom");
+ok(uk && uk.n === 59.9, "the United Kingdom is 59.9 % at its sites", uk && uk.n);
+const ukNational = X.makeLayer(recs.find(r => r.id === "@LAT25.2LON55.27")).marks.find(m => m.label === "United Kingdom");
+ok(ukNational && ukNational.n < 25, "and low in the national ratio the record contrasts it with", ukNational && ukNational.n);
+ok(W.refValue === 38.7, "all mapped sites: 38.7 %", W.refValue);
+const c = W.comp;
+ok(c.total === c.whole && c.whole === 4886, "the classes account for every placed site", c.total);
+const hi = c.terms.filter(t => t.id === "extreme" || t.id === "high").reduce((a, t) => a + t.value, 0);
+ok((hi / c.whole * 100).toFixed(1) === "38.7", "and the two high classes give the tick", hi);
+ok(wB.provenance === "computed" && fs.existsSync(path.join(dir, wB.recompute.split(/\s+/)[1])), "computed, and its tool exists", wB.recompute);
+ok(/ODbL/.test(wB.licence) && fs.readFileSync(path.join(dir, "LICENSE"), "utf8").includes("@LAT51.51LON-0.13"),
+   "the counts declare ODbL, and LICENSE names this record");
+ok(!W.usesYear && !W.usesScenario, "neither control is read");
+
+console.log("\n== data center water stress siting, through the page ==");
+pickKey("@LAT51.51LON-0.13");
+ok(els.layerout.innerHTML.includes(">38.7 % of mapped sites in high stress<"), "the readout gives the world share");
+ok(els.legend.innerHTML.includes("account for 4886 of 4886"), "the bars account for every placed site");
+ok(els.legend.innerHTML.includes("half from 50"), "the legend names its classes");
 pickKey("@LAT1.35LON103.82");
 }
 
