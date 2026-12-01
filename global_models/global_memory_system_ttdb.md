@@ -183,7 +183,7 @@ whose subject is this file, and it is the one record here where they point at no
 ```ttdb-render
 id: answerable
 label: Answering Where You Are
-order: 13
+order: 14
 status: implemented
 kind: composition
 basis: the drawn layers of this store
@@ -422,7 +422,7 @@ with no ring have a value at source; the store simply does not carry it.
 ```ttdb-render
 id: grid-carbon
 label: Grid Carbon Intensity
-order: 14
+order: 1
 status: implemented
 kind: place-set
 opacity: 1
@@ -538,7 +538,7 @@ constant in the rendering and nothing in the cited literature pins it.
 ```ttdb-render
 id: temperature-zones
 label: Temperature Zones
-order: 1
+order: 2
 status: implemented
 kind: zonal-class
 domain: land
@@ -622,7 +622,7 @@ branches, where the physics is a plateau and not a slope.
 ```ttdb-render
 id: temperature-anomaly
 label: Surface Temperature Anomaly
-order: 2
+order: 3
 status: implemented
 kind: zonal-field
 domain: global
@@ -753,7 +753,7 @@ amplitude is itself growing over time - this layer does not draw that and does n
 ```ttdb-render
 id: co2
 label: Atmospheric CO2
-order: 3
+order: 4
 status: implemented
 kind: zonal-field
 scale: none
@@ -852,7 +852,7 @@ which is the honest shape of a gap.
 ```ttdb-render
 id: sea-level
 label: Sea Level Rise
-order: 4
+order: 5
 status: implemented
 kind: composition
 basis: 2000-2023
@@ -973,7 +973,7 @@ is worth having and it is still not rendered.
 ```ttdb-render
 id: sea-ice
 label: Arctic Sea Ice
-order: 5
+order: 6
 status: implemented
 kind: zonal-extent
 domain: ocean
@@ -1059,7 +1059,7 @@ rather than looking tidy.
 ```ttdb-render
 id: ocean-heat
 label: Ocean Heat and Energy Imbalance
-order: 6
+order: 7
 status: implemented
 kind: composition
 basis: 1971-2018
@@ -1138,7 +1138,7 @@ asked for a gridded pH climatology and would have been satisfied by the wrong th
 ```ttdb-render
 id: ocean-ph
 label: Ocean Acidification
-order: 7
+order: 8
 status: planned
 kind: field
 blocker: pH is near-uniform; the zonal quantity is aragonite saturation, and its published form is band ranges rather than values at latitudes, with a per-year decline rate on a slightly different depth range. Needs a zonal ladder on one climatology plus a sensitivity indexed to CO2 or to the scenario - not the gridded pH climatology the old blocker asked for.
@@ -1216,7 +1216,7 @@ and cannot show a two-year swing without claiming a resolution it does not have.
 ```ttdb-render
 id: greenland-ice
 label: Greenland Ice Sheet
-order: 8
+order: 9
 status: planned
 kind: mass
 blocker: IMBIE resolves Greenland as ONE ice sheet - 169 ± 9 Gt/yr over 1992-2020, no drainage-basin table, and no quantified split between surface melt and discharge. So the basins could be drawn and there would be nothing to colour them with. Unlike @LAT-75LON-106.75 and @LAT67.9LON18.57, there is no published region set to compose. Needs a regional table, not geometry.
@@ -1297,7 +1297,7 @@ measured period means and the readout says the year does not apply to them.
 ```ttdb-render
 id: antarctic-ice
 label: Antarctic Ice Sheet
-order: 9
+order: 10
 status: implemented
 kind: sector-field
 domain: land
@@ -1414,7 +1414,7 @@ possible and is a different rendering from this one. This layer draws what was m
 ```ttdb-render
 id: glaciers
 label: Mountain Glaciers
-order: 10
+order: 11
 status: implemented
 kind: composition
 basis: 2000-2023
@@ -1501,7 +1501,7 @@ number that matters has no boundary to move.
 ```ttdb-render
 id: permafrost
 label: Permafrost
-order: 11
+order: 12
 status: implemented
 kind: zonal-extent
 domain: land
@@ -1606,7 +1606,7 @@ this record.
 ```ttdb-render
 id: amoc
 label: AMOC (Atlantic Overturning)
-order: 12
+order: 13
 status: implemented
 kind: distribution-transport
 domain: point

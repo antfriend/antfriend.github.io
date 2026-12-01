@@ -259,20 +259,20 @@ load-bearing but unsettled**.
 | # | Rendering | Status | conf | sal | EPS | Locus |
 |---|---|---|---|---|---|---|
 | 0 | **Data Centers** *(default)* | implemented | 150 | 250 | **103** | Singapore |
-| 1 | Temperature Zones | implemented | 210 | 240 | 42 | 0 °N 0 °E |
-| 2 | Surface Temperature Anomaly | implemented | 245 | 230 | 9 | 80 °N |
-| 3 | Atmospheric CO₂ | implemented | 205 | 200 | 39 | Mauna Loa |
-| 4 | Sea Level Rise | implemented | 220 | 190 | 26 | Central Pacific |
-| 5 | Arctic Sea Ice | implemented | 235 | 160 | 13 | Beaufort Sea |
-| 6 | Ocean Heat & Energy Imbalance | implemented | 230 | 180 | 18 | Southern Ocean |
-| 7 | Ocean Acidification | planned | 235 | 140 | 11 | Station ALOHA |
-| 8 | Greenland Ice Sheet | planned | 240 | 170 | 10 | Summit, Greenland |
-| 9 | **Antarctic Ice Sheet** | implemented | 150 | 190 | **78** | Thwaites Glacier |
-| 10 | Mountain Glaciers | implemented | 235 | 180 | 14 | Storglaciären, Tarfala |
-| 11 | Permafrost | implemented | 110 | 170 | **97** | Chersky, Siberia |
-| 12 | **AMOC** | implemented | 90 | 200 | **129** | RAPID array, 26.5 °N |
-| 13 | Answering Where You Are | implemented | 200 | 130 | 28 | Greenwich, just west |
-| 14 | Grid Carbon Intensity | implemented | 210 | 200 | 35 | Beijing |
+| 1 | Grid Carbon Intensity | implemented | 210 | 200 | 35 | Beijing |
+| 2 | Temperature Zones | implemented | 210 | 240 | 42 | 0 °N 0 °E |
+| 3 | Surface Temperature Anomaly | implemented | 245 | 230 | 9 | 80 °N |
+| 4 | Atmospheric CO₂ | implemented | 205 | 200 | 39 | Mauna Loa |
+| 5 | Sea Level Rise | implemented | 220 | 190 | 26 | Central Pacific |
+| 6 | Arctic Sea Ice | implemented | 235 | 160 | 13 | Beaufort Sea |
+| 7 | Ocean Heat & Energy Imbalance | implemented | 230 | 180 | 18 | Southern Ocean |
+| 8 | Ocean Acidification | planned | 235 | 140 | 11 | Station ALOHA |
+| 9 | Greenland Ice Sheet | planned | 240 | 170 | 10 | Summit, Greenland |
+| 10 | **Antarctic Ice Sheet** | implemented | 150 | 190 | **78** | Thwaites Glacier |
+| 11 | Mountain Glaciers | implemented | 235 | 180 | 14 | Storglaciären, Tarfala |
+| 12 | Permafrost | implemented | 110 | 170 | **97** | Chersky, Siberia |
+| 13 | **AMOC** | implemented | 90 | 200 | **129** | RAPID array, 26.5 °N |
+| 14 | Answering Where You Are | implemented | 200 | 130 | 28 | Greenwich, just west |
 
 "Planned" means *the data and its sources are recorded in the store and the layer is not
 drawn*. Each planned record states the specific blocker — usually that the honest rendering
@@ -283,7 +283,7 @@ most salient record and rests on a newsroom analysis rather than an assessment, 
 colours are this store's own siting judgement, which conf does not cover. See
 [Leading with data centers](#leading-with-data-centers).
 
-**Row 13 is the odd one.** It is `lane:meta`, not `lane:render`, because its subject is this
+**Row 14 is the odd one.** It is `lane:meta`, not `lane:render`, because its subject is this
 store rather than the Earth, and it is the only layer here that makes no climate claim. It
 draws the other twelve partitioned by **what a reader has to supply before the store can answer**
 — a latitude (6), a named place (4), or nothing at all (2) — and it is left out of its own
@@ -334,7 +334,7 @@ and the assessments it cites.*
 
 Most people who open this file will not ask about the store. They will ask about the
 climate **where they live** — and what can be said back divides cleanly by *what the store
-needs from them first*. Rendering 13 draws that division over the other twelve layers.
+needs from them first*. Rendering 14 draws that division over the other twelve layers.
 
 | The question | What it needs | Layers | Of those, answer *"and in 2070?"* |
 |---|---|---|---|

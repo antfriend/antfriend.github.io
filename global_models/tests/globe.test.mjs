@@ -143,7 +143,9 @@ const rs = X.renders();
 ok(rs.length === 15, "15 renderings", "got " + rs.length);
 ok(rs[0].block.id === "data-centers" && rs[0].block.status === "implemented",
    "the first rendering is Data Centers, implemented");
-ok(rs[1].block.id === "temperature-zones" && rs[1].block.status === "implemented",
+ok(rs[1].block.id === "grid-carbon" && rs[1].block.status === "implemented",
+   "then Grid Carbon Intensity, the third siting term, beside it");
+ok(rs[2].block.id === "temperature-zones" && rs[2].block.status === "implemented",
    "then Temperature Zones, implemented");
 ok(els.pick.children.some(c => c.textContent === "Temperature Zones"), "selector lists Temperature Zones");
 const planned = rs.filter(r => r.block.status !== "implemented");
