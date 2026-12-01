@@ -50,7 +50,7 @@ const X = globalThis.__x;
 const SELF = "answerable";
 const BY_KIND = {                       // the mechanical rule, one line per kind
   "zonal-class": "latitude", "zonal-field": "latitude", "zonal-extent": "latitude",
-  "sector-field": "place", "distribution-transport": "place",
+  "sector-field": "place", "distribution-transport": "place", "place-set": "place",
   "composition": "neither",
 };
 const drawn = X.renders().filter(r => r.block.status === "implemented" && r.block.id !== SELF);

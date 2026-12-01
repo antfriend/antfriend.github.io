@@ -140,7 +140,7 @@ ok(els.year.min === "1926" && els.year.max === "2126" && els.year.value === "202
 
 console.log("\n== renderings ==");
 const rs = X.renders();
-ok(rs.length === 14, "14 renderings", "got " + rs.length);
+ok(rs.length === 15, "15 renderings", "got " + rs.length);
 ok(rs[0].block.id === "data-centers" && rs[0].block.status === "implemented",
    "the first rendering is Data Centers, implemented");
 ok(rs[1].block.id === "temperature-zones" && rs[1].block.status === "implemented",
@@ -845,7 +845,8 @@ ok(aw.terms.every(t => t.aux <= t.value), "no term reads the year more often tha
 // The mechanical rule is the kind: key. One layer is declared against it on purpose, and
 // the record says which - so a SECOND one appearing silently is the failure this catches.
 const BY_KIND = { "zonal-class":"latitude", "zonal-field":"latitude", "zonal-extent":"latitude",
-                  "sector-field":"place", "distribution-transport":"place", "composition":"neither" };
+                  "sector-field":"place", "distribution-transport":"place", "place-set":"place",
+                  "composition":"neither" };
 ok(drawn.every(r => BY_KIND[r.block.kind]), "every drawn kind has a bucket in the rule",
    drawn.filter(r => !BY_KIND[r.block.kind]).map(r => r.block.kind).join(" ") || "all known");
 const odd = drawn.filter(r => member.get(r.rec.id) !== BY_KIND[r.block.kind]);
@@ -954,6 +955,44 @@ ok(!/sw ring/.test(els.legend.innerHTML) && !/class="comp"/.test(els.legend.inne
    "and the plain zone layer gains none of it");
 }
 
+
+console.log("\n== grid carbon: a value at each of a set of places ==");
+{
+const gRec = recs.find(r => r.id === "@LAT39.91LON116.39");
+const g = X.makeLayer(gRec), gB = X.parseBlock(gRec.render);
+ok(g.kind === "place-set" && g.marks.length === 35, "35 national rings, from the store", g.marks.length);
+ok(g.at(39.9, 116.4, 2026) === null && g.at(60, 10, 2026) === null && g.at(0, -30, 2026) === null,
+   "and nothing on the field - a national figure has no geography inside the nation");
+ok(!g.usesYear && !g.usesScenario, "one measured year: neither control is read");
+ok(g.marks.every(m => isFinite(m.n) && m.n > 0), "every ring carries a positive value");
+ok(g.marks.every(m => m.byValue && m.tone.join() === X.rampAt(g.stops, m.n).join()),
+   "and is coloured by it, on the store's ramp");
+ok(g.marks.every((m, i) => i === 0 || m.n >= g.marks[i - 1].n || /2024/.test(m.reading) || /2024/.test(g.marks[i - 1].reading)),
+   "listed clean to dirty, the 2024 fill-ins aside");
+ok(g.marks.filter(m => /2024/.test(m.reading)).length === 4, "four countries drawn on 2024, each saying so");
+const nor = g.marks.find(m => m.label === "Norway"), za = g.marks.find(m => m.label === "South Africa");
+ok(za.n / nor.n > 20, "the dirtiest grid is over twenty times the cleanest", (za.n / nor.n).toFixed(1));
+ok(g.refValue === 458.29 && g.refLabel === "World", "the reference is the world average", g.refValue);
+const lo = Math.min(...g.marks.map(m => m.n)), hi = Math.max(...g.marks.map(m => m.n));
+ok(lo < g.refValue && g.refValue < hi, "and sits inside the spread of the rings");
+ok(g.stops[0][0] <= lo && g.stops[g.stops.length - 1][0] >= hi, "the ramp covers every value without clamping");
+// every data-center country has a grid ring, so the two layers can be read together
+const dcL = X.makeLayer(recs.find(r => r.id === "@LAT1.35LON103.82"));
+const dcNames = dcL.marks.map(m => m.label.split(",")[0]);
+ok(dcNames.every(n => g.marks.some(m => m.label === n)), "every country the data-center layer reads has a grid ring",
+   dcNames.filter(n => !g.marks.some(m => m.label === n)).join(" ") || "all present");
+
+console.log("\n== grid carbon, through the page ==");
+pickKey("@LAT39.91LON116.39");
+ok(els.yearfield.hidden && els.scenfield.hidden, "neither control is offered");
+ok(/class="tick"/.test(els.legend.innerHTML) && els.legend.innerHTML.includes("458.29"),
+   "the legend ticks the world average on the ramp");
+ok(els.legend.innerHTML.includes(gB.unit), "in the store's unit", gB.unit);
+ok(els.layerout.innerHTML.includes("458.29") && els.layerout.innerHTML.includes(gB.undated_note.slice(0, 20)),
+   "the readout gives the world figure and says the year does not apply");
+ok((els.source.innerHTML.match(/<a href/g) || []).length === 2, "two sources linked beside the legend");
+pickKey("@LAT1.35LON103.82");
+}
 
 console.log("\n" + (fails ? "FAILURES: " + fails : "ALL PASS"));
 process.exit(fails ? 1 : 0);

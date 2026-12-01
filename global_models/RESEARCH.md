@@ -10,10 +10,10 @@ link, and every number that is a *model output* rather than a *measurement* says
 Where the app simplifies a source, the simplification is written down as a simplification
 — see [§12 Known simplifications](#12-known-simplifications).
 
-**Selection rule.** Fourteen candidate renderings, ordered by how well understood the
+**Selection rule.** Fifteen candidate renderings, ordered by how well understood the
 underlying process is - after §0, which leads because it was asked to, and whose `conf`
 sits with the lowest here for reasons it states. The ordering is otherwise not editorial: it is the `conf`
-field of each record in the store, and the app displays it. Twelve are implemented; two are
+field of each record in the store, and the app displays it. Thirteen are implemented; two are
 recorded with their data and sources and are not yet drawn. Which one to build next is not a
 matter of taste either — it is the highest `EPS = sal × (255 − conf) / 255`, and that is
 currently **AMOC (§11)**, at EPS ≈ 129, roughly triple the next candidate.
@@ -98,9 +98,8 @@ As far as these sources reach, and in order of what the store can draw:
    *siting band*, temperate C behind it.
 2. **Water not already spoken for** — partly drawn: arid B is coloured as the wrong kind of
    hot; the Rosa water map itself is not in the store.
-3. **A low-carbon grid** — **not drawn.** The store has no grid-intensity field, and a cool,
-   wet site on a coal-fired grid gains the climate nothing. Named as a missing term rather
-   than left out.
+3. **A low-carbon grid** — drawn as its own layer, §0b, because it is not a climate
+   quantity: a cool, wet site on a coal-fired grid gains the climate nothing.
 4. **Near the people it serves** — not drawn, and not a climate term at all; the article
    records economic, political and network reasons outweighing climate in where data
    centers are built.
@@ -119,8 +118,8 @@ As far as these sources reach, and in order of what the store can draw:
   bulk payload in a store that declined one at `@LAT51.78LON0.3`. Thirteen rings stand at
   national hubs for the figures the source gives by country, sized by the count where one is
   given. **A ring is a label position, not a facility.**
-- Grid carbon, the overlap of hot and water-stressed, and the facilities themselves are the
-  three things a reader might expect here that are not.
+- The overlap of hot and water-stressed, and the facilities themselves, are the two things
+  a reader might expect here that are not. Grid carbon is §0b.
 
 **Sources.**
 - Rest of World, *We mapped the world's hottest data centers* (15 Dec 2025) — <https://restofworld.org/2025/data-center-heat-map/>
@@ -128,6 +127,72 @@ As far as these sources reach, and in order of what the store can draw:
 - ACS release, *Many data centers are located where water resources are limited* (19 Oct 2026) — <https://www.newswise.com/articles/many-data-centers-are-located-where-water-resources-are-limited/?ad2f=1&aid=856825>
 - IEA, *Energy and AI* — energy demand from AI — <https://www.iea.org/reports/energy-and-ai/energy-demand-from-ai>
 - Data Center Map — <https://www.datacentermap.com/> · Copernicus Climate Data Store — <https://cds.climate.copernicus.eu/>
+
+---
+
+## 0b. Grid Carbon Intensity — the third siting term *(implemented)*
+
+§0 names three conditions for a data center that serves the climate: cool outside air, water
+not spoken for, and a low-carbon grid. This is the third, drawn on its own because it is not
+a climate quantity and does not move with the climate.
+
+**Source.** Ember's annual electricity data with major processing by Our World in Data,
+*Lifecycle carbon intensity of electricity* (OWID last updated 30 June 2026; timespan
+1990–2025; source line *Ember (2026); Energy Institute – Statistical Review of World Energy
+(2026)*). Units: **grams of CO₂-equivalent per kWh generated**, estimated **on a lifecycle
+basis** — upstream, supply chain and manufacturing included, all greenhouse gases.
+
+**World: 458.29 gCO₂e/kWh in 2025**, 471.08 in 2024.
+
+| Country | 2025 | | Country | 2025 |
+|---|---|---|---|---|
+| Norway | 28.11 | | Russia | 449.73 |
+| Iceland | 27.82 *(2024)* | | Nigeria | 455.71 |
+| Sweden | 35.26 | | Vietnam | 460.73 |
+| France | 41.44 | | United Arab Emirates | 467.51 *(2024)* |
+| Finland | 57.47 | | Mexico | 474.02 |
+| Kenya | 95.44 | | Japan | 477.26 |
+| Brazil | 109.95 | | Singapore | 497.09 |
+| Denmark | 114.41 | | Australia | 525.18 |
+| Spain | 153.6 | | China | 525.34 |
+| Canada | 190.72 | | Thailand | 545.74 |
+| United Kingdom | 217.41 | | Egypt | 563.23 |
+| Netherlands | 253.56 | | Poland | 588.6 |
+| Ireland | 256.54 | | Malaysia | 601.97 |
+| Chile | 289.49 | | Taiwan | 633.21 |
+| Germany | 329.65 | | India | 670.13 |
+| United States | 384.4 | | Indonesia | 680.25 *(2024)* |
+| South Korea | 417.06 | | Saudi Arabia | 691.95 *(2024)* |
+| | | | South Africa | 699.29 |
+
+*(2024)* marks the four countries with no 2025 row in the file; their 2024 value is drawn and
+the ring says so.
+
+**Why it outranks cooling.** The cleanest and dirtiest grids here differ by a factor of about
+25; the IEA's cooling share runs from about 7 % to over 30 % of a data center's electricity,
+a factor of about 4. So a data center's emissions depend more on whose electricity it uses
+than on how efficiently it cools — and §0's siting band only partly coincides with the clean
+grids: Norway and Sweden are in it, and so is Poland.
+
+**Simplifications, written down.**
+- **National, annual, generation-based.** A data center draws on a grid region and an hour,
+  not a national year: the US figure (384.4) averages grids from hydro-heavy to coal-heavy,
+  and Ashburn draws on PJM. Large importers and exporters (Denmark, the Netherlands, Ireland)
+  consume electricity of a different intensity from the one they generate. Power contracts
+  are not in it at all.
+- **Lifecycle, not combustion.** These are larger than a direct-emissions figure for the same
+  grid, and the two must not be compared across sources.
+- **Not a function of the slider.** One measured year. A scenario implies a grid, but the
+  store holds no per-country projection, and deriving one from the warming series would
+  invent it.
+- **35 countries, not all.** The §0 countries, the large data-center markets, and the
+  extremes. Each ring stands at a national hub and is a label position, not a facility.
+- **Nothing between the rings.** A national figure has no geography inside the nation, and
+  this app has no national borders to fill; painting a field would draw both.
+
+**Sources.**
+- Our World in Data, *Lifecycle carbon intensity of electricity* — <https://ourworldindata.org/grapher/carbon-intensity-electricity>
+- Ember, electricity data — <https://ember-energy.org/data/>
 
 ---
 
@@ -746,7 +811,7 @@ it can be counted and drawn.
 | The question a reader asks | What the store needs | Layers | Of those, take a year |
 |---|---|---|---|
 | *What does my latitude get, and when?* | a latitude | 6 | 5 |
-| *Which region am I in, and how does it compare?* | a named place | 3 | 1 |
+| *Which region am I in, and how does it compare?* | a named place | 4 | 1 |
 | *What is happening to the planet?* | nothing | 2 | 0 |
 
 **A latitude** is what every `zonal-*` layer needs, and everyone has one: §0 siting bands,
@@ -755,7 +820,7 @@ Five of the six also take a year; §4 is a climatology and reads the same in eve
 
 **A named place** is stricter, because the answer exists only where the science publishes a
 region: §9.3's 19 GlaMBIE basins, §9.2's three Antarctic longitude sectors, §11's mooring
-line at 26.5 °N. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
+line at 26.5 °N, §0b's 35 national grids. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
 year-2000 ice gone, the largest relative loss of any region on Earth**. A town on the plain
 a hundred km away resolves to nothing, and *the store has nothing for that place* is a
 different statement from *nothing is happening there*.
@@ -769,9 +834,9 @@ Arctic, or *ice-free by 2050*, or a Gulf Stream headline. It is asked more often
 of the three above and it is deliberately **not** a fourth bar.
 
 The reason is structural. The three questions above *select a layer*; this one *reads a
-layer already selected*, and all eleven answer it — from `conf:`, from `src:`, from the
+layer already selected*, and all twelve answer it — from `conf:`, from `src:`, from the
 `source:` links, and from the five records on the belief lane. A fourth term would turn a
-partition of eleven into a set of twenty-two and break the arithmetic check the composition
+partition of twelve into a set of twenty-four and break the arithmetic check the composition
 legend exists to perform, which is the check that catches a mistranscribed term.
 
 So it is answered elsewhere, and the answers are already written: **3.9 is a ratio of

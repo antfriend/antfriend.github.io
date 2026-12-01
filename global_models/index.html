@@ -80,6 +80,8 @@ select{width:100%;font:inherit;color:var(--ink);background:var(--bg);
 .sw.ring{background:transparent;border-radius:50%;border-width:2px;border-style:solid}
 .marks{display:flex;flex-wrap:wrap;gap:4px 14px;width:100%;margin-top:6px}
 .mk{flex-basis:100%}
+.rampwrap{position:relative;flex:1;min-width:130px;display:flex}
+.rampwrap .tick{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--ink)}
 .ramp{height:13px;flex:1;min-width:130px;border-radius:3px;border:1px solid rgba(128,128,128,.45)}
 #panel{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
 #panel h2{font-size:1.05rem;margin:0 0 2px}
@@ -424,16 +426,8 @@ function makeLayer(rec){
     // value and the readout shows the range beside it, the way every other spread here
     // is handled — drawn as a line, reported as an interval.
     const kr = (g.shift_range || "").split(/\s+/).filter(x => x !== "").map(Number);
-    // Named places drawn over the classes. A mark is a label position carrying the
-    // store's reading for a place, not a facility: its size is the count the store
-    // gives for it, and a mark with no count is drawn at the smallest size.
-    const markTones = {};
-    for (const s of many(b, "mark_tone")){ const c = cols(s); markTones[c[0]] = { label:c[1], rgb:hex2rgb(c[2]) }; }
-    const marks = many(b, "mark").map(s => {
-      const c = cols(s), ll = c[0].split(/\s+/).map(Number);
-      return { lat:ll[0], lon:ll[1], label:c[1], n:c[2] === "" ? NaN : +c[2], reading:c[3] || "",
-               tone:markTones[c[4]] ? markTones[c[4]].rgb : [128,128,128], toneKey:c[4] || "" };
-    });
+    // Named places drawn over the classes, sized by the count the store gives.
+    const { marks, markTones } = parseMarks(b, null);
     // ...and, where the block declares terms, a count drawn beside the globe.
     const comp = many(b, "term").length ? compose(b) : null;
     // The equator and the pole are fixed: only interior band edges migrate.
@@ -461,6 +455,26 @@ function makeLayer(rec){
         const last = bands[bands.length - 1];
         return (north ? last.nh : last.sh) ? last.rgb : null;
       }
+    };
+  }
+
+  if (kind === "place-set"){
+    // A value for each of a set of named places and nothing in between. at() paints
+    // nothing, on purpose: a national figure has no geography inside the nation, and
+    // smearing it across a field would draw borders this app does not have. The
+    // rings carry the value as a ramp colour, all at one size, because the size of a
+    // ring here would only be read as the size of the country.
+    const stops = many(b, "stop").map(s => { const c = cols(s); return [+c[0], hex2rgb(c[1])]; })
+                                 .sort((x, y) => x[0] - y[0]);
+    const { marks } = parseMarks(b, stops);
+    const ref = cols(b.reference_value || "");
+    return {
+      kind, opacity, stops, marks, markTones:{}, unit:b.unit || "",
+      usesYear:false, usesScenario:false,
+      refLabel: ref[0] || "", refValue: ref[1] === undefined ? NaN : +ref[1], refNote: ref[2] || "",
+      readout: cols(b.readout || "")[0] || "",
+      undated: b.undated_note || "", markHint: b.mark_hint || "", note: b.legend_note || "",
+      at(){ return null; }
     };
   }
 
@@ -708,6 +722,23 @@ function makeLayer(rec){
            usesYear:false, usesScenario:false, at(){ return null; } };
 }
 
+/* `mark:` lines - a label position carrying the store's reading for a named place,
+   never a facility. Columns: lat lon | label | number | reading | tone. With a ramp
+   the number is a value and takes its colour from it, at one fixed size; without
+   one the number is a count that sizes the ring, and the tone key colours it.   */
+function parseMarks(b, stops){
+  const markTones = {};
+  for (const s of many(b, "mark_tone")){ const c = cols(s); markTones[c[0]] = { label:c[1], rgb:hex2rgb(c[2]) }; }
+  const marks = many(b, "mark").map(s => {
+    const c = cols(s), ll = c[0].split(/\s+/).map(Number);
+    const n = c[2] === "" ? NaN : +c[2];
+    return { lat:ll[0], lon:ll[1], label:c[1], n, reading:c[3] || "", byValue:!!stops,
+             tone: stops ? rampAt(stops, n) : markTones[c[4]] ? markTones[c[4]].rgb : [128,128,128],
+             toneKey:c[4] || "" };
+  });
+  return { marks, markTones };
+}
+
 /* A set of terms of one whole, from `term:` lines. A composition layer is nothing
    else; a class layer may carry one beside its bands.
 
@@ -866,7 +897,7 @@ function draw(){
 /* A layer's named places: a ring sized by the count the store gives for the place,
    in the tone the store gives its reading. Rings rather than discs, so the class
    underneath still shows through — the place sits in the climate, not over it.  */
-const markRadius = m => (isFinite(m.n) ? Math.max(4, 1.1 * Math.sqrt(m.n)) : 4)
+const markRadius = m => (m.byValue ? 5.5 : isFinite(m.n) ? Math.max(4, 1.1 * Math.sqrt(m.n)) : 4)
                         * dpr * Math.min(1.6, Math.max(.8, zoom));
 function drawMarks(){
   if (!active || !active.marks || !active.marks.length) return;
@@ -1174,6 +1205,18 @@ function updateLegend(){
              (s.period ? ` <em>${esc(s.period)}</em>` : "") +
              (s.resolved ? "" : ` — ${esc(active.unresolvedLabel)}`) + `</span>`;
     }).join("");
+  } else if (active.kind === "place-set"){
+    // The ramp, and where the store's reference value sits on it - so a ring can be
+    // read against the average without being read as a share of it.
+    const s = active.stops, lo = s[0][0], hi = s[s.length - 1][0];
+    const css2 = s.map(st => `rgb(${st[1].join(",")}) ${((st[0] - lo) / (hi - lo) * 100).toFixed(0)}%`).join(",");
+    const at = isFinite(active.refValue) ? Math.max(0, Math.min(100, (active.refValue - lo) / (hi - lo) * 100)) : NaN;
+    lg.innerHTML = `<span>${lo}</span><span class="rampwrap"><i class="ramp" style="background:linear-gradient(90deg,${css2})"></i>` +
+      (isFinite(at) ? `<i class="tick" style="left:${at.toFixed(1)}%"></i>` : "") + `</span>` +
+      `<span>${hi} ${esc(active.unit)}</span>` +
+      (isFinite(at) ? `<div class="cnote">tick: ${esc(active.refLabel)} ${active.refValue} ${esc(active.unit)}` +
+        (active.refNote ? ` (${esc(active.refNote)})` : "") + `</div>` : "") +
+      (active.note ? `<div class="cnote">${esc(active.note)}</div>` : "");
   } else if (active.kind === "composition"){
     lg.innerHTML = compHtml(active);
   } else lg.innerHTML = `<span style="color:var(--dim)">No layer drawn for this rendering.</span>`;
@@ -1273,6 +1316,15 @@ function updateReadout(){
     extra = `<span>${esc(active.readout)} <b>${active.sectors.length}</b>` +
             (u.length ? ` <em>(${u.length} ${esc(active.unresolvedLabel)})</em>` : "") + `</span>` +
             (active.undated ? `<span class="offtl">${esc(active.undated)}</span>` : "");
+  }
+  else if (active && active.kind === "place-set"){
+    // The reference value is the reading until a place is chosen; a chosen place
+    // prints its own value in the store's unit, with the store's words beside it.
+    extra = markSel
+      ? `<span><b>${esc(markSel.label)}</b> <b>${markSel.n} ${esc(active.unit)}</b> ${esc(markSel.reading)}</span>`
+      : `<span>${esc(active.readout)} <b>${active.refValue} ${esc(active.unit)}</b></span>` +
+        (active.markHint ? `<span class="offtl">${esc(active.markHint)}</span>` : "");
+    if (active.undated) extra += `<span class="offtl">${esc(active.undated)}</span>`;
   }
   else if (active && active.kind === "composition"){
     // Nothing is on the globe for this one, and the store's own words say why.
