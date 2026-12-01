@@ -10,10 +10,10 @@ link, and every number that is a *model output* rather than a *measurement* says
 Where the app simplifies a source, the simplification is written down as a simplification
 — see [§12 Known simplifications](#12-known-simplifications).
 
-**Selection rule.** Thirty-three candidate renderings, ordered by how well understood the
+**Selection rule.** Thirty-four candidate renderings, ordered by how well understood the
 underlying process is - after §0, which leads because it was asked to, and whose `conf`
 sits with the lowest here for reasons it states. The ordering is otherwise not editorial: it is the `conf`
-field of each record in the store, and the app displays it. Thirty-one are implemented; two are
+field of each record in the store, and the app displays it. Thirty-two are implemented; two are
 recorded with their data and sources and are not yet drawn. Which one to build next is not a
 matter of taste either — it is the highest `EPS = sal × (255 − conf) / 255`, and that is
 currently **AMOC (§11)**, at EPS ≈ 129, roughly triple the next candidate.
@@ -1162,6 +1162,58 @@ today: coal ~30 %, renewables 27 %, gas 26 %, nuclear 15 %.
 
 ---
 
+## 0u. Data Center Renewable Energy — the renewables they claim *(implemented)*
+
+**EU — COM(2026) 500, §2.2.4 and Figure 5**, first reporting period under the Energy
+Efficiency Directive and Delegated Regulation (EU) 2024/1364. REF = renewable energy
+consumption ÷ total energy consumption, self-reported; nuclear is not counted.
+
+- EU weighted average **0.86** (weighted by each site's energy use).
+- Over **70 %** of reporting sites match 100 % of electricity with renewables annually.
+- Much of it via PPAs and guarantees of origin "not necessarily connected to local production
+  or new additions of renewable production".
+- CNDCP signatories: 75 % renewable or hourly CFE by end 2025, 100 % by 2030.
+
+Figure 5 labels, countries with ≥ 3 reporting data centres (drawn):
+
+| Country | REF |
+|---|---|
+| Greece | 1.00 |
+| Finland | 1.00 |
+| Ireland | 0.99 |
+| Belgium | 0.96 |
+| Denmark | 0.96 |
+| Spain | 0.94 |
+| Germany | 0.89 |
+| Lithuania | 0.81 |
+| France | 0.80 |
+| Italy | 0.80 |
+| Netherlands | 0.79 |
+| Poland | 0.59 |
+| Austria | 0.58 |
+| Sweden | 0.50 |
+
+Fewer than 3 reporting (printed only): Bulgaria 1.00, Latvia 0.84, Portugal 0.36, Luxembourg 0.25.
+
+**World, physical — IEA, Energy and AI:** electricity consumed by data centres in 2024 by
+source, counting the local grid mix, not contracts: coal ~30 %, renewables ~27 %, gas 26 %,
+nuclear 15 %. Renewables meet nearly half of demand growth to 2030 (Base Case).
+
+**Hourly — Google, 2025 Environmental Report:** 66 % hourly CFE across its data centres in
+2024; nine of 20 grid regions ≥ 80 %.
+
+**Simplifications, written down.**
+- **Claimed, not physical** — the rings are reported REF; the bars are the IEA's physical mix.
+- **Countries with < 3 sites printed, not drawn.**
+- **Read from chart labels**, two decimals.
+
+**Sources.**
+- European Commission — <https://data.consilium.europa.eu/doc/document/ST-13443-2026-INIT/en/pdf>
+- IEA — <https://iea.blob.core.windows.net/assets/de9dea13-b07d-42c5-a398-d1b3ae17d866/EnergyandAI.pdf>
+- Google — <https://www.gstatic.com/gumdrop/sustainability/google-2025-environmental-report.pdf>
+
+---
+
 ## 1. Temperature Zones — Köppen-Geiger major classes *(implemented)*
 
 The five major Köppen-Geiger classes: **A** tropical, **B** arid, **C** temperate,
@@ -1777,7 +1829,7 @@ it can be counted and drawn.
 | The question a reader asks | What the store needs | Layers | Of those, take a year |
 |---|---|---|---|
 | *What does my latitude get, and when?* | a latitude | 6 | 5 |
-| *Which region am I in, and how does it compare?* | a named place | 22 | 1 |
+| *Which region am I in, and how does it compare?* | a named place | 23 | 1 |
 | *What is happening to the planet?* | nothing | 2 | 0 |
 
 **A latitude** is what every `zonal-*` layer needs, and everyone has one: §0 siting bands,
@@ -1786,7 +1838,7 @@ Five of the six also take a year; §4 is a climatology and reads the same in eve
 
 **A named place** is stricter, because the answer exists only where the science publishes a
 region: §9.3's 19 GlaMBIE basins, §9.2's three Antarctic longitude sectors, §11's mooring
-line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers, §0e's eight capacity markets, §0f's three national energy shares, §0g's 36 water sites, §0h's ten national heat-reuse factors, §0i's four construction markets, §0j's three countries' power contracts, §0k's ten counties' generator health costs, §0l's 400 cells of outlined land, §0m's four places' noise limits, §0n's 24 national e-waste rates, §0o's three companies' capital goods, §0p's 25 countries' sites by basin water stress, §0q's nine grid regions' queues, §0r's seven regions' projected demand, §0s's eight PJM jurisdictions' price changes, §0t's 20 sites' emissions. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
+line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers, §0e's eight capacity markets, §0f's three national energy shares, §0g's 36 water sites, §0h's ten national heat-reuse factors, §0i's four construction markets, §0j's three countries' power contracts, §0k's ten counties' generator health costs, §0l's 400 cells of outlined land, §0m's four places' noise limits, §0n's 24 national e-waste rates, §0o's three companies' capital goods, §0p's 25 countries' sites by basin water stress, §0q's nine grid regions' queues, §0r's seven regions' projected demand, §0s's eight PJM jurisdictions' price changes, §0t's 20 sites' emissions, §0u's 14 countries' renewable factors. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
 year-2000 ice gone, the largest relative loss of any region on Earth**. A town on the plain
 a hundred km away resolves to nothing, and *the store has nothing for that place* is a
 different statement from *nothing is happening there*.
@@ -1800,9 +1852,9 @@ Arctic, or *ice-free by 2050*, or a Gulf Stream headline. It is asked more often
 of the three above and it is deliberately **not** a fourth bar.
 
 The reason is structural. The three questions above *select a layer*; this one *reads a
-layer already selected*, and all thirty answer it — from `conf:`, from `src:`, from the
+layer already selected*, and all thirty-one answer it — from `conf:`, from `src:`, from the
 `source:` links, and from the five records on the belief lane. A fourth term would turn a
-partition of thirty into a set of sixty and break the arithmetic check the composition
+partition of thirty-one into a set of sixty-two and break the arithmetic check the composition
 legend exists to perform, which is the check that catches a mistranscribed term.
 
 So it is answered elsewhere, and the answers are already written: **3.9 is a ratio of
