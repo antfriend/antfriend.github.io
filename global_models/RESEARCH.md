@@ -10,10 +10,10 @@ link, and every number that is a *model output* rather than a *measurement* says
 Where the app simplifies a source, the simplification is written down as a simplification
 — see [§12 Known simplifications](#12-known-simplifications).
 
-**Selection rule.** Twenty-four candidate renderings, ordered by how well understood the
+**Selection rule.** Twenty-five candidate renderings, ordered by how well understood the
 underlying process is - after §0, which leads because it was asked to, and whose `conf`
 sits with the lowest here for reasons it states. The ordering is otherwise not editorial: it is the `conf`
-field of each record in the store, and the app displays it. Twenty-two are implemented; two are
+field of each record in the store, and the app displays it. Twenty-three are implemented; two are
 recorded with their data and sources and are not yet drawn. Which one to build next is not a
 matter of taste either — it is the highest `EPS = sal × (255 − conf) / 255`, and that is
 currently **AMOC (§11)**, at EPS ≈ 129, roughly triple the next candidate.
@@ -685,6 +685,54 @@ outage across one airshed would spend.
 
 ---
 
+## 0l. Data Center Land Use — the ground they cover *(implemented)*
+
+§0d counts mapped data centers as points. This measures the ones mapped as outlines.
+
+**Method.** Every OpenStreetMap feature tagged `telecom=data_center` mapped as a closed way or a
+multipolygon, in the 2026-12-01 Overpass snapshot; area on a local equal-area plane (longitude
+scaled by the cosine of the ring's mean latitude); an outline whose centre lies inside a larger
+data-center outline left out, so a site and its buildings count once; summed in hectares by
+2° cell. `tools/osm_datacenter_land.mjs` re-runs it.
+
+- **3,981** outlines measured, **219** nested inside larger ones, **3,762** kept.
+- **7,169 ha** (~72 km²) in **400 occupied cells**; the ten largest hold **43.7 %**.
+- Median outline **0.61 ha**.
+
+| Cell | ha | What is in it, as OSM names it |
+|---|---|---|
+| 24–26 °N, 54–56 °E (Abu Dhabi) | **716.8** | *Stargate UAE Abu Dhabi*, one outline of 704 ha |
+| 38–40 °N, 78–76 °W (Northern Virginia) | **639.3** | hundreds of campuses |
+| 36–38 °N, 88–86 °W (Tennessee) | 439.9 | Google Montgomery 247 ha, Meta Gallatin 158 ha |
+| 64–66 °N, 26–28 °E (Finland) | 329.1 | *Alussuo*, a 230 ha construction site |
+| 32–34 °N, 98–96 °W (Dallas) | 252.7 | |
+
+**Loudoun County Data Center Dashboard** (as of 1 September 2026): **58.3 million sq ft** built or
+under construction (245 buildings); **33.8 million** approved, not yet permitted (114); **21
+million** in the legislative process (54). On 18 November 2026 the Board paused action on
+legislative data-center and substation applications for up to 12 months, affecting 33 active
+applications.
+
+**JLARC (2024):** about 150 Virginia sites, 340 buildings, **63 million sq ft on 7,200 acres**.
+
+**What it shows.** The largest single pieces of data-center ground are new AI campuses, several
+not yet built, and they are not where the existing industry is. The OSM total is a floor:
+Virginia's official 7,200 acres (~2,900 ha) is several times what OSM outlines in its densest cell.
+
+**Simplifications, written down.**
+- **Outlined, not existing** — points have no area; an empty cell is nothing outlined.
+- **Outlines vary** — parcels, footprints and construction sites mixed.
+- **Floor space and land never compared** — the bars are Loudoun's square feet.
+- **ODbL cells**, like §0d's.
+
+**Sources.**
+- OpenStreetMap — <https://www.openstreetmap.org/copyright>, tag <https://wiki.openstreetmap.org/wiki/Tag:telecom%3Ddata_center>
+- Loudoun County dashboard — <https://www.loudoun.gov/6439/Data-Centers-Data-Center-Dashboard>
+- Loudoun County, application pause — <https://www.loudoun.gov/CivicAlerts.aspx?AID=10993>
+- JLARC, Report 598 — <https://jlarc.virginia.gov/pdfs/reports/Rpt598.pdf>
+
+---
+
 ## 1. Temperature Zones — Köppen-Geiger major classes *(implemented)*
 
 The five major Köppen-Geiger classes: **A** tropical, **B** arid, **C** temperate,
@@ -1300,7 +1348,7 @@ it can be counted and drawn.
 | The question a reader asks | What the store needs | Layers | Of those, take a year |
 |---|---|---|---|
 | *What does my latitude get, and when?* | a latitude | 6 | 5 |
-| *Which region am I in, and how does it compare?* | a named place | 13 | 1 |
+| *Which region am I in, and how does it compare?* | a named place | 14 | 1 |
 | *What is happening to the planet?* | nothing | 2 | 0 |
 
 **A latitude** is what every `zonal-*` layer needs, and everyone has one: §0 siting bands,
@@ -1309,7 +1357,7 @@ Five of the six also take a year; §4 is a climatology and reads the same in eve
 
 **A named place** is stricter, because the answer exists only where the science publishes a
 region: §9.3's 19 GlaMBIE basins, §9.2's three Antarctic longitude sectors, §11's mooring
-line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers, §0e's eight capacity markets, §0f's three national energy shares, §0g's 36 water sites, §0h's ten national heat-reuse factors, §0i's four construction markets, §0j's three countries' power contracts, §0k's ten counties' generator health costs. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
+line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers, §0e's eight capacity markets, §0f's three national energy shares, §0g's 36 water sites, §0h's ten national heat-reuse factors, §0i's four construction markets, §0j's three countries' power contracts, §0k's ten counties' generator health costs, §0l's 400 cells of outlined land. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
 year-2000 ice gone, the largest relative loss of any region on Earth**. A town on the plain
 a hundred km away resolves to nothing, and *the store has nothing for that place* is a
 different statement from *nothing is happening there*.
@@ -1323,9 +1371,9 @@ Arctic, or *ice-free by 2050*, or a Gulf Stream headline. It is asked more often
 of the three above and it is deliberately **not** a fourth bar.
 
 The reason is structural. The three questions above *select a layer*; this one *reads a
-layer already selected*, and all twenty-one answer it — from `conf:`, from `src:`, from the
+layer already selected*, and all twenty-two answer it — from `conf:`, from `src:`, from the
 `source:` links, and from the five records on the belief lane. A fourth term would turn a
-partition of twenty-one into a set of forty-two and break the arithmetic check the composition
+partition of twenty-two into a set of forty-four and break the arithmetic check the composition
 legend exists to perform, which is the check that catches a mistranscribed term.
 
 So it is answered elsewhere, and the answers are already written: **3.9 is a ratio of

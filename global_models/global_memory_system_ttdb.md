@@ -43,7 +43,7 @@ selected:
 preview:
   "@LAT1.35LON103.82": "Data Centers - the default rendering. The zone bands of @LAT0LON0 read for siting: hot-humid, hot-dry, temperate, the cool siting band, cold. Thirteen national rings, and the 8,808 count split by side of 18-27 C - only 600 too hot, most of the rest on the free-cooling side."
   "@LAT0LON0": "Temperature Zones - the five Koppen-Geiger major classes as translucent areas, migrating poleward with global mean temperature."
-agent_note: "Updated 2026-11-30. The store now leads with @LAT1.35LON103.82 Data Centers, the first layer about what is built in the climate rather than the climate itself, and the default selection. It was asked for as nearly 7,000 of 8,000-odd data centers sitting in the wrong kind of hot, dry place, and the source does not say that: Rest of World with Climate Central count 8,808 operational sites against ASHRAE 18-27 C and find nearly 7,000 outside it, but only 600 too hot - the vast majority are colder, which is the free-cooling side. The legend prints that split with its inequalities (at most 6,400 colder, at least 1,800 in range, derived in the app from the source's own nearly 7,000) and keeps water stress, Rosa et al. 2026 on 9,347 sites, as a second dataset beside it. No new kind: zonal-class gained bands_from, so the siting bands borrow the zone geometry and migrate with it, plus mark lines for national rings and the composition terms, which now live in one compose() shared by both kinds. Grid carbon, at first the missing siting term, is now drawn at @LAT39.91LON116.39 as a new kind, place-set: 35 national rings coloured by Ember's lifecycle gCO2e/kWh for 2025 (2024 where no 2025 row), nothing on the field because a national figure has no geography inside the nation, and no timeline because one year's mix is not a function of warming. The national grids differ by a factor of about 25, against about 4 for the cooling share, so where a data center draws its power matters more than how well it is cooled. Backup generator emissions followed at @LAT38.85LON-77.31: the ten counties with the highest modelled health cost per household from Virginia data centers' diesel backup generators at 10 percent of permitted emissions (Han et al., The Unpaid Toll) - Fairfax City $99.5 a year at the top, Loudoun, the host, tenth, three Maryland counties between - and as bars JLARC's 7 percent of permitted emissions actually emitted in 2023; the worst case, over 9,000 tons of NOx in a long outage, is printed. Power purchase agreements followed at @LAT45.46LON9.19: Pexapark's 2025 data-center PPAs for the three European countries it names with a figure - Italy 568 MW, Finland 472, Spain 314 - and as bars BloombergNEF's 49 percent of 2025's 55.9 GW of corporate clean-power deals signed by Meta, Amazon, Google and Microsoft; a contract is not a supply, and the record says so. The construction pipeline followed at @LAT33.76LON-84.42: CBRE's H1 2026 under-construction megawatts for the four North American markets whose figure its text states - Atlanta 2,882, now building 160 percent of what it has, Northern Virginia 2,420.2, Dallas-Fort Worth more than 765, Hillsboro 170.3 - and as bars the 80.4 percent of the eight primary markets' record 7,481.1 MW already committed to tenants; the regional GW pipelines stay printed, not drawn, at @LAT33.75LON-84.39. Heat reuse followed at @LAT55.4LON10.39: the EU reporting scheme's national Energy Reuse Factors for 2024, ten countries charted by the Commission, Denmark 17.3 percent down to 0.1 in Austria, Spain and France, with only 67 of 770 reporting sites reusing any heat - about 1.8 percent of it across the EU - as bars; Germany's 10-20 percent rule for new sites and the Finnish plans are printed, not drawn. Cooling water followed at @LAT41.26LON-95.86: Google's 2024 consumption at each of the 36 sites its environmental report names, the only operator that publishes water by site - Council Bluffs 1,010.2 million gallons at the top, eight air-cooled sites near zero, Phoenix among them at 0.03 - and LBNL's US direct water for 2023 as bars, hyperscale and colocation 84 percent of about 66 billion litres. Energy use followed at @LAT53.35LON-6.26: official national shares of electricity, which exist for three countries - Ireland 21.8 percent (CSO, 2024), the US 4.4 (LBNL, 2023), Singapore 5.3 (MTI, 2019) - and the IEA's 2024 regional split as bars, read via Carbon Brief because the IEA blocks automated reading, with the US as an upper bound (nearly half) and the rest of the world as the remainder. Composition gained measured_max for that. Capacity followed at @LAT33.75LON-84.39, a place-set whose rings are sized by megawatts and which carries a regional tally beside the globe: CBRE market inventories for the eight markets whose totals its text states (Q1 2025), and Cushman & Wakefield operational GW by region (H1 2026) with Asia-Pacific an empty slot because no operational total is stated, EMEA a lower bound because the source says exceeded. Composition gained measured_min for that. The two bases are never mixed. Locations followed at @LAT39.04LON-77.49: OpenStreetMap telecom=data_center, 4,889 sites in a 2026-12-01 snapshot - about 55 percent of the 8,808 and thinnest outside Europe and North America - counted into 581 occupied 2-degree cells by tools/osm_datacenters.mjs, a new kind cell-field. It revises @LAT51.78LON0.3 rather than contradicting it: that record closed opaque shipped cells, and these are 581 readable cell lines the app draws, each one load-bearing. The cell lines are ODbL, (c) OpenStreetMap contributors, and LICENSE now says which part of the repository is which. Water stress followed at @LAT25.2LON55.27, the same kind: SDG 6.4.2 national withdrawal ratios for 2022 from FAO AQUASTAT via the World Bank, 34 countries, no world figure in the series so the readout counts countries instead. It separates hot from dry - Malaysia, Nigeria and Thailand are hot and unstressed, South Korea is cold and highly stressed, and only the UAE and Saudi Arabia are both. place-set stops may now name the class that starts at them, and the legend spaces stops evenly so a ratio running past 100 percent keeps its classes legible. Earlier, 2026-09-11, the renderings implemented included: @LAT0LON0 Temperature Zones, @LAT80LON0 Surface Temperature Anomaly, @LAT26.5LON-70 AMOC (distribution), @LAT68.75LON161.4 Permafrost (extent, not the carbon feedback), @LAT-75LON-106.75 Antarctic Ice Sheet (three longitude sectors, the largest of them drawn hatched and uncoloured because IMBIE cannot resolve its sign). The store's EPS mechanism ranked: AMOC 129, Permafrost 97, Antarctic Ice Sheet 78, all others < 45, and both high-EPS layers built so far came out as renderings about their own uncertainty. Since then the future half of the gmst series branches: five AR6 Table SPM.1 scenarios at @LAT80LON0, selected in the app, followed by every layer that reads the series and deliberately not by AMOC. The 1 km Köppen raster was considered and closed rather than deferred: six discrete epochs cannot cover a continuous slider that runs to 2126, and a 125 MB sidecar would move the model out of this file. Every drawn layer now declares a source: line and the app links it beside the legend, so the zonal schematic points at the raster it approximates instead of promising to become it. Ice Sheets and Glaciers has been split in two: @LAT72.58LON-38.46 Greenland (conf 240, EPS 10) and @LAT-75LON-106.75 Antarctic (conf 150, EPS 78). Averaging two ice sheets that share a phase and nothing else had hidden the third-loudest record in the store, and it left mountain glaciers recorded nowhere - the largest of the three mass terms, flagged on @LAT0LON-140 until it has a record. @LAT26.5LON-70 now declares an alternative state with no year on it (branch_values 0.00-0.30 of present transport, two ends and no mean because none is assessed): an abrupt collapse cannot be another traj anchor, because interpolating between anchors is the assumption a collapse breaks, so the app draws it stationary under the slider and stippled. Its date and its regional consequence are still not drawn, each for its own stated reason. Mountain glaciers are now @LAT67.9LON18.57 - the largest of the three land-ice terms and the last to get a record, blocked on the Randolph Glacier Inventory and on this app having no topography. The blocked records were re-examined lever by lever and the roadmap now prices each in the one number it lacks; the first pass had called two of them free and neither was. Antarctica came off that list without a new sourced number at all: its blocker said a balance of unresolved sign has no honest colour, which is true, and did not say it has no honest hatch. The new kind is sector-field - a field constant inside declared longitude sectors, refusing the ramp where the store declares a state it could not resolve, and stationary under the slider because AR6 holds the contribution as deep uncertainty and indexing it to temperature would manufacture the projection the record exists to refuse. The second lever is built too: @LAT0LON-140 is now a composition - a sum drawn beside the globe with nothing on the sphere, because a sum is not a place. It needed the opposite of new data. The four terms of sea level sit on four different periods in this store and one of them has no millimetres at all, so the honest version draws only the basis the store holds a comparison on, GlaMBIE 2000-2023: glaciers 18 mm measured as the reference, Greenland derived by the declared factor 1.18, Antarctica as an open-ended upper bound because more than twice is an inequality and not a value, and thermal expansion as an empty slot at full width so the gap has a size. The altimetry field is still not drawn. The open question about sea ice - whether @LAT68.75LON161.4 had been let off lightly, since it draws as a spherical cap while @LAT82LON-140 demanded a concentration grid - is settled, and not either way it was posed. The per-degree rate exists and is sourced: Niederdrenk and Notz 2018, via Stroeve and Notz 2018, give 3.3-4 million km2 of September sea ice lost per degree C, with AR6 defining practically ice-free as below 1 million km2. What stops the layer is that those are sea-ice AREA while this store reference of 4.60 million km2 is EXTENT, and extent always exceeds area: a cap taking its size from one quantity and its rate from the other is the same fault @LAT0LON-140 was rebuilt to refuse. Permafrost is not the lenient record - its rate is a fraction of its own reference area, so rate and reference are one quantity, and its simplification is geometric and declared. The blocker on @LAT82LON-140 has been rewritten to the real one and now names one number rather than a dataset. Lever four went the same way, half of it. @LAT-50LON60 is drawn - not as the zonal uptake field the roadmap proposed, but as a composition of where the energy went: AR6 WGI Ch 7 partitions the 1971-2018 inventory into ocean 91, land 5, ice 3, atmosphere 1 percent, growing 435 ZJ at 0.57 W per m2, which is a set of shares of one whole and needs no grid because it is not a place. That required one extension - a composition may now declare its whole, so the energy inventory draws shares of 100 percent while @LAT0LON-140, which is missing a term and therefore has no whole, keeps drawing shares of its reference; the legend prints what the terms actually account for so a set that fails to add up says so. A second partition, von Schuckmann et al 2023 at 89-6-4-1 over 2006-2020, is recorded on the record and deliberately not blended in. The other half did not come off: @LAT22.75LON-158 wants aragonite saturation rather than pH, and Jiang et al 2015 publish it as band ranges rather than values at latitudes, with a per-year decline on a slightly different depth range and a driver that is dissolved CO2 rather than temperature - so its blocker was rewritten too, from a gridded pH climatology it never needed to a zonal ladder on one climatology plus a CO2-indexed sensitivity. The provenance question in the roadmap was decided on 2026-09-11: this store may compute a value from a public series, and two new umwelt constraints say how - a computed value is never printed like a transcribed one, and it declares its method and what re-runs it. @LAT19.54LON-155.58 is drawn on the first such number, a seasonal-amplitude ladder over NOAA GML CCGG surface flask monthly means 2013-2024, detrended with a centred 13-term moving average: 18.4 ppm at Barrow falling to 1.3 at the South Pole, peaking over the boreal belt rather than at the pole, drawn scale: none because a climatology does not move with the slider. The first computation was wrong and nothing here would have caught it - detrending by each year mean left the secular rise inside the year as a sawtooth, invisible against an 18 ppm cycle and the whole answer against a 1 ppm one, returning a December peak at the South Pole. That is the standing cost of the decision and the reason tools/co2_amplitude.mjs exists and is named in recompute:. CO2 conf fell 250 to 205 and EPS rose 4 to 39, because what is drawn is arithmetic on the measurement rather than the measurement - conf failing to carry two kinds of claim for the third time, after granularity at @LAT26.6LON-70.1 and blockers at @LAT51.58LON0.1, now provenance at @LAT51.68LON0.2. The page now shows only the controls the chosen rendering reads: each layer declares usesYear and usesScenario, and the timeline and scenario selector hide themselves where they would change nothing, because a slider under a picture it cannot move invites a reading the layer does not support. Three arrangements across the drawn layers of the time - zones, anomaly, permafrost and @LAT82LON-140 take both because all four go through the warming series; @LAT26.5LON-70 takes the timeline and not the scenario, since it interpolates its own year anchors; and the five static layers take neither. The layer own reading moved out of the year readout into its own element so it survives the timeline being put away. The last two untested blockers were tested, and they split. @LAT67.9LON18.57 came off: its blocker asked for RGI outlines and topography, but GlaMBIE publishes its result for 19 predefined regions, and a region set is a composition rather than a map - so the glaciers are drawn as 19 bars of mass-change rate with each region share of its own year-2000 ice printed beside it, and the two disagree sharply. Alaska loses 60.8 Gt/yr and 22 percent of its volume; Central Europe loses 2.0 Gt/yr and 39 percent, the most anywhere. The 19 rates sum to 270 against the published 273, and the legend prints that sum beside the declared whole so a mistranscribed region shows up. Composition terms gained an optional second reading for this, a different quantity about the same term that is never summed into the bar. @LAT72.58LON-38.46 held - the first blocker here to survive - though its reason needed sharpening from we lack the geometry to IMBIE publishes no basin table, so the geometry would have nothing to colour; it reports 169 plus or minus 9 Gt/yr for the whole ice sheet, with annual loss ranging 86 in 2017 to 444 in 2019, which this 30-year timeline cannot show. Seven blockers examined now: four drawn, two rewritten and still blocked, one survived, and the survivor is what makes @LAT51.58LON0.1 credible rather than a description of its own checker. @LAT82LON-140 is drawn, and getting there corrected a mistake this process had made itself. Its rewritten blocker claimed the published 3.3-4.0 per degree figure is quoted for sea-ice AREA; the source sentence says sea ice and names no quantity, so that distinction was this store own, asserted while correcting the record for over-claiming. What caught it was not rereading the paper but building the layer and checking it against the observation it must reproduce - back-projected to 1979 it gave 6.9 to 7.7 million km2 where NSIDC measured 4.58. Regressed against this store own gmst anchors, September area falls 1.96 plus or minus 0.44 per degree and September extent falls 3.03 plus or minus 0.54, so the published figure matches extent rather than area. The layer therefore uses a computed area sensitivity of 1.5 to 2.4 per degree, anchored on the fit 2.66 for 2025 rather than the observed 3.08, drawn as two edges with the assessment spread between them and a floor at 1.0 where AR6 calls it practically ice-free and the readout stops giving a number. zonal-extent gained an area mode for this: a cap anchored on a measured area with a rate in the same units, beside the fraction mode permafrost still uses. tools/sea_ice_sensitivity.mjs re-runs it. Two records remain planned. Lever three came off too, and not by being built: neither record it named is blocked on time. Sea ice is the extent-versus-area problem already recorded, and a September restriction is a line in a block rather than a control. CO2 is the one ladder here with real rungs - NOAA GML runs four baseline observatories at four exact latitudes, so this is not the band-range problem of @LAT22.75LON-158 - and it is blocked on provenance instead: the per-station amplitudes are published as data rather than as an assessed value, and building the ladder would mean computing a number, which would be this store first piece of its own analysis rather than a transcription. That is a rule this store has kept without ever stating it, now stated on the record. What all five investigations had in common is written up as @LAT51.58LON0.1: every blocker examined named a dataset, and not one of the real obstacles was the absence of that dataset - they were mismatches of basis or of provenance. A blocker is a hypothesis written at the moment of least information about a record, and this store had been recording those hypotheses in the same voice as its measurements. EPS cannot see it, scoring the three wrong ones 13, 11 and 4, because a blocker carries no conf of its own - the same shape of blind spot as @LAT26.6LON-70.1. Every number in every ttdb-render and ttdb-timeline block is now read by the app and the test suite fails if one is not: decline_rate, uncertainty_low and uncertainty_high were retired from @LAT26.5LON-70 as dead, while shift_range and baseline turned out to be numbers the app should have been reading and now does - the zone readout prints the declared sensitivity range beside the shift, and the anomaly readout takes its baseline period from the store instead of a copy in the code. Prose keys (traj_columns, branch_columns, scenario_columns, scenario_note) are exempt and stay: they carry no number to go stale. Written-out counts of renderings in prose are a test too: prose is exempt from the numbers rule, so the split that turned one record into three left a stale count of ten in README.md and at @LAT-90LON0 while the store held twelve, and nothing in the suite could see it. Lever five, the last one open, is decided and declined at @LAT51.78LON0.3: a coarse grid stays out of the store. Its size claim held and never needed the raster - 2592 cells at 5 degrees pack into 3 bits each, 972 B or 1296 B base64, incompressible and independent of content, and the grids this repository already holds run-length-encode to 476 B - but size was never the cost, and the cost the lever did name was already paid twice in the runtime: 15 hand-authored coastline polygons at roughly 5 degree fidelity, and the Antarctic sector split. The app also already rebuilds a 1 degree land mask of 65160 cells at every load, 25 times the 2592 proposed, so embedding would not change whether a grid exists but whether its cells are derived or shipped. The real cost is that the load-bearing rule polices keys and a payload is one key - base64 contains letters, so numbersOnly files it as prose and exempts it outright. A 1296-character cells_5deg put into a copy of this store and read by nothing is waved through by that rule - as the whole suite was, until the guard below - while one inert number beside it fails and gets named, so a grid would be the first thing this store could hold that delete a number and the app loses that capability does not reach. tools/grid_payload.mjs measures all of it, and the guard is now in the suite rather than in prose: no block value may carry an unbroken non-URL token over 48 characters, against a longest legitimate 29. A grid derived at load from a generator small enough to read stays admissible, which is how the coastlines already work; what closes is shipped opaque cells. That is a single scalar check failing to carry a value with many claims in it, the fourth instance of that shape and the first of them in the test suite rather than in a weight. Building the guard turned up two more live stale counts that the renderings-count test could not see because they said layers where it wanted renderings - a stale count of eight in two places while the store holds ten, now corrected - so that test also reads the qualifier-first form now, across records, renderings and layers. Nothing here has been checked against source rasters; conf values are transcriptions of source assessments.The thirteenth rendering is the first whose subject is not the Earth. @LAT51.38LON-0.1 draws the other ten partitioned by what a reader must supply before a layer answers - a latitude 5, a named place 3, nothing at all 2, with a second reading per term for how many of them read the year, 4-1-0, which is the five-take-the-timeline split already stated at Home arriving from the other direction. It is lane:meta rather than lane:render because the umwelt scope is climate processes and this record makes no climate claim, and it is left out of its own count for the same reason. Three things came out of building it. The first is that the three questions a reader actually asks do not partition: two of them select a layer and the third reads a layer already selected, so is this number what I think it is is not a fourth term - all ten answer it, and a fourth bar would turn the partition into a set twice its size and break the legend arithmetic that catches a mistranscribed term. It is answered on the belief lane instead and the record points there. The second is that the mechanical rule cannot see its own exception: kind: sorts every layer, and by that rule @LAT67.9LON18.57 is neither, because a set of 19 regions is a composition to the app and a place to the reader standing in one. It is declared against its kind, the record names it, and tools/answerable.mjs prints the disagreement rather than smoothing it - a second one appearing silently is what the new suite section catches. The third is that a rendering about this file has this file as its source, which is honest and is also the one record here whose source: lines point at no assessment; that is stated on the record rather than padded with climate URLs. The counts are computed under the rule set at @LAT51.68LON0.2, and the aux column is checked against the app usesYear rather than against a second copy of the rule, so it goes stale the moment a layer controls change. No app code was added: composition already drew a set of terms beside the globe, and the only thing the layer needed was to be written down."
+agent_note: "Updated 2026-11-30. The store now leads with @LAT1.35LON103.82 Data Centers, the first layer about what is built in the climate rather than the climate itself, and the default selection. It was asked for as nearly 7,000 of 8,000-odd data centers sitting in the wrong kind of hot, dry place, and the source does not say that: Rest of World with Climate Central count 8,808 operational sites against ASHRAE 18-27 C and find nearly 7,000 outside it, but only 600 too hot - the vast majority are colder, which is the free-cooling side. The legend prints that split with its inequalities (at most 6,400 colder, at least 1,800 in range, derived in the app from the source's own nearly 7,000) and keeps water stress, Rosa et al. 2026 on 9,347 sites, as a second dataset beside it. No new kind: zonal-class gained bands_from, so the siting bands borrow the zone geometry and migrate with it, plus mark lines for national rings and the composition terms, which now live in one compose() shared by both kinds. Grid carbon, at first the missing siting term, is now drawn at @LAT39.91LON116.39 as a new kind, place-set: 35 national rings coloured by Ember's lifecycle gCO2e/kWh for 2025 (2024 where no 2025 row), nothing on the field because a national figure has no geography inside the nation, and no timeline because one year's mix is not a function of warming. The national grids differ by a factor of about 25, against about 4 for the cooling share, so where a data center draws its power matters more than how well it is cooled. Land use followed at @LAT39.09LON-77.64: the area of OpenStreetMap's data-center outlines, 3,762 of them and 7,169 hectares in a 2026-12-01 snapshot, summed into 400 2-degree cells by tools/osm_datacenter_land.mjs - the second cell-field, which gained composition terms for it - with an outline inside a larger one left out; Abu Dhabi's Stargate outline is the largest cell, Northern Virginia second. Bars are Loudoun County's floor space by stage, 58.3 million square feet built and 54.8 million approved or proposed, never compared with the ground area. The cells are ODbL like the Locations cells. Backup generator emissions followed at @LAT38.85LON-77.31: the ten counties with the highest modelled health cost per household from Virginia data centers' diesel backup generators at 10 percent of permitted emissions (Han et al., The Unpaid Toll) - Fairfax City $99.5 a year at the top, Loudoun, the host, tenth, three Maryland counties between - and as bars JLARC's 7 percent of permitted emissions actually emitted in 2023; the worst case, over 9,000 tons of NOx in a long outage, is printed. Power purchase agreements followed at @LAT45.46LON9.19: Pexapark's 2025 data-center PPAs for the three European countries it names with a figure - Italy 568 MW, Finland 472, Spain 314 - and as bars BloombergNEF's 49 percent of 2025's 55.9 GW of corporate clean-power deals signed by Meta, Amazon, Google and Microsoft; a contract is not a supply, and the record says so. The construction pipeline followed at @LAT33.76LON-84.42: CBRE's H1 2026 under-construction megawatts for the four North American markets whose figure its text states - Atlanta 2,882, now building 160 percent of what it has, Northern Virginia 2,420.2, Dallas-Fort Worth more than 765, Hillsboro 170.3 - and as bars the 80.4 percent of the eight primary markets' record 7,481.1 MW already committed to tenants; the regional GW pipelines stay printed, not drawn, at @LAT33.75LON-84.39. Heat reuse followed at @LAT55.4LON10.39: the EU reporting scheme's national Energy Reuse Factors for 2024, ten countries charted by the Commission, Denmark 17.3 percent down to 0.1 in Austria, Spain and France, with only 67 of 770 reporting sites reusing any heat - about 1.8 percent of it across the EU - as bars; Germany's 10-20 percent rule for new sites and the Finnish plans are printed, not drawn. Cooling water followed at @LAT41.26LON-95.86: Google's 2024 consumption at each of the 36 sites its environmental report names, the only operator that publishes water by site - Council Bluffs 1,010.2 million gallons at the top, eight air-cooled sites near zero, Phoenix among them at 0.03 - and LBNL's US direct water for 2023 as bars, hyperscale and colocation 84 percent of about 66 billion litres. Energy use followed at @LAT53.35LON-6.26: official national shares of electricity, which exist for three countries - Ireland 21.8 percent (CSO, 2024), the US 4.4 (LBNL, 2023), Singapore 5.3 (MTI, 2019) - and the IEA's 2024 regional split as bars, read via Carbon Brief because the IEA blocks automated reading, with the US as an upper bound (nearly half) and the rest of the world as the remainder. Composition gained measured_max for that. Capacity followed at @LAT33.75LON-84.39, a place-set whose rings are sized by megawatts and which carries a regional tally beside the globe: CBRE market inventories for the eight markets whose totals its text states (Q1 2025), and Cushman & Wakefield operational GW by region (H1 2026) with Asia-Pacific an empty slot because no operational total is stated, EMEA a lower bound because the source says exceeded. Composition gained measured_min for that. The two bases are never mixed. Locations followed at @LAT39.04LON-77.49: OpenStreetMap telecom=data_center, 4,889 sites in a 2026-12-01 snapshot - about 55 percent of the 8,808 and thinnest outside Europe and North America - counted into 581 occupied 2-degree cells by tools/osm_datacenters.mjs, a new kind cell-field. It revises @LAT51.78LON0.3 rather than contradicting it: that record closed opaque shipped cells, and these are 581 readable cell lines the app draws, each one load-bearing. The cell lines are ODbL, (c) OpenStreetMap contributors, and LICENSE now says which part of the repository is which. Water stress followed at @LAT25.2LON55.27, the same kind: SDG 6.4.2 national withdrawal ratios for 2022 from FAO AQUASTAT via the World Bank, 34 countries, no world figure in the series so the readout counts countries instead. It separates hot from dry - Malaysia, Nigeria and Thailand are hot and unstressed, South Korea is cold and highly stressed, and only the UAE and Saudi Arabia are both. place-set stops may now name the class that starts at them, and the legend spaces stops evenly so a ratio running past 100 percent keeps its classes legible. Earlier, 2026-09-11, the renderings implemented included: @LAT0LON0 Temperature Zones, @LAT80LON0 Surface Temperature Anomaly, @LAT26.5LON-70 AMOC (distribution), @LAT68.75LON161.4 Permafrost (extent, not the carbon feedback), @LAT-75LON-106.75 Antarctic Ice Sheet (three longitude sectors, the largest of them drawn hatched and uncoloured because IMBIE cannot resolve its sign). The store's EPS mechanism ranked: AMOC 129, Permafrost 97, Antarctic Ice Sheet 78, all others < 45, and both high-EPS layers built so far came out as renderings about their own uncertainty. Since then the future half of the gmst series branches: five AR6 Table SPM.1 scenarios at @LAT80LON0, selected in the app, followed by every layer that reads the series and deliberately not by AMOC. The 1 km Köppen raster was considered and closed rather than deferred: six discrete epochs cannot cover a continuous slider that runs to 2126, and a 125 MB sidecar would move the model out of this file. Every drawn layer now declares a source: line and the app links it beside the legend, so the zonal schematic points at the raster it approximates instead of promising to become it. Ice Sheets and Glaciers has been split in two: @LAT72.58LON-38.46 Greenland (conf 240, EPS 10) and @LAT-75LON-106.75 Antarctic (conf 150, EPS 78). Averaging two ice sheets that share a phase and nothing else had hidden the third-loudest record in the store, and it left mountain glaciers recorded nowhere - the largest of the three mass terms, flagged on @LAT0LON-140 until it has a record. @LAT26.5LON-70 now declares an alternative state with no year on it (branch_values 0.00-0.30 of present transport, two ends and no mean because none is assessed): an abrupt collapse cannot be another traj anchor, because interpolating between anchors is the assumption a collapse breaks, so the app draws it stationary under the slider and stippled. Its date and its regional consequence are still not drawn, each for its own stated reason. Mountain glaciers are now @LAT67.9LON18.57 - the largest of the three land-ice terms and the last to get a record, blocked on the Randolph Glacier Inventory and on this app having no topography. The blocked records were re-examined lever by lever and the roadmap now prices each in the one number it lacks; the first pass had called two of them free and neither was. Antarctica came off that list without a new sourced number at all: its blocker said a balance of unresolved sign has no honest colour, which is true, and did not say it has no honest hatch. The new kind is sector-field - a field constant inside declared longitude sectors, refusing the ramp where the store declares a state it could not resolve, and stationary under the slider because AR6 holds the contribution as deep uncertainty and indexing it to temperature would manufacture the projection the record exists to refuse. The second lever is built too: @LAT0LON-140 is now a composition - a sum drawn beside the globe with nothing on the sphere, because a sum is not a place. It needed the opposite of new data. The four terms of sea level sit on four different periods in this store and one of them has no millimetres at all, so the honest version draws only the basis the store holds a comparison on, GlaMBIE 2000-2023: glaciers 18 mm measured as the reference, Greenland derived by the declared factor 1.18, Antarctica as an open-ended upper bound because more than twice is an inequality and not a value, and thermal expansion as an empty slot at full width so the gap has a size. The altimetry field is still not drawn. The open question about sea ice - whether @LAT68.75LON161.4 had been let off lightly, since it draws as a spherical cap while @LAT82LON-140 demanded a concentration grid - is settled, and not either way it was posed. The per-degree rate exists and is sourced: Niederdrenk and Notz 2018, via Stroeve and Notz 2018, give 3.3-4 million km2 of September sea ice lost per degree C, with AR6 defining practically ice-free as below 1 million km2. What stops the layer is that those are sea-ice AREA while this store reference of 4.60 million km2 is EXTENT, and extent always exceeds area: a cap taking its size from one quantity and its rate from the other is the same fault @LAT0LON-140 was rebuilt to refuse. Permafrost is not the lenient record - its rate is a fraction of its own reference area, so rate and reference are one quantity, and its simplification is geometric and declared. The blocker on @LAT82LON-140 has been rewritten to the real one and now names one number rather than a dataset. Lever four went the same way, half of it. @LAT-50LON60 is drawn - not as the zonal uptake field the roadmap proposed, but as a composition of where the energy went: AR6 WGI Ch 7 partitions the 1971-2018 inventory into ocean 91, land 5, ice 3, atmosphere 1 percent, growing 435 ZJ at 0.57 W per m2, which is a set of shares of one whole and needs no grid because it is not a place. That required one extension - a composition may now declare its whole, so the energy inventory draws shares of 100 percent while @LAT0LON-140, which is missing a term and therefore has no whole, keeps drawing shares of its reference; the legend prints what the terms actually account for so a set that fails to add up says so. A second partition, von Schuckmann et al 2023 at 89-6-4-1 over 2006-2020, is recorded on the record and deliberately not blended in. The other half did not come off: @LAT22.75LON-158 wants aragonite saturation rather than pH, and Jiang et al 2015 publish it as band ranges rather than values at latitudes, with a per-year decline on a slightly different depth range and a driver that is dissolved CO2 rather than temperature - so its blocker was rewritten too, from a gridded pH climatology it never needed to a zonal ladder on one climatology plus a CO2-indexed sensitivity. The provenance question in the roadmap was decided on 2026-09-11: this store may compute a value from a public series, and two new umwelt constraints say how - a computed value is never printed like a transcribed one, and it declares its method and what re-runs it. @LAT19.54LON-155.58 is drawn on the first such number, a seasonal-amplitude ladder over NOAA GML CCGG surface flask monthly means 2013-2024, detrended with a centred 13-term moving average: 18.4 ppm at Barrow falling to 1.3 at the South Pole, peaking over the boreal belt rather than at the pole, drawn scale: none because a climatology does not move with the slider. The first computation was wrong and nothing here would have caught it - detrending by each year mean left the secular rise inside the year as a sawtooth, invisible against an 18 ppm cycle and the whole answer against a 1 ppm one, returning a December peak at the South Pole. That is the standing cost of the decision and the reason tools/co2_amplitude.mjs exists and is named in recompute:. CO2 conf fell 250 to 205 and EPS rose 4 to 39, because what is drawn is arithmetic on the measurement rather than the measurement - conf failing to carry two kinds of claim for the third time, after granularity at @LAT26.6LON-70.1 and blockers at @LAT51.58LON0.1, now provenance at @LAT51.68LON0.2. The page now shows only the controls the chosen rendering reads: each layer declares usesYear and usesScenario, and the timeline and scenario selector hide themselves where they would change nothing, because a slider under a picture it cannot move invites a reading the layer does not support. Three arrangements across the drawn layers of the time - zones, anomaly, permafrost and @LAT82LON-140 take both because all four go through the warming series; @LAT26.5LON-70 takes the timeline and not the scenario, since it interpolates its own year anchors; and the five static layers take neither. The layer own reading moved out of the year readout into its own element so it survives the timeline being put away. The last two untested blockers were tested, and they split. @LAT67.9LON18.57 came off: its blocker asked for RGI outlines and topography, but GlaMBIE publishes its result for 19 predefined regions, and a region set is a composition rather than a map - so the glaciers are drawn as 19 bars of mass-change rate with each region share of its own year-2000 ice printed beside it, and the two disagree sharply. Alaska loses 60.8 Gt/yr and 22 percent of its volume; Central Europe loses 2.0 Gt/yr and 39 percent, the most anywhere. The 19 rates sum to 270 against the published 273, and the legend prints that sum beside the declared whole so a mistranscribed region shows up. Composition terms gained an optional second reading for this, a different quantity about the same term that is never summed into the bar. @LAT72.58LON-38.46 held - the first blocker here to survive - though its reason needed sharpening from we lack the geometry to IMBIE publishes no basin table, so the geometry would have nothing to colour; it reports 169 plus or minus 9 Gt/yr for the whole ice sheet, with annual loss ranging 86 in 2017 to 444 in 2019, which this 30-year timeline cannot show. Seven blockers examined now: four drawn, two rewritten and still blocked, one survived, and the survivor is what makes @LAT51.58LON0.1 credible rather than a description of its own checker. @LAT82LON-140 is drawn, and getting there corrected a mistake this process had made itself. Its rewritten blocker claimed the published 3.3-4.0 per degree figure is quoted for sea-ice AREA; the source sentence says sea ice and names no quantity, so that distinction was this store own, asserted while correcting the record for over-claiming. What caught it was not rereading the paper but building the layer and checking it against the observation it must reproduce - back-projected to 1979 it gave 6.9 to 7.7 million km2 where NSIDC measured 4.58. Regressed against this store own gmst anchors, September area falls 1.96 plus or minus 0.44 per degree and September extent falls 3.03 plus or minus 0.54, so the published figure matches extent rather than area. The layer therefore uses a computed area sensitivity of 1.5 to 2.4 per degree, anchored on the fit 2.66 for 2025 rather than the observed 3.08, drawn as two edges with the assessment spread between them and a floor at 1.0 where AR6 calls it practically ice-free and the readout stops giving a number. zonal-extent gained an area mode for this: a cap anchored on a measured area with a rate in the same units, beside the fraction mode permafrost still uses. tools/sea_ice_sensitivity.mjs re-runs it. Two records remain planned. Lever three came off too, and not by being built: neither record it named is blocked on time. Sea ice is the extent-versus-area problem already recorded, and a September restriction is a line in a block rather than a control. CO2 is the one ladder here with real rungs - NOAA GML runs four baseline observatories at four exact latitudes, so this is not the band-range problem of @LAT22.75LON-158 - and it is blocked on provenance instead: the per-station amplitudes are published as data rather than as an assessed value, and building the ladder would mean computing a number, which would be this store first piece of its own analysis rather than a transcription. That is a rule this store has kept without ever stating it, now stated on the record. What all five investigations had in common is written up as @LAT51.58LON0.1: every blocker examined named a dataset, and not one of the real obstacles was the absence of that dataset - they were mismatches of basis or of provenance. A blocker is a hypothesis written at the moment of least information about a record, and this store had been recording those hypotheses in the same voice as its measurements. EPS cannot see it, scoring the three wrong ones 13, 11 and 4, because a blocker carries no conf of its own - the same shape of blind spot as @LAT26.6LON-70.1. Every number in every ttdb-render and ttdb-timeline block is now read by the app and the test suite fails if one is not: decline_rate, uncertainty_low and uncertainty_high were retired from @LAT26.5LON-70 as dead, while shift_range and baseline turned out to be numbers the app should have been reading and now does - the zone readout prints the declared sensitivity range beside the shift, and the anomaly readout takes its baseline period from the store instead of a copy in the code. Prose keys (traj_columns, branch_columns, scenario_columns, scenario_note) are exempt and stay: they carry no number to go stale. Written-out counts of renderings in prose are a test too: prose is exempt from the numbers rule, so the split that turned one record into three left a stale count of ten in README.md and at @LAT-90LON0 while the store held twelve, and nothing in the suite could see it. Lever five, the last one open, is decided and declined at @LAT51.78LON0.3: a coarse grid stays out of the store. Its size claim held and never needed the raster - 2592 cells at 5 degrees pack into 3 bits each, 972 B or 1296 B base64, incompressible and independent of content, and the grids this repository already holds run-length-encode to 476 B - but size was never the cost, and the cost the lever did name was already paid twice in the runtime: 15 hand-authored coastline polygons at roughly 5 degree fidelity, and the Antarctic sector split. The app also already rebuilds a 1 degree land mask of 65160 cells at every load, 25 times the 2592 proposed, so embedding would not change whether a grid exists but whether its cells are derived or shipped. The real cost is that the load-bearing rule polices keys and a payload is one key - base64 contains letters, so numbersOnly files it as prose and exempts it outright. A 1296-character cells_5deg put into a copy of this store and read by nothing is waved through by that rule - as the whole suite was, until the guard below - while one inert number beside it fails and gets named, so a grid would be the first thing this store could hold that delete a number and the app loses that capability does not reach. tools/grid_payload.mjs measures all of it, and the guard is now in the suite rather than in prose: no block value may carry an unbroken non-URL token over 48 characters, against a longest legitimate 29. A grid derived at load from a generator small enough to read stays admissible, which is how the coastlines already work; what closes is shipped opaque cells. That is a single scalar check failing to carry a value with many claims in it, the fourth instance of that shape and the first of them in the test suite rather than in a weight. Building the guard turned up two more live stale counts that the renderings-count test could not see because they said layers where it wanted renderings - a stale count of eight in two places while the store holds ten, now corrected - so that test also reads the qualifier-first form now, across records, renderings and layers. Nothing here has been checked against source rasters; conf values are transcriptions of source assessments.The thirteenth rendering is the first whose subject is not the Earth. @LAT51.38LON-0.1 draws the other ten partitioned by what a reader must supply before a layer answers - a latitude 5, a named place 3, nothing at all 2, with a second reading per term for how many of them read the year, 4-1-0, which is the five-take-the-timeline split already stated at Home arriving from the other direction. It is lane:meta rather than lane:render because the umwelt scope is climate processes and this record makes no climate claim, and it is left out of its own count for the same reason. Three things came out of building it. The first is that the three questions a reader actually asks do not partition: two of them select a layer and the third reads a layer already selected, so is this number what I think it is is not a fourth term - all ten answer it, and a fourth bar would turn the partition into a set twice its size and break the legend arithmetic that catches a mistranscribed term. It is answered on the belief lane instead and the record points there. The second is that the mechanical rule cannot see its own exception: kind: sorts every layer, and by that rule @LAT67.9LON18.57 is neither, because a set of 19 regions is a composition to the app and a place to the reader standing in one. It is declared against its kind, the record names it, and tools/answerable.mjs prints the disagreement rather than smoothing it - a second one appearing silently is what the new suite section catches. The third is that a rendering about this file has this file as its source, which is honest and is also the one record here whose source: lines point at no assessment; that is stated on the record rather than padded with climate URLs. The counts are computed under the rule set at @LAT51.68LON0.2, and the aux column is checked against the app usesYear rather than against a second copy of the rule, so it goes stale the moment a layer controls change. No app code was added: composition already drew a set of terms beside the globe, and the only thing the layer needed was to be written down."
 ```
 
 ---
@@ -60,19 +60,19 @@ its future half is drawn under.
 
 **A control that changes nothing is not shown.** Each layer declares what it reads, and
 the page puts the rest away - because a slider under a picture it cannot move invites a
-reading the layer does not support. Twenty-two drawn layers, three arrangements: the zone
+reading the layer does not support. Twenty-three drawn layers, three arrangements: the zone
 bands, the data-center siting bands borrowed from them, the anomaly, permafrost and
 @LAT82LON-140 take both, because all five go through the warming series. @LAT26.5LON-70 takes the timeline and **not** the scenario, since it
 interpolates its own year anchors and never touches that series. @LAT19.54LON-155.58,
 @LAT-75LON-106.75, @LAT0LON-140, @LAT-50LON60, @LAT67.9LON18.57, @LAT39.91LON116.39,
 @LAT25.2LON55.27, @LAT39.04LON-77.49, @LAT33.75LON-84.39, @LAT53.35LON-6.26, @LAT41.26LON-95.86,
-@LAT55.4LON10.39, @LAT33.76LON-84.42, @LAT45.46LON9.19, @LAT38.85LON-77.31 and @LAT51.38LON-0.1
-take neither: a climatology, a set of measured period means, a sum, a partition, a set of
-regional rates, one year's national grid figures, one year's national water ratios, a dated
-snapshot of a map, two reports' capacity figures, three official energy shares, one
-operator's site water figures, one EU reporting period's heat reuse, one half-year's
-construction, one year's contracts, one permit year's modelled health cost and a count of the
-layers themselves are none of them functions of the year,
+@LAT55.4LON10.39, @LAT33.76LON-84.42, @LAT45.46LON9.19, @LAT38.85LON-77.31, @LAT39.09LON-77.64
+and @LAT51.38LON-0.1 take neither: a climatology, a set of measured period means, a sum, a
+partition, a set of regional rates, one year's national grid figures, one year's national
+water ratios, two dated snapshots of a map, two reports' capacity figures, three official
+energy shares, one operator's site water figures, one EU reporting period's heat reuse, one
+half-year's construction, one year's contracts, one permit year's modelled health cost and a
+count of the layers themselves are none of them functions of the year,
 and each says so in its own words where the timeline would have been. **How many layers sit
 in each of those three groups is itself drawn**, at @LAT51.38LON-0.1.
 
@@ -137,7 +137,7 @@ is why it says so where the timeline would have been.
 **2. A named place**, and only where the science publishes one: 19 RGI basins for the
 glaciers, three longitude sectors for Antarctica, one mooring line at 26.5 °N for the
 overturning, 35 national grids for carbon intensity, 34 national water ratios, 581 cells of
-mapped data centers, eight capacity markets, three national energy shares, 36 sites' cooling water, ten national heat-reuse factors, four construction markets, three countries' power contracts, ten counties' generator health costs. Innsbruck resolves to Central Europe - 2.0 Gt/yr against Alaska's 60.8, and
+mapped data centers, eight capacity markets, three national energy shares, 36 sites' cooling water, ten national heat-reuse factors, four construction markets, three countries' power contracts, ten counties' generator health costs, 400 cells of outlined data-center land. Innsbruck resolves to Central Europe - 2.0 Gt/yr against Alaska's 60.8, and
 **39 % of its own year-2000 ice gone against Alaska's 22 %, the largest relative loss
 anywhere**. A town an hour away on the plain resolves to nothing, and *the store has nothing
 for that place* is a different statement from *nothing is happening there*.
@@ -158,11 +158,11 @@ size and no number, which is the answer.
 ⚠ **A fourth question is asked constantly and is not a term here.** *Is this number what I
 think it is?* - the Arctic ratio above, or *ice-free by 2050*, or a Gulf Stream headline.
 It is not a term because it is not a *layer*: it is asked of a layer already chosen, and all
-twenty-one answer it, from `conf:`, from `src:`, from the `source:` links and from the belief lane.
+twenty-two answer it, from `conf:`, from `src:`, from the `source:` links and from the belief lane.
 Tromsø is not at +6: **3.9 is a ratio of linear trends over 1979-2021 and this store needs a
 ratio of cumulative anomalies, which is 2.5**, and @LAT80LON0 carries both numbers and the
 reason they differ. Putting it in the composition would make
-a partition of twenty-one into a set of forty-two and break the one check the legend exists to perform. **Two of the three
+a partition of twenty-two into a set of forty-four and break the one check the legend exists to perform. **Two of the three
 questions above select a rendering; this one reads the rendering you already have**, and
 that is the distinction the record is really for. @LAT51.68LON0.2 and @LAT51.58LON0.1 are
 where it gets answered.
@@ -189,12 +189,12 @@ whose subject is this file, and it is the one record here where they point at no
 ```ttdb-render
 id: answerable
 label: Answering Where You Are
-order: 23
+order: 24
 status: implemented
 kind: composition
 basis: the drawn layers of this store
 unit: drawn layers
-whole: 21
+whole: 22
 reference: latitude
 provenance: computed
 method: a count of this store's own layers, bucketed by what a reader must supply before the layer returns anything - the kind: key decides it, and the one layer filed against its kind is named on the record and printed as a disagreement by the tool.
@@ -206,7 +206,7 @@ aux_label: layers in this term that change with the year
 term_columns: id, label, relation, value in unit, locus - the member layers, aux - how many of them read the year
 term_note: measured is the app's word for a term carrying its own value; provenance: computed above says where that value came from. The locus column is the membership itself, so the partition can be checked by reading it.
 term: latitude | A latitude | measured | 6 | @LAT1.35LON103.82 @LAT0LON0 @LAT80LON0 @LAT19.54LON-155.58 @LAT82LON-140 @LAT68.75LON161.4 | 5
-term: place | A named place | measured | 13 | @LAT-75LON-106.75 @LAT67.9LON18.57 @LAT26.5LON-70 @LAT39.91LON116.39 @LAT25.2LON55.27 @LAT39.04LON-77.49 @LAT33.75LON-84.39 @LAT53.35LON-6.26 @LAT41.26LON-95.86 @LAT55.4LON10.39 @LAT33.76LON-84.42 @LAT45.46LON9.19 @LAT38.85LON-77.31 | 1
+term: place | A named place | measured | 14 | @LAT-75LON-106.75 @LAT67.9LON18.57 @LAT26.5LON-70 @LAT39.91LON116.39 @LAT25.2LON55.27 @LAT39.04LON-77.49 @LAT33.75LON-84.39 @LAT53.35LON-6.26 @LAT41.26LON-95.86 @LAT55.4LON10.39 @LAT33.76LON-84.42 @LAT45.46LON9.19 @LAT38.85LON-77.31 @LAT39.09LON-77.64 | 1
 term: neither | Nothing at all | measured | 2 | @LAT0LON-140 @LAT-50LON60 | 0
 source: this store, whose layers are what is counted | https://raw.githubusercontent.com/antfriend/global_models/main/global_memory_system_ttdb.md
 source: TTCP-RFC-0001, which defines what a rendering is | https://github.com/antfriend/global_models/blob/main/RFCs/TTCP-RFC-0001-Record-Rendering.md
@@ -218,7 +218,7 @@ bar: empty | #6f6f6f
 
 ---
 
-@LAT1.35LON103.82 | created:1795996800 | updated:1795996800 | lane:render | relates:derived_from@LAT0LON0,depends_on@LAT80LON0,refines@LAT0LON-140,depends_on@LAT39.91LON116.39,depends_on@LAT25.2LON55.27,depends_on@LAT39.04LON-77.49,depends_on@LAT33.75LON-84.39,depends_on@LAT53.35LON-6.26,depends_on@LAT41.26LON-95.86,depends_on@LAT55.4LON10.39,depends_on@LAT33.76LON-84.42,depends_on@LAT45.46LON9.19,depends_on@LAT38.85LON-77.31
+@LAT1.35LON103.82 | created:1795996800 | updated:1795996800 | lane:render | relates:derived_from@LAT0LON0,depends_on@LAT80LON0,refines@LAT0LON-140,depends_on@LAT39.91LON116.39,depends_on@LAT25.2LON55.27,depends_on@LAT39.04LON-77.49,depends_on@LAT33.75LON-84.39,depends_on@LAT53.35LON-6.26,depends_on@LAT41.26LON-95.86,depends_on@LAT55.4LON10.39,depends_on@LAT33.76LON-84.42,depends_on@LAT45.46LON9.19,depends_on@LAT38.85LON-77.31,depends_on@LAT39.09LON-77.64
 [ew]
 conf:150
 rev:0
@@ -431,7 +431,7 @@ with no ring have a value at source; the store simply does not carry it.
 ```ttdb-render
 id: grid-carbon
 label: Grid Carbon Intensity
-order: 9
+order: 10
 status: implemented
 kind: place-set
 opacity: 1
@@ -548,7 +548,7 @@ ratios, and the store holds no per-country projection of them.
 ```ttdb-render
 id: water-stress
 label: Water Stress
-order: 10
+order: 11
 status: implemented
 kind: place-set
 opacity: 1
@@ -2007,6 +2007,503 @@ bar: headroom | #9a9a9a
 
 ---
 
+@LAT39.09LON-77.64 | created:1796083200 | updated:1796083200 | lane:render | relates:supports@LAT1.35LON103.82,refines@LAT39.04LON-77.49,depends_on@LAT33.76LON-84.42
+[ew]
+conf:110
+rev:0
+sal:190
+touched:1796083200
+[/ew]
+
+**Data Center Land Use** (Implemented - the ground they cover, in 2° cells)
+src: RESEARCH.md §0l (Data Center Land Use)
+
+Loudoun County, Virginia, because it is the one place whose government publishes its data
+centers' floor space by stage: **58.3 million square feet built or under construction** in 245
+buildings, **33.8 million** more approved but not yet permitted, and **21 million** in the
+legislative process (county dashboard, as of 1 September 2026) - the bars. What is approved and
+proposed is **94 %** as much again as what stands. In November 2026 the Board of Supervisors
+paused action on legislative data-center applications for up to 12 months.
+
+**What is measured on the globe.** The area of every OpenStreetMap feature tagged
+`telecom=data_center` that is mapped as an outline - closed ways and multipolygons - in the
+snapshot of **1 December 2026**: **3,762 outlines** measured on an equal-area plane, summed by
+the south-west corner of their 2° cell into **400 occupied cells**, **7,169 hectares** in all,
+about **72 km2**. An outline whose centre lies inside a larger data-center outline is left out,
+so a campus mapped as a site and as its buildings counts once; 219 were. `tools/osm_datacenter_land.mjs`
+re-runs it. This is the store's own arithmetic on a public database, so it is
+`provenance: computed` and carries its method, under the rule at @LAT51.68LON0.2.
+
+The largest cells are where the newest campuses are: **Abu Dhabi 716.8 ha**, almost all of it one
+outline OSM names *Stargate UAE Abu Dhabi* at **704 ha**; **Northern Virginia 639.3**; the cell
+around Clarksville and Gallatin, Tennessee, **439.9**, where Google's Montgomery campus is drawn at
+247 ha and Meta's Gallatin at 158; and central Finland **329.1**, mostly one construction site.
+The ten largest cells hold **43.7 %** of the area; the median outline is **0.61 ha**.
+
+⚠ **This is what OpenStreetMap has outlined, not what exists.** Virginia alone has about **7,200
+acres - roughly 2,900 ha** - of data-center land on some 150 sites by JLARC's 2024 count, while the
+Northern Virginia cell here holds 639 ha. Most mapped data centers are points with no outline
+(@LAT39.04LON-77.49 counts 4,889); they have no area here. An empty cell means *nothing outlined*.
+
+⚠ **An outline is whatever a mapper drew.** Some are parcels with their fields and car parks,
+some are building footprints, some are construction sites not yet built; OSM's tags do not say
+which consistently. A planned campus drawn early counts as land already.
+
+⚠ **Floor space is not land.** The bars are Loudoun's building square footage - multi-storey
+floor area - and the cells are ground area; they are never compared.
+
+⚠ **Licence: these cells are ODbL, not MIT**, like @LAT39.04LON-77.49's: © OpenStreetMap
+contributors, Open Database License 1.0. LICENSE says which part is which.
+
+⚠ **It does not move under the slider.** A dated snapshot and one dashboard.
+
+- OpenStreetMap copyright and licence — https://www.openstreetmap.org/copyright
+- The tag measured, telecom=data_center — https://wiki.openstreetmap.org/wiki/Tag:telecom%3Ddata_center
+- Loudoun County, Data Center Dashboard — https://www.loudoun.gov/6439/Data-Centers-Data-Center-Dashboard
+- Loudoun County, Board pauses legislative data-center applications — https://www.loudoun.gov/CivicAlerts.aspx?AID=10993
+- JLARC, Data Centers in Virginia, Report 598 (2024) — https://jlarc.virginia.gov/pdfs/reports/Rpt598.pdf
+
+```ttdb-render
+id: datacenter-land
+label: Data Center Land Use
+order: 9
+status: implemented
+kind: cell-field
+opacity: 0.85
+unit: ha outlined
+readout: hectares outlined
+undated_note: a dated snapshot of OpenStreetMap and one county dashboard - the slider does not apply to them
+legend_note: Area of OpenStreetMap data-center outlines per 2-degree cell; most mapped sites are points with no outline, so this is far below the real total - Virginia alone has about 2,900 ha. Bars - Loudoun County floor space by stage, a different quantity. Cells (c) OpenStreetMap contributors, ODbL.
+provenance: computed
+method: this store's own measurement of OpenStreetMap features tagged telecom=data_center mapped as closed ways or multipolygons, area on a local equal-area plane, an outline whose centre lies inside a larger one left out, summed in hectares by the south-west corner of its 2-degree cell, from the Overpass snapshot named below.
+recompute: node tools/osm_datacenter_land.mjs
+licence: ODbL 1.0, (c) OpenStreetMap contributors - the cell lines only
+snapshot: 2026-12-01
+sites: 3762
+cell_size: 2
+source: OpenStreetMap, telecom=data_center | https://wiki.openstreetmap.org/wiki/Tag:telecom%3Ddata_center
+source: Loudoun County, Data Center Dashboard | https://www.loudoun.gov/6439/Data-Centers-Data-Center-Dashboard
+source: JLARC, Data Centers in Virginia (2024) | https://jlarc.virginia.gov/pdfs/reports/Rpt598.pdf
+basis: Loudoun County data-center floor space, as of 1 September 2026
+term_unit: million sq ft of floor space
+term_columns: id, label, relation, million square feet
+term: built | built or under construction | measured | 58.3
+term: approved | approved, not yet permitted | measured | 33.8
+term: proposed | in the legislative process | measured | 21
+whole: 113.1
+precision: 1
+stop: 0 | #efe9da
+stop: 1 | #d9c89e | a hectare
+stop: 10 | #b08a4a | ten hectares
+stop: 100 | #7a4f1e | a square kilometre
+stop: 500 | #3d2408
+bar: built | #7a4f1e
+bar: approved | #b08a4a
+bar: proposed | #d9c89e
+cell: 24 54 | 716.8
+cell: 38 -78 | 639.3
+cell: 36 -88 | 439.9
+cell: 64 26 | 329.1
+cell: 32 -98 | 252.7
+cell: 40 -76 | 170.1
+cell: 40 -88 | 168.4
+cell: 40 -84 | 151.1
+cell: 28 -100 | 132.8
+cell: 52 4 | 129.8
+cell: 40 112 | 127.2
+cell: 38 -84 | 112.5
+cell: 34 -86 | 111.6
+cell: 44 -120 | 110.8
+cell: 50 -2 | 106.3
+cell: 50 2 | 100.5
+cell: 52 -8 | 90.6
+cell: 2 100 | 89.5
+cell: 48 2 | 88.7
+cell: 32 -84 | 83.9
+cell: 40 -94 | 80.1
+cell: 32 -82 | 79.6
+cell: -24 -44 | 74.8
+cell: 32 -112 | 72.3
+cell: 32 -86 | 71.8
+cell: 52 6 | 65.4
+cell: 20 -102 | 65.1
+cell: 44 -122 | 64.8
+cell: -24 -48 | 64.3
+cell: 32 -102 | 59
+cell: 40 -98 | 49
+cell: 50 8 | 48.5
+cell: 36 -78 | 48
+cell: 36 -122 | 47.8
+cell: 54 8 | 47.8
+cell: 44 -124 | 44.9
+cell: 0 102 | 41.4
+cell: 46 -120 | 40.9
+cell: 34 -88 | 38.2
+cell: 40 -90 | 37.7
+cell: -34 150 | 37
+cell: 32 -100 | 36.4
+cell: 34 -82 | 36.4
+cell: 46 -122 | 35.9
+cell: 40 -96 | 34.7
+cell: 22 112 | 34.4
+cell: -38 144 | 33.8
+cell: 32 -114 | 31.5
+cell: 34 -108 | 31.2
+cell: 36 -116 | 31
+cell: 54 36 | 30.7
+cell: 40 -106 | 30.4
+cell: 38 -96 | 29.4
+cell: 46 -124 | 29.2
+cell: 38 -120 | 28.8
+cell: -34 -72 | 28.2
+cell: 26 106 | 25.2
+cell: 42 -88 | 24.7
+cell: 40 -114 | 24.3
+cell: 50 -4 | 24.2
+cell: 34 -92 | 23.9
+cell: 36 112 | 23.9
+cell: 30 -104 | 23.4
+cell: 60 24 | 23.2
+cell: 42 -80 | 23
+cell: 38 -86 | 22.3
+cell: 30 -98 | 21.6
+cell: 52 -2 | 21.4
+cell: 38 -106 | 19.7
+cell: 62 -24 | 18.7
+cell: 60 16 | 18.5
+cell: 32 -92 | 18
+cell: 30 114 | 17.5
+cell: 50 12 | 17.5
+cell: 36 -80 | 17.1
+cell: 42 -2 | 16.3
+cell: 48 0 | 16.2
+cell: 60 26 | 15.4
+cell: 32 118 | 15.3
+cell: -26 28 | 15
+cell: 22 114 | 14.8
+cell: 50 74 | 14.8
+cell: 40 -4 | 14.4
+cell: -8 106 | 14
+cell: 48 -104 | 13.3
+cell: 52 12 | 13.3
+cell: -28 28 | 13
+cell: 18 -100 | 13
+cell: 48 8 | 13
+cell: 48 10 | 12.5
+cell: 40 -82 | 12.3
+cell: 44 -94 | 12.3
+cell: 44 -74 | 12.3
+cell: 28 120 | 12.2
+cell: 40 -2 | 11.6
+cell: 50 4 | 11.6
+cell: 52 20 | 11.5
+cell: 12 80 | 11.3
+cell: -38 174 | 11.2
+cell: 36 120 | 11
+cell: 40 -74 | 11
+cell: 44 8 | 10.9
+cell: 34 138 | 10.5
+cell: 58 30 | 10.2
+cell: 34 112 | 9.9
+cell: 38 102 | 9.5
+cell: 50 10 | 9.5
+cell: 28 -96 | 8.8
+cell: 56 34 | 8.8
+cell: 64 22 | 8.8
+cell: 34 116 | 8.7
+cell: 52 -4 | 8.5
+cell: 54 10 | 8.4
+cell: 24 120 | 8.1
+cell: 56 40 | 8
+cell: 50 0 | 7.8
+cell: 30 118 | 7.6
+cell: 34 134 | 7.6
+cell: 42 -82 | 7.5
+cell: 38 -10 | 7.3
+cell: 58 16 | 7.3
+cell: 38 -80 | 7.2
+cell: 52 10 | 7.2
+cell: 46 -72 | 7.1
+cell: 34 128 | 7
+cell: 48 6 | 6.9
+cell: 40 2 | 6.8
+cell: 44 -76 | 6.8
+cell: -36 148 | 6.6
+cell: 34 114 | 6.6
+cell: 36 126 | 6.6
+cell: 32 -88 | 6.4
+cell: 42 -118 | 6.4
+cell: 24 -102 | 6.2
+cell: 38 -122 | 6.2
+cell: 58 10 | 5.9
+cell: 54 12 | 5.7
+cell: 26 34 | 5.6
+cell: 38 108 | 5.6
+cell: 34 118 | 5.5
+cell: 42 140 | 5.5
+cell: 34 140 | 5.3
+cell: 48 16 | 5.2
+cell: 54 -2 | 5.2
+cell: 12 -90 | 5.1
+cell: 22 108 | 5.1
+cell: 34 -80 | 5.1
+cell: 40 28 | 5
+cell: 40 -112 | 4.9
+cell: 32 110 | 4.8
+cell: 46 8 | 4.8
+cell: 24 90 | 4.7
+cell: 38 116 | 4.7
+cell: 44 16 | 4.6
+cell: 30 -96 | 4.4
+cell: 46 18 | 4.3
+cell: 54 -4 | 4.3
+cell: 36 -96 | 4.1
+cell: 50 -10 | 4.1
+cell: 50 -112 | 4
+cell: 32 -120 | 3.8
+cell: 40 12 | 3.8
+cell: 42 -4 | 3.8
+cell: 40 -78 | 3.6
+cell: -34 18 | 3.5
+cell: 18 72 | 3.5
+cell: 36 -124 | 3.5
+cell: 42 4 | 3.5
+cell: 56 36 | 3.5
+cell: 26 50 | 3.3
+cell: 40 -100 | 3.3
+cell: 42 -72 | 3.3
+cell: 44 -2 | 3.2
+cell: 50 14 | 3.1
+cell: 44 4 | 3
+cell: 12 100 | 2.9
+cell: 38 -76 | 2.9
+cell: 60 14 | 2.9
+cell: 14 120 | 2.8
+cell: 42 -98 | 2.8
+cell: 42 2 | 2.8
+cell: 56 8 | 2.8
+cell: 50 6 | 2.7
+cell: 4 -76 | 2.6
+cell: 32 -118 | 2.6
+cell: -36 150 | 2.5
+cell: -28 26 | 2.5
+cell: 32 34 | 2.5
+cell: 34 -120 | 2.5
+cell: 50 -114 | 2.5
+cell: 12 76 | 2.3
+cell: 26 112 | 2.3
+cell: 46 -2 | 2.3
+cell: -4 -40 | 2.2
+cell: 44 6 | 2.2
+cell: -36 -60 | 2.1
+cell: 44 10 | 2.1
+cell: 10 106 | 2
+cell: 38 -124 | 2
+cell: 38 32 | 2
+cell: 40 116 | 2
+cell: 62 6 | 1.9
+cell: 42 -84 | 1.8
+cell: 46 6 | 1.8
+cell: 30 102 | 1.7
+cell: 36 -10 | 1.7
+cell: 36 110 | 1.7
+cell: 52 8 | 1.7
+cell: 8 -86 | 1.6
+cell: 32 130 | 1.5
+cell: 50 -122 | 1.4
+cell: 56 100 | 1.4
+cell: 24 -82 | 1.3
+cell: 28 -82 | 1.3
+cell: 32 -8 | 1.3
+cell: 44 2 | 1.3
+cell: 60 10 | 1.3
+cell: 8 -84 | 1.2
+cell: 20 104 | 1.2
+cell: 30 34 | 1.2
+cell: 38 -92 | 1.2
+cell: 40 26 | 1.2
+cell: -36 18 | 1.1
+cell: 18 110 | 1.1
+cell: 26 -82 | 1.1
+cell: 42 0 | 1.1
+cell: 46 -100 | 1.1
+cell: 48 -2 | 1.1
+cell: 4 -2 | 1
+cell: 8 -64 | 1
+cell: 16 102 | 1
+cell: 30 104 | 1
+cell: 34 -96 | 1
+cell: 42 -78 | 1
+cell: 46 4 | 1
+cell: -38 -58 | 0.9
+cell: -36 138 | 0.9
+cell: -32 114 | 0.9
+cell: -8 38 | 0.9
+cell: 20 -104 | 0.9
+cell: 26 -84 | 0.9
+cell: 32 -80 | 0.9
+cell: 38 -88 | 0.9
+cell: 42 -86 | 0.9
+cell: 52 26 | 0.9
+cell: 54 -6 | 0.9
+cell: 64 -22 | 0.9
+cell: 36 -90 | 0.8
+cell: 36 102 | 0.8
+cell: 44 20 | 0.8
+cell: 50 -6 | 0.8
+cell: -36 -56 | 0.7
+cell: -28 152 | 0.7
+cell: 30 130 | 0.7
+cell: 42 6 | 0.7
+cell: 44 -72 | 0.7
+cell: 46 0 | 0.7
+cell: 54 48 | 0.7
+cell: 58 18 | 0.7
+cell: 58 24 | 0.7
+cell: -14 -78 | 0.6
+cell: -4 -80 | 0.6
+cell: 28 -84 | 0.6
+cell: 32 -108 | 0.6
+cell: 42 -90 | 0.6
+cell: 44 -90 | 0.6
+cell: 44 -80 | 0.6
+cell: 48 4 | 0.6
+cell: 48 12 | 0.6
+cell: 60 30 | 0.6
+cell: -34 -70 | 0.5
+cell: -24 -50 | 0.5
+cell: -16 -48 | 0.5
+cell: 10 -68 | 0.5
+cell: 12 -70 | 0.5
+cell: 16 80 | 0.5
+cell: 28 104 | 0.5
+cell: 28 106 | 0.5
+cell: 36 22 | 0.5
+cell: 40 -92 | 0.5
+cell: 40 44 | 0.5
+cell: 42 -70 | 0.5
+cell: 42 -10 | 0.5
+cell: 44 -68 | 0.5
+cell: 46 -118 | 0.5
+cell: 50 30 | 0.5
+cell: -44 172 | 0.4
+cell: -34 114 | 0.4
+cell: -4 -82 | 0.4
+cell: 20 110 | 0.4
+cell: 30 120 | 0.4
+cell: 34 132 | 0.4
+cell: 36 44 | 0.4
+cell: 38 -94 | 0.4
+cell: 38 -2 | 0.4
+cell: 40 48 | 0.4
+cell: 42 10 | 0.4
+cell: 46 14 | 0.4
+cell: 50 -116 | 0.4
+cell: 54 -8 | 0.4
+cell: 54 38 | 0.4
+cell: 0 32 | 0.3
+cell: 4 -4 | 0.3
+cell: 24 46 | 0.3
+cell: 30 -82 | 0.3
+cell: 32 48 | 0.3
+cell: 34 -106 | 0.3
+cell: 34 -94 | 0.3
+cell: 40 -10 | 0.3
+cell: 40 -8 | 0.3
+cell: 42 130 | 0.3
+cell: 46 -94 | 0.3
+cell: 48 -98 | 0.3
+cell: 56 42 | 0.3
+cell: -42 146 | 0.2
+cell: -32 30 | 0.2
+cell: -24 -52 | 0.2
+cell: -22 56 | 0.2
+cell: 6 80 | 0.2
+cell: 18 -68 | 0.2
+cell: 22 120 | 0.2
+cell: 28 -112 | 0.2
+cell: 36 -84 | 0.2
+cell: 40 -80 | 0.2
+cell: 42 -112 | 0.2
+cell: 42 22 | 0.2
+cell: 46 -98 | 0.2
+cell: 46 2 | 0.2
+cell: 46 16 | 0.2
+cell: 48 -124 | 0.2
+cell: 48 14 | 0.2
+cell: 50 -108 | 0.2
+cell: 50 16 | 0.2
+cell: 52 0 | 0.2
+cell: 52 22 | 0.2
+cell: 54 82 | 0.2
+cell: 56 10 | 0.2
+cell: 56 12 | 0.2
+cell: 58 14 | 0.2
+cell: -44 146 | 0.1
+cell: -38 146 | 0.1
+cell: -34 -64 | 0.1
+cell: -34 -62 | 0.1
+cell: -32 -66 | 0.1
+cell: -30 26 | 0.1
+cell: -28 -50 | 0.1
+cell: -26 -50 | 0.1
+cell: -24 -46 | 0.1
+cell: -22 -44 | 0.1
+cell: -22 -42 | 0.1
+cell: -20 -44 | 0.1
+cell: -20 146 | 0.1
+cell: -14 130 | 0.1
+cell: -8 146 | 0.1
+cell: -4 -60 | 0.1
+cell: 8 -80 | 0.1
+cell: 8 -76 | 0.1
+cell: 10 -86 | 0.1
+cell: 10 -74 | 0.1
+cell: 20 -90 | 0.1
+cell: 26 116 | 0.1
+cell: 26 126 | 0.1
+cell: 30 -112 | 0.1
+cell: 30 -108 | 0.1
+cell: 30 -86 | 0.1
+cell: 32 70 | 0.1
+cell: 32 132 | 0.1
+cell: 34 -84 | 0.1
+cell: 34 108 | 0.1
+cell: 36 -4 | 0.1
+cell: 38 -100 | 0.1
+cell: 38 18 | 0.1
+cell: 38 22 | 0.1
+cell: 38 44 | 0.1
+cell: 40 -110 | 0.1
+cell: 40 14 | 0.1
+cell: 40 20 | 0.1
+cell: 42 -74 | 0.1
+cell: 42 112 | 0.1
+cell: 44 -106 | 0.1
+cell: 44 14 | 0.1
+cell: 46 -106 | 0.1
+cell: 46 -68 | 0.1
+cell: 46 -64 | 0.1
+cell: 46 10 | 0.1
+cell: 46 12 | 0.1
+cell: 46 50 | 0.1
+cell: 46 122 | 0.1
+cell: 46 142 | 0.1
+cell: 48 72 | 0.1
+cell: 50 18 | 0.1
+cell: 50 20 | 0.1
+cell: 50 38 | 0.1
+cell: 52 16 | 0.1
+cell: 54 24 | 0.1
+cell: 56 14 | 0.1
+cell: 56 50 | 0.1
+cell: 56 60 | 0.1
+cell: 60 22 | 0.1
+cell: 64 20 | 0.1
+```
+
+---
+
 @LAT0LON0 | created:1788912000 | updated:1788912000 | lane:render | relates:depends_on@LAT80LON0,supports@LAT26.5LON-70
 [ew]
 conf:210
@@ -2066,7 +2563,7 @@ constant in the rendering and nothing in the cited literature pins it.
 ```ttdb-render
 id: temperature-zones
 label: Temperature Zones
-order: 11
+order: 12
 status: implemented
 kind: zonal-class
 domain: land
@@ -2150,7 +2647,7 @@ branches, where the physics is a plateau and not a slope.
 ```ttdb-render
 id: temperature-anomaly
 label: Surface Temperature Anomaly
-order: 12
+order: 13
 status: implemented
 kind: zonal-field
 domain: global
@@ -2281,7 +2778,7 @@ amplitude is itself growing over time - this layer does not draw that and does n
 ```ttdb-render
 id: co2
 label: Atmospheric CO2
-order: 13
+order: 14
 status: implemented
 kind: zonal-field
 scale: none
@@ -2380,7 +2877,7 @@ which is the honest shape of a gap.
 ```ttdb-render
 id: sea-level
 label: Sea Level Rise
-order: 14
+order: 15
 status: implemented
 kind: composition
 basis: 2000-2023
@@ -2501,7 +2998,7 @@ is worth having and it is still not rendered.
 ```ttdb-render
 id: sea-ice
 label: Arctic Sea Ice
-order: 15
+order: 16
 status: implemented
 kind: zonal-extent
 domain: ocean
@@ -2587,7 +3084,7 @@ rather than looking tidy.
 ```ttdb-render
 id: ocean-heat
 label: Ocean Heat and Energy Imbalance
-order: 16
+order: 17
 status: implemented
 kind: composition
 basis: 1971-2018
@@ -2666,7 +3163,7 @@ asked for a gridded pH climatology and would have been satisfied by the wrong th
 ```ttdb-render
 id: ocean-ph
 label: Ocean Acidification
-order: 17
+order: 18
 status: planned
 kind: field
 blocker: pH is near-uniform; the zonal quantity is aragonite saturation, and its published form is band ranges rather than values at latitudes, with a per-year decline rate on a slightly different depth range. Needs a zonal ladder on one climatology plus a sensitivity indexed to CO2 or to the scenario - not the gridded pH climatology the old blocker asked for.
@@ -2744,7 +3241,7 @@ and cannot show a two-year swing without claiming a resolution it does not have.
 ```ttdb-render
 id: greenland-ice
 label: Greenland Ice Sheet
-order: 18
+order: 19
 status: planned
 kind: mass
 blocker: IMBIE resolves Greenland as ONE ice sheet - 169 ± 9 Gt/yr over 1992-2020, no drainage-basin table, and no quantified split between surface melt and discharge. So the basins could be drawn and there would be nothing to colour them with. Unlike @LAT-75LON-106.75 and @LAT67.9LON18.57, there is no published region set to compose. Needs a regional table, not geometry.
@@ -2825,7 +3322,7 @@ measured period means and the readout says the year does not apply to them.
 ```ttdb-render
 id: antarctic-ice
 label: Antarctic Ice Sheet
-order: 19
+order: 20
 status: implemented
 kind: sector-field
 domain: land
@@ -2942,7 +3439,7 @@ possible and is a different rendering from this one. This layer draws what was m
 ```ttdb-render
 id: glaciers
 label: Mountain Glaciers
-order: 20
+order: 21
 status: implemented
 kind: composition
 basis: 2000-2023
@@ -3029,7 +3526,7 @@ number that matters has no boundary to move.
 ```ttdb-render
 id: permafrost
 label: Permafrost
-order: 21
+order: 22
 status: implemented
 kind: zonal-extent
 domain: land
@@ -3134,7 +3631,7 @@ this record.
 ```ttdb-render
 id: amoc
 label: AMOC (Atlantic Overturning)
-order: 22
+order: 23
 status: implemented
 kind: distribution-transport
 domain: point
@@ -3491,7 +3988,7 @@ already discovered.
 That is a deliberate choice against the default. Discovery exists so a store can be
 *explored* rather than spoiled, and for a store about someone's inner landscape that is
 right. This one is a public reference about the Earth: a visitor who lands on it should
-see all twenty-four renderings and every source immediately, not earn them. The umwelt decides,
+see all twenty-five renderings and every source immediately, not earn them. The umwelt decides,
 and this umwelt is a reference work.
 
 It is also the mechanism @LAT0.1LON0.1 points at - the reason −90 could not be borrowed

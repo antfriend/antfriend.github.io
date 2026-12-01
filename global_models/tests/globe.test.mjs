@@ -140,7 +140,7 @@ ok(els.year.min === "1926" && els.year.max === "2126" && els.year.value === "202
 
 console.log("\n== renderings ==");
 const rs = X.renders();
-ok(rs.length === 24, "24 renderings", "got " + rs.length);
+ok(rs.length === 25, "25 renderings", "got " + rs.length);
 ok(rs[0].block.id === "data-centers" && rs[0].block.status === "implemented",
    "the first rendering is Data Centers, implemented");
 ok(rs[1].block.id === "datacenter-locations" && rs[1].block.status === "implemented",
@@ -159,11 +159,13 @@ ok(rs[7].block.id === "datacenter-ppa" && rs[7].block.status === "implemented",
    "then Data Center Power Purchase Agreements, the clean power they contract");
 ok(rs[8].block.id === "datacenter-generators" && rs[8].block.status === "implemented",
    "then Data Center Backup Generator Emissions, the diesel kept for outages");
-ok(rs[9].block.id === "grid-carbon" && rs[9].block.status === "implemented",
+ok(rs[9].block.id === "datacenter-land" && rs[9].block.status === "implemented",
+   "then Data Center Land Use, the ground they cover");
+ok(rs[10].block.id === "grid-carbon" && rs[10].block.status === "implemented",
    "then Grid Carbon Intensity, the third siting term, beside it");
-ok(rs[10].block.id === "water-stress" && rs[10].block.status === "implemented",
+ok(rs[11].block.id === "water-stress" && rs[11].block.status === "implemented",
    "then Water Stress, the second siting term");
-ok(rs[11].block.id === "temperature-zones" && rs[11].block.status === "implemented",
+ok(rs[12].block.id === "temperature-zones" && rs[12].block.status === "implemented",
    "then Temperature Zones, implemented");
 ok(els.pick.children.some(c => c.textContent === "Temperature Zones"), "selector lists Temperature Zones");
 const planned = rs.filter(r => r.block.status !== "implemented");
@@ -1295,6 +1297,36 @@ ok(lg.includes("account for 100 of 100"), "the bars account for the whole");
 ok(lg.includes("% of permitted emissions"), "in their own unit");
 ok(els.layerout.innerHTML.includes(">10<"), "the readout counts the counties");
 ok((els.source.innerHTML.match(/<a href/g) || []).length === 3, "three sources linked beside the legend");
+pickKey("@LAT1.35LON103.82");
+}
+
+console.log("\n== data center land use: outlined area in 2-degree cells ==");
+{
+const aRec = recs.find(r => r.id === "@LAT39.09LON-77.64");
+const A = X.makeLayer(aRec), aB = X.parseBlock(aRec.render);
+ok(A.kind === "cell-field" && A.size === 2 && A.cells.size === 400, "400 cells on the 2-degree lattice", A.cells.size);
+ok([...A.cells.keys()].every(k => k.split(" ").every(v => +v % A.size === 0)), "every cell keyed by a lattice corner");
+ok([...A.cells.values()].every(n => n > 0), "and holds a positive area");
+ok(A.total === 7169, "they sum to the 7,169 hectares the prose states", A.total);
+ok(A.sites === 3762, "from 3,762 outlines", A.sites);
+const top = [...A.cells].sort((a, b) => b[1] - a[1]);
+ok(top[0][0] === "24 54" && top[1][0] === "38 -78", "Abu Dhabi first, Northern Virginia second", top[0][0] + ", " + top[1][0]);
+ok(A.at(-80, 0, 2026) === null, "an empty cell draws nothing");
+ok(aB.provenance === "computed" && /osm_datacenter_land/.test(aB.recompute)
+   && fs.existsSync(path.join(dir, aB.recompute.replace(/^node /, ""))), "computed, and its tool exists", aB.recompute);
+ok(/ODbL/.test(aB.licence) && fs.readFileSync(path.join(dir, "LICENSE"), "utf8").includes("@LAT39.09LON-77.64"),
+   "the cells declare ODbL, and LICENSE names this record");
+const c = A.comp;
+ok(c && c.total === c.whole && c.whole === 113.1, "Loudoun's stages account for its whole", c && c.total);
+ok(!A.usesYear && !A.usesScenario, "neither control is read");
+
+console.log("\n== data center land use, through the page ==");
+pickKey("@LAT39.09LON-77.64");
+ok(els.layerout.innerHTML.includes(">7169<") && els.layerout.innerHTML.includes("400 cells"),
+   "the readout gives the total and how many cells hold it");
+ok(els.legend.innerHTML.includes("account for 113 of 113"), "the bars account for Loudoun's whole");
+ok(els.legend.innerHTML.includes("a square kilometre from"), "the legend names its classes");
+ok(els.legend.innerHTML.includes("ODbL"), "and carries the licence");
 pickKey("@LAT1.35LON103.82");
 }
 

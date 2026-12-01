@@ -24,8 +24,9 @@ SOFTWARE.
 
 OpenStreetMap-derived data
 
-The `cell:` lines of the Data Center Locations record (@LAT39.04LON-77.49) in
-global_memory_system_ttdb.md are a database derived from OpenStreetMap.
+The `cell:` lines of the Data Center Locations record (@LAT39.04LON-77.49) and
+of the Data Center Land Use record (@LAT39.09LON-77.64) in
+global_memory_system_ttdb.md are databases derived from OpenStreetMap.
 They are (c) OpenStreetMap contributors and available under the Open Database
 License (ODbL) 1.0: https://opendatacommons.org/licenses/odbl/1-0/ - see
 https://www.openstreetmap.org/copyright. Attribution and share-alike apply to

@@ -472,9 +472,12 @@ function makeLayer(rec){
     }
     const corner = v => Math.floor(v / size) * size;
     const countAt = (lat, lon) => cells.get(corner(lat) + " " + corner(Math.min(lon, 179.999999))) || 0;
-    const total = [...cells.values()].reduce((a, n) => a + n, 0);
+    // rounded to the cells' own precision, so a sum of areas reads 7169, not 7168.999...
+    const total = +[...cells.values()].reduce((a, n) => a + n, 0).toFixed(1);
+    // a cell field may carry a tally beside it, like a place set
+    const comp = many(b, "term").length ? compose(b) : null;
     return {
-      kind, opacity, stops, cells, size, countAt, total, sites: +b.sites,
+      kind, opacity, stops, cells, size, countAt, total, comp, sites: +b.sites,
       unit: b.unit || "", snapshot: b.snapshot || "",
       usesYear:false, usesScenario:false,
       readout: cols(b.readout || "")[0] || "",
