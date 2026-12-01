@@ -140,7 +140,7 @@ ok(els.year.min === "1926" && els.year.max === "2126" && els.year.value === "202
 
 console.log("\n== renderings ==");
 const rs = X.renders();
-ok(rs.length === 21, "21 renderings", "got " + rs.length);
+ok(rs.length === 22, "22 renderings", "got " + rs.length);
 ok(rs[0].block.id === "data-centers" && rs[0].block.status === "implemented",
    "the first rendering is Data Centers, implemented");
 ok(rs[1].block.id === "datacenter-locations" && rs[1].block.status === "implemented",
@@ -153,11 +153,13 @@ ok(rs[4].block.id === "datacenter-water" && rs[4].block.status === "implemented"
    "then Data Center Cooling Water Use, what they evaporate");
 ok(rs[5].block.id === "datacenter-heat" && rs[5].block.status === "implemented",
    "then Data Center Heat Reuse, where the heat goes");
-ok(rs[6].block.id === "grid-carbon" && rs[6].block.status === "implemented",
+ok(rs[6].block.id === "datacenter-pipeline" && rs[6].block.status === "implemented",
+   "then Data Center Construction Pipeline, what is being built");
+ok(rs[7].block.id === "grid-carbon" && rs[7].block.status === "implemented",
    "then Grid Carbon Intensity, the third siting term, beside it");
-ok(rs[7].block.id === "water-stress" && rs[7].block.status === "implemented",
+ok(rs[8].block.id === "water-stress" && rs[8].block.status === "implemented",
    "then Water Stress, the second siting term");
-ok(rs[8].block.id === "temperature-zones" && rs[8].block.status === "implemented",
+ok(rs[9].block.id === "temperature-zones" && rs[9].block.status === "implemented",
    "then Temperature Zones, implemented");
 ok(els.pick.children.some(c => c.textContent === "Temperature Zones"), "selector lists Temperature Zones");
 const planned = rs.filter(r => r.block.status !== "implemented");
@@ -1206,6 +1208,34 @@ pickKey("@LAT55.4LON10.39");
 const lg = els.legend.innerHTML;
 ok(lg.includes("account for 770 of 770"), "the bars account for every reporting site");
 ok(els.layerout.innerHTML.includes(">1.8 % of data-center energy reused<"), "the readout gives the EU average");
+ok((els.source.innerHTML.match(/<a href/g) || []).length === 3, "three sources linked beside the legend");
+pickKey("@LAT1.35LON103.82");
+}
+
+console.log("\n== data center construction pipeline: what is being built ==");
+{
+const pRec = recs.find(r => r.id === "@LAT33.76LON-84.42");
+const P = X.makeLayer(pRec);
+ok(P.kind === "place-set" && P.marks.length === 4, "the four markets CBRE states in text", P.marks.length);
+const top = P.marks.reduce((a, m) => m.n > a.n ? m : a);
+ok(top.label === "Atlanta" && top.n === 2882 && Math.abs(top.lat - pRec.lat) < 1e-9,
+   "Atlanta builds the most, and the record stands there");
+const sum = P.marks.reduce((a, m) => a + m.n, 0);
+ok(Math.abs(sum - 6237.5) < 0.05 && sum < 7481.1, "the four stay inside the eight markets' 7,481.1", sum.toFixed(1));
+ok(/more than 765/.test(P.marks.find(m => m.label === "Dallas-Fort Worth").reading), "Dallas says it is a floor");
+ok(P.marks.every(m => m.sizeBy > 0), "rings are sized by megawatts");
+ok(P.marks.every(m => m.tone.join() === X.rampAt(P.stops, m.n).join()), "and coloured by them");
+const c = P.comp, open = c.terms.find(t => t.id === "open");
+ok(Math.abs(open.value - 19.6) < 1e-9, "19.6 % not yet committed", open.value);
+ok(c.total === c.whole && c.whole === 100, "and the terms account for the whole", c.total + " of " + c.whole);
+ok(!P.usesYear && !P.usesScenario, "neither control is read");
+
+console.log("\n== data center construction pipeline, through the page ==");
+pickKey("@LAT33.76LON-84.42");
+const lg = els.legend.innerHTML;
+ok(lg.includes("account for 100 of 100"), "the bars account for the whole");
+ok(lg.includes("% of primary-market construction"), "in their own unit");
+ok(els.layerout.innerHTML.includes(">4<"), "the readout counts the markets");
 ok((els.source.innerHTML.match(/<a href/g) || []).length === 3, "three sources linked beside the legend");
 pickKey("@LAT1.35LON103.82");
 }

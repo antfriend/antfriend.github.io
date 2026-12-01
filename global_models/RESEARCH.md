@@ -10,10 +10,10 @@ link, and every number that is a *model output* rather than a *measurement* says
 Where the app simplifies a source, the simplification is written down as a simplification
 — see [§12 Known simplifications](#12-known-simplifications).
 
-**Selection rule.** Twenty-one candidate renderings, ordered by how well understood the
+**Selection rule.** Twenty-two candidate renderings, ordered by how well understood the
 underlying process is - after §0, which leads because it was asked to, and whose `conf`
 sits with the lowest here for reasons it states. The ordering is otherwise not editorial: it is the `conf`
-field of each record in the store, and the app displays it. Nineteen are implemented; two are
+field of each record in the store, and the app displays it. Twenty are implemented; two are
 recorded with their data and sources and are not yet drawn. Which one to build next is not a
 matter of taste either — it is the highest `EPS = sal × (255 − conf) / 255`, and that is
 currently **AMOC (§11)**, at EPS ≈ 129, roughly triple the next candidate.
@@ -541,6 +541,51 @@ free cooling, so cold siting pays twice.
 - Meta, Odense information sheet — <https://datacenters.atmeta.com/asset/odense-data-center-info-sheet/>
 - Google, Hamina heat recovery — <https://blog.google/around-the-globe/google-europe/our-first-offsite-heat-recovery-project-lands-in-finland/>
 - City of Espoo — <https://www.espoo.fi/en/articles/using-waste-heat-new-data-center-cover-40-espoos-district-heating-needs>
+
+---
+
+## 0i. Data Center Construction Pipeline — what is being built now *(implemented)*
+
+§0e is what is built. This is what is being built, and so the load the siting choices of
+§0–§0c are being made for now.
+
+**CBRE, *North America Data Center Trends H1 2026*** (27 August 2026), eight primary markets,
+read from the book's text and its press release:
+
+- Under construction **7,481.1 MW**, up **24.8 %** in H1, a record.
+- **80.4 %** committed (74.3 % a year earlier); *less than 1,500 MW* of future capacity available.
+- Inventory **10,903 MW**, up 33.7 % year-over-year; vacancy **1.4 %**; net absorption 1,456.2 MW.
+
+| Market | Under construction | Inventory | Pipeline / inventory | Note |
+|---|---|---|---|---|
+| Atlanta | **2,882 MW** | 1,803.2 | **160 %** | up 52.3 % in a year |
+| Northern Virginia | 2,420.2 | **4,496.5** | 54 % | up 16.5 %, slowed by land and permitting; 0.2 % vacant |
+| Dallas-Fort Worth | > 765 | 1,432.8 | ≥ 53 % | 95 % preleased; 3.7 GW greenfield planned |
+| Hillsboro, OR | 170.3 | 491.4 | 35 % | > 90 % preleased |
+| Chicago, Phoenix, Silicon Valley, New York | ≤ 1,243.6 together | 2,679.0 | | not stated in text |
+
+The four stated markets hold 6,237.5 MW (with Dallas at its floor), so the other four hold at
+most 1,243.6. Inventories are from the press release table (Q2 2026).
+
+**Regional pipeline — Cushman & Wakefield H1 2026** (already in §0e): Americas **37.7 GW**
+under construction, **285 GW** planned; EMEA 3.8 and 14.5 GW; Asia-Pacific 4,764 and 21,691 MW.
+
+**What it shows.** The largest construction market is Atlanta, building 1.6 times its own
+stock in a hot, humid climate; the pipeline is concentrated where land, power and fibre are,
+not where cooling is cheapest. Northern Virginia is slowing on land and permits, not demand.
+Four-fifths of what is being built is already let, so this is not speculation that may not
+arrive.
+
+**Simplifications, written down.**
+- **Four markets, one country**, because only those are stated in readable text.
+- **A lower bound drawn as a value** for Dallas.
+- **Construction is not energy**, and planned is not built.
+- **One half-year.**
+
+**Sources.**
+- CBRE, North America Data Center Trends H1 2026 — <https://www.cbre.com/insights/books/north-america-data-center-trends-h1-2026>
+- CBRE press release, 27 August 2026 — <https://www.cbre.com/press-releases/north-american-data-center-demand-continues-to-outpace-supply-despite-record-construction-activity>
+- Cushman & Wakefield, Americas Data Center Update H1 2026 — <https://www.cushmanwakefield.com/en/insights/americas-data-center-update>
 
 ---
 
@@ -1159,7 +1204,7 @@ it can be counted and drawn.
 | The question a reader asks | What the store needs | Layers | Of those, take a year |
 |---|---|---|---|
 | *What does my latitude get, and when?* | a latitude | 6 | 5 |
-| *Which region am I in, and how does it compare?* | a named place | 10 | 1 |
+| *Which region am I in, and how does it compare?* | a named place | 11 | 1 |
 | *What is happening to the planet?* | nothing | 2 | 0 |
 
 **A latitude** is what every `zonal-*` layer needs, and everyone has one: §0 siting bands,
@@ -1168,7 +1213,7 @@ Five of the six also take a year; §4 is a climatology and reads the same in eve
 
 **A named place** is stricter, because the answer exists only where the science publishes a
 region: §9.3's 19 GlaMBIE basins, §9.2's three Antarctic longitude sectors, §11's mooring
-line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers, §0e's eight capacity markets, §0f's three national energy shares, §0g's 36 water sites, §0h's ten national heat-reuse factors. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
+line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers, §0e's eight capacity markets, §0f's three national energy shares, §0g's 36 water sites, §0h's ten national heat-reuse factors, §0i's four construction markets. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
 year-2000 ice gone, the largest relative loss of any region on Earth**. A town on the plain
 a hundred km away resolves to nothing, and *the store has nothing for that place* is a
 different statement from *nothing is happening there*.
@@ -1182,9 +1227,9 @@ Arctic, or *ice-free by 2050*, or a Gulf Stream headline. It is asked more often
 of the three above and it is deliberately **not** a fourth bar.
 
 The reason is structural. The three questions above *select a layer*; this one *reads a
-layer already selected*, and all eighteen answer it — from `conf:`, from `src:`, from the
+layer already selected*, and all nineteen answer it — from `conf:`, from `src:`, from the
 `source:` links, and from the five records on the belief lane. A fourth term would turn a
-partition of eighteen into a set of thirty-six and break the arithmetic check the composition
+partition of nineteen into a set of thirty-eight and break the arithmetic check the composition
 legend exists to perform, which is the check that catches a mistranscribed term.
 
 So it is answered elsewhere, and the answers are already written: **3.9 is a ratio of
