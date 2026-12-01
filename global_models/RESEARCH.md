@@ -10,10 +10,10 @@ link, and every number that is a *model output* rather than a *measurement* says
 Where the app simplifies a source, the simplification is written down as a simplification
 — see [§12 Known simplifications](#12-known-simplifications).
 
-**Selection rule.** Thirty-four candidate renderings, ordered by how well understood the
+**Selection rule.** Thirty-five candidate renderings, ordered by how well understood the
 underlying process is - after §0, which leads because it was asked to, and whose `conf`
 sits with the lowest here for reasons it states. The ordering is otherwise not editorial: it is the `conf`
-field of each record in the store, and the app displays it. Thirty-two are implemented; two are
+field of each record in the store, and the app displays it. Thirty-three are implemented; two are
 recorded with their data and sources and are not yet drawn. Which one to build next is not a
 matter of taste either — it is the highest `EPS = sal × (255 − conf) / 255`, and that is
 currently **AMOC (§11)**, at EPS ≈ 129, roughly triple the next candidate.
@@ -1214,6 +1214,75 @@ nuclear 15 %. Renewables meet nearly half of demand growth to 2030 (Base Case).
 
 ---
 
+## 0v. Data Center AI Workload — where the AI compute runs *(implemented)*
+
+**Epoch AI, AI Data Centers** — an independent database of major AI data centers built from
+satellite imagery, permits and public documents; CC BY 4.0; CSV at
+<https://epoch.ai/data/data_centers/data_centers.csv>, refreshed continually. Copy of
+2026-12-01: 99 rows; **79 with current power > 0, 16,108 MW**. Summed by `tools/epoch_ai_datacenters.mjs`:
+
+| Region | MW | Sites; largest |
+|---|---|---|
+| Texas | 1807 | 9 sites; largest OpenAI Stargate Abilene, 824 MW |
+| Tennessee | 1673 | 3 sites; largest Colossus 2, 1246 MW |
+| Ohio | 1662 | 5 sites; largest Meta Prometheus, 676 MW |
+| Indiana | 1388 | 3 sites; largest Anthropic-Amazon New Carlisle, 1037 MW |
+| Malaysia | 1251 | 4 sites; largest DayOne Nusajaya, 473 MW |
+| Virginia | 1044 | 7 sites; largest QTS Richmond 1, 238 MW |
+| China | 875 | 5 sites; largest VNET Bayin Ulanqab, 221 MW |
+| Nebraska | 695 | 4 sites; largest Google Omaha, 237 MW |
+| Georgia | 681 | 3 sites; largest Microsoft Fairwater Atlanta, 636 MW |
+| Mississippi | 512 | 2 sites; largest Amazon Madison Mega Site, 284 MW |
+| Arizona | 449 | 3 sites; largest Microsoft Goodyear, 202 MW |
+| Iowa | 427 | 2 sites; largest Google Council Bluffs (East), 237 MW |
+| Wisconsin | 369 | 1 site; largest Microsoft Fairwater Wisconsin, 369 MW |
+| Oklahoma | 368 | 1 site; largest Google Pryor (North), 368 MW |
+| Oregon | 334 | 2 sites; largest Meta-QTS Hillsboro 2, 180 MW |
+| Alabama | 299 | 2 sites; largest Meta Montgomery, 153 MW |
+| New York | 268 | 2 sites; largest Anthropic Lake Mariner, 210 MW |
+| United Arab Emirates | 200 | 1 site; largest OpenAI Stargate UAE, 200 MW |
+| Minnesota | 178 | 1 site; largest Meta Rosemount, 178 MW |
+| Nevada | 161 | 1 site; largest Google Storey County, 161 MW |
+| Idaho | 152 | 1 site; largest Meta Kuna, 152 MW |
+| Wyoming | 152 | 1 site; largest Meta Cheyenne, 152 MW |
+| Utah | 133 | 1 site; largest Meta Eagle Mountain, 133 MW |
+| South Carolina | 129 | 1 site; largest Meta Aiken, 129 MW |
+| New Mexico | 118 | 1 site; largest Meta Los Lunas, 118 MW |
+| Pennsylvania | 108 | 1 site; largest AWS Berwick, 108 MW |
+| Missouri | 105 | 1 site; largest Google Kansas City East, 105 MW |
+| United Kingdom | 88 | 1 site; largest Google Waltham Cross, 88 MW |
+| Finland | 75 | 1 site; largest Nebius Mantsala, 75 MW |
+| Indonesia | 72 | 1 site; largest Oracle Batam, 72 MW |
+| North Dakota | 68 | 1 site; largest CoreWeave Ellendale ND, 68 MW |
+| North Carolina | 65 | 1 site; largest CoreWeave Marble NC, 65 MW |
+| New Jersey | 50 | 1 site; largest Microsoft-Nebius New Jersey, 50 MW |
+| Norway | 42 | 1 site; largest CoreWeave Norway, 42 MW |
+| Australia | 41 | 1 site; largest Southgate Melbourne, 41 MW |
+| Portugal | 33 | 1 site; largest Start Campus Sines Data Campus, 33 MW |
+| France | 31 | 1 site; largest Mistral Bruyères-le-Châtel, 31 MW |
+| Iceland | 5 | 1 site; largest Nscale Keflavik, 5 MW |
+
+By country: United States 13,395 MW (83.2 %), Malaysia 1,251 (7.8 %), China 875 (5.4 %), UAE 200
+(1.2 %), UK 88, Finland 75, Indonesia 72, Norway 42, Australia 41, Portugal 33, France 31,
+Iceland 5. Largest single site: Colossus 2, Memphis, 1,246 MW.
+
+**IEA, Energy and AI (2025):** accelerated servers 24 % of server and **15 % of total**
+data-centre electricity in 2024 — the IEA's "second-best" proxy, since operators have limited
+visibility of workloads; +30 %/yr to 2030 (conventional +9 %), almost half the net increase. A
+typical AI-focused data centre ≈ 100,000 households; the largest under construction 20×.
+**June 2026 slides:** AI-optimised data-centre consumption ×3, 2025 → 2030.
+
+**Simplifications, written down.**
+- **Power is capacity**, Epoch's estimate, not measured consumption or workload.
+- **A database, not a census**; China and much of Asia thinly covered.
+- **State or country sums at the largest site**; announced sites left out.
+
+**Sources.**
+- Epoch AI — <https://epoch.ai/data/data-centers>, <https://epoch.ai/data/data-centers-documentation>
+- IEA — <https://iea.blob.core.windows.net/assets/de9dea13-b07d-42c5-a398-d1b3ae17d866/EnergyandAI.pdf>, <https://asiacleanenergyforum.adb.org/wp-content/uploads/2026/06/Key-questions-on-energy-and-AI.pdf>
+
+---
+
 ## 1. Temperature Zones — Köppen-Geiger major classes *(implemented)*
 
 The five major Köppen-Geiger classes: **A** tropical, **B** arid, **C** temperate,
@@ -1829,7 +1898,7 @@ it can be counted and drawn.
 | The question a reader asks | What the store needs | Layers | Of those, take a year |
 |---|---|---|---|
 | *What does my latitude get, and when?* | a latitude | 6 | 5 |
-| *Which region am I in, and how does it compare?* | a named place | 23 | 1 |
+| *Which region am I in, and how does it compare?* | a named place | 24 | 1 |
 | *What is happening to the planet?* | nothing | 2 | 0 |
 
 **A latitude** is what every `zonal-*` layer needs, and everyone has one: §0 siting bands,
@@ -1838,7 +1907,7 @@ Five of the six also take a year; §4 is a climatology and reads the same in eve
 
 **A named place** is stricter, because the answer exists only where the science publishes a
 region: §9.3's 19 GlaMBIE basins, §9.2's three Antarctic longitude sectors, §11's mooring
-line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers, §0e's eight capacity markets, §0f's three national energy shares, §0g's 36 water sites, §0h's ten national heat-reuse factors, §0i's four construction markets, §0j's three countries' power contracts, §0k's ten counties' generator health costs, §0l's 400 cells of outlined land, §0m's four places' noise limits, §0n's 24 national e-waste rates, §0o's three companies' capital goods, §0p's 25 countries' sites by basin water stress, §0q's nine grid regions' queues, §0r's seven regions' projected demand, §0s's eight PJM jurisdictions' price changes, §0t's 20 sites' emissions, §0u's 14 countries' renewable factors. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
+line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers, §0e's eight capacity markets, §0f's three national energy shares, §0g's 36 water sites, §0h's ten national heat-reuse factors, §0i's four construction markets, §0j's three countries' power contracts, §0k's ten counties' generator health costs, §0l's 400 cells of outlined land, §0m's four places' noise limits, §0n's 24 national e-waste rates, §0o's three companies' capital goods, §0p's 25 countries' sites by basin water stress, §0q's nine grid regions' queues, §0r's seven regions' projected demand, §0s's eight PJM jurisdictions' price changes, §0t's 20 sites' emissions, §0u's 14 countries' renewable factors, §0v's 38 regions' AI data-center power. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
 year-2000 ice gone, the largest relative loss of any region on Earth**. A town on the plain
 a hundred km away resolves to nothing, and *the store has nothing for that place* is a
 different statement from *nothing is happening there*.
@@ -1852,9 +1921,9 @@ Arctic, or *ice-free by 2050*, or a Gulf Stream headline. It is asked more often
 of the three above and it is deliberately **not** a fourth bar.
 
 The reason is structural. The three questions above *select a layer*; this one *reads a
-layer already selected*, and all thirty-one answer it — from `conf:`, from `src:`, from the
+layer already selected*, and all thirty-two answer it — from `conf:`, from `src:`, from the
 `source:` links, and from the five records on the belief lane. A fourth term would turn a
-partition of thirty-one into a set of sixty-two and break the arithmetic check the composition
+partition of thirty-two into a set of sixty-four and break the arithmetic check the composition
 legend exists to perform, which is the check that catches a mistranscribed term.
 
 So it is answered elsewhere, and the answers are already written: **3.9 is a ratio of
