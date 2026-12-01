@@ -140,12 +140,14 @@ ok(els.year.min === "1926" && els.year.max === "2126" && els.year.value === "202
 
 console.log("\n== renderings ==");
 const rs = X.renders();
-ok(rs.length === 15, "15 renderings", "got " + rs.length);
+ok(rs.length === 16, "16 renderings", "got " + rs.length);
 ok(rs[0].block.id === "data-centers" && rs[0].block.status === "implemented",
    "the first rendering is Data Centers, implemented");
 ok(rs[1].block.id === "grid-carbon" && rs[1].block.status === "implemented",
    "then Grid Carbon Intensity, the third siting term, beside it");
-ok(rs[2].block.id === "temperature-zones" && rs[2].block.status === "implemented",
+ok(rs[2].block.id === "water-stress" && rs[2].block.status === "implemented",
+   "then Water Stress, the second siting term");
+ok(rs[3].block.id === "temperature-zones" && rs[3].block.status === "implemented",
    "then Temperature Zones, implemented");
 ok(els.pick.children.some(c => c.textContent === "Temperature Zones"), "selector lists Temperature Zones");
 const planned = rs.filter(r => r.block.status !== "implemented");
@@ -993,6 +995,48 @@ ok(els.legend.innerHTML.includes(gB.unit), "in the store's unit", gB.unit);
 ok(els.layerout.innerHTML.includes("458.29") && els.layerout.innerHTML.includes(gB.undated_note.slice(0, 20)),
    "the readout gives the world figure and says the year does not apply");
 ok((els.source.innerHTML.match(/<a href/g) || []).length === 2, "two sources linked beside the legend");
+pickKey("@LAT1.35LON103.82");
+}
+
+console.log("\n== water stress: national ratios on named classes ==");
+{
+const wRec = recs.find(r => r.id === "@LAT25.2LON55.27");
+const w = X.makeLayer(wRec), wB = X.parseBlock(wRec.render);
+ok(w.kind === "place-set" && w.marks.length === 34, "34 national rings, from the store", w.marks.length);
+ok(w.at(25.2, 55.27, 2026) === null && !w.usesYear && !w.usesScenario,
+   "nothing on the field and neither control - one measured year of national ratios");
+ok(w.marks.every((m, i) => i === 0 || m.n >= w.marks[i - 1].n), "listed least to most stressed");
+ok(w.marks.every(m => m.tone.join() === X.rampAt(w.stops, m.n).join()), "each coloured by its own ratio");
+ok(w.stops.filter(s => s[2]).map(s => s[0]).join() === "0,25,50,75,100",
+   "the named classes start at the SDG thresholds", w.stops.filter(s => s[2]).map(s => s[2]).join(" / "));
+ok(!isFinite(w.refValue), "the series has no world figure, and none is invented");
+const uae = w.marks[w.marks.length - 1];
+ok(uae.label === "United Arab Emirates" && Math.abs(uae.lat - wRec.lat) < 1e-9 && Math.abs(uae.lon - wRec.lon) < 1e-9,
+   "the most stressed country is where the record stands", uae.n + "%");
+// hot is not dry: the claim the layer exists to show, checked against the other two layers
+const dcL = X.makeLayer(recs.find(r => r.id === "@LAT1.35LON103.82"));
+const hotNames = dcL.marks.filter(m => m.toneKey === "hot").map(m => m.label);
+const ratio = n => (w.marks.find(m => m.label === n) || {}).n;
+const hotAndCritical = hotNames.filter(n => ratio(n) > 100);
+ok(hotAndCritical.sort().join() === "Saudi Arabia,United Arab Emirates",
+   "of the too-hot countries, only two are critically stressed", hotAndCritical.join(", "));
+ok(hotNames.filter(n => ratio(n) < 25).length >= 3, "and at least three are not water-stressed at all",
+   hotNames.filter(n => ratio(n) < 25).join(", "));
+const kor = dcL.marks.find(m => m.label === "South Korea");
+ok(kor.toneKey === "cold" && ratio("South Korea") > 75, "a cold-side country can be highly stressed", ratio("South Korea") + "%");
+ok(dcL.marks.map(m => m.label.split(",")[0]).every(n => isFinite(ratio(n))),
+   "every country the data-center layer reads has a water ring");
+
+console.log("\n== water stress, through the page ==");
+pickKey("@LAT25.2LON55.27");
+const lg = els.legend.innerHTML;
+ok(!/class="tick"/.test(lg), "no tick, because there is no reference value");
+for (const name of ["no stress", "low", "medium", "high", "critical"])
+  ok(lg.includes(name + " from"), "the legend names class " + name);
+ok(els.layerout.innerHTML.includes(">34<") && els.layerout.innerHTML.includes(wB.readout),
+   "the readout counts the countries instead of quoting an average");
+ok(!/NaN/.test(els.layerout.innerHTML + lg), "and no NaN reaches the page");
+ok(els.yearfield.hidden && els.scenfield.hidden, "neither control is offered");
 pickKey("@LAT1.35LON103.82");
 }
 

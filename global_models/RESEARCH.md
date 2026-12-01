@@ -10,10 +10,10 @@ link, and every number that is a *model output* rather than a *measurement* says
 Where the app simplifies a source, the simplification is written down as a simplification
 — see [§12 Known simplifications](#12-known-simplifications).
 
-**Selection rule.** Fifteen candidate renderings, ordered by how well understood the
+**Selection rule.** Sixteen candidate renderings, ordered by how well understood the
 underlying process is - after §0, which leads because it was asked to, and whose `conf`
 sits with the lowest here for reasons it states. The ordering is otherwise not editorial: it is the `conf`
-field of each record in the store, and the app displays it. Thirteen are implemented; two are
+field of each record in the store, and the app displays it. Fourteen are implemented; two are
 recorded with their data and sources and are not yet drawn. Which one to build next is not a
 matter of taste either — it is the highest `EPS = sal × (255 − conf) / 255`, and that is
 currently **AMOC (§11)**, at EPS ≈ 129, roughly triple the next candidate.
@@ -96,8 +96,9 @@ As far as these sources reach, and in order of what the store can draw:
 
 1. **Cool outside air most of the year** — drawn: the Köppen D band is coloured as the
    *siting band*, temperate C behind it.
-2. **Water not already spoken for** — partly drawn: arid B is coloured as the wrong kind of
-   hot; the Rosa water map itself is not in the store.
+2. **Water not already spoken for** — drawn twice over: arid B is coloured as the wrong
+   kind of hot, and national withdrawal ratios are their own layer, §0c. The Rosa site map
+   itself is not in the store.
 3. **A low-carbon grid** — drawn as its own layer, §0b, because it is not a climate
    quantity: a cool, wet site on a coal-fired grid gains the climate nothing.
 4. **Near the people it serves** — not drawn, and not a climate term at all; the article
@@ -193,6 +194,67 @@ grids: Norway and Sweden are in it, and so is Poland.
 **Sources.**
 - Our World in Data, *Lifecycle carbon intensity of electricity* — <https://ourworldindata.org/grapher/carbon-intensity-electricity>
 - Ember, electricity data — <https://ember-energy.org/data/>
+
+---
+
+## 0c. Water Stress — the second siting term *(implemented)*
+
+§0 names water as the second condition for a data center that serves the climate, and its
+temperature count cannot see it. This layer draws it by country.
+
+**Source.** SDG indicator **6.4.2, level of water stress**: total freshwater withdrawn by the
+main sectors (agriculture, forestry and fishing, manufacturing, electricity, services) as a
+share of total renewable freshwater resources, after environmental water requirements. FAO
+AQUASTAT compiles it; the World Bank serves it as `ER.H2O.FWST.ZS` (World Development
+Indicators, last updated 11 Nov 2026). Every value here is **2022**, rounded to two decimals.
+The SDG classes: **no stress < 25 %, low 25–50, medium 50–75, high 75–100, critical > 100.**
+
+| Country | % | | Country | % |
+|---|---|---|---|---|
+| Iceland | 0.39 | | United States | 28.16 |
+| Brazil | 1.50 | | Indonesia | 29.70 |
+| Norway | 2.04 | | Poland | 32.49 |
+| Malaysia | 3.44 | | Kenya | 33.24 |
+| Sweden | 3.58 | | Singapore | 33.26 |
+| Canada | 3.72 | | Germany | 35.35 |
+| Russia | 4.12 | | Japan | 36.64 |
+| Australia | 4.67 | | China | 41.52 |
+| Finland | 7.11 | | Spain | 43.25 |
+| Ireland | 8.05 | | Mexico | 44.95 |
+| Chile | 8.98 | | India | 66.49 |
+| Nigeria | 9.67 | | South Africa | 67.60 |
+| United Kingdom | 14.35 | | South Korea | 85.22 |
+| Netherlands | 16.66 | | Egypt | 141.17 |
+| Vietnam | 18.13 | | Saudi Arabia | 974.17 |
+| France | 21.38 | | United Arab Emirates | 1509.93 |
+| Thailand | 23.01 | | | |
+| Denmark | 25.27 | | | |
+
+**What it shows that §0 could not.** Heat and water stress are different maps. Of the
+countries §0 marks as every-or-nearly-every data center too hot, Malaysia, Nigeria and
+Thailand are not water-stressed at all at national scale; only the **UAE and Saudi Arabia**
+are both, and they are critically so. South Korea, with every data center on the cold side,
+is at **high** stress. The *hot, dry* combination the layer was first asked for is real, and
+it is two countries out of the 34 — not most of the world's data centers.
+
+**Simplifications, written down.**
+- **National, annual.** Water stress is a basin and a season. The US reads 28.16 % — *low* —
+  while Rosa et al. 2026, mapping sites against local monthly balance, find about a quarter
+  of the world's data centers water-scarce and most of the added exposure in the US. The two
+  are not in conflict; this one is coarser.
+- **Two values look carried forward.** The US value is identical in the series every year
+  2015–2022, China's 2020–2022. They are drawn as the source labels them, and say so.
+- **No World aggregate** exists in the series, so the legend has no tick and the readout
+  counts countries. **Taiwan** is absent from it and has no ring here.
+- **Not a function of the slider.** One measured year; the store holds no national
+  projections, and Rosa's 25 % → 33 % at +3 °C is a site count, not these ratios.
+- **Withdrawal, not consumption.** The indicator counts water taken, not water lost, so it
+  cannot say how much a data center's cooling evaporates rather than returns.
+
+**Sources.**
+- World Bank, *Level of water stress* (ER.H2O.FWST.ZS) — <https://data.worldbank.org/indicator/ER.H2O.FWST.ZS>
+- FAO AQUASTAT — <https://data.apps.fao.org/aquastat/>
+- UN-Water, SDG indicator 6.4.2 — <https://www.sdg6data.org/en/indicator/6.4.2>
 
 ---
 
@@ -811,7 +873,7 @@ it can be counted and drawn.
 | The question a reader asks | What the store needs | Layers | Of those, take a year |
 |---|---|---|---|
 | *What does my latitude get, and when?* | a latitude | 6 | 5 |
-| *Which region am I in, and how does it compare?* | a named place | 4 | 1 |
+| *Which region am I in, and how does it compare?* | a named place | 5 | 1 |
 | *What is happening to the planet?* | nothing | 2 | 0 |
 
 **A latitude** is what every `zonal-*` layer needs, and everyone has one: §0 siting bands,
@@ -820,7 +882,7 @@ Five of the six also take a year; §4 is a climatology and reads the same in eve
 
 **A named place** is stricter, because the answer exists only where the science publishes a
 region: §9.3's 19 GlaMBIE basins, §9.2's three Antarctic longitude sectors, §11's mooring
-line at 26.5 °N, §0b's 35 national grids. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
+line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
 year-2000 ice gone, the largest relative loss of any region on Earth**. A town on the plain
 a hundred km away resolves to nothing, and *the store has nothing for that place* is a
 different statement from *nothing is happening there*.
@@ -834,9 +896,9 @@ Arctic, or *ice-free by 2050*, or a Gulf Stream headline. It is asked more often
 of the three above and it is deliberately **not** a fourth bar.
 
 The reason is structural. The three questions above *select a layer*; this one *reads a
-layer already selected*, and all twelve answer it — from `conf:`, from `src:`, from the
+layer already selected*, and all thirteen answer it — from `conf:`, from `src:`, from the
 `source:` links, and from the five records on the belief lane. A fourth term would turn a
-partition of twelve into a set of twenty-four and break the arithmetic check the composition
+partition of thirteen into a set of twenty-six and break the arithmetic check the composition
 legend exists to perform, which is the check that catches a mistranscribed term.
 
 So it is answered elsewhere, and the answers are already written: **3.9 is a ratio of

@@ -459,12 +459,13 @@ function makeLayer(rec){
   }
 
   if (kind === "place-set"){
+    // a stop may name the class that starts at it: `stop: value | colour | name`
     // A value for each of a set of named places and nothing in between. at() paints
     // nothing, on purpose: a national figure has no geography inside the nation, and
     // smearing it across a field would draw borders this app does not have. The
     // rings carry the value as a ramp colour, all at one size, because the size of a
     // ring here would only be read as the size of the country.
-    const stops = many(b, "stop").map(s => { const c = cols(s); return [+c[0], hex2rgb(c[1])]; })
+    const stops = many(b, "stop").map(s => { const c = cols(s); return [+c[0], hex2rgb(c[1]), c[2] || ""]; })
                                  .sort((x, y) => x[0] - y[0]);
     const { marks } = parseMarks(b, stops);
     const ref = cols(b.reference_value || "");
@@ -1208,14 +1209,26 @@ function updateLegend(){
   } else if (active.kind === "place-set"){
     // The ramp, and where the store's reference value sits on it - so a ring can be
     // read against the average without being read as a share of it.
-    const s = active.stops, lo = s[0][0], hi = s[s.length - 1][0];
-    const css2 = s.map(st => `rgb(${st[1].join(",")}) ${((st[0] - lo) / (hi - lo) * 100).toFixed(0)}%`).join(",");
-    const at = isFinite(active.refValue) ? Math.max(0, Math.min(100, (active.refValue - lo) / (hi - lo) * 100)) : NaN;
+    // Stops sit evenly along the bar whatever their values, so a ramp whose stops are
+    // unevenly spaced - a ratio that runs past 100 percent - keeps its classes legible;
+    // the tick is placed piecewise between the stops it falls between.
+    const s = active.stops, lo = s[0][0], hi = s[s.length - 1][0], seg = 100 / (s.length - 1);
+    const css2 = s.map((st, i) => `rgb(${st[1].join(",")}) ${(i * seg).toFixed(0)}%`).join(",");
+    const pos = v => {
+      if (v <= lo) return 0; if (v >= hi) return 100;
+      for (let i = 1; i < s.length; i++) if (v <= s[i][0])
+        return (i - 1 + (v - s[i - 1][0]) / (s[i][0] - s[i - 1][0])) * seg;
+      return 100;
+    };
+    const at = isFinite(active.refValue) ? pos(active.refValue) : NaN;
     lg.innerHTML = `<span>${lo}</span><span class="rampwrap"><i class="ramp" style="background:linear-gradient(90deg,${css2})"></i>` +
       (isFinite(at) ? `<i class="tick" style="left:${at.toFixed(1)}%"></i>` : "") + `</span>` +
       `<span>${hi} ${esc(active.unit)}</span>` +
       (isFinite(at) ? `<div class="cnote">tick: ${esc(active.refLabel)} ${active.refValue} ${esc(active.unit)}` +
         (active.refNote ? ` (${esc(active.refNote)})` : "") + `</div>` : "") +
+      // a ramp whose stops are named classes says so, in the store's words
+      (s.some(st => st[2]) ? `<div class="cnote">` + s.filter(st => st[2]).map(st =>
+        `<i class="sw" style="background:rgb(${st[1].join(",")})"></i> ${esc(st[2])} from ${st[0]}`).join(" · ") + `</div>` : "") +
       (active.note ? `<div class="cnote">${esc(active.note)}</div>` : "");
   } else if (active.kind === "composition"){
     lg.innerHTML = compHtml(active);
@@ -1322,7 +1335,9 @@ function updateReadout(){
     // prints its own value in the store's unit, with the store's words beside it.
     extra = markSel
       ? `<span><b>${esc(markSel.label)}</b> <b>${markSel.n} ${esc(active.unit)}</b> ${esc(markSel.reading)}</span>`
-      : `<span>${esc(active.readout)} <b>${active.refValue} ${esc(active.unit)}</b></span>` +
+      // with no reference value the reading is how many places the store carries
+      : `<span>${esc(active.readout)} <b>${isFinite(active.refValue) ? active.refValue + " " + esc(active.unit)
+                                                                      : active.marks.length}</b></span>` +
         (active.markHint ? `<span class="offtl">${esc(active.markHint)}</span>` : "");
     if (active.undated) extra += `<span class="offtl">${esc(active.undated)}</span>`;
   }
