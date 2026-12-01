@@ -5,9 +5,49 @@ the renderings that actually read them — a timeline centred on 2026 and an emi
 scenario. Static files, no build step, no dependencies — drop it on
 [antfriend.github.io](https://antfriend.github.io) and it runs.
 
-This folder is **seed material for a new repository**, not a finished product. Eleven
+This folder is **seed material for a new repository**, not a finished product. Twelve
 renderings are implemented; two more are researched, sourced, and recorded but not drawn.
 What to build next is not a matter of taste — see [Roadmap](#roadmap).
+
+---
+
+## Leading with data centers
+
+The page opens on **Data Centers** — where the world's data centers sit in a climate that is
+moving under them, and where new ones should go. It is the first layer here about what is
+*built* in the climate rather than the climate itself.
+
+It was asked for as *"~7,000 of 8,000-odd data centers sit in the wrong kind of hot, dry
+place"*, and **the source does not say that.** Rest of World with Climate Central (Dec 2025)
+count **8,808** operational data centers against ASHRAE's recommended **18–27 °C** and find
+**nearly 7,000 outside it — but only 600 too hot.** *"The vast majority"* are **colder** than
+the range, and colder outside air is what a data center cools *with*. So the legend prints the
+split the way the source supports it:
+
+| Of the 8,808 | Data centers | How it is known |
+|---|---|---|
+| too hot — annual mean above 27 °C | 600 | stated by the source |
+| colder than 18 °C — the free-cooling side | ≤ 6,400 | nearly 7,000 outside, less the 600 |
+| within 18–27 °C | ≥ 1,808 | the rest |
+
+**Dry is a second dataset and is never summed into that.** Rosa et al. (*ES&T*, 2026) map
+9,347 data centers against water supply and demand: **about 25 %** sit where demand exceeds
+supply at least one month a year, about 6 % most of the year, and 33 % would at +3 °C.
+
+On the globe the five zone bands of Temperature Zones are **borrowed, not copied**, and
+recoloured for what each class means for cooling — *hot and humid* (mechanical cooling all
+year), *hot and dry* (evaporative cooling spends scarce water: the wrong kind of hot),
+*temperate*, **cool to cold — the siting band**, and *cold and remote*. They migrate under the
+slider exactly as the zones do, so the hot classes widen poleward and the siting band
+retreats. Thirteen rings mark the national figures the source gives — Singapore, all 72 too
+hot; Norway and South Korea, all on the cold side — and tapping one reads it.
+
+**Ideal conditions for a new data center**, as far as the sources reach: cool outside air
+most of the year, water that is not already spoken for, a low-carbon grid, and still near its
+users. The grid term is **not drawn** — this store holds no grid-intensity field, and a cool,
+wet site on a coal-fired grid gains the climate nothing — and the layer says so rather than
+implying the map is the whole answer. Full record at `@LAT1.35LON103.82`; research and
+sources in [RESEARCH.md §0](RESEARCH.md#0-data-centers--where-they-sit-in-a-moving-climate-implemented-default).
 
 ---
 
@@ -28,7 +68,7 @@ and `file://` blocks that. The page says so if it happens.
 |---|---|
 | [index.html](index.html) | The app. Projection, rasteriser, coastlines, a small Markdown renderer. **No climate numbers.** |
 | [global_memory_system_ttdb.md](global_memory_system_ttdb.md) | The TTDB store. Every climate number, every source, every rendering's parameters. |
-| [RESEARCH.md](RESEARCH.md) | The expanded research brief the store compresses. Thirteen candidate renderings, all sources, and the known simplifications. |
+| [RESEARCH.md](RESEARCH.md) | The expanded research brief the store compresses. Fourteen candidate renderings, all sources, and the known simplifications. |
 | [RFCs/](RFCs/) | The specs the format and the viewer conform to. Start at [RFCs/INDEX.md](RFCs/INDEX.md). |
 | [tests/](tests/) | Two Node scripts. No dependencies, no test runner. |
 
@@ -208,7 +248,8 @@ load-bearing but unsettled**.
 
 | # | Rendering | Status | conf | sal | EPS | Locus |
 |---|---|---|---|---|---|---|
-| 1 | **Temperature Zones** *(default)* | implemented | 210 | 240 | 42 | 0 °N 0 °E |
+| 0 | **Data Centers** *(default)* | implemented | 150 | 250 | **103** | Singapore |
+| 1 | Temperature Zones | implemented | 210 | 240 | 42 | 0 °N 0 °E |
 | 2 | Surface Temperature Anomaly | implemented | 245 | 230 | 9 | 80 °N |
 | 3 | Atmospheric CO₂ | implemented | 205 | 200 | 39 | Mauna Loa |
 | 4 | Sea Level Rise | implemented | 220 | 190 | 26 | Central Pacific |
@@ -226,10 +267,15 @@ load-bearing but unsettled**.
 drawn*. Each planned record states the specific blocker — usually that the honest rendering
 needs a gridded field the app does not have, which is a design fact rather than a to-do.
 
+**Row 0 leads and is new.** Its EPS of 103 is the store saying *attend to this*: it is the
+most salient record and rests on a newsroom analysis rather than an assessment, and its class
+colours are this store's own siting judgement, which conf does not cover. See
+[Leading with data centers](#leading-with-data-centers).
+
 **Row 13 is the odd one.** It is `lane:meta`, not `lane:render`, because its subject is this
 store rather than the Earth, and it is the only layer here that makes no climate claim. It
-draws the other ten partitioned by **what a reader has to supply before the store can answer**
-— a latitude (5), a named place (3), or nothing at all (2) — and it is left out of its own
+draws the other eleven partitioned by **what a reader has to supply before the store can answer**
+— a latitude (6), a named place (3), or nothing at all (2) — and it is left out of its own
 count. See [Answering where you are](#answering-where-you-are).
 
 ### The collapse, drawn without a date
@@ -277,16 +323,16 @@ and the assessments it cites.*
 
 Most people who open this file will not ask about the store. They will ask about the
 climate **where they live** — and what can be said back divides cleanly by *what the store
-needs from them first*. Rendering 13 draws that division over the other ten layers.
+needs from them first*. Rendering 13 draws that division over the other eleven layers.
 
 | The question | What it needs | Layers | Of those, answer *"and in 2070?"* |
 |---|---|---|---|
-| *"I am in Reykjavík — how much warmer is my latitude?"* | a latitude | 5 | 4 |
+| *"I am in Reykjavík — how much warmer is my latitude?"* | a latitude | 6 | 5 |
 | *"Are the glaciers above Innsbruck going faster than Alaska’s?"* | a named place | 3 | 1 |
 | *"Of the sea-level rise I will see, how much is melting ice?"* | nothing | 2 | 0 |
 
-**A latitude** is all the zonal layers need, and everyone on Earth has one: the zone bands,
-the anomaly, the CO₂ swing, and the two polar caps. **A named place** is stricter — the
+**A latitude** is all the zonal layers need, and everyone on Earth has one: the zone bands
+and the data-center siting bands borrowed from them, the anomaly, the CO₂ swing, and the two polar caps. **A named place** is stricter — the
 answer exists only where the science publishes a region, so Innsbruck resolves to one of
 GlaMBIE's 19 basins (Central Europe, 2.0 Gt/yr, and 39 % of its year-2000 ice gone — the
 largest relative loss anywhere) while a town a hundred km away on the plain resolves to
@@ -296,8 +342,8 @@ from everywhere.
 A fourth question gets asked more than any of them — *is this number what I think it is?*,
 from a reader who has met **3.9×** for the Arctic or *ice-free by 2050* — and it is
 deliberately **not** a term in that composition. It is not about a layer you have to find;
-it is about the layer you already have, and all ten answer it. Making it a fourth bar would
-turn a partition of ten into a set of twenty and break the one arithmetic check the
+it is about the layer you already have, and all eleven answer it. Making it a fourth bar would
+turn a partition of eleven into a set of twenty-two and break the one arithmetic check the
 composition legend exists to perform. It is answered on the belief lane instead: the Arctic
 factor is a *cumulative-anomaly ratio* and 3.9 is a *trend ratio*
 ([§3](RESEARCH.md#3-surface-temperature-anomaly-implemented)), and "ice-free" is AR6's defined

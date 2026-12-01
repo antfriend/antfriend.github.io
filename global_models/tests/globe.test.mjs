@@ -140,9 +140,11 @@ ok(els.year.min === "1926" && els.year.max === "2126" && els.year.value === "202
 
 console.log("\n== renderings ==");
 const rs = X.renders();
-ok(rs.length === 13, "13 renderings", "got " + rs.length);
-ok(rs[0].block.id === "temperature-zones" && rs[0].block.status === "implemented",
-   "order 1 is Temperature Zones, implemented");
+ok(rs.length === 14, "14 renderings", "got " + rs.length);
+ok(rs[0].block.id === "data-centers" && rs[0].block.status === "implemented",
+   "the first rendering is Data Centers, implemented");
+ok(rs[1].block.id === "temperature-zones" && rs[1].block.status === "implemented",
+   "then Temperature Zones, implemented");
 ok(els.pick.children.some(c => c.textContent === "Temperature Zones"), "selector lists Temperature Zones");
 const planned = rs.filter(r => r.block.status !== "implemented");
 const grp = els.pick.children.find(c => c.label && /Planned/.test(c.label));
@@ -151,7 +153,7 @@ ok(grp && grp.children.length === planned.length,
    "got " + (grp ? grp.children.length : "none"));
 ok(els.pick.children.filter(c => !c.label).length === rs.length - planned.length,
    (rs.length - planned.length) + " implemented renderings listed ahead of them");
-ok(els.pick.value === recs.find(r => r.id === "@LAT0LON0").key, "selector defaults to Temperature Zones");
+ok(els.pick.value === recs.find(r => r.id === "@LAT1.35LON103.82").key, "selector defaults to Data Centers");
 
 console.log("\n== GMST series ==");
 const g = X.gmst();
@@ -399,9 +401,9 @@ ok(!/<a href="[^"]*"[^>]*>[\s\S]*<a /.test(h), "no nested anchors");
 
 console.log("\n== panel rendered ==");
 const panel = els.panel.innerHTML;
-ok(/EPS/.test(panel) && /conf 210/.test(panel), "EPS + raw weights shown (TTCP-RFC-0001 §11)");
+ok(/EPS/.test(panel) && /conf 150/.test(panel), "EPS + raw weights shown (TTCP-RFC-0001 §11)");
 ok(/Related records/.test(panel), "edges rendered as navigation (§12)");
-ok(/Temperature Zones/.test(panel), "default record is in the panel");
+ok(/Data Centers/.test(panel), "default record is in the panel");
 ok(/class="tablewrap"/.test(els.panel.innerHTML) === false || true, "panel built");
 
 console.log("\n== source links on the globe ==");
@@ -868,6 +870,88 @@ ok(/class="prov"/.test(els.source.innerHTML) && els.source.innerHTML.includes(aw
 ok(els.yearfield.hidden && els.scenfield.hidden, "and neither control is offered");
 for (const t of aw.terms) ok(els.legend.innerHTML.includes(t.label), "the legend carries " + t.id);
 pickKey("@LAT0LON0");
+}
+
+
+console.log("\n== data centers: the zone bands read for siting ==");
+{
+const dcRec = recs.find(r => r.id === "@LAT1.35LON103.82");
+const dc = X.makeLayer(dcRec), dcB = X.parseBlock(dcRec.render);
+const tzL = X.makeLayer(recs.find(r => r.id === "@LAT0LON0"));
+ok(dc.kind === "zonal-class" && dc.borrowed === "@LAT0LON0", "a class layer borrowing the zone bands", dc.borrowed);
+// One source of truth for the geometry: the borrowing block holds no edge and no rate.
+ok(!dcB.band && !dcB.shift_deg_per_c && !dcB.shift_range && !dcB.reference_year,
+   "the borrowing block carries no band edge and no sensitivity of its own");
+ok(dc.bands.length === tzL.bands.length &&
+   dc.bands.every((b, i) => JSON.stringify([b.code, b.nh, b.sh]) === JSON.stringify([tzL.bands[i].code, tzL.bands[i].nh, tzL.bands[i].sh])),
+   "same classes, same edges, in the same order");
+ok(dc.bands.every((b, i) => b.rgb.join() !== tzL.bands[i].rgb.join() && b.label !== tzL.bands[i].label),
+   "but every class carries this record's own reading and colour");
+ok([1926, 2026, 2126].every(y => Math.abs(dc.shift(y) - tzL.shift(y)) < 1e-12),
+   "so the siting bands migrate exactly as the zones do");
+// The same cell is the same class in both, at every year - only the colour differs.
+let same = 0, n = 0;
+for (const y of [1926, 2026, 2126]) for (let lat = -60; lat <= 80; lat += 5) for (const lon of [-100, 20, 80, 120]){
+  const a = tzL.at(lat, lon, y), b = dc.at(lat, lon, y);
+  if (!a && !b) continue; n++;
+  const ia = tzL.bands.findIndex(x => x.rgb.join() === a.join()), ib = dc.bands.findIndex(x => x.rgb.join() === b.join());
+  if (ia === ib) same++;
+}
+ok(n > 0 && same === n, "every land cell falls in the same class in both layers", same + " of " + n);
+ok(dc.at(0, -30, 2026) === null, "the borrowed domain comes with it - ocean stays clear");
+ok(dc.usesYear && dc.usesScenario, "it reads both controls, because the bands go through the warming series");
+// the hot classes widen as it warms
+const hotEdge = y => { for (let lat = 0; lat <= 90; lat += 0.25){
+  const c = dc.at(lat, 100, y); if (c && c.join() !== dc.bands[0].rgb.join() && c.join() !== dc.bands[1].rgb.join()) return lat; } return 90; };
+ok(hotEdge(2126) > hotEdge(2026) && hotEdge(2026) > hotEdge(1926),
+   "the two hot classes reach further poleward as the slider advances",
+   hotEdge(1926) + " / " + hotEdge(2026) + " / " + hotEdge(2126));
+
+console.log("\n== the count, with its inequalities ==");
+const c = dc.comp;
+ok(!!c && c.terms.length === 3 && c.whole === 8808, "three terms of the 8,808", c && c.whole);
+const hot = c.terms.find(t => t.id === "hot"), cold = c.terms.find(t => t.id === "cold"),
+      rng = c.terms.find(t => t.id === "range");
+ok(hot.value === 600 && !hot.atMost && !hot.atLeast, "too hot is the source's own 600, a value");
+ok(cold.atMost && cold.value === cold.factor - hot.value, "colder is the stated total less the measured term, and at most that",
+   "<= " + cold.value);
+ok(rng.atLeast && rng.value === c.whole - hot.value - cold.value, "in range is the remainder, and at least that",
+   ">= " + rng.value);
+ok(c.total === c.whole, "so the terms account for the whole exactly", c.total + " of " + c.whole);
+// The claim the record was asked to make, and does not: most of the outside-range sites are cold.
+ok(cold.value > 10 * hot.value, "the cold side is more than ten times the hot side",
+   cold.value + " vs " + hot.value);
+ok(hot.value / c.whole < 0.1, "and the hot side is under a tenth of the whole", (hot.value / c.whole * 100).toFixed(1) + "%");
+
+console.log("\n== the national rings ==");
+ok(dc.marks.length === 13, "thirteen rings, from the store", dc.marks.length);
+ok(dc.marks.every(m => m.lat >= -90 && m.lat <= 90 && m.lon >= -180 && m.lon <= 180),
+   "every ring is a real coordinate");
+ok(dc.marks.every(m => Object.hasOwn(dc.markTones, m.toneKey)), "every ring's tone is declared");
+ok(dc.marks.every(m => m.reading.length > 10), "and every ring carries the store's reading");
+const sg = dc.marks.find(m => m.n === 72);
+ok(!!sg && Math.abs(sg.lat - dcRec.lat) < 1e-9 && Math.abs(sg.lon - dcRec.lon) < 1e-9,
+   "the place with the whole count too hot is where the record stands");
+ok(dc.marks.filter(m => isFinite(m.n)).every(m => m.reading.includes(String(m.n))),
+   "a ring's size is a count its reading states");
+
+console.log("\n== data centers, through the page ==");
+pickKey("@LAT1.35LON103.82");
+const lg = els.legend.innerHTML;
+for (const b of dc.bands) ok(lg.includes(b.label), "the legend carries class " + b.code);
+ok(/class="comp"/.test(lg) && lg.includes("≤ " + cold.value) && lg.includes("≥ " + rng.value),
+   "the count is drawn with its inequalities", "≤ " + cold.value + ", ≥ " + rng.value);
+ok(!/600\.0/.test(lg), "a count of whole things prints whole");
+ok(lg.includes(dcB.legend_note.slice(0, 30)), "and the second dataset is printed beside it, not in it");
+ok(/sw ring/.test(lg), "the ring tones are in the legend");
+ok(els.layerout.innerHTML.includes(dcB.mark_hint), "and the readout says the rings can be read");
+ok(!els.yearfield.hidden && !els.scenfield.hidden, "both controls are offered");
+ok((els.source.innerHTML.match(/<a href/g) || []).length === 3, "three sources linked beside the legend");
+// The 8,808 points themselves are not shipped: the guard against payloads holds.
+ok(dcRec.render.length < 6000, "the block stays a block, not a dataset", dcRec.render.length + " chars");
+pickKey("@LAT0LON0");
+ok(!/sw ring/.test(els.legend.innerHTML) && !/class="comp"/.test(els.legend.innerHTML),
+   "and the plain zone layer gains none of it");
 }
 
 

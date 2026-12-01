@@ -77,6 +77,9 @@ select{width:100%;font:inherit;color:var(--ink);background:var(--bg);
 .source b{font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:.72rem}
 .source a{color:var(--accent)}
 .sw{width:13px;height:13px;border-radius:3px;border:1px solid rgba(128,128,128,.45)}
+.sw.ring{background:transparent;border-radius:50%;border-width:2px;border-style:solid}
+.marks{display:flex;flex-wrap:wrap;gap:4px 14px;width:100%;margin-top:6px}
+.mk{flex-basis:100%}
 .ramp{height:13px;flex:1;min-width:130px;border-radius:3px;border:1px solid rgba(128,128,128,.45)}
 #panel{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
 #panel h2{font-size:1.05rem;margin:0 0 2px}
@@ -300,7 +303,7 @@ const cols = s => s.split("|").map(x => x.trim());
 /* ---------- state -------------------------------------------------- */
 let store = null, records = [], byKey = new Map(), renders = [], timeline = null;
 let gmst = [], gmstPast = [], scenarios = [], scenario = null, baseline = "";
-let active = null, selected = null, year = 0;   // the store's timeline sets it at boot
+let active = null, selected = null, year = 0, markSel = null;   // the store's timeline sets it at boot
 let rotLat = 0.35, rotLon = -0.4, zoom = 1.0;
 let pulse = 0, pulsing = false, pulseAt = 0;
 
@@ -400,18 +403,39 @@ function makeLayer(rec){
   const kind = b.kind, opacity = +(b.opacity || 0.45);
 
   if (kind === "zonal-class"){
-    const bands = many(b, "band").map(s => {
+    // A class layer may borrow another record's bands — their edges, their migration
+    // and their domain — and give the classes its own reading and colours. The
+    // geometry then has one source of truth: the borrowing block holds no edge and
+    // no sensitivity, so it cannot go stale against the record it reads.
+    const srcRec = b.bands_from ? records.find(r => r.id === b.bands_from) : null;
+    const g = srcRec && srcRec.render ? parseBlock(srcRec.render) : b;
+    const recolour = {};
+    for (const s of many(b, "class")){ const c = cols(s); recolour[c[0]] = { label:c[1], rgb:hex2rgb(c[2]) }; }
+    const bands = many(g, "band").map(s => {
       const c = cols(s);
       const nh = c[3] === "none" ? null : c[3].split(/\s+/).map(Number);
       const sh = c[4] === "none" ? null : c[4].split(/\s+/).map(Number);
-      return { code:c[0], label:c[1], rgb:hex2rgb(c[2]), nh, sh };
+      const rc = recolour[c[0]];
+      return { code:c[0], label:rc ? rc.label : c[1], rgb:rc ? rc.rgb : hex2rgb(c[2]), nh, sh };
     });
-    const k = +(b.shift_deg_per_c || 0), pf = +(b.polar_factor || 1), pFrom = +(b.polar_from || 90);
-    const ref = +(b.reference_year || 2005), land = b.domain === "land";
+    const k = +(g.shift_deg_per_c || 0), pf = +(g.polar_factor || 1), pFrom = +(g.polar_from || 90);
+    const ref = +(g.reference_year || 2005), land = g.domain === "land";
     // The sensitivity is one value out of a declared range. The layer draws with the
     // value and the readout shows the range beside it, the way every other spread here
     // is handled — drawn as a line, reported as an interval.
-    const kr = (b.shift_range || "").split(/\s+/).filter(x => x !== "").map(Number);
+    const kr = (g.shift_range || "").split(/\s+/).filter(x => x !== "").map(Number);
+    // Named places drawn over the classes. A mark is a label position carrying the
+    // store's reading for a place, not a facility: its size is the count the store
+    // gives for it, and a mark with no count is drawn at the smallest size.
+    const markTones = {};
+    for (const s of many(b, "mark_tone")){ const c = cols(s); markTones[c[0]] = { label:c[1], rgb:hex2rgb(c[2]) }; }
+    const marks = many(b, "mark").map(s => {
+      const c = cols(s), ll = c[0].split(/\s+/).map(Number);
+      return { lat:ll[0], lon:ll[1], label:c[1], n:c[2] === "" ? NaN : +c[2], reading:c[3] || "",
+               tone:markTones[c[4]] ? markTones[c[4]].rgb : [128,128,128], toneKey:c[4] || "" };
+    });
+    // ...and, where the block declares terms, a count drawn beside the globe.
+    const comp = many(b, "term").length ? compose(b) : null;
     // The equator and the pole are fixed: only interior band edges migrate.
     const shiftOf = (edge, y) => {
       if (edge === 0 || edge >= 90) return edge;
@@ -420,6 +444,8 @@ function makeLayer(rec){
     };
     return {
       kind, opacity, bands, usesYear:true, usesScenario:true,
+      borrowed: srcRec ? srcRec.id : "", marks, markTones, comp, note: b.legend_note || "",
+      markHint: b.mark_hint || "",
       readout: cols(b.readout || "")[0] || "",
       shift: y => (k * (dT(y) - dT(ref))),
       shiftSpan: y => (kr.length === 2 ? kr.map(c => c * (dT(y) - dT(ref))) : null),
@@ -669,36 +695,9 @@ function makeLayer(rec){
     // Bars are shares of the declared whole where the store knows the whole, and
     // shares of the reference where it does not — a set with a missing term has
     // no whole to be a share of, and must not be drawn as though it had one.
-    const bars = {}; for (const s of many(b, "bar")){ const c = cols(s); bars[c[0]] = c[1]; }
-    const terms = many(b, "term").map(s => {
-      const c = cols(s);
-      return { id:c[0], label:c[1], relation:c[2], factor:+c[3], locus:c[4] || "",
-               // an optional second reading per term: the bar is one quantity and this
-               // is another about the same term, printed beside it and never summed
-               aux: c[5] !== undefined && c[5] !== "" ? +c[5] : NaN };
-    });
-    const ref = terms.find(t => t.id === b.reference);
-    const refVal = ref ? ref.factor : 0;
-    const whole = isFinite(+b.whole) ? +b.whole : NaN;
-    for (const t of terms){
-      t.isRef = t === ref;
-      t.bound = t.relation === "ratio_min";
-      t.empty = t.relation === "unrecorded";
-      t.value = t.isRef || t.relation === "measured" ? t.factor
-              : t.empty ? NaN
-              : t.factor ? refVal / t.factor : NaN;
-    }
-    const scale = isFinite(whole) ? whole : refVal;
-    const total = terms.reduce((a, t) => a + (isFinite(t.value) ? t.value : 0), 0);
-    for (const t of terms){
-      t.share = isFinite(t.value) && scale ? t.value / scale : 0;
-      t.tone = bars[t.isRef ? "reference" : t.empty ? "empty" : t.bound ? "bound" : "derived"] || "#888";
-    }
     return {
-      kind, opacity, terms, bars, unit:b.unit || "", basis:b.basis || "",
-      auxUnit: b.aux_unit || "", auxLabel: b.aux_label || "",
+      kind, opacity, ...compose(b),
       usesYear:false, usesScenario:false,
-      whole, total,
       readout: cols(b.readout || "")[0] || "",
       offglobe: b.offglobe_note || "",
       at(){ return null; }        // deliberately not a field: nothing goes on the sphere
@@ -707,6 +706,54 @@ function makeLayer(rec){
 
   return { kind:"none", opacity:0, blocker:b.blocker || "",
            usesYear:false, usesScenario:false, at(){ return null; } };
+}
+
+/* A set of terms of one whole, from `term:` lines. A composition layer is nothing
+   else; a class layer may carry one beside its bands.
+
+   Two relations exist for a source that states a total only loosely ("nearly N"):
+   `bound_remainder` is that stated total less the measured terms, and is at most
+   that, since the total it comes from is itself at most N; `rest` is the declared
+   whole less every other term, and becomes at least that when any other term is
+   an upper bound. Both are arithmetic on declared values, done here, and both
+   print with the inequality rather than as a value.                          */
+function compose(b){
+  const bars = {}; for (const s of many(b, "bar")){ const c = cols(s); bars[c[0]] = c[1]; }
+  const terms = many(b, "term").map(s => {
+    const c = cols(s);
+    return { id:c[0], label:c[1], relation:c[2], factor:+c[3], locus:c[4] || "",
+             // an optional second reading per term: the bar is one quantity and this
+             // is another about the same term, printed beside it and never summed
+             aux: c[5] !== undefined && c[5] !== "" ? +c[5] : NaN };
+  });
+  const ref = terms.find(t => t.id === b.reference);
+  const refVal = ref ? ref.factor : 0;
+  const whole = isFinite(+b.whole) ? +b.whole : NaN;
+  for (const t of terms){
+    t.isRef = t === ref;
+    t.bound = t.relation === "ratio_min";
+    t.empty = t.relation === "unrecorded";
+    t.atMost = t.relation === "bound_remainder";
+    t.value = t.isRef || t.relation === "measured" ? t.factor
+            : t.empty || t.atMost || t.relation === "rest" ? NaN
+            : t.factor ? refVal / t.factor : NaN;
+  }
+  const measured = terms.filter(t => t.relation === "measured").reduce((a, t) => a + t.value, 0);
+  for (const t of terms) if (t.atMost) t.value = t.factor - measured;
+  for (const t of terms) if (t.relation === "rest"){
+    t.value = whole - terms.reduce((a, o) => a + (o !== t && isFinite(o.value) ? o.value : 0), 0);
+    t.atLeast = terms.some(o => o.atMost);
+  }
+  const scale = isFinite(whole) ? whole : refVal;
+  const total = terms.reduce((a, t) => a + (isFinite(t.value) ? t.value : 0), 0);
+  for (const t of terms){
+    t.share = isFinite(t.value) && scale ? t.value / scale : 0;
+    // a bar line may name a term as well as a state, and the term wins
+    t.tone = bars[t.id] || bars[t.isRef ? "reference" : t.empty ? "empty" : (t.bound || t.atMost) ? "bound" : "derived"] || "#888";
+  }
+  return { terms, bars, unit:b.unit || "", basis:b.basis || "",
+           auxUnit: b.aux_unit || "", auxLabel: b.aux_label || "", whole, total,
+           precision: isFinite(+b.precision) && b.precision !== undefined ? +b.precision : 1 };
 }
 
 /* ---------- globe --------------------------------------------------- */
@@ -807,11 +854,45 @@ function draw(){
   for (const p of LAND) polyline(p, true);
   polyline(ANT, false);
 
+  drawMarks();
+
   // limb
   ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7);
   ctx.strokeStyle = css("--line"); ctx.lineWidth = dpr; ctx.stroke();
 
   drawNodes();
+}
+
+/* A layer's named places: a ring sized by the count the store gives for the place,
+   in the tone the store gives its reading. Rings rather than discs, so the class
+   underneath still shows through — the place sits in the climate, not over it.  */
+const markRadius = m => (isFinite(m.n) ? Math.max(4, 1.1 * Math.sqrt(m.n)) : 4)
+                        * dpr * Math.min(1.6, Math.max(.8, zoom));
+function drawMarks(){
+  if (!active || !active.marks || !active.marks.length) return;
+  for (const m of active.marks){
+    const p = project(m.lat, m.lon); if (p.z <= 0) continue;
+    const x = sx(p), y = sy(p), r = markRadius(m), on = markSel === m;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
+    ctx.fillStyle = `rgba(${m.tone.join(",")},${on ? .45 : .22})`; ctx.fill();
+    ctx.lineWidth = (on ? 3.2 : 2.2) * dpr; ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.stroke();
+    ctx.lineWidth = (on ? 2.2 : 1.4) * dpr; ctx.strokeStyle = `rgb(${m.tone.join(",")})`; ctx.stroke();
+    if (on || zoom >= 1.6){
+      ctx.font = (10 * dpr) + "px ui-sans-serif,system-ui,sans-serif";
+      ctx.fillStyle = css("--ink"); ctx.textAlign = "left";
+      ctx.fillText(m.label, x + r + 3 * dpr, y + 3 * dpr);
+    }
+  }
+}
+function hitMark(px, py, hit){
+  if (!active || !active.marks) return null;
+  let best = null, bd = Infinity;
+  for (const m of active.marks){
+    const p = project(m.lat, m.lon); if (p.z <= 0) continue;
+    const d = Math.hypot(sx(p) - px, sy(p) - py);
+    if (d < Math.max(hit, markRadius(m)) && d < bd){ bd = d; best = m; }
+  }
+  return best ? { m:best, d:bd } : null;
 }
 
 function nodeColor(rec){
@@ -879,6 +960,12 @@ cv.addEventListener("pointerup", e => {
     const p = project(rec.lat, rec.lon); if (p.z <= 0) continue;
     const d = Math.hypot(sx(p) - px, sy(p) - py);
     if (d < bd){ bd = d; best = rec; }
+  }
+  // A mark of the layer on screen wins a tie with a record node: the node is a way
+  // into the store, the mark is the reading the reader is looking at.
+  const mk = hitMark(px, py, hit);
+  if (mk && (!best || mk.d <= bd)){
+    markSel = markSel === mk.m ? null : mk.m; updateReadout(); draw(); return;
   }
   if (best) select(best, true);
 });
@@ -1010,7 +1097,7 @@ function renderPanel(rec){
 
 /* ---------- controls -------------------------------------------------- */
 function setActive(rec){
-  active = makeLayer(rec);
+  active = makeLayer(rec); markSel = null;
   const blk = parseBlock(rec.render);
   const srcs = many(blk, "source").map(s => cols(s))
                  .filter(c => c[1]).map(c => `<a href="${esc(c[1])}" rel="noopener">${esc(c[0])}</a>`);
@@ -1043,8 +1130,15 @@ function setActive(rec){
 function updateLegend(){
   const lg = document.getElementById("legend");
   if (active.kind === "zonal-class"){
+    // A borrowed band set is printed under its own reading: the code belongs to the
+    // record it was borrowed from, so it stays beside the label as the link back.
     lg.innerHTML = active.bands.map(b =>
-      `<span><i class="sw" style="background:rgb(${b.rgb.join(",")})"></i>${esc(b.code)} ${esc(b.label)}</span>`).join("");
+      `<span><i class="sw" style="background:rgb(${b.rgb.join(",")})"></i>${esc(b.code)} ${esc(b.label)}</span>`).join("") +
+      (active.marks.length ? `<div class="marks">` + Object.values(active.markTones).map(t =>
+        `<span><i class="sw ring" style="border-color:rgb(${t.rgb.join(",")})"></i>${esc(t.label)}</span>`).join("") +
+        `</div>` : "") +
+      (active.comp ? compHtml(active.comp) : "") +
+      (active.note ? `<div class="cnote">${esc(active.note)}</div>` : "");
   } else if (active.kind === "zonal-field"){
     const s = active.stops;
     const css2 = s.map((st, i) => `rgb(${st[1].join(",")}) ${(i / (s.length - 1) * 100).toFixed(0)}%`).join(",");
@@ -1081,33 +1175,40 @@ function updateLegend(){
              (s.resolved ? "" : ` — ${esc(active.unresolvedLabel)}`) + `</span>`;
     }).join("");
   } else if (active.kind === "composition"){
-    // Bars, not swatches: the reference is full width and every other term is a
-    // share of it. A bound gets a ragged open end so it cannot be read as a value,
-    // and an empty slot is drawn at full width in outline so the gap has a size.
-    const pct = v => (Math.max(0, Math.min(1, v)) * 100).toFixed(1) + "%";
-    const rows = active.terms.map(t => {
-      const style = t.empty
-        ? `border:1px dashed ${t.tone};width:100%`
-        : `background:${t.tone};width:${pct(t.share)}`;
-      const val = t.empty ? "not recorded here"
-        : (t.bound ? "< " : "") + t.value.toFixed(1) + " " + active.unit
-          + (t.isRef ? " measured" : "");
-      // The second reading is about the same term but is not the bar and is never
-      // summed into it — it is what the bar cannot say.
-      const aux = isFinite(t.aux)
-        ? `<em class="cx">${esc(t.aux + (active.auxUnit ? " " + active.auxUnit : ""))}</em>` : "";
-      return `<div class="crow"><span class="cl">${esc(t.label)}</span>` +
-             `<span class="ct"><i class="cbar${t.bound ? " open" : ""}${t.empty ? " none" : ""}" ` +
-             `style="${style}"></i></span><b class="cv">${esc(val)}</b>${aux}</div>`;
-    }).join("");
-    // Where the whole is known the note says whether the terms actually account
-    // for it, so a set that does not add up says so instead of looking tidy.
-    const acct = isFinite(active.whole)
-      ? `terms account for ${active.total.toFixed(0)} of ${active.whole.toFixed(0)} ${active.unit}`
-      : "shares of the reference — the whole is not known here";
-    lg.innerHTML = `<div class="comp">${rows}` +
-      `<div class="cnote">basis ${esc(active.basis)} · ${esc(acct)}</div></div>`;
+    lg.innerHTML = compHtml(active);
   } else lg.innerHTML = `<span style="color:var(--dim)">No layer drawn for this rendering.</span>`;
+}
+/* Bars, not swatches: the reference is full width and every other term is a
+   share of it. A bound gets a ragged open end so it cannot be read as a value,
+   and an empty slot is drawn at full width in outline so the gap has a size.  */
+function compHtml(c){
+  const pct = v => (Math.max(0, Math.min(1, v)) * 100).toFixed(1) + "%";
+  // One decimal unless the block declares its own precision - a count of whole
+  // things printed as 600.0 would claim a resolution the source never had.
+  const fmt = v => v.toFixed(c.precision);
+  const rows = c.terms.map(t => {
+    const open = t.bound || t.atMost || t.atLeast;
+    const style = t.empty
+      ? `border:1px dashed ${t.tone};width:100%`
+      : `background:${t.tone};width:${pct(t.share)}`;
+    const val = t.empty ? "not recorded here"
+      : (t.bound ? "< " : t.atMost ? "≤ " : t.atLeast ? "≥ " : "") + fmt(t.value) + " " + c.unit
+        + (t.isRef ? " measured" : "");
+    // The second reading is about the same term but is not the bar and is never
+    // summed into it — it is what the bar cannot say.
+    const aux = isFinite(t.aux)
+      ? `<em class="cx">${esc(t.aux + (c.auxUnit ? " " + c.auxUnit : ""))}</em>` : "";
+    return `<div class="crow"><span class="cl">${esc(t.label)}</span>` +
+           `<span class="ct"><i class="cbar${open ? " open" : ""}${t.empty ? " none" : ""}" ` +
+           `style="${style}"></i></span><b class="cv">${esc(val)}</b>${aux}</div>`;
+  }).join("");
+  // Where the whole is known the note says whether the terms actually account
+  // for it, so a set that does not add up says so instead of looking tidy.
+  const acct = isFinite(c.whole)
+    ? `terms account for ${c.total.toFixed(0)} of ${c.whole.toFixed(0)} ${c.unit}`
+    : "shares of the reference — the whole is not known here";
+  return `<div class="comp">${rows}` +
+    `<div class="cnote">basis ${esc(c.basis)} · ${esc(acct)}</div></div>`;
 }
 function scenarioNote(){
   const e = document.getElementById("scenout");
@@ -1123,6 +1224,10 @@ function updateReadout(){
     const sp = active.shiftSpan(year), sgn = v => (v >= 0 ? "+" : "") + v.toFixed(1);
     extra = `<span>${esc(active.readout)} <b>${sgn(active.shift(year))}°</b>` +
             (sp ? ` <em>(${sgn(sp[0])} to ${sgn(sp[1])}°)</em>` : "") + `</span>`;
+    // A chosen place reads in the store's words; until one is chosen, the store's
+    // own hint says that there are places to choose.
+    if (markSel) extra += `<span class="mk"><b>${esc(markSel.label)}</b> ${esc(markSel.reading)}</span>`;
+    else if (active.marks.length && active.markHint) extra += `<span class="offtl">${esc(active.markHint)}</span>`;
   }
   else if (active && active.kind === "zonal-field" && active.readout.label){
     // A scaled field is a value for the year on the slider. An unscaled one is a

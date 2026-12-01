@@ -10,16 +10,128 @@ link, and every number that is a *model output* rather than a *measurement* says
 Where the app simplifies a source, the simplification is written down as a simplification
 — see [§12 Known simplifications](#12-known-simplifications).
 
-**Selection rule.** Thirteen candidate renderings, ordered by how well understood the
-underlying process is. The ordering is not editorial: it is the `conf` field of each
-record in the store, and the app displays it. Eleven are implemented; two are recorded
-with their data and sources and are not yet drawn. Which one to build next is not a
+**Selection rule.** Fourteen candidate renderings, ordered by how well understood the
+underlying process is - after §0, which leads because it was asked to, and whose `conf`
+sits with the lowest here for reasons it states. The ordering is otherwise not editorial: it is the `conf`
+field of each record in the store, and the app displays it. Twelve are implemented; two are
+recorded with their data and sources and are not yet drawn. Which one to build next is not a
 matter of taste either — it is the highest `EPS = sal × (255 − conf) / 255`, and that is
 currently **AMOC (§11)**, at EPS ≈ 129, roughly triple the next candidate.
 
 ---
 
-## 1. Temperature Zones — Köppen-Geiger major classes *(implemented, default)*
+## 0. Data Centers — where they sit in a moving climate *(implemented, default)*
+
+The first section here about what is *built* in the climate rather than a process of it.
+The umwelt scope was widened by one clause to admit it: *and where the infrastructure that
+drives it sits in the climate those processes move*.
+
+### The request, and what the source actually says
+
+The layer was asked for as **~7,000 of 8,000+ data centers sitting in the wrong kind of hot,
+dry area, counter-productive to climate goals.** The figure is real and the reading is not.
+
+**Rest of World with Climate Central**, *We mapped the world's hottest data centers* (Hazel
+Gandhi and Rina Chandran, 15 December 2025): **8,808 operational data centers worldwide as
+of October 2025**, located from Data Center Map and set against annual average surface
+temperature from the Copernicus Climate Data Store. The yardstick is ASHRAE's recommended
+range, **18–27 °C** (64.4–80.6 °F). **Nearly 7,000 are outside it** — and of those **only
+600, under 10 % of all operational data centers, are too hot.** *"The vast majority are in
+regions with average temperatures that are colder than the range."*
+
+| Of the 8,808 | Data centers | Status of the number |
+|---|---|---|
+| too hot — annual mean above 27 °C | 600 | stated |
+| colder than 18 °C | ≤ ~6,400 | derived: *nearly 7,000* less 600; the article gives none |
+| within 18–27 °C | ≥ ~1,800 | derived: the remainder |
+
+Named by country: **21 countries have every data center too hot**, of which the article
+names Singapore (all **72**, relative humidity above 80 %), Thailand, Nigeria and the UAE;
+**nearly all** of Saudi Arabia and Malaysia; **nearly half of Indonesia's 170**; **India's
+213** at *"about 30 %"* in overly hot regions in the text and *"about one-third"* in a
+caption, unreconciled at source; **China's 361** nearly two-thirds on the cool side; **all**
+of Norway and South Korea and **nearly all** of Japan below 18 °C. No United States figure.
+
+### Why the cold side is not the wrong side
+
+ASHRAE's 18–27 °C is an envelope for **the air entering the servers**. An annual mean is
+**the air outside**. Outside air below the envelope is the free-cooling resource —
+economisers bring it in and mix it up to the envelope — so a cold climate costs a data
+center *less* cooling energy, not more. Counting it as *outside the optimal range* is a
+category error in the headline, not a finding, and this store does not reproduce it.
+
+The stake is the cooling share of a data center's electricity: the **IEA** (*Energy and AI*,
+2025) puts it at **about 7 % for efficient hyperscale sites and over 30 % for less efficient
+enterprise sites**. Where a data center sits moves it along that range; hot-humid sites sit
+at the expensive end every hour of the year.
+
+### Hot and dry is a different problem from hot and humid
+
+Hot-humid air (Köppen A — Singapore, Thailand, Nigeria, Malaysia, Indonesia) cannot cool by
+evaporation, so cooling is mechanical all year. Hot-dry air (Köppen B — the UAE, Saudi
+Arabia) *can*, and that is the trap: evaporative cooling saves electricity by spending water,
+in exactly the places that have least of it. *That* is the wrong kind of hot the request
+was reaching for, and the temperature count cannot see it — it needs a water dataset.
+
+**Rosa et al. (2026)**, *Environmental Science & Technology* 60(39), 27780,
+doi:10.1021/acs.est.6c08088 (Carnegie Institution for Science; ACS release 19 Oct 2026):
+**9,347 operational data centers** mapped against local water availability and the demand of
+cities, agriculture, manufacturing and power generation.
+
+- **About 25 %** sit where water demand exceeds supply at least one month a year; **around 6 %**
+  where it does most of the year.
+- At **+3 °C over 1900**, **33 %** of today's data centers would.
+- **39 %** of the global total is in the **United States**, where most of the added exposure falls.
+- Cities are the largest water user near **41 %** of sites; agriculture near **28 %**.
+- The authors measure **exposure, not consumption** — they had no capacity, cooling type or
+  water use per site — and call whether scarcity becomes harm to other users *uncertain*.
+
+The two datasets are **never summed**: different counts (8,808 against 9,347), different
+location sources, and one is a temperature and the other a monthly water balance. No source
+here counts the overlap — data centers that are both too hot *and* water-stressed.
+
+### Ideal conditions for a new data center
+
+As far as these sources reach, and in order of what the store can draw:
+
+1. **Cool outside air most of the year** — drawn: the Köppen D band is coloured as the
+   *siting band*, temperate C behind it.
+2. **Water not already spoken for** — partly drawn: arid B is coloured as the wrong kind of
+   hot; the Rosa water map itself is not in the store.
+3. **A low-carbon grid** — **not drawn.** The store has no grid-intensity field, and a cool,
+   wet site on a coal-fired grid gains the climate nothing. Named as a missing term rather
+   than left out.
+4. **Near the people it serves** — not drawn, and not a climate term at all; the article
+   records economic, political and network reasons outweighing climate in where data
+   centers are built.
+
+### What is drawn, and its simplifications
+
+- **The bands are borrowed from §1**, edges and sensitivity together, and recoloured — so
+  they migrate under the slider exactly as the zones do. The class colours and labels are
+  this store's own siting judgement and **`conf` does not cover them**; `conf 150` describes
+  the sources.
+- **Köppen classes do not map onto 18 and 27 °C.** A sits mostly at 25–28 °C, B straddles 27,
+  C runs from below 10 to about 20. A band says what *kind* of cooling problem a place has,
+  not which side of 27 °C a given city is on.
+- **The 8,808 points are not drawn.** Data Center Map is a commercial marketplace and its
+  coordinates are not this store's to republish; and 8,808 coordinates would be the first
+  bulk payload in a store that declined one at `@LAT51.78LON0.3`. Thirteen rings stand at
+  national hubs for the figures the source gives by country, sized by the count where one is
+  given. **A ring is a label position, not a facility.**
+- Grid carbon, the overlap of hot and water-stressed, and the facilities themselves are the
+  three things a reader might expect here that are not.
+
+**Sources.**
+- Rest of World, *We mapped the world's hottest data centers* (15 Dec 2025) — <https://restofworld.org/2025/data-center-heat-map/>
+- Rosa et al. 2026, *Environ. Sci. Technol.* — <https://pubs.acs.org/doi/10.1021/acs.est.6c08088>
+- ACS release, *Many data centers are located where water resources are limited* (19 Oct 2026) — <https://www.newswise.com/articles/many-data-centers-are-located-where-water-resources-are-limited/?ad2f=1&aid=856825>
+- IEA, *Energy and AI* — energy demand from AI — <https://www.iea.org/reports/energy-and-ai/energy-demand-from-ai>
+- Data Center Map — <https://www.datacentermap.com/> · Copernicus Climate Data Store — <https://cds.climate.copernicus.eu/>
+
+---
+
+## 1. Temperature Zones — Köppen-Geiger major classes *(implemented)*
 
 The five major Köppen-Geiger classes: **A** tropical, **B** arid, **C** temperate,
 **D** continental, **E** polar. Defined on 30-year climate normals of monthly mean
@@ -48,7 +160,7 @@ them.
 **Data:** <https://www.gloh2o.org/koppen/> · **Paper:** <https://www.nature.com/articles/s41597-023-02549-6>
 · **V1 (2018):** <https://www.nature.com/articles/sdata2018214>
 
-**Why it is the default.** It is the only candidate whose native output is already a
+**Why it was the default, and is now the base layer.** It is the only candidate whose native output is already a
 *map of areas* rather than a time series or a global scalar — a translucent-area
 rendering is the form the data comes in, not a form imposed on it.
 
@@ -76,7 +188,7 @@ trap). The store applies a factor of 2.0 poleward of 45°, deliberately *below* 
 anomaly ratio, because a zone boundary is set by an isotherm's *position* and the local
 warming *rate* only converts into a position through the meridional temperature gradient.
 **Nothing in the cited literature pins this factor.** It is the weakest constant in the
-default rendering, it is flagged as such in the store, and it is the first thing to replace
+zone rendering, it is flagged as such in the store, and it is the first thing to replace
 when the Köppen raster goes in — at which point it disappears entirely, because the raster
 carries the real boundaries.
 
@@ -633,13 +745,13 @@ it can be counted and drawn.
 
 | The question a reader asks | What the store needs | Layers | Of those, take a year |
 |---|---|---|---|
-| *What does my latitude get, and when?* | a latitude | 5 | 4 |
+| *What does my latitude get, and when?* | a latitude | 6 | 5 |
 | *Which region am I in, and how does it compare?* | a named place | 3 | 1 |
 | *What is happening to the planet?* | nothing | 2 | 0 |
 
-**A latitude** is what every `zonal-*` layer needs, and everyone has one: §1 zone bands,
-§3 the anomaly, §4 the CO₂ swing, §6 the sea-ice cap, §10 the permafrost cap. Four of the
-five also take a year; §4 is a climatology and reads the same in every year.
+**A latitude** is what every `zonal-*` layer needs, and everyone has one: §0 siting bands,
+§1 zone bands, §3 the anomaly, §4 the CO₂ swing, §6 the sea-ice cap, §10 the permafrost cap.
+Five of the six also take a year; §4 is a climatology and reads the same in every year.
 
 **A named place** is stricter, because the answer exists only where the science publishes a
 region: §9.3's 19 GlaMBIE basins, §9.2's three Antarctic longitude sectors, §11's mooring
@@ -657,9 +769,9 @@ Arctic, or *ice-free by 2050*, or a Gulf Stream headline. It is asked more often
 of the three above and it is deliberately **not** a fourth bar.
 
 The reason is structural. The three questions above *select a layer*; this one *reads a
-layer already selected*, and all ten answer it — from `conf:`, from `src:`, from the
+layer already selected*, and all eleven answer it — from `conf:`, from `src:`, from the
 `source:` links, and from the five records on the belief lane. A fourth term would turn a
-partition of ten into a set of twenty and break the arithmetic check the composition
+partition of eleven into a set of twenty-two and break the arithmetic check the composition
 legend exists to perform, which is the check that catches a mistranscribed term.
 
 So it is answered elsewhere, and the answers are already written: **3.9 is a ratio of
