@@ -10,10 +10,10 @@ link, and every number that is a *model output* rather than a *measurement* says
 Where the app simplifies a source, the simplification is written down as a simplification
 — see [§12 Known simplifications](#12-known-simplifications).
 
-**Selection rule.** Thirty-two candidate renderings, ordered by how well understood the
+**Selection rule.** Thirty-three candidate renderings, ordered by how well understood the
 underlying process is - after §0, which leads because it was asked to, and whose `conf`
 sits with the lowest here for reasons it states. The ordering is otherwise not editorial: it is the `conf`
-field of each record in the store, and the app displays it. Thirty are implemented; two are
+field of each record in the store, and the app displays it. Thirty-one are implemented; two are
 recorded with their data and sources and are not yet drawn. Which one to build next is not a
 matter of taste either — it is the highest `EPS = sal × (255 − conf) / 255`, and that is
 currently **AMOC (§11)**, at EPS ≈ 129, roughly triple the next candidate.
@@ -1099,6 +1099,69 @@ source.
 
 ---
 
+## 0t. Data Center Carbon Emissions — what the grid burns for them *(implemented)*
+
+Scope 2 emissions — from purchased electricity — are most of a data center's operational
+footprint. They are reported two ways under the GHG Protocol: **location-based** (electricity ×
+average grid emission factor) and **market-based** (emission factors of the contracts the
+company holds). Only Meta publishes them by data center.
+
+**Meta, 2026 Sustainability Report, "Market-based vs. Location-based" (t CO2e).** Market-based
+is 0 at every owned site in 2024 and 2025.
+
+| Site | 2025 location-based | 2024 location-based |
+|---|---|---|
+| Altoona (IA) | 837,244 | 666,434 |
+| Sarpy (NE) | 659,929 | 528,913 |
+| Prineville (OR) | 586,710 | 498,192 |
+| Stanton Springs (GA) | 549,412 | 453,803 |
+| Huntsville (AL) | 492,419 | 353,862 |
+| Los Lunas (NM) | 424,949 | 385,582 |
+| Fort Worth (TX) | 387,499 | 372,728 |
+| Henrico (VA) | 355,364 | 255,314 |
+| Eagle Mountain (UT) | 344,391 | 321,585 |
+| Clonee (Ireland) | 286,642 | 312,427 |
+| New Albany (OH) | 254,220 | 216,600 |
+| DeKalb (IL) | 239,732 | 154,732 |
+| Gallatin (TN) | 236,964 | 147,025 |
+| Forest City (NC) | 181,161 | 144,104 |
+| Mesa (AZ) | 92,197 | 8,317 |
+| Kansas City (MO) | 87,507 | 12,993 |
+| Odense (Denmark) | 38,910 | 56,596 |
+| Kuna (ID) | 8,766 | – |
+| Temple (TX) | 6,694 | – |
+| Luleå (Sweden) | 5,290 | 5,298 |
+
+| Row | 2024 market | 2024 location | 2025 market | 2025 location |
+|---|---|---|---|---|
+| Data centers total | 484 | 5,862,614 | 6,146 | **7,753,046** |
+| Leased data center facilities | 0 | 933,858 | 0 | 1,501,183 |
+| Other data center-related facilities | 484 | 34,253 | 6,146 | 175,867 |
+| Total operational | 7,876 | 5,967,348 | 10,861 | 7,844,361 |
+
+The 20 sites sum to 6,076,000, four tonnes over the total less leased and related — source rounding.
+
+**Google, 2025 Environmental Report (2024):** scope 2 location-based **11,283,200** t CO2e,
+market-based **3,059,100**; ~95 % of the market-based from data centers and offices; global
+hourly CFE 66 %, nine of 20 data-center grid regions at 80 % or more.
+
+**IEA, Energy and AI:** ~**180 Mt** CO2 from data-center electricity today (2024), excluding
+backup generation, ~0.5 % of combustion emissions; Base Case peak ~**320 Mt** by 2030 and ~300
+by 2035; Headwinds ~215, High Efficiency ~265 in 2030; Lift-Off plateau ~475 Mt. Supply mix
+today: coal ~30 %, renewables 27 %, gas 26 %, nuclear 15 %.
+
+**Simplifications, written down.**
+- **One company's sites** — the only site-level table published.
+- **Location-based drawn, market-based printed** — the grid's emissions, not the contracts'.
+- **Leased facilities are a bar**, with no location in the source.
+
+**Sources.**
+- Meta — <https://sustainability.atmeta.com/sustainability-report/>
+- Google — <https://www.gstatic.com/gumdrop/sustainability/google-2025-environmental-report.pdf>
+- IEA — <https://iea.blob.core.windows.net/assets/de9dea13-b07d-42c5-a398-d1b3ae17d866/EnergyandAI.pdf>
+
+---
+
 ## 1. Temperature Zones — Köppen-Geiger major classes *(implemented)*
 
 The five major Köppen-Geiger classes: **A** tropical, **B** arid, **C** temperate,
@@ -1714,7 +1777,7 @@ it can be counted and drawn.
 | The question a reader asks | What the store needs | Layers | Of those, take a year |
 |---|---|---|---|
 | *What does my latitude get, and when?* | a latitude | 6 | 5 |
-| *Which region am I in, and how does it compare?* | a named place | 21 | 1 |
+| *Which region am I in, and how does it compare?* | a named place | 22 | 1 |
 | *What is happening to the planet?* | nothing | 2 | 0 |
 
 **A latitude** is what every `zonal-*` layer needs, and everyone has one: §0 siting bands,
@@ -1723,7 +1786,7 @@ Five of the six also take a year; §4 is a climatology and reads the same in eve
 
 **A named place** is stricter, because the answer exists only where the science publishes a
 region: §9.3's 19 GlaMBIE basins, §9.2's three Antarctic longitude sectors, §11's mooring
-line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers, §0e's eight capacity markets, §0f's three national energy shares, §0g's 36 water sites, §0h's ten national heat-reuse factors, §0i's four construction markets, §0j's three countries' power contracts, §0k's ten counties' generator health costs, §0l's 400 cells of outlined land, §0m's four places' noise limits, §0n's 24 national e-waste rates, §0o's three companies' capital goods, §0p's 25 countries' sites by basin water stress, §0q's nine grid regions' queues, §0r's seven regions' projected demand, §0s's eight PJM jurisdictions' price changes. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
+line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers, §0e's eight capacity markets, §0f's three national energy shares, §0g's 36 water sites, §0h's ten national heat-reuse factors, §0i's four construction markets, §0j's three countries' power contracts, §0k's ten counties' generator health costs, §0l's 400 cells of outlined land, §0m's four places' noise limits, §0n's 24 national e-waste rates, §0o's three companies' capital goods, §0p's 25 countries' sites by basin water stress, §0q's nine grid regions' queues, §0r's seven regions' projected demand, §0s's eight PJM jurisdictions' price changes, §0t's 20 sites' emissions. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
 year-2000 ice gone, the largest relative loss of any region on Earth**. A town on the plain
 a hundred km away resolves to nothing, and *the store has nothing for that place* is a
 different statement from *nothing is happening there*.
@@ -1737,9 +1800,9 @@ Arctic, or *ice-free by 2050*, or a Gulf Stream headline. It is asked more often
 of the three above and it is deliberately **not** a fourth bar.
 
 The reason is structural. The three questions above *select a layer*; this one *reads a
-layer already selected*, and all twenty-nine answer it — from `conf:`, from `src:`, from the
+layer already selected*, and all thirty answer it — from `conf:`, from `src:`, from the
 `source:` links, and from the five records on the belief lane. A fourth term would turn a
-partition of twenty-nine into a set of fifty-eight and break the arithmetic check the composition
+partition of thirty into a set of sixty and break the arithmetic check the composition
 legend exists to perform, which is the check that catches a mistranscribed term.
 
 So it is answered elsewhere, and the answers are already written: **3.9 is a ratio of

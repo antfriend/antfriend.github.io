@@ -73,7 +73,7 @@ console.log("\n== README table matches the store (parsed by the app) ==");
 const recs = X.records(), rends = X.renders();
 const epsOf = r => Math.round(r.sal*(255-r.conf)/255);
 const rows = [...readme.matchAll(/^\| *(\d+) *\| *\*{0,2}(.+?)\*{0,2} *(?:\*\(default\)\* *)?\| *(implemented|planned) *\| *(\d+) *\| *(\d+) *\| *\*{0,2}(\d+)\*{0,2} *\|/gm)];
-ok(rows.length === 32, "32 rows", "got " + rows.length);
+ok(rows.length === 33, "33 rows", "got " + rows.length);
 for (const [, n, label, status, conf, sal, eps] of rows){
   const r = rends.find(x => x.order === +n);
   ok(!!r, "row " + n + " (" + label.trim() + ") has a rendering at order " + n);
@@ -122,7 +122,7 @@ for (const sc of scen){
 ok(fut.every(c => scen.some(x => x[0] === c[0])), "no anchor belongs to a scenario that is not declared");
 
 console.log("\n== every rendering record is sourced ==");
-ok(rends.length === 32, "32 rendering records", "got " + rends.length);
+ok(rends.length === 33, "33 rendering records", "got " + rends.length);
 for (const r of rends){
   const n = (r.rec.body.match(/https?:\/\//g) || []).length;
   ok(n >= 3, "sources on " + r.rec.id + " (" + r.block.label + ")", n + " links");
@@ -236,7 +236,7 @@ const WORD = { one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8,
                sixteen:16, seventeen:17, eighteen:18, nineteen:19, twenty:20, "twenty-one":21,
                "twenty-two":22, "twenty-three":23, "twenty-four":24, "twenty-five":25,
                "twenty-six":26, "twenty-seven":27, "twenty-eight":28, "twenty-nine":29, thirty:30,
-               "thirty-one":31, "thirty-two":32 };
+               "thirty-one":31, "thirty-two":32, "thirty-three":33 };
 const nImpl = rends.filter(r => r.block.status === "implemented").length;
 const nPlan = rends.filter(r => r.block.status === "planned").length;
 const EXPECT = { "":rends.length, implemented:nImpl, drawn:nImpl, planned:nPlan };
@@ -396,7 +396,7 @@ const awB = X.parseBlock(recs.find(r => r.id === "@LAT51.38LON-0.1").render);
 const nDrawn = rends.filter(r => r.block.status === "implemented" && r.block.id !== "answerable").length;
 ok(+awB.whole === nDrawn, "the declared whole is the layers it partitions", awB.whole + " vs " + nDrawn);
 const W2 = { ...WORD, fifteen:15, sixteen:16, seventeen:17, eighteen:18, nineteen:19, twenty:20,
-             "twenty-one":21, "twenty-two":22, "twenty-four":24, "twenty-six":26, "twenty-eight":28, "thirty":30, "thirty-two":32, "thirty-four":34, "thirty-six":36, "thirty-eight":38, "forty":40, "forty-two":42, "forty-four":44, "forty-six":46, "forty-eight":48, "fifty":50, "fifty-two":52, "fifty-four":54, "fifty-six":56, "fifty-eight":58 };
+             "twenty-one":21, "twenty-two":22, "twenty-four":24, "twenty-six":26, "twenty-eight":28, "thirty":30, "thirty-two":32, "thirty-four":34, "thirty-six":36, "thirty-eight":38, "forty":40, "forty-two":42, "forty-four":44, "forty-six":46, "forty-eight":48, "fifty":50, "fifty-two":52, "fifty-four":54, "fifty-six":56, "fifty-eight":58, "sixty":60 };
 let seen = 0;
 for (const [src, txt] of [["store", store], ["README.md", readme], ["RESEARCH.md", research]]){
   const m = /partition of ([a-z-]+) into a set of ([a-z-]+)/.exec(txt);
