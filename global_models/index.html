@@ -964,9 +964,12 @@ function nodeColor(rec){
   let h = 0; for (const ch of rec.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return "hsl(" + (h % 360) + ",72%,56%)";                 // TTCP-RFC-0002 §3.3
 }
+/* A rendering is reached from the selector, so it gets no node on the globe: its
+   layer is the picture, and a dot per rendering only crowds the marks it draws. */
+const onGlobe = rec => rec.lat > -90 && !rec.render;       // §8 special records too
 function drawNodes(){
   for (const rec of records){
-    if (rec.lat <= -90) continue;                          // §8 special records
+    if (!onGlobe(rec)) continue;
     const p = project(rec.lat, rec.lon);
     if (p.z <= 0) continue;
     const x = sx(p), y = sy(p), isSel = selected === rec;
@@ -984,10 +987,10 @@ function drawNodes(){
       ctx.fillStyle = nodeColor(rec); ctx.globalAlpha = .9; ctx.fill(); ctx.globalAlpha = 1;
       ctx.lineWidth = dpr; ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.stroke();
     }
-    if (isSel || rec.render){
+    if (isSel){
       ctx.font = (11 * dpr) + "px ui-sans-serif,system-ui,sans-serif";
       ctx.fillStyle = css("--ink"); ctx.textAlign = "center";
-      const label = rec.nodeLabel || rec.title;
+      const label = rec.title;
       const half = ctx.measureText(label).width / 2 + 2 * dpr;
       ctx.fillText(label, Math.max(half, Math.min(W - half, x)), y - r - 5 * dpr);
     }
@@ -1021,7 +1024,7 @@ cv.addEventListener("pointerup", e => {
   const hit = (e.pointerType === "touch" ? 28 : 16) * dpr;
   let best = null, bd = hit;
   for (const rec of records){
-    if (rec.lat <= -90) continue;
+    if (!onGlobe(rec)) continue;
     const p = project(rec.lat, rec.lon); if (p.z <= 0) continue;
     const d = Math.hypot(sx(p) - px, sy(p) - py);
     if (d < bd){ bd = d; best = rec; }
@@ -1437,7 +1440,6 @@ async function boot(){
     if (r.timeline) timeline = parseBlock(r.timeline);
     if (r.render){
       const b = parseBlock(r.render);
-      r.nodeLabel = b.label || r.title;
       const g = many(b, "gmst").map(s => { const c = cols(s); return [+c[0], +c[1], c[2] || ""]; });
       if (g.length){ gmstPast = g.sort((a, c) => a[0] - c[0]); baseline = b.baseline || ""; }
       const sc = many(b, "scenario").map(s => {
