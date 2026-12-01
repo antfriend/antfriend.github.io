@@ -140,16 +140,18 @@ ok(els.year.min === "1926" && els.year.max === "2126" && els.year.value === "202
 
 console.log("\n== renderings ==");
 const rs = X.renders();
-ok(rs.length === 17, "17 renderings", "got " + rs.length);
+ok(rs.length === 18, "18 renderings", "got " + rs.length);
 ok(rs[0].block.id === "data-centers" && rs[0].block.status === "implemented",
    "the first rendering is Data Centers, implemented");
 ok(rs[1].block.id === "datacenter-locations" && rs[1].block.status === "implemented",
    "then Data Center Locations, the sites themselves");
-ok(rs[2].block.id === "grid-carbon" && rs[2].block.status === "implemented",
+ok(rs[2].block.id === "datacenter-capacity" && rs[2].block.status === "implemented",
+   "then Data Center Capacity, how big they are");
+ok(rs[3].block.id === "grid-carbon" && rs[3].block.status === "implemented",
    "then Grid Carbon Intensity, the third siting term, beside it");
-ok(rs[3].block.id === "water-stress" && rs[3].block.status === "implemented",
+ok(rs[4].block.id === "water-stress" && rs[4].block.status === "implemented",
    "then Water Stress, the second siting term");
-ok(rs[4].block.id === "temperature-zones" && rs[4].block.status === "implemented",
+ok(rs[5].block.id === "temperature-zones" && rs[5].block.status === "implemented",
    "then Temperature Zones, implemented");
 ok(els.pick.children.some(c => c.textContent === "Temperature Zones"), "selector lists Temperature Zones");
 const planned = rs.filter(r => r.block.status !== "implemented");
@@ -1080,6 +1082,43 @@ ok(/class="prov"/.test(els.source.innerHTML) && els.source.innerHTML.includes(lB
 for (const name of ["one", "a few", "ten or more", "a hundred or more"])
   ok(els.legend.innerHTML.includes(name + " from"), "the legend names class: " + name);
 ok(els.legend.innerHTML.includes("ODbL"), "and carries the licence");
+pickKey("@LAT1.35LON103.82");
+}
+
+console.log("\n== data center capacity: rings by megawatts, bars by region ==");
+{
+const cRec = recs.find(r => r.id === "@LAT33.75LON-84.39");
+const C = X.makeLayer(cRec), cB = X.parseBlock(cRec.render);
+ok(C.kind === "place-set" && C.marks.length === 8, "eight markets, from the store", C.marks.length);
+ok(C.marks.every(m => m.sizeBy > 0), "every ring is sized by its megawatts");
+ok(C.marks.every((m, i) => i === 0 || m.n <= C.marks[i - 1].n), "listed largest first");
+const nova = C.marks[0];
+ok(nova.label === "Northern Virginia" && nova.n === 3046.1, "Northern Virginia is the largest", nova.n + " MW");
+// the London figure is a bound and says so; nothing pretends it is exact
+const lon = C.marks.find(m => m.label === "London");
+ok(/lower bound/.test(lon.reading), "London's figure is marked as a lower bound", lon.reading);
+const c = C.comp;
+ok(!!c && c.terms.length === 3, "three regional terms beside the globe");
+const am = c.terms.find(t => t.id === "americas"), em = c.terms.find(t => t.id === "emea"), ap = c.terms.find(t => t.id === "apac");
+ok(am.isRef && am.value === 50.3 && am.share === 1, "the Americas are the measured reference", am.value + " GW");
+ok(em.over && em.value === 12.1 && em.share < 1, "EMEA is a lower bound, as the source's 'exceeded' says");
+ok(ap.empty && !isFinite(ap.value) && ap.share === 0, "Asia-Pacific has no operational total, and gets none");
+ok(!isFinite(c.whole), "with a region missing there is no world whole");
+ok([am, em, ap].every(t => isFinite(t.aux)), "every region carries its under-construction figure");
+ok(c.total === am.value + em.value, "and the bars sum only what is stated", c.total + " GW");
+// the pipeline is the climate number: under construction alone is most of what runs
+ok(am.aux / am.value > 0.7, "Americas under construction is over 70 % of what operates", (am.aux / am.value * 100).toFixed(0) + "%");
+
+console.log("\n== data center capacity, through the page ==");
+pickKey("@LAT33.75LON-84.39");
+const lg = els.legend.innerHTML;
+ok(/class="comp"/.test(lg) && lg.includes("&gt; 12.1") && /dashed/.test(lg),
+   "the bars show the bound open-ended and the missing region as an empty slot");
+ok(/whole is not known/.test(lg), "and say there is no whole");
+ok(lg.includes(cB.aux_unit), "the second reading carries its unit", cB.aux_unit);
+ok(els.layerout.innerHTML.includes(">8<"), "the readout counts the markets with a stated total");
+ok(els.yearfield.hidden && els.scenfield.hidden, "neither control is offered");
+ok((els.source.innerHTML.match(/<a href/g) || []).length === 3, "three sources linked beside the legend");
 pickKey("@LAT1.35LON103.82");
 }
 

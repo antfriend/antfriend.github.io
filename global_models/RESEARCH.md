@@ -10,10 +10,10 @@ link, and every number that is a *model output* rather than a *measurement* says
 Where the app simplifies a source, the simplification is written down as a simplification
 — see [§12 Known simplifications](#12-known-simplifications).
 
-**Selection rule.** Seventeen candidate renderings, ordered by how well understood the
+**Selection rule.** Eighteen candidate renderings, ordered by how well understood the
 underlying process is - after §0, which leads because it was asked to, and whose `conf`
 sits with the lowest here for reasons it states. The ordering is otherwise not editorial: it is the `conf`
-field of each record in the store, and the app displays it. Fifteen are implemented; two are
+field of each record in the store, and the app displays it. Sixteen are implemented; two are
 recorded with their data and sources and are not yet drawn. Which one to build next is not a
 matter of taste either — it is the highest `EPS = sal × (255 − conf) / 255`, and that is
 currently **AMOC (§11)**, at EPS ≈ 129, roughly triple the next candidate.
@@ -320,6 +320,61 @@ rest of the repository stays MIT; `LICENSE` says which part is which.
 - `telecom=data_center` — <https://wiki.openstreetmap.org/wiki/Tag:telecom%3Ddata_center>
 - Overpass API — <https://overpass-api.de/>
 - Open Database License 1.0 — <https://opendatacommons.org/licenses/odbl/1-0/>
+
+---
+
+## 0e. Data Center Capacity — how big, where a source says *(implemented)*
+
+§0d counts how many sites are mapped. A count says nothing about size: a cell of 85 small
+colocation rooms draws like a cell of 85 hyperscale halls. This section is size, in
+megawatts, from the two industry sources whose figures can be read without a login.
+
+**Regional totals — Cushman & Wakefield, H1 2026** (*operational capacity*):
+
+| Region | Operational | Under construction | Planned |
+|---|---|---|---|
+| Americas | **50.3 GW** (94.1 % in the US) | 37.7 GW | 285 GW |
+| EMEA | **> 12.1 GW** (*"exceeded"*) | 3.8 GW | 14.5 GW |
+| Asia-Pacific | *not stated* | 4,764 MW | 21,691 MW |
+
+The APAC update states its pipeline (26,455 MW in all), its **1,372 MW** delivered in H1 2026
+and a 10.3 % vacancy, but no operational total; it is drawn as an **empty slot**, and with a
+region missing there is no world whole, so the bars are shares of the Americas. EMEA's
+*exceeded* is a lower bound and is drawn open-ended.
+
+**Market inventories — CBRE, *Global Data Center Trends 2025*, Q1 2025** (*inventory*):
+
+| Market | MW | Note |
+|---|---|---|
+| Northern Virginia | **3,046.1** | up 523 MW in a year; 0.76 % vacant |
+| Atlanta | 1,279.4 | 2,159.3 MW under construction; 951.0 MW absorbed in a year |
+| London | > 1,000 | *"over 1 GW of capacity"* — no exact figure |
+| Seoul | 698 | |
+| Mumbai | ~670 | *"total capacity of approximately"* — not labelled inventory |
+| Phoenix | 617.0 | |
+| São Paulo | 493 | 446.0 MW *occupied* |
+| Santiago | 148 | |
+
+These are the only markets whose totals CBRE states in its text; Dallas, Frankfurt, Tokyo,
+Singapore, Dublin, Beijing and the rest are in a chart or a gated report and are not here.
+Cushman & Wakefield's 107-market comparison publishes its per-market MW only in an
+interactive chart.
+
+**Simplifications, written down.**
+- **Two bases, never summed.** Different firms, dates (Q1 2025 and H1 2026) and definitions
+  (*inventory*, *operational*, *total capacity*, *occupied*). Rings and bars are separate
+  readings.
+- **Capacity is not consumption.** A megawatt rating is what a building can supply to IT
+  equipment, not the energy it uses; neither source gives utilisation.
+- **Planned is not forecast.** 285 GW planned in the Americas is an intention, and much of it
+  will not be built. It is still the load the siting decisions of §0–§0c will be made for.
+- **Eight markets is a sample of convenience**, set by what is readable, not by size.
+
+**Sources.**
+- Cushman & Wakefield, Americas Data Center Update H1 2026 — <https://www.cushmanwakefield.com/en/insights/americas-data-center-update>
+- Cushman & Wakefield, EMEA Data Centre Update H1 2026 — <https://www.cushmanwakefield.com/en/insights/emea-data-centre-update>
+- Cushman & Wakefield, APAC Data Centre Update H1 2026 — <https://www.cushmanwakefield.com/en/singapore/insights/apac-data-centre-update>
+- CBRE, Global Data Center Trends 2025 — <https://www.cbre.com/insights/reports/global-data-center-trends-2025>
 
 ---
 
@@ -938,7 +993,7 @@ it can be counted and drawn.
 | The question a reader asks | What the store needs | Layers | Of those, take a year |
 |---|---|---|---|
 | *What does my latitude get, and when?* | a latitude | 6 | 5 |
-| *Which region am I in, and how does it compare?* | a named place | 6 | 1 |
+| *Which region am I in, and how does it compare?* | a named place | 7 | 1 |
 | *What is happening to the planet?* | nothing | 2 | 0 |
 
 **A latitude** is what every `zonal-*` layer needs, and everyone has one: §0 siting bands,
@@ -947,7 +1002,7 @@ Five of the six also take a year; §4 is a climatology and reads the same in eve
 
 **A named place** is stricter, because the answer exists only where the science publishes a
 region: §9.3's 19 GlaMBIE basins, §9.2's three Antarctic longitude sectors, §11's mooring
-line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
+line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers, §0e's eight capacity markets. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
 year-2000 ice gone, the largest relative loss of any region on Earth**. A town on the plain
 a hundred km away resolves to nothing, and *the store has nothing for that place* is a
 different statement from *nothing is happening there*.
@@ -961,9 +1016,9 @@ Arctic, or *ice-free by 2050*, or a Gulf Stream headline. It is asked more often
 of the three above and it is deliberately **not** a fourth bar.
 
 The reason is structural. The three questions above *select a layer*; this one *reads a
-layer already selected*, and all fourteen answer it — from `conf:`, from `src:`, from the
+layer already selected*, and all fifteen answer it — from `conf:`, from `src:`, from the
 `source:` links, and from the five records on the belief lane. A fourth term would turn a
-partition of fourteen into a set of twenty-eight and break the arithmetic check the composition
+partition of fifteen into a set of thirty and break the arithmetic check the composition
 legend exists to perform, which is the check that catches a mistranscribed term.
 
 So it is answered elsewhere, and the answers are already written: **3.9 is a ratio of

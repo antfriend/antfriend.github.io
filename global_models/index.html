@@ -493,9 +493,14 @@ function makeLayer(rec){
     const stops = many(b, "stop").map(s => { const c = cols(s); return [+c[0], hex2rgb(c[1]), c[2] || ""]; })
                                  .sort((x, y) => x[0] - y[0]);
     const { marks } = parseMarks(b, stops);
+    // A ring may also be sized by its value, where the value is an amount rather than
+    // a rate - capacity is, a ratio is not - and the block says how large to draw it.
+    const sizeK = +b.mark_size_factor;
+    if (isFinite(sizeK) && sizeK > 0) for (const m of marks) m.sizeBy = sizeK;
+    const comp = many(b, "term").length ? compose(b) : null;
     const ref = cols(b.reference_value || "");
     return {
-      kind, opacity, stops, marks, markTones:{}, unit:b.unit || "",
+      kind, opacity, stops, marks, markTones:{}, unit:b.unit || "", comp,
       usesYear:false, usesScenario:false,
       refLabel: ref[0] || "", refValue: ref[1] === undefined ? NaN : +ref[1], refNote: ref[2] || "",
       readout: cols(b.readout || "")[0] || "",
@@ -791,7 +796,8 @@ function compose(b){
     t.bound = t.relation === "ratio_min";
     t.empty = t.relation === "unrecorded";
     t.atMost = t.relation === "bound_remainder";
-    t.value = t.isRef || t.relation === "measured" ? t.factor
+    t.over = t.relation === "measured_min";
+    t.value = t.isRef || t.relation === "measured" || t.over ? t.factor
             : t.empty || t.atMost || t.relation === "rest" ? NaN
             : t.factor ? refVal / t.factor : NaN;
   }
@@ -806,7 +812,7 @@ function compose(b){
   for (const t of terms){
     t.share = isFinite(t.value) && scale ? t.value / scale : 0;
     // a bar line may name a term as well as a state, and the term wins
-    t.tone = bars[t.id] || bars[t.isRef ? "reference" : t.empty ? "empty" : (t.bound || t.atMost) ? "bound" : "derived"] || "#888";
+    t.tone = bars[t.id] || bars[t.isRef ? "reference" : t.empty ? "empty" : (t.bound || t.atMost || t.over) ? "bound" : "derived"] || "#888";
   }
   return { terms, bars, unit:b.unit || "", basis:b.basis || "",
            auxUnit: b.aux_unit || "", auxLabel: b.aux_label || "", whole, total,
@@ -923,7 +929,7 @@ function draw(){
 /* A layer's named places: a ring sized by the count the store gives for the place,
    in the tone the store gives its reading. Rings rather than discs, so the class
    underneath still shows through — the place sits in the climate, not over it.  */
-const markRadius = m => (m.byValue ? 5.5 : isFinite(m.n) ? Math.max(4, 1.1 * Math.sqrt(m.n)) : 4)
+const markRadius = m => (m.sizeBy ? Math.max(4, m.sizeBy * Math.sqrt(m.n)) : m.byValue ? 5.5 : isFinite(m.n) ? Math.max(4, 1.1 * Math.sqrt(m.n)) : 4)
                         * dpr * Math.min(1.6, Math.max(.8, zoom));
 function drawMarks(){
   if (!active || !active.marks || !active.marks.length) return;
@@ -1261,6 +1267,7 @@ function updateLegend(){
       // a ramp whose stops are named classes says so, in the store's words
       (s.some(st => st[2]) ? `<div class="cnote">` + s.filter(st => st[2]).map(st =>
         `<i class="sw" style="background:rgb(${st[1].join(",")})"></i> ${esc(st[2])} from ${st[0]}`).join(" · ") + `</div>` : "") +
+      (active.comp ? compHtml(active.comp) : "") +
       (active.note ? `<div class="cnote">${esc(active.note)}</div>` : "");
   } else if (active.kind === "composition"){
     lg.innerHTML = compHtml(active);
@@ -1275,12 +1282,12 @@ function compHtml(c){
   // things printed as 600.0 would claim a resolution the source never had.
   const fmt = v => v.toFixed(c.precision);
   const rows = c.terms.map(t => {
-    const open = t.bound || t.atMost || t.atLeast;
+    const open = t.bound || t.atMost || t.atLeast || t.over;
     const style = t.empty
       ? `border:1px dashed ${t.tone};width:100%`
       : `background:${t.tone};width:${pct(t.share)}`;
     const val = t.empty ? "not recorded here"
-      : (t.bound ? "< " : t.atMost ? "≤ " : t.atLeast ? "≥ " : "") + fmt(t.value) + " " + c.unit
+      : (t.bound ? "< " : t.over ? "> " : t.atMost ? "≤ " : t.atLeast ? "≥ " : "") + fmt(t.value) + " " + c.unit
         + (t.isRef ? " measured" : "");
     // The second reading is about the same term but is not the bar and is never
     // summed into it — it is what the bar cannot say.
