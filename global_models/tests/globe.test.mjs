@@ -140,7 +140,7 @@ ok(els.year.min === "1926" && els.year.max === "2126" && els.year.value === "202
 
 console.log("\n== renderings ==");
 const rs = X.renders();
-ok(rs.length === 30, "30 renderings", "got " + rs.length);
+ok(rs.length === 31, "31 renderings", "got " + rs.length);
 ok(rs[0].block.id === "data-centers" && rs[0].block.status === "implemented",
    "the first rendering is Data Centers, implemented");
 ok(rs[1].block.id === "datacenter-locations" && rs[1].block.status === "implemented",
@@ -171,11 +171,13 @@ ok(rs[13].block.id === "datacenter-water-siting" && rs[13].block.status === "imp
    "then Data Center Water Stress Siting, the basin each site sits in");
 ok(rs[14].block.id === "datacenter-queue" && rs[14].block.status === "implemented",
    "then Data Center Grid Interconnection Queue, the line to plug in");
-ok(rs[15].block.id === "grid-carbon" && rs[15].block.status === "implemented",
+ok(rs[15].block.id === "datacenter-forecast" && rs[15].block.status === "implemented",
+   "then Data Center Demand Forecast, what they are projected to draw");
+ok(rs[16].block.id === "grid-carbon" && rs[16].block.status === "implemented",
    "then Grid Carbon Intensity, the third siting term, beside it");
-ok(rs[16].block.id === "water-stress" && rs[16].block.status === "implemented",
+ok(rs[17].block.id === "water-stress" && rs[17].block.status === "implemented",
    "then Water Stress, the second siting term");
-ok(rs[17].block.id === "temperature-zones" && rs[17].block.status === "implemented",
+ok(rs[18].block.id === "temperature-zones" && rs[18].block.status === "implemented",
    "then Temperature Zones, implemented");
 ok(els.pick.children.some(c => c.textContent === "Temperature Zones"), "selector lists Temperature Zones");
 const planned = rs.filter(r => r.block.status !== "implemented");
@@ -1466,6 +1468,33 @@ console.log("\n== data center grid interconnection queue, through the page ==");
 pickKey("@LAT30.27LON-97.74");
 ok(els.legend.innerHTML.includes("account for 463 of 463"), "the bars account for the whole");
 ok(els.layerout.innerHTML.includes(">9<"), "the readout counts the regions");
+ok((els.source.innerHTML.match(/<a href/g) || []).length === 3, "three sources linked beside the legend");
+pickKey("@LAT1.35LON103.82");
+}
+
+console.log("\n== data center demand forecast ==");
+{
+const fRec = recs.find(r => r.id === "@LAT48.86LON2.35");
+const F = X.makeLayer(fRec);
+ok(F.kind === "place-set" && F.marks.length === 7, "seven IEA regions without double counting", F.marks.length);
+const sum = F.marks.reduce((a, m) => a + m.n, 0);
+ok(Math.abs(sum - 926.2) < 1e-6 && sum < 946, "they sum to 926.2, short of the world's 946, as the record says", sum.toFixed(1));
+const us = F.marks.find(m => m.label === "United States"), eu = F.marks.find(m => m.label === "Europe");
+ok(us && us.n === 426, "the US Base Case is 426 TWh");
+ok(eu && eu.n === 113 && Math.abs(eu.lat - fRec.lat) < 1e-9, "the record stands at Europe's ring, in Paris");
+const apac = F.marks.find(m => /excluding China/.test(m.label));
+ok(apac && apac.n === 378 - 277 && /derived/.test(apac.reading), "Asia Pacific excluding China is declared a subtraction");
+ok(F.marks.every(m => /2024/.test(m.reading)), "every ring carries its 2024 figure");
+ok(F.marks.every(m => m.sizeBy > 0), "rings are sized by TWh");
+const c = F.comp;
+ok(c.total === 946 && c.whole === 946, "the kinds of data center account for the 946 TWh", c.total);
+ok(/1,264/.test(fRec.body) && /669/.test(fRec.body), "the other cases are printed");
+ok(!F.usesYear && !F.usesScenario, "neither control is read");
+
+console.log("\n== data center demand forecast, through the page ==");
+pickKey("@LAT48.86LON2.35");
+ok(els.legend.innerHTML.includes("account for 946 of 946"), "the bars account for the whole");
+ok(els.layerout.innerHTML.includes(">7<"), "the readout counts the regions");
 ok((els.source.innerHTML.match(/<a href/g) || []).length === 3, "three sources linked beside the legend");
 pickKey("@LAT1.35LON103.82");
 }

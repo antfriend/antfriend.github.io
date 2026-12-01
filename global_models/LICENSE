@@ -31,4 +31,18 @@ global_memory_system_ttdb.md are databases derived from OpenStreetMap.
 They are (c) OpenStreetMap contributors and available under the Open Database
 License (ODbL) 1.0: https://opendatacommons.org/licenses/odbl/1-0/ - see
 https://www.openstreetmap.org/copyright. Attribution and share-alike apply to
-that data. The MIT License above covers everything else in this directory.
+that data.
+
+---
+
+IEA-derived data
+
+The `mark:` and `term:` values of the Data Center Demand Forecast record
+(@LAT48.86LON2.35) in global_memory_system_ttdb.md are transcribed from Annex A
+of the IEA's Energy and AI (2025), (c) IEA, licensed under Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0:
+https://creativecommons.org/licenses/by-nc-sa/4.0/ . Changes: the Asia Pacific
+excluding China values are this repository's subtraction of two IEA rows.
+Attribution, non-commercial use and share-alike apply to those values.
+
+The MIT License above covers everything else in this directory.
