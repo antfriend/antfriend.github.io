@@ -140,7 +140,7 @@ ok(els.year.min === "1926" && els.year.max === "2126" && els.year.value === "202
 
 console.log("\n== renderings ==");
 const rs = X.renders();
-ok(rs.length === 19, "19 renderings", "got " + rs.length);
+ok(rs.length === 20, "20 renderings", "got " + rs.length);
 ok(rs[0].block.id === "data-centers" && rs[0].block.status === "implemented",
    "the first rendering is Data Centers, implemented");
 ok(rs[1].block.id === "datacenter-locations" && rs[1].block.status === "implemented",
@@ -149,11 +149,13 @@ ok(rs[2].block.id === "datacenter-capacity" && rs[2].block.status === "implement
    "then Data Center Capacity, how big they are");
 ok(rs[3].block.id === "datacenter-energy" && rs[3].block.status === "implemented",
    "then Data Center Energy Use, what they draw");
-ok(rs[4].block.id === "grid-carbon" && rs[4].block.status === "implemented",
+ok(rs[4].block.id === "datacenter-water" && rs[4].block.status === "implemented",
+   "then Data Center Cooling Water Use, what they evaporate");
+ok(rs[5].block.id === "grid-carbon" && rs[5].block.status === "implemented",
    "then Grid Carbon Intensity, the third siting term, beside it");
-ok(rs[5].block.id === "water-stress" && rs[5].block.status === "implemented",
+ok(rs[6].block.id === "water-stress" && rs[6].block.status === "implemented",
    "then Water Stress, the second siting term");
-ok(rs[6].block.id === "temperature-zones" && rs[6].block.status === "implemented",
+ok(rs[7].block.id === "temperature-zones" && rs[7].block.status === "implemented",
    "then Temperature Zones, implemented");
 ok(els.pick.children.some(c => c.textContent === "Temperature Zones"), "selector lists Temperature Zones");
 const planned = rs.filter(r => r.block.status !== "implemented");
@@ -1146,6 +1148,36 @@ const lg = els.legend.innerHTML;
 ok(lg.includes("&lt; 50") && lg.includes("≥ 10"), "the bars print their bounds");
 ok(lg.includes("account for 100 of 100"), "and account for the whole");
 ok(els.layerout.innerHTML.includes(">3<"), "the readout counts the countries with an official share");
+ok((els.source.innerHTML.match(/<a href/g) || []).length === 3, "three sources linked beside the legend");
+pickKey("@LAT1.35LON103.82");
+}
+
+console.log("\n== data center cooling water: one operator's sites, and the US split ==");
+{
+const wRec = recs.find(r => r.id === "@LAT41.26LON-95.86");
+const W = X.makeLayer(wRec);
+ok(W.kind === "place-set" && W.marks.length === 36, "all 36 sites Google names", W.marks.length);
+const top = W.marks.reduce((a, m) => m.n > a.n ? m : a);
+ok(top.label === "Council Bluffs, IA" && top.n === 1010.2 && Math.abs(top.lat - wRec.lat) < 1e-9,
+   "the thirstiest site is where the record stands");
+const air = W.marks.filter(m => /air-cooled/.test(m.reading));
+ok(air.length === 8 && air.every(m => m.n <= 1.5), "eight air-cooled sites, none above 1.5", air.length);
+ok(W.marks.find(m => m.label === "Phoenix, AZ").n < 0.1, "the desert site consumes almost nothing");
+const named = W.marks.reduce((a, m) => a + m.n, 0);
+ok(Math.abs(named + 768.9 - 7787) < 1.5, "the named sites and the unnamed rest add to the fleet's 7,787", named.toFixed(1));
+ok(W.marks.every(m => m.sizeBy > 0), "rings are sized by consumption");
+ok(W.marks.every(m => m.tone.join() === X.rampAt(W.stops, m.n).join()), "and coloured by it");
+const c = W.comp, rest = c.terms.find(t => t.id === "rest");
+ok(rest.value === 4 && !rest.atLeast, "the other space types are the remainder, 4", rest.value);
+ok(c.total === c.whole && c.whole === 100, "and the terms account for the whole", c.total + " of " + c.whole);
+ok(!W.usesYear && !W.usesScenario, "neither control is read");
+
+console.log("\n== data center cooling water, through the page ==");
+pickKey("@LAT41.26LON-95.86");
+const lg = els.legend.innerHTML;
+ok(lg.includes("account for 100 of 100"), "the bars account for the whole");
+ok(lg.includes("% of US direct data-center water"), "in their own unit, not the rings'");
+ok(els.layerout.innerHTML.includes(">36<"), "the readout counts the sites");
 ok((els.source.innerHTML.match(/<a href/g) || []).length === 3, "three sources linked beside the legend");
 pickKey("@LAT1.35LON103.82");
 }

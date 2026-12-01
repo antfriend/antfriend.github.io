@@ -10,10 +10,10 @@ link, and every number that is a *model output* rather than a *measurement* says
 Where the app simplifies a source, the simplification is written down as a simplification
 — see [§12 Known simplifications](#12-known-simplifications).
 
-**Selection rule.** Nineteen candidate renderings, ordered by how well understood the
+**Selection rule.** Twenty candidate renderings, ordered by how well understood the
 underlying process is - after §0, which leads because it was asked to, and whose `conf`
 sits with the lowest here for reasons it states. The ordering is otherwise not editorial: it is the `conf`
-field of each record in the store, and the app displays it. Seventeen are implemented; two are
+field of each record in the store, and the app displays it. Eighteen are implemented; two are
 recorded with their data and sources and are not yet drawn. Which one to build next is not a
 matter of taste either — it is the highest `EPS = sal × (255 − conf) / 255`, and that is
 currently **AMOC (§11)**, at EPS ≈ 129, roughly triple the next candidate.
@@ -421,6 +421,63 @@ small share of a large grid — and the top of its 2028 range is more than tripl
 - US DOE release — <https://www.energy.gov/articles/doe-releases-new-report-evaluating-increase-electricity-demand-data-centers>
 - MTI, written reply on data-centre electricity consumption — <https://mti.gov.sg/Newsroom/Parliamentary-Replies/2025/01/Written-reply-to-PQ-on-Electricity-consumption-when-data-centres>
 - Carbon Brief, citing the IEA — <https://www.carbonbrief.org/ai-five-charts-that-put-data-centre-energy-use-and-emissions-into-context/>
+
+---
+
+## 0g. Data Center Cooling Water Use — what they evaporate *(implemented)*
+
+§0f is the electricity data centers draw. This is the water their cooling consumes — water
+withdrawn and not returned, mostly evaporated in cooling towers.
+
+**By site — Google, 2025 Environmental Report (calendar 2024).** The appendix table *Water use
+by data center location* gives withdrawal, discharge and consumption for 36 named sites, in
+million US gallons, under third-party limited assurance; read from the PDF itself. No other
+large operator publishes a site table.
+
+| Site | Consumed | Withdrawn | Note |
+|---|---|---|---|
+| Council Bluffs, IA | **1,010.2** | 1,410.3 | the most of any site |
+| Mayes County, OK | 833.2 | 1,108.3 | |
+| Berkeley County, SC | 776.5 | 853.8 | |
+| Papillion, NE | 416.9 | 532.3 | |
+| St. Ghislain, Belgium | 393.3 | 511.7 | almost all non-potable |
+| Douglas County, GA | 366.9 | 444.1 | mostly reclaimed wastewater |
+| Henderson, NV | 207.4 | 359.9 | |
+| Phoenix, AZ | **0.03** | 0.2 | air-cooled |
+| Dublin, Ireland | 0.1 | 0.9 | air-cooled |
+| Data centers total | **7,787** | 9,866 | 768.9 consumed at unnamed sites |
+
+The other 26 sites are on the record's rings. Eight are footnoted **air-cooled** — Dublin,
+Montreal, Pflugerville, Phoenix, San Bernardo, Storey County, Sydney, Wilmer — and none
+consumes more than 1.5. Of freshwater withdrawn, Google rates **72 %** at low risk of
+depletion or scarcity, **14 %** medium and **14 %** high.
+
+**The United States — LBNL 2024 report for the DOE** (read from the full text, pp. 46, 55–56):
+
+- Direct consumption **21.2 billion litres in 2014**, **66 billion in 2023**.
+- 2023: **hyperscale and colocation 84 %**, internal **12 %** (64 % in 2014); the other 4 %
+  is derived here as the remainder.
+- Hyperscale alone **60–124 billion litres in 2028**.
+- Average site WUE just over **0.36 L/kWh** through 2023, rising to **0.45–0.48**.
+- Indirect, through electricity: **nearly 800 billion litres**, **4.52 L/kWh**, excluding PPAs
+  and behind-the-meter generation.
+
+**What it shows.** The thirstiest sites are in the humid Midwest and Southeast, and the
+desert site in Phoenix consumes almost nothing: evaporative cooling is chosen where water is
+cheap and saves electricity; air cooling spends electricity to save water. The siting
+question is which of the two a basin can spare — §0c and §0b, read together.
+
+**Simplifications, written down.**
+- **One operator.** Google publishes; others do not. An empty place means no published
+  figure, not no water.
+- **Consumption, not withdrawal**, on the rings, with withdrawal in each note.
+- **Direct water only drawn.** The indirect twelvefold is printed, not drawn — it belongs to
+  the grid.
+- **One year**, not a function of the warming series.
+
+**Sources.**
+- Google, 2025 Environmental Report — <https://www.sustainability.google/google-2025-environmental-report/>, PDF <https://www.gstatic.com/gumdrop/sustainability/google-2025-environmental-report.pdf>
+- LBNL, 2024 United States Data Center Energy Usage Report — <https://eta-publications.lbl.gov/publications/2024-lbnl-data-center-energy-usage-report>
 
 ---
 
@@ -1039,7 +1096,7 @@ it can be counted and drawn.
 | The question a reader asks | What the store needs | Layers | Of those, take a year |
 |---|---|---|---|
 | *What does my latitude get, and when?* | a latitude | 6 | 5 |
-| *Which region am I in, and how does it compare?* | a named place | 8 | 1 |
+| *Which region am I in, and how does it compare?* | a named place | 9 | 1 |
 | *What is happening to the planet?* | nothing | 2 | 0 |
 
 **A latitude** is what every `zonal-*` layer needs, and everyone has one: §0 siting bands,
@@ -1048,7 +1105,7 @@ Five of the six also take a year; §4 is a climatology and reads the same in eve
 
 **A named place** is stricter, because the answer exists only where the science publishes a
 region: §9.3's 19 GlaMBIE basins, §9.2's three Antarctic longitude sectors, §11's mooring
-line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers, §0e's eight capacity markets, §0f's three national energy shares. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
+line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers, §0e's eight capacity markets, §0f's three national energy shares, §0g's 36 water sites. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
 year-2000 ice gone, the largest relative loss of any region on Earth**. A town on the plain
 a hundred km away resolves to nothing, and *the store has nothing for that place* is a
 different statement from *nothing is happening there*.
@@ -1062,9 +1119,9 @@ Arctic, or *ice-free by 2050*, or a Gulf Stream headline. It is asked more often
 of the three above and it is deliberately **not** a fourth bar.
 
 The reason is structural. The three questions above *select a layer*; this one *reads a
-layer already selected*, and all sixteen answer it — from `conf:`, from `src:`, from the
+layer already selected*, and all seventeen answer it — from `conf:`, from `src:`, from the
 `source:` links, and from the five records on the belief lane. A fourth term would turn a
-partition of sixteen into a set of thirty-two and break the arithmetic check the composition
+partition of seventeen into a set of thirty-four and break the arithmetic check the composition
 legend exists to perform, which is the check that catches a mistranscribed term.
 
 So it is answered elsewhere, and the answers are already written: **3.9 is a ratio of
