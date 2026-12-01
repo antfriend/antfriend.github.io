@@ -10,10 +10,10 @@ link, and every number that is a *model output* rather than a *measurement* says
 Where the app simplifies a source, the simplification is written down as a simplification
 — see [§12 Known simplifications](#12-known-simplifications).
 
-**Selection rule.** Twenty-three candidate renderings, ordered by how well understood the
+**Selection rule.** Twenty-four candidate renderings, ordered by how well understood the
 underlying process is - after §0, which leads because it was asked to, and whose `conf`
 sits with the lowest here for reasons it states. The ordering is otherwise not editorial: it is the `conf`
-field of each record in the store, and the app displays it. Twenty-one are implemented; two are
+field of each record in the store, and the app displays it. Twenty-two are implemented; two are
 recorded with their data and sources and are not yet drawn. Which one to build next is not a
 matter of taste either — it is the highest `EPS = sal × (255 − conf) / 255`, and that is
 currently **AMOC (§11)**, at EPS ≈ 129, roughly triple the next candidate.
@@ -626,6 +626,62 @@ which is why §0b, not this layer, is the carbon a site actually causes.
 - BloombergNEF — <https://about.bnef.com/insights/clean-energy/corporate-clean-energy-buying-fell-in-2025-after-nearly-a-decade-of-growth/>
 - Pexapark — <https://pexapark.com/blog/a-data-center-tale-the-hunger-for-ppas/>
 - Rystad Energy — <https://www.rystadenergy.com/insights/european-data-center-ppas-fall-even-as-capacity-buildout-accelerates>
+
+---
+
+## 0k. Data Center Backup Generator Emissions — the diesel kept for outages *(implemented)*
+
+Every other data-center layer is the electricity drawn from a grid. This is the fuel burned on
+site: the diesel generators kept for outages and run for tests.
+
+**Virginia — JLARC Report 598, *Data Centers in Virginia* (December 2024), Chapter 5:**
+
+- About **8,000** permitted generators statewide; **54** per site on average; typically
+  **1–3 MW** per unit. Nearly all **Tier 2**, permitted for emergencies and maintenance only;
+  some newer sites add SCR, and only one uses Tier 4.
+- **2023 actual emissions: 7 %** of permitted, mostly maintenance testing (monthly 10–30 min,
+  one 1–4 h annual test).
+- Since 2015, generator NOx **more than doubled**, CO tripled, PM five times larger; still
+  **< 4 %** of Northern Virginia's NOx and ≤ 0.1 % of its CO and PM.
+- Worst case, every Northern Virginia data center at its permitted maximum in a prolonged
+  outage: **over 9,000 tons of NOx**, about **half** the region's typical annual emissions from
+  all sources. A site would reach its annual limit *within a few days*.
+
+**Health cost — Han, Wu, Li, Wierman, Ren, *The Unpaid Toll*, arXiv 2412.06288 v4 (June 2026):**
+
+- Permitted at end-2024: **~13,000 short tons NOx**, 1,400 VOC, 50 SO₂, 600 PM2.5 a year.
+- Reference case, **10 %** of permitted: ~**14,000** asthma symptom cases, **13–19** deaths,
+  **$220–300 million** a year across the US. Full permitted levels: **$2.2–3.0 billion**.
+- Top ten counties by cost per household (reference case), Figure 2b:
+
+| County | $ / household / year | Range |
+|---|---|---|
+| Fairfax City, VA | **99.5** | 85.8–113.1 |
+| Falls Church, VA | 58.3 | 46.6–69.9 |
+| Montgomery, MD | 46.9 | 40.9–53.0 |
+| Frederick, MD | 44.1 | 37.6–50.6 |
+| Carroll, MD | 41.0 | 35.0–46.9 |
+| Manassas City, VA | 37.2 | 32.1–42.3 |
+| Fairfax, VA | 36.4 | 31.9–40.9 |
+| Manassas Park, VA | 35.4 | 29.9–40.8 |
+| Fauquier, VA | 29.8 | 25.3–34.4 |
+| Loudoun, VA | 29.6 | 25.9–33.4 |
+
+**What it shows.** The generators sit in Loudoun; the modelled cost per household is higher
+in nine other counties, Maryland's among them - the paper's point that harm reaches downwind
+communities, not only host ones. And the exposure is mostly unused
+permission: 93 % of what was allowed went unemitted in 2023, which is exactly what a long
+outage across one airshed would spend.
+
+**Simplifications, written down.**
+- **Modelled cost, assumed run time** — 10 % of permitted, against JLARC's measured 7 %; a preprint.
+- **Virginia only**, the state whose permits are public; ten counties, the paper's top ten.
+- **Worst case printed, not drawn.**
+
+**Sources.**
+- JLARC, Report 598 — <https://jlarc.virginia.gov/pdfs/reports/Rpt598.pdf>
+- Han et al., *The Unpaid Toll* — <https://arxiv.org/abs/2412.06288>
+- Virginia DEQ, issued air permits for data centers — <https://www.deq.virginia.gov/permits/air/issued-air-permits-for-data-centers>
 
 ---
 
@@ -1244,7 +1300,7 @@ it can be counted and drawn.
 | The question a reader asks | What the store needs | Layers | Of those, take a year |
 |---|---|---|---|
 | *What does my latitude get, and when?* | a latitude | 6 | 5 |
-| *Which region am I in, and how does it compare?* | a named place | 12 | 1 |
+| *Which region am I in, and how does it compare?* | a named place | 13 | 1 |
 | *What is happening to the planet?* | nothing | 2 | 0 |
 
 **A latitude** is what every `zonal-*` layer needs, and everyone has one: §0 siting bands,
@@ -1253,7 +1309,7 @@ Five of the six also take a year; §4 is a climatology and reads the same in eve
 
 **A named place** is stricter, because the answer exists only where the science publishes a
 region: §9.3's 19 GlaMBIE basins, §9.2's three Antarctic longitude sectors, §11's mooring
-line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers, §0e's eight capacity markets, §0f's three national energy shares, §0g's 36 water sites, §0h's ten national heat-reuse factors, §0i's four construction markets, §0j's three countries' power contracts. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
+line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers, §0e's eight capacity markets, §0f's three national energy shares, §0g's 36 water sites, §0h's ten national heat-reuse factors, §0i's four construction markets, §0j's three countries' power contracts, §0k's ten counties' generator health costs. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
 year-2000 ice gone, the largest relative loss of any region on Earth**. A town on the plain
 a hundred km away resolves to nothing, and *the store has nothing for that place* is a
 different statement from *nothing is happening there*.
@@ -1267,9 +1323,9 @@ Arctic, or *ice-free by 2050*, or a Gulf Stream headline. It is asked more often
 of the three above and it is deliberately **not** a fourth bar.
 
 The reason is structural. The three questions above *select a layer*; this one *reads a
-layer already selected*, and all twenty answer it — from `conf:`, from `src:`, from the
+layer already selected*, and all twenty-one answer it — from `conf:`, from `src:`, from the
 `source:` links, and from the five records on the belief lane. A fourth term would turn a
-partition of twenty into a set of forty and break the arithmetic check the composition
+partition of twenty-one into a set of forty-two and break the arithmetic check the composition
 legend exists to perform, which is the check that catches a mistranscribed term.
 
 So it is answered elsewhere, and the answers are already written: **3.9 is a ratio of
