@@ -73,7 +73,7 @@ console.log("\n== README table matches the store (parsed by the app) ==");
 const recs = X.records(), rends = X.renders();
 const epsOf = r => Math.round(r.sal*(255-r.conf)/255);
 const rows = [...readme.matchAll(/^\| *(\d+) *\| *\*{0,2}(.+?)\*{0,2} *(?:\*\(default\)\* *)?\| *(implemented|planned) *\| *(\d+) *\| *(\d+) *\| *\*{0,2}(\d+)\*{0,2} *\|/gm)];
-ok(rows.length === 20, "20 rows", "got " + rows.length);
+ok(rows.length === 21, "21 rows", "got " + rows.length);
 for (const [, n, label, status, conf, sal, eps] of rows){
   const r = rends.find(x => x.order === +n);
   ok(!!r, "row " + n + " (" + label.trim() + ") has a rendering at order " + n);
@@ -122,7 +122,7 @@ for (const sc of scen){
 ok(fut.every(c => scen.some(x => x[0] === c[0])), "no anchor belongs to a scenario that is not declared");
 
 console.log("\n== every rendering record is sourced ==");
-ok(rends.length === 20, "20 rendering records", "got " + rends.length);
+ok(rends.length === 21, "21 rendering records", "got " + rends.length);
 for (const r of rends){
   const n = (r.rec.body.match(/https?:\/\//g) || []).length;
   ok(n >= 3, "sources on " + r.rec.id + " (" + r.block.label + ")", n + " links");
@@ -232,16 +232,19 @@ console.log("\n== written-out counts of renderings match the store ==");
 // here that can go stale unwatched - and it did: splitting one record into three took the
 // store from ten renderings to twelve while two sentences went on saying ten.
 const WORD = { one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8,
-               nine:9, ten:10, eleven:11, twelve:12, thirteen:13, fourteen:14 };
+               nine:9, ten:10, eleven:11, twelve:12, thirteen:13, fourteen:14, fifteen:15,
+               sixteen:16, seventeen:17, eighteen:18, nineteen:19, twenty:20, "twenty-one":21,
+               "twenty-two":22, "twenty-three":23, "twenty-four":24, "twenty-five":25 };
 const nImpl = rends.filter(r => r.block.status === "implemented").length;
 const nPlan = rends.filter(r => r.block.status === "planned").length;
 const EXPECT = { "":rends.length, implemented:nImpl, drawn:nImpl, planned:nPlan };
 ok(rends.length === nImpl + nPlan, "every rendering is implemented or planned",
    rends.length + " vs " + nImpl + "+" + nPlan);
 for (const [src, txt] of [["README.md",readme],["RESEARCH.md",research],["store",store],["index.html",app]]){
+  // A hyphenated number word is one word, so "twenty-one" is never read as "one".
   // \s+ not " +", so a count that wraps across a line is caught too, and the
   // qualifier may read "N renderings are implemented" as well as "N renderings implemented".
-  let m; const re = /\b([A-Za-z]+|\d+)\s+(?:candidate\s+)?renderings\b(?:\s+(?:are\s+)?(implemented|drawn|planned))?/g;
+  let m; const re = /\b([A-Za-z]+(?:-[A-Za-z]+)?|\d+)\s+(?:candidate\s+)?renderings\b(?:\s+(?:are\s+)?(implemented|drawn|planned))?/g;
   while ((m = re.exec(txt))){
     const w = m[1].toLowerCase();
     const n = Object.hasOwn(WORD, w) ? WORD[w] : /^\d+$/.test(w) ? +w : null;
@@ -255,7 +258,7 @@ for (const [src, txt] of [["README.md",readme],["RESEARCH.md",research],["store"
 // was green, so it is checked too.
 const ELLIPSIS = { implemented:nImpl, drawn:nImpl, planned:nPlan, recorded:nPlan };
 for (const [src, txt] of [["README.md",readme],["RESEARCH.md",research],["store",store]]){
-  let m; const re = /\b([A-Za-z]+)\s+are\s+(implemented|drawn|planned|recorded)\b/g;
+  let m; const re = /\b([A-Za-z]+(?:-[A-Za-z]+)?)\s+are\s+(implemented|drawn|planned|recorded)\b/g;
   while ((m = re.exec(txt))){
     const w = m[1].toLowerCase();
     if (!Object.hasOwn(WORD, w)) continue;        // "they are implemented", "records are drawn"
@@ -273,7 +276,7 @@ for (const [src, txt] of [["README.md",readme],["RESEARCH.md",research],["store"
 // not a claim that ten is four. Phrase such a sentence without the noun ("all four go through
 // the warming series") rather than loosening this, and keep a real stale count catchable.
 for (const [src, txt] of [["README.md",readme],["RESEARCH.md",research],["store",store]]){
-  let m; const re = /\b([A-Za-z]+|\d+)\s+`?(implemented|drawn|planned|recorded)`?\s+(?:records|renderings|layers)\b/g;
+  let m; const re = /\b([A-Za-z]+(?:-[A-Za-z]+)?|\d+)\s+`?(implemented|drawn|planned|recorded)`?\s+(?:records|renderings|layers)\b/g;
   while ((m = re.exec(txt))){
     const w = m[1].toLowerCase();
     const n = Object.hasOwn(WORD, w) ? WORD[w] : /^\d+$/.test(w) ? +w : null;
@@ -391,7 +394,7 @@ const awB = X.parseBlock(recs.find(r => r.id === "@LAT51.38LON-0.1").render);
 const nDrawn = rends.filter(r => r.block.status === "implemented" && r.block.id !== "answerable").length;
 ok(+awB.whole === nDrawn, "the declared whole is the layers it partitions", awB.whole + " vs " + nDrawn);
 const W2 = { ...WORD, fifteen:15, sixteen:16, seventeen:17, eighteen:18, nineteen:19, twenty:20,
-             "twenty-one":21, "twenty-two":22, "twenty-four":24, "twenty-six":26, "twenty-eight":28, "thirty":30, "thirty-two":32, "thirty-four":34 };
+             "twenty-one":21, "twenty-two":22, "twenty-four":24, "twenty-six":26, "twenty-eight":28, "thirty":30, "thirty-two":32, "thirty-four":34, "thirty-six":36 };
 let seen = 0;
 for (const [src, txt] of [["store", store], ["README.md", readme], ["RESEARCH.md", research]]){
   const m = /partition of ([a-z-]+) into a set of ([a-z-]+)/.exec(txt);

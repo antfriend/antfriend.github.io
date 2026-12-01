@@ -10,10 +10,10 @@ link, and every number that is a *model output* rather than a *measurement* says
 Where the app simplifies a source, the simplification is written down as a simplification
 — see [§12 Known simplifications](#12-known-simplifications).
 
-**Selection rule.** Twenty candidate renderings, ordered by how well understood the
+**Selection rule.** Twenty-one candidate renderings, ordered by how well understood the
 underlying process is - after §0, which leads because it was asked to, and whose `conf`
 sits with the lowest here for reasons it states. The ordering is otherwise not editorial: it is the `conf`
-field of each record in the store, and the app displays it. Eighteen are implemented; two are
+field of each record in the store, and the app displays it. Nineteen are implemented; two are
 recorded with their data and sources and are not yet drawn. Which one to build next is not a
 matter of taste either — it is the highest `EPS = sal × (255 − conf) / 255`, and that is
 currently **AMOC (§11)**, at EPS ≈ 129, roughly triple the next candidate.
@@ -478,6 +478,69 @@ question is which of the two a basin can spare — §0c and §0b, read together.
 **Sources.**
 - Google, 2025 Environmental Report — <https://www.sustainability.google/google-2025-environmental-report/>, PDF <https://www.gstatic.com/gumdrop/sustainability/google-2025-environmental-report.pdf>
 - LBNL, 2024 United States Data Center Energy Usage Report — <https://eta-publications.lbl.gov/publications/2024-lbnl-data-center-energy-usage-report>
+
+---
+
+## 0h. Data Center Heat Reuse — where the heat goes *(implemented)*
+
+Practically all the electricity in §0f ends as heat. This is how much of it is used again.
+
+**The measure.** The EU Energy Efficiency Directive (Delegated Regulation 2024/1364) has data
+centres of 500 kW and more report an **Energy Reuse Factor (ERF)**: energy reused beyond the
+facility's boundary over its total energy consumption, 0 to 1. Read from the Commission's
+report COM(2026) 500 (21 September 2026), §2.2.3 and Figure 4, citing the first technical
+report by DG ENER with AIT, Borderstep and EY:
+
+- First reporting period, May–September 2024: **770** data centres reported, about **36 %** of
+  those covered; six Member States reported none.
+- **Only 67** reported any waste-heat reuse; about **1.8 %** of the heat generated was reused.
+- National weighted averages, all reporting sites / sites reporting ERF only:
+
+| Country | All reporting | Reporting ERF only |
+|---|---|---|
+| EU average | **1.8 %** | 20.5 % |
+| Denmark | **17.3 %** | 23.6 % |
+| Finland | 6.6 % | **45.7 %** |
+| Hungary | 5.7 % | 5.7 % |
+| Latvia | 3.9 % | 3.9 % |
+| Netherlands | 2.3 % | 6.8 % |
+| Italy | 1.2 % | 21.7 % |
+| Germany | 0.8 % | 15.3 % |
+| Austria | 0.1 % | 0.6 % |
+| Spain | 0.1 % | 17.1 % |
+| France | 0.1 % | 10.0 % |
+
+The Commission's own caveat: the 1.8 % *may not be fully representative*, some values seemed
+unrealistically high, and some Member States with known reuse projects reported none.
+
+**Rules and plans.**
+- **Germany, EnEfG §11:** data centres starting operation from 1 July 2026 must reach a reused
+  share of at least **10 %**; from 1 July 2027, **15 %**; from 1 July 2028, **20 %** —
+  annual average, within two years of starting.
+- **Odense, Meta:** **165,000 MWh** of surplus heat a year to Fjernvarme Fyn, up to about
+  9,000 households (Meta's site information sheet). Operating.
+- **Hamina, Google:** to cover **80 %** of the local network's annual heat demand, according
+  to Haminan Energia (Google, 20 May 2024). Planned at announcement.
+- **Espoo, Microsoft with Fortum:** about **40 %** of Espoo's district heating "in the future"
+  (City of Espoo, 2024). Planned.
+
+**What it shows.** Reuse needs heating demand and a heat network beside the site; the
+Commission names warm-region cooling coinciding with no heating need, and seasonality even
+where need is high. The rings are Nordic and Baltic — the same cold band §0 favours for
+free cooling, so cold siting pays twice.
+
+**Simplifications, written down.**
+- **Ten countries, a third of sites**, and Europe only; an empty place is missing reporting.
+- **Weighted averages**: one large site moves a small country.
+- **Plans and rules printed, not drawn.**
+
+**Sources.**
+- European Commission, COM(2026) 500 — <https://data.consilium.europa.eu/doc/document/ST-13443-2026-INIT/en/pdf>
+- First technical report — <https://data.europa.eu/doi/10.2833/3168794>
+- EnEfG §11 — <https://www.gesetze-im-internet.de/enefg/__11.html>
+- Meta, Odense information sheet — <https://datacenters.atmeta.com/asset/odense-data-center-info-sheet/>
+- Google, Hamina heat recovery — <https://blog.google/around-the-globe/google-europe/our-first-offsite-heat-recovery-project-lands-in-finland/>
+- City of Espoo — <https://www.espoo.fi/en/articles/using-waste-heat-new-data-center-cover-40-espoos-district-heating-needs>
 
 ---
 
@@ -1096,7 +1159,7 @@ it can be counted and drawn.
 | The question a reader asks | What the store needs | Layers | Of those, take a year |
 |---|---|---|---|
 | *What does my latitude get, and when?* | a latitude | 6 | 5 |
-| *Which region am I in, and how does it compare?* | a named place | 9 | 1 |
+| *Which region am I in, and how does it compare?* | a named place | 10 | 1 |
 | *What is happening to the planet?* | nothing | 2 | 0 |
 
 **A latitude** is what every `zonal-*` layer needs, and everyone has one: §0 siting bands,
@@ -1105,7 +1168,7 @@ Five of the six also take a year; §4 is a climatology and reads the same in eve
 
 **A named place** is stricter, because the answer exists only where the science publishes a
 region: §9.3's 19 GlaMBIE basins, §9.2's three Antarctic longitude sectors, §11's mooring
-line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers, §0e's eight capacity markets, §0f's three national energy shares, §0g's 36 water sites. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
+line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers, §0e's eight capacity markets, §0f's three national energy shares, §0g's 36 water sites, §0h's ten national heat-reuse factors. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
 year-2000 ice gone, the largest relative loss of any region on Earth**. A town on the plain
 a hundred km away resolves to nothing, and *the store has nothing for that place* is a
 different statement from *nothing is happening there*.
@@ -1119,9 +1182,9 @@ Arctic, or *ice-free by 2050*, or a Gulf Stream headline. It is asked more often
 of the three above and it is deliberately **not** a fourth bar.
 
 The reason is structural. The three questions above *select a layer*; this one *reads a
-layer already selected*, and all seventeen answer it — from `conf:`, from `src:`, from the
+layer already selected*, and all eighteen answer it — from `conf:`, from `src:`, from the
 `source:` links, and from the five records on the belief lane. A fourth term would turn a
-partition of seventeen into a set of thirty-four and break the arithmetic check the composition
+partition of eighteen into a set of thirty-six and break the arithmetic check the composition
 legend exists to perform, which is the check that catches a mistranscribed term.
 
 So it is answered elsewhere, and the answers are already written: **3.9 is a ratio of

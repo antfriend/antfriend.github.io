@@ -5,7 +5,7 @@ the renderings that actually read them — a timeline centred on 2026 and an emi
 scenario. Static files, no build step, no dependencies — drop it on
 [antfriend.github.io](https://antfriend.github.io) and it runs.
 
-This folder is **seed material for a new repository**, not a finished product. Eighteen
+This folder is **seed material for a new repository**, not a finished product. Nineteen
 renderings are implemented; two more are researched, sourced, and recorded but not drawn.
 What to build next is not a matter of taste — see [Roadmap](#roadmap).
 
@@ -86,6 +86,15 @@ LBNL's US direct water for 2023, about **66 billion litres**, 84 % of it hypersc
 colocation; the water consumed making their electricity is nearly **800 billion**. See
 [RESEARCH.md §0g](RESEARCH.md#0g-data-center-cooling-water-use--what-they-evaporate-implemented).
 
+**Where the heat goes: Data Center Heat Reuse** (`@LAT55.4LON10.39`). Rings carry the EU
+reporting scheme's national **Energy Reuse Factors** for 2024 — the share of data-center
+energy used again as heat outside the site — for the ten countries the Commission charts:
+**Denmark 17.3 %**, Finland 6.6, down to **Germany 0.8** and 0.1 in Austria, Spain and France.
+Bars: of **770** reporting data centres, **67** reused any heat, about **1.8 %** of it across
+the EU. Reuse needs cold winters and a heat network, so it is Nordic. Germany now requires
+10 % from new sites, 20 % from 2028; Meta's Odense site already delivers 165,000 MWh a year.
+See [RESEARCH.md §0h](RESEARCH.md#0h-data-center-heat-reuse--where-the-heat-goes-implemented).
+
 **The grid is its own layer, Grid Carbon Intensity** (`@LAT39.91LON116.39`). A cool, wet site
 on a coal-fired grid gains the climate nothing, so 35 national rings carry Ember's
 **lifecycle gCO₂e/kWh for 2025** (via Our World in Data; 2024 where there is no 2025 row),
@@ -128,7 +137,7 @@ and `file://` blocks that. The page says so if it happens.
 |---|---|
 | [index.html](index.html) | The app. Projection, rasteriser, coastlines, a small Markdown renderer. **No climate numbers.** |
 | [global_memory_system_ttdb.md](global_memory_system_ttdb.md) | The TTDB store. Every climate number, every source, every rendering's parameters. |
-| [RESEARCH.md](RESEARCH.md) | The expanded research brief the store compresses. Twenty candidate renderings, all sources, and the known simplifications. |
+| [RESEARCH.md](RESEARCH.md) | The expanded research brief the store compresses. Twenty-one candidate renderings, all sources, and the known simplifications. |
 | [RFCs/](RFCs/) | The specs the format and the viewer conform to. Start at [RFCs/INDEX.md](RFCs/INDEX.md). |
 | [tests/](tests/) | Two Node scripts. No dependencies, no test runner. |
 
@@ -313,21 +322,22 @@ load-bearing but unsettled**.
 | 2 | Data Center Capacity | implemented | 130 | 190 | **93** | Atlanta |
 | 3 | Data Center Energy Use | implemented | 170 | 200 | 67 | Dublin |
 | 4 | Data Center Cooling Water Use | implemented | 160 | 200 | 75 | Council Bluffs, Iowa |
-| 5 | Grid Carbon Intensity | implemented | 210 | 200 | 35 | Beijing |
-| 6 | Water Stress | implemented | 180 | 200 | 59 | Dubai |
-| 7 | Temperature Zones | implemented | 210 | 240 | 42 | 0 °N 0 °E |
-| 8 | Surface Temperature Anomaly | implemented | 245 | 230 | 9 | 80 °N |
-| 9 | Atmospheric CO₂ | implemented | 205 | 200 | 39 | Mauna Loa |
-| 10 | Sea Level Rise | implemented | 220 | 190 | 26 | Central Pacific |
-| 11 | Arctic Sea Ice | implemented | 235 | 160 | 13 | Beaufort Sea |
-| 12 | Ocean Heat & Energy Imbalance | implemented | 230 | 180 | 18 | Southern Ocean |
-| 13 | Ocean Acidification | planned | 235 | 140 | 11 | Station ALOHA |
-| 14 | Greenland Ice Sheet | planned | 240 | 170 | 10 | Summit, Greenland |
-| 15 | **Antarctic Ice Sheet** | implemented | 150 | 190 | **78** | Thwaites Glacier |
-| 16 | Mountain Glaciers | implemented | 235 | 180 | 14 | Storglaciären, Tarfala |
-| 17 | Permafrost | implemented | 110 | 170 | **97** | Chersky, Siberia |
-| 18 | **AMOC** | implemented | 90 | 200 | **129** | RAPID array, 26.5 °N |
-| 19 | Answering Where You Are | implemented | 200 | 130 | 28 | Greenwich, just west |
+| 5 | Data Center Heat Reuse | implemented | 150 | 190 | 78 | Odense |
+| 6 | Grid Carbon Intensity | implemented | 210 | 200 | 35 | Beijing |
+| 7 | Water Stress | implemented | 180 | 200 | 59 | Dubai |
+| 8 | Temperature Zones | implemented | 210 | 240 | 42 | 0 °N 0 °E |
+| 9 | Surface Temperature Anomaly | implemented | 245 | 230 | 9 | 80 °N |
+| 10 | Atmospheric CO₂ | implemented | 205 | 200 | 39 | Mauna Loa |
+| 11 | Sea Level Rise | implemented | 220 | 190 | 26 | Central Pacific |
+| 12 | Arctic Sea Ice | implemented | 235 | 160 | 13 | Beaufort Sea |
+| 13 | Ocean Heat & Energy Imbalance | implemented | 230 | 180 | 18 | Southern Ocean |
+| 14 | Ocean Acidification | planned | 235 | 140 | 11 | Station ALOHA |
+| 15 | Greenland Ice Sheet | planned | 240 | 170 | 10 | Summit, Greenland |
+| 16 | **Antarctic Ice Sheet** | implemented | 150 | 190 | **78** | Thwaites Glacier |
+| 17 | Mountain Glaciers | implemented | 235 | 180 | 14 | Storglaciären, Tarfala |
+| 18 | Permafrost | implemented | 110 | 170 | **97** | Chersky, Siberia |
+| 19 | **AMOC** | implemented | 90 | 200 | **129** | RAPID array, 26.5 °N |
+| 20 | Answering Where You Are | implemented | 200 | 130 | 28 | Greenwich, just west |
 
 "Planned" means *the data and its sources are recorded in the store and the layer is not
 drawn*. Each planned record states the specific blocker — usually that the honest rendering
@@ -338,10 +348,10 @@ most salient record and rests on a newsroom analysis rather than an assessment, 
 colours are this store's own siting judgement, which conf does not cover. See
 [Leading with data centers](#leading-with-data-centers).
 
-**Row 19 is the odd one.** It is `lane:meta`, not `lane:render`, because its subject is this
+**Row 20 is the odd one.** It is `lane:meta`, not `lane:render`, because its subject is this
 store rather than the Earth, and it is the only layer here that makes no climate claim. It
-draws the other seventeen partitioned by **what a reader has to supply before the store can answer**
-— a latitude (6), a named place (9), or nothing at all (2) — and it is left out of its own
+draws the other eighteen partitioned by **what a reader has to supply before the store can answer**
+— a latitude (6), a named place (10), or nothing at all (2) — and it is left out of its own
 count. See [Answering where you are](#answering-where-you-are).
 
 ### The collapse, drawn without a date
@@ -389,12 +399,12 @@ and the assessments it cites.*
 
 Most people who open this file will not ask about the store. They will ask about the
 climate **where they live** — and what can be said back divides cleanly by *what the store
-needs from them first*. Rendering 19 draws that division over the other seventeen layers.
+needs from them first*. Rendering 20 draws that division over the other eighteen layers.
 
 | The question | What it needs | Layers | Of those, answer *"and in 2070?"* |
 |---|---|---|---|
 | *"I am in Reykjavík — how much warmer is my latitude?"* | a latitude | 6 | 5 |
-| *"Are the glaciers above Innsbruck going faster than Alaska’s?"* | a named place | 9 | 1 |
+| *"Are the glaciers above Innsbruck going faster than Alaska’s?"* | a named place | 10 | 1 |
 | *"Of the sea-level rise I will see, how much is melting ice?"* | nothing | 2 | 0 |
 
 **A latitude** is all the zonal layers need, and everyone on Earth has one: the zone bands
@@ -408,8 +418,8 @@ from everywhere.
 A fourth question gets asked more than any of them — *is this number what I think it is?*,
 from a reader who has met **3.9×** for the Arctic or *ice-free by 2050* — and it is
 deliberately **not** a term in that composition. It is not about a layer you have to find;
-it is about the layer you already have, and all seventeen answer it. Making it a fourth bar would
-turn a partition of seventeen into a set of thirty-four and break the one arithmetic check the
+it is about the layer you already have, and all eighteen answer it. Making it a fourth bar would
+turn a partition of eighteen into a set of thirty-six and break the one arithmetic check the
 composition legend exists to perform. It is answered on the belief lane instead: the Arctic
 factor is a *cumulative-anomaly ratio* and 3.9 is a *trend ratio*
 ([§3](RESEARCH.md#3-surface-temperature-anomaly-implemented)), and "ice-free" is AR6's defined
