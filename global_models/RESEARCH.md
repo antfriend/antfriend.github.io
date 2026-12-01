@@ -10,10 +10,10 @@ link, and every number that is a *model output* rather than a *measurement* says
 Where the app simplifies a source, the simplification is written down as a simplification
 — see [§12 Known simplifications](#12-known-simplifications).
 
-**Selection rule.** Eighteen candidate renderings, ordered by how well understood the
+**Selection rule.** Nineteen candidate renderings, ordered by how well understood the
 underlying process is - after §0, which leads because it was asked to, and whose `conf`
 sits with the lowest here for reasons it states. The ordering is otherwise not editorial: it is the `conf`
-field of each record in the store, and the app displays it. Sixteen are implemented; two are
+field of each record in the store, and the app displays it. Seventeen are implemented; two are
 recorded with their data and sources and are not yet drawn. Which one to build next is not a
 matter of taste either — it is the highest `EPS = sal × (255 − conf) / 255`, and that is
 currently **AMOC (§11)**, at EPS ≈ 129, roughly triple the next candidate.
@@ -375,6 +375,52 @@ interactive chart.
 - Cushman & Wakefield, EMEA Data Centre Update H1 2026 — <https://www.cushmanwakefield.com/en/insights/emea-data-centre-update>
 - Cushman & Wakefield, APAC Data Centre Update H1 2026 — <https://www.cushmanwakefield.com/en/singapore/insights/apac-data-centre-update>
 - CBRE, Global Data Center Trends 2025 — <https://www.cbre.com/insights/reports/global-data-center-trends-2025>
+
+---
+
+## 0f. Data Center Energy Use — the electricity they draw *(implemented)*
+
+§0e is what data centers are *rated* to draw. This is what they *use*.
+
+**Worldwide — IEA *Energy and AI* (2025), as reported by Carbon Brief.** The IEA's own
+pages refuse automated reading, so these are Carbon Brief's figures, citing the IEA directly:
+
+- Data centers are just over **1 %** of global electricity demand (and 0.5 % of CO₂ emissions).
+- **945 TWh by 2030** in the base case, a **530 TWh** rise — so about **415 TWh in 2024**, a
+  figure derived here from those two, not quoted — and **1,193 TWh by 2035**.
+- Consumption has grown about **12 % a year since 2017**.
+- Of 2024's use: **nearly half** in the United States, **25 %** China, **15 %** Europe.
+- Power supplied: fossil fuels **nearly 60 %**, renewables **27 %**, nuclear **15 %**.
+
+**By country — official statistics only.**
+
+| Country | Share of national electricity | Year | Source | Also |
+|---|---|---|---|---|
+| Ireland | **21.8 %** | 2024 | CSO, metered | ~6,969 GWh; 5 % in 2015; ~23 % in 2025 per press reports of the next release |
+| Singapore | **5.3 %** | 2019 | MTI parliamentary reply | 2.75 TWh; "about 7 %" circulates without an official source |
+| United States | **4.4 %** | 2023 | LBNL for the DOE | 176 TWh; 58 TWh in 2014; **325–580 TWh by 2028**, ~6.7–12 % |
+
+**What it shows.** Ireland is the extreme case anywhere: a fifth of a country's electricity,
+quadrupled in nine years, concentrated in one metro. The US is the largest consumer but a
+small share of a large grid — and the top of its 2028 range is more than triple its 2023 use.
+
+**Simplifications, written down.**
+- **Three rings.** Most countries publish no data-center share; the empty globe is the state
+  of the statistics, not of the consumption. China has no ring.
+- **Three methods.** CSO meters connection points it judges to be data centers, with no
+  agreed definition; LBNL models; MTI states no method. Not comparable to a decimal place.
+- **Secondary global figures**, and a **derived 2024 total**; the record's conf says so.
+- **Bars as bounds.** *Nearly half* is drawn as an upper bound on the US, which makes the
+  rest of the world a lower bound, at least 10 %.
+- **Projections printed, not drawn** — they are the sources', not functions of the store's
+  warming series.
+
+**Sources.**
+- CSO, Data Centres Metered Electricity Consumption 2024 — <https://www.cso.ie/en/releasesandpublications/ep/p-dcmec/datacentresmeteredelectricityconsumption2024/keyfindings/>
+- LBNL, 2024 United States Data Center Energy Usage Report — <https://eta-publications.lbl.gov/publications/2024-lbnl-data-center-energy-usage-report>
+- US DOE release — <https://www.energy.gov/articles/doe-releases-new-report-evaluating-increase-electricity-demand-data-centers>
+- MTI, written reply on data-centre electricity consumption — <https://mti.gov.sg/Newsroom/Parliamentary-Replies/2025/01/Written-reply-to-PQ-on-Electricity-consumption-when-data-centres>
+- Carbon Brief, citing the IEA — <https://www.carbonbrief.org/ai-five-charts-that-put-data-centre-energy-use-and-emissions-into-context/>
 
 ---
 
@@ -993,7 +1039,7 @@ it can be counted and drawn.
 | The question a reader asks | What the store needs | Layers | Of those, take a year |
 |---|---|---|---|
 | *What does my latitude get, and when?* | a latitude | 6 | 5 |
-| *Which region am I in, and how does it compare?* | a named place | 7 | 1 |
+| *Which region am I in, and how does it compare?* | a named place | 8 | 1 |
 | *What is happening to the planet?* | nothing | 2 | 0 |
 
 **A latitude** is what every `zonal-*` layer needs, and everyone has one: §0 siting bands,
@@ -1002,7 +1048,7 @@ Five of the six also take a year; §4 is a climatology and reads the same in eve
 
 **A named place** is stricter, because the answer exists only where the science publishes a
 region: §9.3's 19 GlaMBIE basins, §9.2's three Antarctic longitude sectors, §11's mooring
-line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers, §0e's eight capacity markets. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
+line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers, §0e's eight capacity markets, §0f's three national energy shares. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
 year-2000 ice gone, the largest relative loss of any region on Earth**. A town on the plain
 a hundred km away resolves to nothing, and *the store has nothing for that place* is a
 different statement from *nothing is happening there*.
@@ -1016,9 +1062,9 @@ Arctic, or *ice-free by 2050*, or a Gulf Stream headline. It is asked more often
 of the three above and it is deliberately **not** a fourth bar.
 
 The reason is structural. The three questions above *select a layer*; this one *reads a
-layer already selected*, and all fifteen answer it — from `conf:`, from `src:`, from the
+layer already selected*, and all sixteen answer it — from `conf:`, from `src:`, from the
 `source:` links, and from the five records on the belief lane. A fourth term would turn a
-partition of fifteen into a set of thirty and break the arithmetic check the composition
+partition of sixteen into a set of thirty-two and break the arithmetic check the composition
 legend exists to perform, which is the check that catches a mistranscribed term.
 
 So it is answered elsewhere, and the answers are already written: **3.9 is a ratio of

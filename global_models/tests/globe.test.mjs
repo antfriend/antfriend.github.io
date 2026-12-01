@@ -140,18 +140,20 @@ ok(els.year.min === "1926" && els.year.max === "2126" && els.year.value === "202
 
 console.log("\n== renderings ==");
 const rs = X.renders();
-ok(rs.length === 18, "18 renderings", "got " + rs.length);
+ok(rs.length === 19, "19 renderings", "got " + rs.length);
 ok(rs[0].block.id === "data-centers" && rs[0].block.status === "implemented",
    "the first rendering is Data Centers, implemented");
 ok(rs[1].block.id === "datacenter-locations" && rs[1].block.status === "implemented",
    "then Data Center Locations, the sites themselves");
 ok(rs[2].block.id === "datacenter-capacity" && rs[2].block.status === "implemented",
    "then Data Center Capacity, how big they are");
-ok(rs[3].block.id === "grid-carbon" && rs[3].block.status === "implemented",
+ok(rs[3].block.id === "datacenter-energy" && rs[3].block.status === "implemented",
+   "then Data Center Energy Use, what they draw");
+ok(rs[4].block.id === "grid-carbon" && rs[4].block.status === "implemented",
    "then Grid Carbon Intensity, the third siting term, beside it");
-ok(rs[4].block.id === "water-stress" && rs[4].block.status === "implemented",
+ok(rs[5].block.id === "water-stress" && rs[5].block.status === "implemented",
    "then Water Stress, the second siting term");
-ok(rs[5].block.id === "temperature-zones" && rs[5].block.status === "implemented",
+ok(rs[6].block.id === "temperature-zones" && rs[6].block.status === "implemented",
    "then Temperature Zones, implemented");
 ok(els.pick.children.some(c => c.textContent === "Temperature Zones"), "selector lists Temperature Zones");
 const planned = rs.filter(r => r.block.status !== "implemented");
@@ -1118,6 +1120,32 @@ ok(/whole is not known/.test(lg), "and say there is no whole");
 ok(lg.includes(cB.aux_unit), "the second reading carries its unit", cB.aux_unit);
 ok(els.layerout.innerHTML.includes(">8<"), "the readout counts the markets with a stated total");
 ok(els.yearfield.hidden && els.scenfield.hidden, "neither control is offered");
+ok((els.source.innerHTML.match(/<a href/g) || []).length === 3, "three sources linked beside the legend");
+pickKey("@LAT1.35LON103.82");
+}
+
+console.log("\n== data center energy use: official shares, and the world's split ==");
+{
+const eRec = recs.find(r => r.id === "@LAT53.35LON-6.26");
+const E = X.makeLayer(eRec), eB = X.parseBlock(eRec.render);
+ok(E.kind === "place-set" && E.marks.length === 3, "three official national shares, and no more", E.marks.length);
+const ie = E.marks.find(m => m.label === "Ireland");
+ok(ie.n === 21.8 && Math.abs(ie.lat - eRec.lat) < 1e-9, "Ireland's 21.8 % is where the record stands");
+ok(E.marks.every(m => /\b(19|20)\d\d\b/.test(m.reading)), "every ring names its year");
+ok(E.marks.every(m => m.tone.join() === X.rampAt(E.stops, m.n).join()), "and is coloured by its share");
+const c = E.comp;
+const us = c.terms.find(t => t.id === "us"), rest = c.terms.find(t => t.id === "rest");
+ok(us.under && us.value === 50, "'nearly half' is an upper bound on the US, not a value");
+ok(rest.atLeast && rest.value === 100 - 50 - 25 - 15, "so the rest of the world is a lower bound", ">= " + rest.value);
+ok(c.total === c.whole && c.whole === 100, "and the terms account for the whole", c.total + " of " + c.whole);
+ok(!E.usesYear && !E.usesScenario, "neither control is read");
+
+console.log("\n== data center energy use, through the page ==");
+pickKey("@LAT53.35LON-6.26");
+const lg = els.legend.innerHTML;
+ok(lg.includes("&lt; 50") && lg.includes("≥ 10"), "the bars print their bounds");
+ok(lg.includes("account for 100 of 100"), "and account for the whole");
+ok(els.layerout.innerHTML.includes(">3<"), "the readout counts the countries with an official share");
 ok((els.source.innerHTML.match(/<a href/g) || []).length === 3, "three sources linked beside the legend");
 pickKey("@LAT1.35LON103.82");
 }

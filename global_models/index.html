@@ -797,7 +797,8 @@ function compose(b){
     t.empty = t.relation === "unrecorded";
     t.atMost = t.relation === "bound_remainder";
     t.over = t.relation === "measured_min";
-    t.value = t.isRef || t.relation === "measured" || t.over ? t.factor
+    t.under = t.relation === "measured_max";   // "nearly N": its own value, at most that
+    t.value = t.isRef || t.relation === "measured" || t.over || t.under ? t.factor
             : t.empty || t.atMost || t.relation === "rest" ? NaN
             : t.factor ? refVal / t.factor : NaN;
   }
@@ -805,16 +806,17 @@ function compose(b){
   for (const t of terms) if (t.atMost) t.value = t.factor - measured;
   for (const t of terms) if (t.relation === "rest"){
     t.value = whole - terms.reduce((a, o) => a + (o !== t && isFinite(o.value) ? o.value : 0), 0);
-    t.atLeast = terms.some(o => o.atMost);
+    t.atLeast = terms.some(o => o.atMost || o.under);
   }
   const scale = isFinite(whole) ? whole : refVal;
   const total = terms.reduce((a, t) => a + (isFinite(t.value) ? t.value : 0), 0);
   for (const t of terms){
     t.share = isFinite(t.value) && scale ? t.value / scale : 0;
     // a bar line may name a term as well as a state, and the term wins
-    t.tone = bars[t.id] || bars[t.isRef ? "reference" : t.empty ? "empty" : (t.bound || t.atMost || t.over) ? "bound" : "derived"] || "#888";
+    t.tone = bars[t.id] || bars[t.isRef ? "reference" : t.empty ? "empty" : (t.bound || t.atMost || t.over || t.under) ? "bound" : "derived"] || "#888";
   }
-  return { terms, bars, unit:b.unit || "", basis:b.basis || "",
+  // a tally carried beside another layer's rings may count in a unit of its own
+  return { terms, bars, unit:b.term_unit || b.unit || "", basis:b.basis || "",
            auxUnit: b.aux_unit || "", auxLabel: b.aux_label || "", whole, total,
            precision: isFinite(+b.precision) && b.precision !== undefined ? +b.precision : 1 };
 }
@@ -1282,12 +1284,12 @@ function compHtml(c){
   // things printed as 600.0 would claim a resolution the source never had.
   const fmt = v => v.toFixed(c.precision);
   const rows = c.terms.map(t => {
-    const open = t.bound || t.atMost || t.atLeast || t.over;
+    const open = t.bound || t.atMost || t.atLeast || t.over || t.under;
     const style = t.empty
       ? `border:1px dashed ${t.tone};width:100%`
       : `background:${t.tone};width:${pct(t.share)}`;
     const val = t.empty ? "not recorded here"
-      : (t.bound ? "< " : t.over ? "> " : t.atMost ? "≤ " : t.atLeast ? "≥ " : "") + fmt(t.value) + " " + c.unit
+      : (t.bound || t.under ? "< " : t.over ? "> " : t.atMost ? "≤ " : t.atLeast ? "≥ " : "") + fmt(t.value) + " " + c.unit
         + (t.isRef ? " measured" : "");
     // The second reading is about the same term but is not the bar and is never
     // summed into it — it is what the bar cannot say.

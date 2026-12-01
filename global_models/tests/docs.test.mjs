@@ -73,7 +73,7 @@ console.log("\n== README table matches the store (parsed by the app) ==");
 const recs = X.records(), rends = X.renders();
 const epsOf = r => Math.round(r.sal*(255-r.conf)/255);
 const rows = [...readme.matchAll(/^\| *(\d+) *\| *\*{0,2}(.+?)\*{0,2} *(?:\*\(default\)\* *)?\| *(implemented|planned) *\| *(\d+) *\| *(\d+) *\| *\*{0,2}(\d+)\*{0,2} *\|/gm)];
-ok(rows.length === 18, "18 rows", "got " + rows.length);
+ok(rows.length === 19, "19 rows", "got " + rows.length);
 for (const [, n, label, status, conf, sal, eps] of rows){
   const r = rends.find(x => x.order === +n);
   ok(!!r, "row " + n + " (" + label.trim() + ") has a rendering at order " + n);
@@ -122,7 +122,7 @@ for (const sc of scen){
 ok(fut.every(c => scen.some(x => x[0] === c[0])), "no anchor belongs to a scenario that is not declared");
 
 console.log("\n== every rendering record is sourced ==");
-ok(rends.length === 18, "18 rendering records", "got " + rends.length);
+ok(rends.length === 19, "19 rendering records", "got " + rends.length);
 for (const r of rends){
   const n = (r.rec.body.match(/https?:\/\//g) || []).length;
   ok(n >= 3, "sources on " + r.rec.id + " (" + r.block.label + ")", n + " links");
