@@ -140,7 +140,7 @@ ok(els.year.min === "1926" && els.year.max === "2126" && els.year.value === "202
 
 console.log("\n== renderings ==");
 const rs = X.renders();
-ok(rs.length === 25, "25 renderings", "got " + rs.length);
+ok(rs.length === 26, "26 renderings", "got " + rs.length);
 ok(rs[0].block.id === "data-centers" && rs[0].block.status === "implemented",
    "the first rendering is Data Centers, implemented");
 ok(rs[1].block.id === "datacenter-locations" && rs[1].block.status === "implemented",
@@ -161,11 +161,13 @@ ok(rs[8].block.id === "datacenter-generators" && rs[8].block.status === "impleme
    "then Data Center Backup Generator Emissions, the diesel kept for outages");
 ok(rs[9].block.id === "datacenter-land" && rs[9].block.status === "implemented",
    "then Data Center Land Use, the ground they cover");
-ok(rs[10].block.id === "grid-carbon" && rs[10].block.status === "implemented",
+ok(rs[10].block.id === "datacenter-noise" && rs[10].block.status === "implemented",
+   "then Data Center Noise, the limits on the hum next door");
+ok(rs[11].block.id === "grid-carbon" && rs[11].block.status === "implemented",
    "then Grid Carbon Intensity, the third siting term, beside it");
-ok(rs[11].block.id === "water-stress" && rs[11].block.status === "implemented",
+ok(rs[12].block.id === "water-stress" && rs[12].block.status === "implemented",
    "then Water Stress, the second siting term");
-ok(rs[12].block.id === "temperature-zones" && rs[12].block.status === "implemented",
+ok(rs[13].block.id === "temperature-zones" && rs[13].block.status === "implemented",
    "then Temperature Zones, implemented");
 ok(els.pick.children.some(c => c.textContent === "Temperature Zones"), "selector lists Temperature Zones");
 const planned = rs.filter(r => r.block.status !== "implemented");
@@ -1327,6 +1329,27 @@ ok(els.layerout.innerHTML.includes(">7169<") && els.layerout.innerHTML.includes(
 ok(els.legend.innerHTML.includes("account for 113 of 113"), "the bars account for Loudoun's whole");
 ok(els.legend.innerHTML.includes("a square kilometre from"), "the legend names its classes");
 ok(els.legend.innerHTML.includes("ODbL"), "and carries the licence");
+pickKey("@LAT1.35LON103.82");
+}
+
+console.log("\n== data center noise: the limits at a home ==");
+{
+const nRec = recs.find(r => r.id === "@LAT50.11LON8.68");
+const N = X.makeLayer(nRec);
+ok(N.kind === "place-set" && N.marks.length === 4, "the four places with a readable limit", N.marks.length);
+const strict = N.marks.reduce((a, m) => m.n < a.n ? m : a), loose = N.marks.reduce((a, m) => m.n > a.n ? m : a);
+ok(strict.label === "Germany" && Math.abs(strict.lat - nRec.lat) < 1e-9, "the strictest is where the record stands");
+ok(loose.label === "Loudoun County, VA" && loose.n === 55, "Loudoun's 55 is the loosest");
+ok(N.refValue === 40 && strict.n === N.refValue, "Germany's night limit meets the WHO target", N.refValue);
+ok(/proposed/.test(N.marks.find(m => /Prince William/.test(m.label)).reading), "Prince William's ring says it is a proposal");
+ok(N.marks.every(m => m.tone.join() === X.rampAt(N.stops, m.n).join()), "every ring is coloured by its limit");
+ok(!N.comp && !N.usesYear && !N.usesScenario, "no tally, and neither control is read");
+
+console.log("\n== data center noise, through the page ==");
+pickKey("@LAT50.11LON8.68");
+ok(els.layerout.innerHTML.includes(">40 dB(A) at a home<"), "the readout gives the WHO target");
+ok(els.legend.innerHTML.includes("strict from 35") && els.legend.innerHTML.includes("loose from 50"), "the legend names strict and loose");
+ok((els.source.innerHTML.match(/<a href/g) || []).length === 3, "three sources linked beside the legend");
 pickKey("@LAT1.35LON103.82");
 }
 
