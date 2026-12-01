@@ -10,10 +10,10 @@ link, and every number that is a *model output* rather than a *measurement* says
 Where the app simplifies a source, the simplification is written down as a simplification
 — see [§12 Known simplifications](#12-known-simplifications).
 
-**Selection rule.** Twenty-seven candidate renderings, ordered by how well understood the
+**Selection rule.** Twenty-eight candidate renderings, ordered by how well understood the
 underlying process is - after §0, which leads because it was asked to, and whose `conf`
 sits with the lowest here for reasons it states. The ordering is otherwise not editorial: it is the `conf`
-field of each record in the store, and the app displays it. Twenty-five are implemented; two are
+field of each record in the store, and the app displays it. Twenty-six are implemented; two are
 recorded with their data and sources and are not yet drawn. Which one to build next is not a
 matter of taste either — it is the highest `EPS = sal × (255 − conf) / 255`, and that is
 currently **AMOC (§11)**, at EPS ≈ 129, roughly triple the next candidate.
@@ -841,6 +841,46 @@ addition is small against 62 billion kg a year; what it falls into is the proble
 
 ---
 
+## 0o. Data Center Embodied Carbon — the carbon built in before the power is on *(implemented)*
+
+Every layer above counts what a data center draws or emits while running. This is what it is
+made of: steel, concrete, and the manufacturing of its servers and chips — Scope 3 category 2,
+*capital goods*, in each company's own accounts. All read from the reports' data tables.
+
+| Company | Capital goods (Mt CO₂e) | Year | Context |
+|---|---|---|---|
+| Amazon | **16.96** | 2025 | 10.39 (2022), 10.03 (2023), 11.82 (2024); +43 % YoY; Scope 3 61.74 Mt |
+| Microsoft | **9.04** | FY25 | 3.434 (FY20) → 4.085 → 4.785 → 5.990 → 6.291 → 9.044; total 13.06 → 21.12 Mt |
+| Meta | **8.73** | 2025 | of 11.90 Mt gross (11.8 net); purchased goods 2.62; net emissions +45 % YoY |
+| Google | *not separated* | 2024 | capital goods + use of sold products 5.56 Mt; **data-center construction ~1.6 Mt, +54 %, 19 % of ambition-based Scope 3** |
+
+**Reduction measures, as stated:**
+- Microsoft: target 30 % less embodied carbon per design vs baseline; multi-storey −15–25 %;
+  hybrid mass timber up to −35 % structural; Stegra green steel *up to 95 % lower emissions*.
+  Concrete and steel ~8 % and 7 % of global CO₂ (as cited by Microsoft).
+- Meta: newest designs ~77 % less embodied carbon than original specifications.
+- Amazon: 2025 — 33 data centers with lower-carbon steel, 39 with lower-carbon concrete; 195,000 t
+  embodied CO₂e avoided across 61 projects.
+- Google: design optimisation ~9 % lower embodied intensity per building; low-carbon steel up to
+  40 % lower construction emissions.
+
+**What it shows.** What these companies build is now one of the fastest-growing lines in their
+footprints: Amazon's capital goods +43 % in one year, Microsoft's 2.6-fold in five, Meta's three
+quarters of everything it reports. Clean-power contracts (§0j) do not touch any of it.
+
+**Simplifications, written down.**
+- **Capital goods ≠ data centers** — warehouses, offices, devices included; an upper bound.
+- **Different years and boundaries** — fiscal vs calendar, Google's ambition-based boundary.
+- **Drawn at headquarters**, not where the carbon is emitted.
+
+**Sources.**
+- Microsoft, 2026 Environmental Data Fact Sheet — <https://aka.ms/SustainabilityFactsheet2026>; report <https://www.microsoft.com/en-us/corporate-responsibility/sustainability/report>
+- Meta, 2026 Sustainability Report — <https://sustainability.atmeta.com/sustainability-report/>
+- Amazon, 2025 Sustainability Report — <https://sustainability.aboutamazon.com/2025-amazon-sustainability-report.pdf>
+- Google, 2025 Environmental Report — <https://www.gstatic.com/gumdrop/sustainability/google-2025-environmental-report.pdf>
+
+---
+
 ## 1. Temperature Zones — Köppen-Geiger major classes *(implemented)*
 
 The five major Köppen-Geiger classes: **A** tropical, **B** arid, **C** temperate,
@@ -1456,7 +1496,7 @@ it can be counted and drawn.
 | The question a reader asks | What the store needs | Layers | Of those, take a year |
 |---|---|---|---|
 | *What does my latitude get, and when?* | a latitude | 6 | 5 |
-| *Which region am I in, and how does it compare?* | a named place | 16 | 1 |
+| *Which region am I in, and how does it compare?* | a named place | 17 | 1 |
 | *What is happening to the planet?* | nothing | 2 | 0 |
 
 **A latitude** is what every `zonal-*` layer needs, and everyone has one: §0 siting bands,
@@ -1465,7 +1505,7 @@ Five of the six also take a year; §4 is a climatology and reads the same in eve
 
 **A named place** is stricter, because the answer exists only where the science publishes a
 region: §9.3's 19 GlaMBIE basins, §9.2's three Antarctic longitude sectors, §11's mooring
-line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers, §0e's eight capacity markets, §0f's three national energy shares, §0g's 36 water sites, §0h's ten national heat-reuse factors, §0i's four construction markets, §0j's three countries' power contracts, §0k's ten counties' generator health costs, §0l's 400 cells of outlined land, §0m's four places' noise limits, §0n's 24 national e-waste rates. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
+line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers, §0e's eight capacity markets, §0f's three national energy shares, §0g's 36 water sites, §0h's ten national heat-reuse factors, §0i's four construction markets, §0j's three countries' power contracts, §0k's ten counties' generator health costs, §0l's 400 cells of outlined land, §0m's four places' noise limits, §0n's 24 national e-waste rates, §0o's three companies' capital goods. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
 year-2000 ice gone, the largest relative loss of any region on Earth**. A town on the plain
 a hundred km away resolves to nothing, and *the store has nothing for that place* is a
 different statement from *nothing is happening there*.
@@ -1479,9 +1519,9 @@ Arctic, or *ice-free by 2050*, or a Gulf Stream headline. It is asked more often
 of the three above and it is deliberately **not** a fourth bar.
 
 The reason is structural. The three questions above *select a layer*; this one *reads a
-layer already selected*, and all twenty-four answer it — from `conf:`, from `src:`, from the
+layer already selected*, and all twenty-five answer it — from `conf:`, from `src:`, from the
 `source:` links, and from the five records on the belief lane. A fourth term would turn a
-partition of twenty-four into a set of forty-eight and break the arithmetic check the composition
+partition of twenty-five into a set of fifty and break the arithmetic check the composition
 legend exists to perform, which is the check that catches a mistranscribed term.
 
 So it is answered elsewhere, and the answers are already written: **3.9 is a ratio of
