@@ -140,7 +140,7 @@ ok(els.year.min === "1926" && els.year.max === "2126" && els.year.value === "202
 
 console.log("\n== renderings ==");
 const rs = X.renders();
-ok(rs.length === 26, "26 renderings", "got " + rs.length);
+ok(rs.length === 27, "27 renderings", "got " + rs.length);
 ok(rs[0].block.id === "data-centers" && rs[0].block.status === "implemented",
    "the first rendering is Data Centers, implemented");
 ok(rs[1].block.id === "datacenter-locations" && rs[1].block.status === "implemented",
@@ -163,11 +163,13 @@ ok(rs[9].block.id === "datacenter-land" && rs[9].block.status === "implemented",
    "then Data Center Land Use, the ground they cover");
 ok(rs[10].block.id === "datacenter-noise" && rs[10].block.status === "implemented",
    "then Data Center Noise, the limits on the hum next door");
-ok(rs[11].block.id === "grid-carbon" && rs[11].block.status === "implemented",
+ok(rs[11].block.id === "datacenter-ewaste" && rs[11].block.status === "implemented",
+   "then Data Center E-Waste, where the servers go");
+ok(rs[12].block.id === "grid-carbon" && rs[12].block.status === "implemented",
    "then Grid Carbon Intensity, the third siting term, beside it");
-ok(rs[12].block.id === "water-stress" && rs[12].block.status === "implemented",
+ok(rs[13].block.id === "water-stress" && rs[13].block.status === "implemented",
    "then Water Stress, the second siting term");
-ok(rs[13].block.id === "temperature-zones" && rs[13].block.status === "implemented",
+ok(rs[14].block.id === "temperature-zones" && rs[14].block.status === "implemented",
    "then Temperature Zones, implemented");
 ok(els.pick.children.some(c => c.textContent === "Temperature Zones"), "selector lists Temperature Zones");
 const planned = rs.filter(r => r.block.status !== "implemented");
@@ -1350,6 +1352,34 @@ pickKey("@LAT50.11LON8.68");
 ok(els.layerout.innerHTML.includes(">40 dB(A) at a home<"), "the readout gives the WHO target");
 ok(els.legend.innerHTML.includes("strict from 35") && els.legend.innerHTML.includes("loose from 50"), "the legend names strict and loose");
 ok((els.source.innerHTML.match(/<a href/g) || []).length === 3, "three sources linked beside the legend");
+pickKey("@LAT1.35LON103.82");
+}
+
+console.log("\n== data center e-waste: documented collection rates ==");
+{
+const eRec = recs.find(r => r.id === "@LAT19.08LON72.88");
+const E = X.makeLayer(eRec), eB = X.parseBlock(eRec.render);
+ok(E.kind === "place-set" && E.marks.length === 24, "24 countries with a documented figure", E.marks.length);
+const low = E.marks.reduce((a, m) => m.n < a.n ? m : a), high = E.marks.reduce((a, m) => m.n > a.n ? m : a);
+ok(low.label === "India" && low.n === 1.4 && Math.abs(low.lat - eRec.lat) < 1e-9, "India documents the least, and the record stands in Mumbai");
+ok(high.label === "Finland" && high.n === 75.9, "Finland the most");
+ok(E.refValue === 22.3, "the world's 22.3 % is the tick", E.refValue);
+// each ring is the division its note shows, so the computed value checks against its own inputs
+ok(E.marks.every(m => { const g = m.reading.match(/([\d,.]+) of ([\d,.]+) million kg/);
+  return g && (+g[1].replace(/,/g, "") / +g[2].replace(/,/g, "") * 100).toFixed(1) === m.n.toFixed(1); }),
+   "every rate is its own two transcribed amounts divided");
+ok(eB.provenance === "computed" && fs.existsSync(path.join(dir, eB.recompute.replace(/^node /, ""))),
+   "computed, and its tool exists", eB.recompute);
+ok(!E.marks.some(m => /Singapore|Malaysia/.test(m.label)), "Singapore and Malaysia publish none, so have no ring");
+const c = E.comp;
+ok(c.total === c.whole && c.whole === 62, "metals, plastics and other account for 62 billion kg", c.total);
+ok(!E.usesYear && !E.usesScenario, "neither control is read");
+
+console.log("\n== data center e-waste, through the page ==");
+pickKey("@LAT19.08LON72.88");
+ok(els.layerout.innerHTML.includes(">22.3 % documented as recycled<"), "the readout gives the world rate");
+ok(els.legend.innerHTML.includes("account for 62 of 62"), "the bars account for the whole");
+ok(/class="prov"/.test(els.source.innerHTML), "the page marks it computed");
 pickKey("@LAT1.35LON103.82");
 }
 

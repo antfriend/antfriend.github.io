@@ -10,10 +10,10 @@ link, and every number that is a *model output* rather than a *measurement* says
 Where the app simplifies a source, the simplification is written down as a simplification
 — see [§12 Known simplifications](#12-known-simplifications).
 
-**Selection rule.** Twenty-six candidate renderings, ordered by how well understood the
+**Selection rule.** Twenty-seven candidate renderings, ordered by how well understood the
 underlying process is - after §0, which leads because it was asked to, and whose `conf`
 sits with the lowest here for reasons it states. The ordering is otherwise not editorial: it is the `conf`
-field of each record in the store, and the app displays it. Twenty-four are implemented; two are
+field of each record in the store, and the app displays it. Twenty-five are implemented; two are
 recorded with their data and sources and are not yet drawn. Which one to build next is not a
 matter of taste either — it is the highest `EPS = sal × (255 − conf) / 255`, and that is
 currently **AMOC (§11)**, at EPS ≈ 129, roughly triple the next candidate.
@@ -774,6 +774,73 @@ And the unit most rules use is the one both Virginia counties say misses the pro
 
 ---
 
+## 0n. Data Center E-Waste — where the servers go *(implemented)*
+
+Every layer above is about hardware in service. This is the hardware retired.
+
+**Global E-waste Monitor 2024 (UNITAR / ITU), for 2022:**
+
+- **62 billion kg** generated, **7.8 kg** per capita, up from 34 billion kg in 2010.
+- **22.3 %** documented as formally collected and recycled.
+- Content: **31 billion kg metals**, 17 plastics, 14 other materials.
+- Regions, kg per capita generated / documented collected: Europe 17.6 / 7.53 (42.8 %), Oceania
+  16.1 / 6.66 (41.4 %), Americas 14.1 / 4.2 (30 %), Asia 11.8 %, Africa 0.7 %.
+- Servers, routers and data storage are category 0307, *professional IT equipment*; the country
+  annex does not break them out.
+
+**National rates** — documented collected ÷ generated, both from the annex (million kg), computed
+here by `tools/ewaste_rates.mjs`:
+
+| Country | Generated | Documented | Rate |
+|---|---|---|---|
+| Finland | 118 | 89.6 | **75.9 %** |
+| Norway | 145 | 107.2 | 73.9 % |
+| Sweden | 221 | 151.2 | 68.4 % |
+| Ireland | 103 | 67.4 | 65.4 % |
+| Denmark | 131 | 79 | 60.3 % |
+| France | 1,445 | 860.7 | 59.6 % |
+| Netherlands | 387 | 228.5 | 59.0 % |
+| United States | 7,188 | 4,052.8 | 56.4 % |
+| Germany | 1,767 | 956.6 | 54.1 % |
+| Australia | 583 | 292.4 | 50.2 % |
+| Republic of Korea | 930 | 443.1 | 47.6 % |
+| Spain | 935 | 395.2 | 42.3 % |
+| Italy | 1,124 | 461.6 | 41.1 % |
+| United Kingdom | 1,652 | 501.9 | 30.4 % |
+| Japan | 2,638 | 613.4 | 23.3 % |
+| China | 12,066 | 1,951.7 | **16.2 %** |
+| Canada | 774 | 98 | 12.7 % |
+| South Africa | 527 | 22.9 | 4.3 % |
+| Thailand | 753 | 29 | 3.9 % |
+| Mexico | 1,499 | 52.6 | 3.5 % |
+| Brazil | 2,443 | 79 | 3.2 % |
+| Chile | 230 | 7.3 | 3.2 % |
+| United Arab Emirates | 178 | 5.4 | 3.0 % |
+| India | 4,137 | 59.6 | **1.4 %** |
+
+No documented collection (N/A): **Singapore** (121 million kg generated), **Malaysia** (411),
+**Saudi Arabia** (617), **Indonesia** (1,886).
+
+**Generative AI — Wang, Zhang, Tzachor, Chen, *Nature Computational Science* (2024), abstract:**
+1.2–5.0 million tonnes accumulated over 2020–2030; *rapid server turnover* and chip-import
+restrictions intensify it; circular-economy strategies could reduce it by 16–86 %.
+
+**What it shows.** Several data-center hubs in Asia, Latin America and the Gulf
+document the least, or nothing; the Nordic countries the most. AI's own
+addition is small against 62 billion kg a year; what it falls into is the problem.
+
+**Simplifications, written down.**
+- **All e-waste, not servers** — the annex has no server column.
+- **Documented, not actual** — undocumented is not necessarily unrecycled.
+- **A computed ratio** of two transcribed numbers.
+
+**Sources.**
+- Global E-waste Monitor 2024 — <https://ewastemonitor.info/wp-content/uploads/2024/12/GEM_2024_EN_11_NOV-web.pdf>, executive summary <https://ewastemonitor.info/wp-content/uploads/2024/03/GEM_2024_18-03_web_executive-Summery.pdf>
+- ITU — <https://www.itu.int/en/ITU-D/Environment/Pages/Publications/The-Global-E-waste-Monitor-2024.aspx>
+- Wang et al. 2024 — <https://www.nature.com/articles/s43588-024-00712-6>
+
+---
+
 ## 1. Temperature Zones — Köppen-Geiger major classes *(implemented)*
 
 The five major Köppen-Geiger classes: **A** tropical, **B** arid, **C** temperate,
@@ -1389,7 +1456,7 @@ it can be counted and drawn.
 | The question a reader asks | What the store needs | Layers | Of those, take a year |
 |---|---|---|---|
 | *What does my latitude get, and when?* | a latitude | 6 | 5 |
-| *Which region am I in, and how does it compare?* | a named place | 15 | 1 |
+| *Which region am I in, and how does it compare?* | a named place | 16 | 1 |
 | *What is happening to the planet?* | nothing | 2 | 0 |
 
 **A latitude** is what every `zonal-*` layer needs, and everyone has one: §0 siting bands,
@@ -1398,7 +1465,7 @@ Five of the six also take a year; §4 is a climatology and reads the same in eve
 
 **A named place** is stricter, because the answer exists only where the science publishes a
 region: §9.3's 19 GlaMBIE basins, §9.2's three Antarctic longitude sectors, §11's mooring
-line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers, §0e's eight capacity markets, §0f's three national energy shares, §0g's 36 water sites, §0h's ten national heat-reuse factors, §0i's four construction markets, §0j's three countries' power contracts, §0k's ten counties' generator health costs, §0l's 400 cells of outlined land, §0m's four places' noise limits. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
+line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers, §0e's eight capacity markets, §0f's three national energy shares, §0g's 36 water sites, §0h's ten national heat-reuse factors, §0i's four construction markets, §0j's three countries' power contracts, §0k's ten counties' generator health costs, §0l's 400 cells of outlined land, §0m's four places' noise limits, §0n's 24 national e-waste rates. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
 year-2000 ice gone, the largest relative loss of any region on Earth**. A town on the plain
 a hundred km away resolves to nothing, and *the store has nothing for that place* is a
 different statement from *nothing is happening there*.
@@ -1412,9 +1479,9 @@ Arctic, or *ice-free by 2050*, or a Gulf Stream headline. It is asked more often
 of the three above and it is deliberately **not** a fourth bar.
 
 The reason is structural. The three questions above *select a layer*; this one *reads a
-layer already selected*, and all twenty-three answer it — from `conf:`, from `src:`, from the
+layer already selected*, and all twenty-four answer it — from `conf:`, from `src:`, from the
 `source:` links, and from the five records on the belief lane. A fourth term would turn a
-partition of twenty-three into a set of forty-six and break the arithmetic check the composition
+partition of twenty-four into a set of forty-eight and break the arithmetic check the composition
 legend exists to perform, which is the check that catches a mistranscribed term.
 
 So it is answered elsewhere, and the answers are already written: **3.9 is a ratio of
