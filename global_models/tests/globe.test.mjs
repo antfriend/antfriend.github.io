@@ -140,7 +140,7 @@ ok(els.year.min === "1926" && els.year.max === "2126" && els.year.value === "202
 
 console.log("\n== renderings ==");
 const rs = X.renders();
-ok(rs.length === 29, "29 renderings", "got " + rs.length);
+ok(rs.length === 30, "30 renderings", "got " + rs.length);
 ok(rs[0].block.id === "data-centers" && rs[0].block.status === "implemented",
    "the first rendering is Data Centers, implemented");
 ok(rs[1].block.id === "datacenter-locations" && rs[1].block.status === "implemented",
@@ -169,11 +169,13 @@ ok(rs[12].block.id === "datacenter-embodied" && rs[12].block.status === "impleme
    "then Data Center Embodied Carbon, what they are made of");
 ok(rs[13].block.id === "datacenter-water-siting" && rs[13].block.status === "implemented",
    "then Data Center Water Stress Siting, the basin each site sits in");
-ok(rs[14].block.id === "grid-carbon" && rs[14].block.status === "implemented",
+ok(rs[14].block.id === "datacenter-queue" && rs[14].block.status === "implemented",
+   "then Data Center Grid Interconnection Queue, the line to plug in");
+ok(rs[15].block.id === "grid-carbon" && rs[15].block.status === "implemented",
    "then Grid Carbon Intensity, the third siting term, beside it");
-ok(rs[15].block.id === "water-stress" && rs[15].block.status === "implemented",
+ok(rs[16].block.id === "water-stress" && rs[16].block.status === "implemented",
    "then Water Stress, the second siting term");
-ok(rs[16].block.id === "temperature-zones" && rs[16].block.status === "implemented",
+ok(rs[17].block.id === "temperature-zones" && rs[17].block.status === "implemented",
    "then Temperature Zones, implemented");
 ok(els.pick.children.some(c => c.textContent === "Temperature Zones"), "selector lists Temperature Zones");
 const planned = rs.filter(r => r.block.status !== "implemented");
@@ -1440,6 +1442,31 @@ pickKey("@LAT51.51LON-0.13");
 ok(els.layerout.innerHTML.includes(">38.7 % of mapped sites in high stress<"), "the readout gives the world share");
 ok(els.legend.innerHTML.includes("account for 4886 of 4886"), "the bars account for every placed site");
 ok(els.legend.innerHTML.includes("half from 50"), "the legend names its classes");
+pickKey("@LAT1.35LON103.82");
+}
+
+console.log("\n== data center grid interconnection queue ==");
+{
+const qRec = recs.find(r => r.id === "@LAT30.27LON-97.74");
+const Q = X.makeLayer(qRec);
+ok(Q.kind === "place-set" && Q.marks.length === 9, "LBNL's nine grid regions", Q.marks.length);
+const sum = Q.marks.reduce((a, m) => a + m.n, 0);
+ok(Math.abs(sum - 2061) < 1, "they sum to the 2,061 GW LBNL states", sum.toFixed(1));
+const ercot = Q.marks.find(m => m.label === "ERCOT");
+ok(ercot && ercot.n === 408 && Math.abs(ercot.lat - qRec.lat) < 1e-9, "the record stands at ERCOT's 408 GW");
+ok(Q.marks.every(m => /end 2025/.test(m.reading)), "every ring names its date");
+ok(Q.marks.every(m => m.sizeBy > 0), "rings are sized by GW");
+const c = Q.comp, other = c.terms.find(t => t.id === "other");
+ok(Math.abs(other.value - 4.688) < 1e-6, "ERCOT's other fuels are the 4.7 GW remainder", other.value);
+ok(c.total === c.whole && c.whole === 462.785, "and the fuels account for its 462,785 MW", c.total);
+ok(/474 GW/.test(qRec.body) && c.whole < 474, "the generation queue is smaller than the large-load queue the record states");
+ok(!Q.usesYear && !Q.usesScenario, "neither control is read");
+
+console.log("\n== data center grid interconnection queue, through the page ==");
+pickKey("@LAT30.27LON-97.74");
+ok(els.legend.innerHTML.includes("account for 463 of 463"), "the bars account for the whole");
+ok(els.layerout.innerHTML.includes(">9<"), "the readout counts the regions");
+ok((els.source.innerHTML.match(/<a href/g) || []).length === 3, "three sources linked beside the legend");
 pickKey("@LAT1.35LON103.82");
 }
 

@@ -10,10 +10,10 @@ link, and every number that is a *model output* rather than a *measurement* says
 Where the app simplifies a source, the simplification is written down as a simplification
 — see [§12 Known simplifications](#12-known-simplifications).
 
-**Selection rule.** Twenty-nine candidate renderings, ordered by how well understood the
+**Selection rule.** Thirty candidate renderings, ordered by how well understood the
 underlying process is - after §0, which leads because it was asked to, and whose `conf`
 sits with the lowest here for reasons it states. The ordering is otherwise not editorial: it is the `conf`
-field of each record in the store, and the app displays it. Twenty-seven are implemented; two are
+field of each record in the store, and the app displays it. Twenty-eight are implemented; two are
 recorded with their data and sources and are not yet drawn. Which one to build next is not a
 matter of taste either — it is the highest `EPS = sal × (255 − conf) / 255`, and that is
 currently **AMOC (§11)**, at EPS ≈ 129, roughly triple the next candidate.
@@ -938,6 +938,54 @@ never summed.
 
 ---
 
+## 0q. Data Center Grid Interconnection Queue — the line to plug in *(implemented)*
+
+A data center needs a grid that has built the supply for it. Supply waits in the generator
+interconnection queue; data centers wait in large-load queues of their own.
+
+**Generation and storage — LBNL, *Queued Up: 2026 Edition*** (data to end 2025):
+
+| Region | Active (GW) | Requests | Operational (GW) | Withdrawn (GW) |
+|---|---|---|---|---|
+| West (non-ISO) | **567.4** | 1,603 | 64.7 | 949.5 |
+| ERCOT | **408.0** | 1,527 | 95.3 | 262.0 |
+| MISO | 382.2 | 1,646 | 73.3 | 622.9 |
+| CAISO | 191.3 | 432 | 37.8 | 631.2 |
+| SPP | 171.2 | 683 | 45.1 | 382.9 |
+| Southeast (non-ISO) | 152.9 | 957 | 112.4 | 603.3 |
+| PJM | 144.3 | 1,134 | 97.6 | 638.1 |
+| NYISO | 29.2 | 190 | 24.8 | 324.1 |
+| ISO-NE | 14.8 | 72 | 16.5 | 118.1 |
+
+- **2,061 GW** active in 8,244 requests, against a US installed fleet of **1,374 GW**.
+- About **19 % of projects (13 % of capacity)** requested 2000–2020 reached operation by end 2025.
+- Median request-to-operation for projects built in 2025: **61 months** (36 in 2015, 22 in 2008).
+- Of 2,290 GW active at end 2024, **53 GW** reached operation in 2025 — **2 %**.
+- The report *does not include load interconnection*.
+
+**Large loads — ERCOT** (Senate panel, 29 July 2026; data panel, 19 August 2026):
+
+- ~**474 GW** of large loads seeking interconnection, **~90 % data centers** (requests as of June 2026).
+- Generation queue, 30 June 2026: **462,785 MW** in 1,949 requests — energy storage 170,945,
+  solar 161,554, gas 77,607, wind 47,991, other the remainder.
+- ~**205 GW** of large load eligible for *Batch Zero* on existing studies (28 July 2026).
+
+**What it shows.** In ERCOT the load waiting to connect now exceeds the generation waiting to
+connect. Nationally, the supply queue is larger than the whole fleet, but it converts slowly
+and mostly not at all — the median project built in 2025 waited five years.
+
+**Simplifications, written down.**
+- **Two queues kept apart** — LBNL generation by region as rings; ERCOT load printed.
+- **A queue is not a forecast**, on either side.
+- **Rings at headquarters** or a representative city.
+
+**Sources.**
+- LBNL, Queued Up 2026 — <https://eta-publications.lbl.gov/sites/default/files/2026-06/queued_up_2026_edition.pdf>, <https://emp.lbl.gov/queues>
+- ERCOT, 29 July 2026 — <https://www.ercot.com/files/docs/2026/07/29/ERCOT-Senate-July-29-Panel-1-Assessing-The-Grid.pdf>
+- ERCOT, 19 August 2026 — <https://www.ercot.com/files/docs/2026/08/19/ERCOTPanel1DataCenters.pdf>
+
+---
+
 ## 1. Temperature Zones — Köppen-Geiger major classes *(implemented)*
 
 The five major Köppen-Geiger classes: **A** tropical, **B** arid, **C** temperate,
@@ -1553,7 +1601,7 @@ it can be counted and drawn.
 | The question a reader asks | What the store needs | Layers | Of those, take a year |
 |---|---|---|---|
 | *What does my latitude get, and when?* | a latitude | 6 | 5 |
-| *Which region am I in, and how does it compare?* | a named place | 18 | 1 |
+| *Which region am I in, and how does it compare?* | a named place | 19 | 1 |
 | *What is happening to the planet?* | nothing | 2 | 0 |
 
 **A latitude** is what every `zonal-*` layer needs, and everyone has one: §0 siting bands,
@@ -1562,7 +1610,7 @@ Five of the six also take a year; §4 is a climatology and reads the same in eve
 
 **A named place** is stricter, because the answer exists only where the science publishes a
 region: §9.3's 19 GlaMBIE basins, §9.2's three Antarctic longitude sectors, §11's mooring
-line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers, §0e's eight capacity markets, §0f's three national energy shares, §0g's 36 water sites, §0h's ten national heat-reuse factors, §0i's four construction markets, §0j's three countries' power contracts, §0k's ten counties' generator health costs, §0l's 400 cells of outlined land, §0m's four places' noise limits, §0n's 24 national e-waste rates, §0o's three companies' capital goods, §0p's 25 countries' sites by basin water stress. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
+line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers, §0e's eight capacity markets, §0f's three national energy shares, §0g's 36 water sites, §0h's ten national heat-reuse factors, §0i's four construction markets, §0j's three countries' power contracts, §0k's ten counties' generator health costs, §0l's 400 cells of outlined land, §0m's four places' noise limits, §0n's 24 national e-waste rates, §0o's three companies' capital goods, §0p's 25 countries' sites by basin water stress, §0q's nine grid regions' queues. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
 year-2000 ice gone, the largest relative loss of any region on Earth**. A town on the plain
 a hundred km away resolves to nothing, and *the store has nothing for that place* is a
 different statement from *nothing is happening there*.
@@ -1576,9 +1624,9 @@ Arctic, or *ice-free by 2050*, or a Gulf Stream headline. It is asked more often
 of the three above and it is deliberately **not** a fourth bar.
 
 The reason is structural. The three questions above *select a layer*; this one *reads a
-layer already selected*, and all twenty-six answer it — from `conf:`, from `src:`, from the
+layer already selected*, and all twenty-seven answer it — from `conf:`, from `src:`, from the
 `source:` links, and from the five records on the belief lane. A fourth term would turn a
-partition of twenty-six into a set of fifty-two and break the arithmetic check the composition
+partition of twenty-seven into a set of fifty-four and break the arithmetic check the composition
 legend exists to perform, which is the check that catches a mistranscribed term.
 
 So it is answered elsewhere, and the answers are already written: **3.9 is a ratio of
