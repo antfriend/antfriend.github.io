@@ -305,7 +305,7 @@ const cols = s => s.split("|").map(x => x.trim());
 /* ---------- state -------------------------------------------------- */
 let store = null, records = [], byKey = new Map(), renders = [], timeline = null;
 let gmst = [], gmstPast = [], scenarios = [], scenario = null, baseline = "";
-let active = null, selected = null, year = 0, markSel = null;   // the store's timeline sets it at boot
+let active = null, selected = null, year = 0, markSel = null, cellSel = null;   // the store's timeline sets it at boot
 let rotLat = 0.35, rotLon = -0.4, zoom = 1.0;
 let pulse = 0, pulsing = false, pulseAt = 0;
 
@@ -455,6 +455,31 @@ function makeLayer(rec){
         const last = bands[bands.length - 1];
         return (north ? last.nh : last.sh) ? last.rgb : null;
       }
+    };
+  }
+
+  if (kind === "cell-field"){
+    // A count in each occupied cell of a regular grid, and nothing in an empty one.
+    // Every cell is its own `cell:` line - a readable number the app draws - so
+    // deleting one changes the picture, which is what keeps a grid admissible here.
+    const size = +b.cell_size;
+    const stops = many(b, "stop").map(s => { const c = cols(s); return [+c[0], hex2rgb(c[1]), c[2] || ""]; })
+                                 .sort((x, y) => x[0] - y[0]);
+    const cells = new Map();
+    for (const s of many(b, "cell")){
+      const c = cols(s), ll = c[0].split(/\s+/).map(Number);
+      cells.set(ll[0] + " " + ll[1], +c[1]);
+    }
+    const corner = v => Math.floor(v / size) * size;
+    const countAt = (lat, lon) => cells.get(corner(lat) + " " + corner(Math.min(lon, 179.999999))) || 0;
+    const total = [...cells.values()].reduce((a, n) => a + n, 0);
+    return {
+      kind, opacity, stops, cells, size, countAt, total, sites: +b.sites,
+      unit: b.unit || "", snapshot: b.snapshot || "",
+      usesYear:false, usesScenario:false,
+      readout: cols(b.readout || "")[0] || "",
+      undated: b.undated_note || "", note: b.legend_note || "",
+      at(lat, lon){ const n = countAt(lat, lon); return n ? rampAt(stops, n) : null; }
     };
   }
 
@@ -999,7 +1024,14 @@ cv.addEventListener("pointerup", e => {
   if (mk && (!best || mk.d <= bd)){
     markSel = markSel === mk.m ? null : mk.m; updateReadout(); draw(); return;
   }
-  if (best) select(best, true);
+  if (best){ select(best, true); return; }
+  // On a grid layer, a tap anywhere else reads the cell under it.
+  if (active && active.kind === "cell-field"){
+    const g = unproject(px, py); if (!g) return;
+    const c = v => Math.floor(v / active.size) * active.size;
+    cellSel = { lat:c(g.lat), lon:c(Math.min(g.lon, 179.999999)), n:active.countAt(g.lat, g.lon) };
+    updateReadout();
+  }
 });
 cv.addEventListener("wheel", e => {
   e.preventDefault();
@@ -1129,7 +1161,7 @@ function renderPanel(rec){
 
 /* ---------- controls -------------------------------------------------- */
 function setActive(rec){
-  active = makeLayer(rec); markSel = null;
+  active = makeLayer(rec); markSel = null; cellSel = null;
   const blk = parseBlock(rec.render);
   const srcs = many(blk, "source").map(s => cols(s))
                  .filter(c => c[1]).map(c => `<a href="${esc(c[1])}" rel="noopener">${esc(c[0])}</a>`);
@@ -1206,7 +1238,7 @@ function updateLegend(){
              (s.period ? ` <em>${esc(s.period)}</em>` : "") +
              (s.resolved ? "" : ` — ${esc(active.unresolvedLabel)}`) + `</span>`;
     }).join("");
-  } else if (active.kind === "place-set"){
+  } else if (active.kind === "place-set" || active.kind === "cell-field"){
     // The ramp, and where the store's reference value sits on it - so a ring can be
     // read against the average without being read as a share of it.
     // Stops sit evenly along the bar whatever their values, so a ramp whose stops are
@@ -1329,6 +1361,14 @@ function updateReadout(){
     extra = `<span>${esc(active.readout)} <b>${active.sectors.length}</b>` +
             (u.length ? ` <em>(${u.length} ${esc(active.unresolvedLabel)})</em>` : "") + `</span>` +
             (active.undated ? `<span class="offtl">${esc(active.undated)}</span>` : "");
+  }
+  else if (active && active.kind === "cell-field"){
+    // The total and how many cells hold it; a tapped cell reads its own count.
+    extra = `<span>${esc(active.readout)} <b>${active.total}</b> in ${active.cells.size} cells` +
+            (active.snapshot ? ` <em>(${esc(active.snapshot)})</em>` : "") + `</span>`;
+    if (cellSel) extra += `<span class="mk"><b>${cellSel.lat}° to ${cellSel.lat + active.size}°, ` +
+      `${cellSel.lon}° to ${cellSel.lon + active.size}°</b> ${cellSel.n} ${esc(active.unit)}</span>`;
+    if (active.undated) extra += `<span class="offtl">${esc(active.undated)}</span>`;
   }
   else if (active && active.kind === "place-set"){
     // The reference value is the reading until a place is chosen; a chosen place

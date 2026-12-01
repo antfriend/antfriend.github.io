@@ -140,14 +140,16 @@ ok(els.year.min === "1926" && els.year.max === "2126" && els.year.value === "202
 
 console.log("\n== renderings ==");
 const rs = X.renders();
-ok(rs.length === 16, "16 renderings", "got " + rs.length);
+ok(rs.length === 17, "17 renderings", "got " + rs.length);
 ok(rs[0].block.id === "data-centers" && rs[0].block.status === "implemented",
    "the first rendering is Data Centers, implemented");
-ok(rs[1].block.id === "grid-carbon" && rs[1].block.status === "implemented",
+ok(rs[1].block.id === "datacenter-locations" && rs[1].block.status === "implemented",
+   "then Data Center Locations, the sites themselves");
+ok(rs[2].block.id === "grid-carbon" && rs[2].block.status === "implemented",
    "then Grid Carbon Intensity, the third siting term, beside it");
-ok(rs[2].block.id === "water-stress" && rs[2].block.status === "implemented",
+ok(rs[3].block.id === "water-stress" && rs[3].block.status === "implemented",
    "then Water Stress, the second siting term");
-ok(rs[3].block.id === "temperature-zones" && rs[3].block.status === "implemented",
+ok(rs[4].block.id === "temperature-zones" && rs[4].block.status === "implemented",
    "then Temperature Zones, implemented");
 ok(els.pick.children.some(c => c.textContent === "Temperature Zones"), "selector lists Temperature Zones");
 const planned = rs.filter(r => r.block.status !== "implemented");
@@ -849,7 +851,7 @@ ok(aw.terms.every(t => t.aux <= t.value), "no term reads the year more often tha
 // The mechanical rule is the kind: key. One layer is declared against it on purpose, and
 // the record says which - so a SECOND one appearing silently is the failure this catches.
 const BY_KIND = { "zonal-class":"latitude", "zonal-field":"latitude", "zonal-extent":"latitude",
-                  "sector-field":"place", "distribution-transport":"place", "place-set":"place",
+                  "sector-field":"place", "distribution-transport":"place", "place-set":"place", "cell-field":"place",
                   "composition":"neither" };
 ok(drawn.every(r => BY_KIND[r.block.kind]), "every drawn kind has a bucket in the rule",
    drawn.filter(r => !BY_KIND[r.block.kind]).map(r => r.block.kind).join(" ") || "all known");
@@ -1037,6 +1039,47 @@ ok(els.layerout.innerHTML.includes(">34<") && els.layerout.innerHTML.includes(wB
    "the readout counts the countries instead of quoting an average");
 ok(!/NaN/.test(els.layerout.innerHTML + lg), "and no NaN reaches the page");
 ok(els.yearfield.hidden && els.scenfield.hidden, "neither control is offered");
+pickKey("@LAT1.35LON103.82");
+}
+
+console.log("\n== data center locations: a count in each occupied cell ==");
+{
+const lRec = recs.find(r => r.id === "@LAT39.04LON-77.49");
+const L = X.makeLayer(lRec), lB = X.parseBlock(lRec.render);
+ok(L.kind === "cell-field" && L.size === 2, "a 2-degree cell field", L.kind + " " + L.size);
+ok(L.cells.size === 581 && L.total === L.sites && L.sites === 4889,
+   "581 cells, and they account for every site the block declares", L.total + " of " + L.sites);
+ok([...L.cells.keys()].every(k => k.split(" ").every(v => +v % L.size === 0)),
+   "every cell is keyed by a corner on the 2-degree lattice");
+ok([...L.cells.values()].every(n => Number.isInteger(n) && n >= 1), "and holds a whole, positive count");
+// the record stands in the densest cell, and the field paints it
+const densest = [...L.cells].sort((a, b) => b[1] - a[1])[0];
+ok(L.countAt(lRec.lat, lRec.lon) === densest[1], "the record stands in the densest cell", densest[0] + " | " + densest[1]);
+ok(L.at(lRec.lat, lRec.lon, 2026).join() === X.rampAt(L.stops, densest[1]).join(), "which is painted at its count");
+// an empty cell draws nothing - "nothing mapped" is never coloured as "few"
+ok(L.at(-80, 0, 2026) === null && L.at(0, -140, 2026) === null, "an empty cell draws nothing at all");
+ok(L.at(lRec.lat, lRec.lon, 1926).join() === L.at(lRec.lat, lRec.lon, 2126).join() && !L.usesYear,
+   "a dated snapshot: the slider does not move it");
+// the edge of the lattice: the dateline and the poles fall in a cell, not off the map
+ok(L.countAt(89.9, 179.9) >= 0 && L.countAt(-89.9, -180) >= 0, "the dateline and the poles resolve to a cell");
+// the computed value declares itself, and the licence travels with it
+ok(lB.provenance === "computed" && /osm_datacenters/.test(lB.recompute), "computed, and names its tool", lB.recompute);
+ok(/ODbL/.test(lB.licence) && /ODbL/.test(fs.readFileSync(path.join(dir, "LICENSE"), "utf8")),
+   "the cells declare ODbL, and LICENSE says so");
+ok(lRec.body.includes("55.5 %") && (L.sites / 8808 * 100).toFixed(1) === "55.5",
+   "the stated completeness is the arithmetic", (L.sites / 8808 * 100).toFixed(2) + "%");
+
+console.log("\n== data center locations, through the page ==");
+pickKey("@LAT39.04LON-77.49");
+ok(els.yearfield.hidden && els.scenfield.hidden, "neither control is offered");
+ok(els.layerout.innerHTML.includes(">4889<") && els.layerout.innerHTML.includes("581 cells"),
+   "the readout gives the total and how many cells hold it");
+ok(els.layerout.innerHTML.includes(lB.snapshot), "and the snapshot date", lB.snapshot);
+ok(/class="prov"/.test(els.source.innerHTML) && els.source.innerHTML.includes(lB.recompute),
+   "the page marks it computed and names what re-runs it");
+for (const name of ["one", "a few", "ten or more", "a hundred or more"])
+  ok(els.legend.innerHTML.includes(name + " from"), "the legend names class: " + name);
+ok(els.legend.innerHTML.includes("ODbL"), "and carries the licence");
 pickKey("@LAT1.35LON103.82");
 }
 

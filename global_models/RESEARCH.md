@@ -10,10 +10,10 @@ link, and every number that is a *model output* rather than a *measurement* says
 Where the app simplifies a source, the simplification is written down as a simplification
 — see [§12 Known simplifications](#12-known-simplifications).
 
-**Selection rule.** Sixteen candidate renderings, ordered by how well understood the
+**Selection rule.** Seventeen candidate renderings, ordered by how well understood the
 underlying process is - after §0, which leads because it was asked to, and whose `conf`
 sits with the lowest here for reasons it states. The ordering is otherwise not editorial: it is the `conf`
-field of each record in the store, and the app displays it. Fourteen are implemented; two are
+field of each record in the store, and the app displays it. Fifteen are implemented; two are
 recorded with their data and sources and are not yet drawn. Which one to build next is not a
 matter of taste either — it is the highest `EPS = sal × (255 − conf) / 255`, and that is
 currently **AMOC (§11)**, at EPS ≈ 129, roughly triple the next candidate.
@@ -118,7 +118,8 @@ As far as these sources reach, and in order of what the store can draw:
   coordinates are not this store's to republish; and 8,808 coordinates would be the first
   bulk payload in a store that declined one at `@LAT51.78LON0.3`. Thirteen rings stand at
   national hubs for the figures the source gives by country, sized by the count where one is
-  given. **A ring is a label position, not a facility.**
+  given. **A ring is a label position, not a facility.** The facilities, as far as
+  OpenStreetMap has them, are §0d.
 - The overlap of hot and water-stressed, and the facilities themselves, are the two things
   a reader might expect here that are not. Grid carbon is §0b.
 
@@ -255,6 +256,70 @@ it is two countries out of the 34 — not most of the world's data centers.
 - World Bank, *Level of water stress* (ER.H2O.FWST.ZS) — <https://data.worldbank.org/indicator/ER.H2O.FWST.ZS>
 - FAO AQUASTAT — <https://data.apps.fao.org/aquastat/>
 - UN-Water, SDG indicator 6.4.2 — <https://www.sdg6data.org/en/indicator/6.4.2>
+
+---
+
+## 0d. Data Center Locations — where the mapped sites are *(implemented)*
+
+§0 draws national figures at national hubs and says plainly that the facilities are not
+there. This section is the facilities, as far as an open map has them.
+
+**Source and method.** OpenStreetMap features tagged **`telecom=data_center`** — nodes, ways
+and relations, a way or relation located at the centre the Overpass API computes for it —
+queried on **1 December 2026**: **4,889 sites**. Each is binned by the south-west corner of
+its **2° cell**, giving **581 occupied cells out of 16,200**. `tools/osm_datacenters.mjs`
+re-runs the whole count, live or from a saved response, and prints the cell lines and the
+summary figures below. It is this store's own arithmetic, so the record carries
+`provenance: computed`, a method and the tool.
+
+**What the count shows.**
+
+| Cell (2°) | Sites | |
+|---|---|---|
+| 38–40 °N, 78–76 °W | **379** | Northern Virginia — Ashburn |
+| 50–52 °N, 2–0 °W | 173 | London and Slough |
+| 48–50 °N, 2–4 °E | 155 | Paris |
+| 50–52 °N, 8–10 °E | 114 | Frankfurt |
+| 52–54 °N, 8–6 °W | 86 | Dublin |
+| 0–2 °N, 102–104 °E | 85 | Singapore and Johor |
+| 40–42 °N, 112–114 °E | 85 | around Ulanqab, Inner Mongolia |
+| 52–54 °N, 4–6 °E | 84 | Amsterdam |
+| 32–34 °N, 98–96 °W | 76 | Dallas–Fort Worth |
+
+The ten densest cells hold **26.9 %** of all sites; **242 cells hold exactly one**; the
+median occupied cell holds **two**. Read against the siting layers: Northern Virginia sits on
+a national grid of 384.4 gCO₂e/kWh and a national water ratio of 28.16 %; Singapore–Johor is
+in the too-hot band; Ulanqab sits on China's 525.34 grid.
+
+**Simplifications and limits, written down.**
+- **Mapped, not existing.** 4,889 is about **55.5 %** of the 8,808 operational data centers
+  Rest of World counts, and OSM is densest where its mappers are — Europe and North America —
+  and thinnest across Asia, Africa and the Middle East, where §0 puts the hot sites. An empty
+  cell is *nothing mapped*, not *nothing there*.
+- **A feature is not a site.** A campus mapped as several buildings counts several times; a
+  site tagged otherwise counts not at all; the tag carries no capacity, so 85 small rooms and
+  85 hyperscale halls draw the same.
+- **A snapshot.** OSM changes daily; a re-run will not reproduce these numbers exactly, and the
+  record names the snapshot it holds.
+- **2° cells.** Fine enough to separate metro markets, coarse enough that a cell can span a
+  border — the Singapore cell includes Johor, Malaysia.
+
+**Why a grid is admissible.** `@LAT51.78LON0.3` declined to ship a coarse climate grid,
+because the store's load-bearing rule polices keys and a grid packed into one opaque key
+escapes it. These are 581 separate readable `cell:` lines, each drawn by the app and each
+passing the payload guard; that record's own exception — a grid derived from a generator
+small enough to read stays admissible — is what this is. It is the largest block in the
+store, and that cost is stated rather than hidden.
+
+**Licence.** The cell lines are a database derived from OpenStreetMap: **© OpenStreetMap
+contributors, Open Database License 1.0** — attribution and share-alike apply to them. The
+rest of the repository stays MIT; `LICENSE` says which part is which.
+
+**Sources.**
+- OpenStreetMap copyright and licence — <https://www.openstreetmap.org/copyright>
+- `telecom=data_center` — <https://wiki.openstreetmap.org/wiki/Tag:telecom%3Ddata_center>
+- Overpass API — <https://overpass-api.de/>
+- Open Database License 1.0 — <https://opendatacommons.org/licenses/odbl/1-0/>
 
 ---
 
@@ -873,7 +938,7 @@ it can be counted and drawn.
 | The question a reader asks | What the store needs | Layers | Of those, take a year |
 |---|---|---|---|
 | *What does my latitude get, and when?* | a latitude | 6 | 5 |
-| *Which region am I in, and how does it compare?* | a named place | 5 | 1 |
+| *Which region am I in, and how does it compare?* | a named place | 6 | 1 |
 | *What is happening to the planet?* | nothing | 2 | 0 |
 
 **A latitude** is what every `zonal-*` layer needs, and everyone has one: §0 siting bands,
@@ -882,7 +947,7 @@ Five of the six also take a year; §4 is a climatology and reads the same in eve
 
 **A named place** is stricter, because the answer exists only where the science publishes a
 region: §9.3's 19 GlaMBIE basins, §9.2's three Antarctic longitude sectors, §11's mooring
-line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
+line at 26.5 °N, §0b's 35 national grids, §0c's 34 national water ratios, §0d's 581 cells of mapped data centers. Innsbruck resolves to Central Europe — 2.0 Gt/yr, and **39 % of its
 year-2000 ice gone, the largest relative loss of any region on Earth**. A town on the plain
 a hundred km away resolves to nothing, and *the store has nothing for that place* is a
 different statement from *nothing is happening there*.
@@ -896,9 +961,9 @@ Arctic, or *ice-free by 2050*, or a Gulf Stream headline. It is asked more often
 of the three above and it is deliberately **not** a fourth bar.
 
 The reason is structural. The three questions above *select a layer*; this one *reads a
-layer already selected*, and all thirteen answer it — from `conf:`, from `src:`, from the
+layer already selected*, and all fourteen answer it — from `conf:`, from `src:`, from the
 `source:` links, and from the five records on the belief lane. A fourth term would turn a
-partition of thirteen into a set of twenty-six and break the arithmetic check the composition
+partition of fourteen into a set of twenty-eight and break the arithmetic check the composition
 legend exists to perform, which is the check that catches a mistranscribed term.
 
 So it is answered elsewhere, and the answers are already written: **3.9 is a ratio of

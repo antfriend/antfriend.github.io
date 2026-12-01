@@ -19,3 +19,14 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+OpenStreetMap-derived data
+
+The `cell:` lines of the Data Center Locations record (@LAT39.04LON-77.49) in
+global_memory_system_ttdb.md are a database derived from OpenStreetMap.
+They are (c) OpenStreetMap contributors and available under the Open Database
+License (ODbL) 1.0: https://opendatacommons.org/licenses/odbl/1-0/ - see
+https://www.openstreetmap.org/copyright. Attribution and share-alike apply to
+that data. The MIT License above covers everything else in this directory.
