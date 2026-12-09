@@ -41,9 +41,11 @@ const THEMES = {
     tag: "SIX FIGHTS",
   },
   games: { accent: "#7cc7ff", glyph: "grid" },
-  // No picture yet: the face is a voiced wave over the formant peaks that
-  // shape it, which is what the vocal tract computes.
-  verbalizer: { accent: "#c3a6ff", glyph: "voice", tag: "FOUR VOICES" },
+  // The Toot Toot Engineering eye, the one the Verbalizer firmware draws in
+  // its header: drawn into the card, and its iris glances to a new spot every
+  // 1.5 to 3 seconds as it does on the device. glyph stays as the face if the
+  // eye goes.
+  verbalizer: { accent: "#c3a6ff", glyph: "voice", art: "eye", tag: "FOUR VOICES" },
   global_models: { accent: "#8fe6d2", glyph: "orbits" },
   // The grimoire is a real book with an eye in its cover, photographed. The
   // portrait plate slices into the card upright; glyph stays as the face if
@@ -323,12 +325,43 @@ function glyphMarkup(kind, accent) {
   }
 }
 
-/* The two card faces. A placeholder face is the hatch plus the topic's
+/* The Toot Toot Engineering eye (docs/toot-toot-eye.svg in the Verbalizer
+   repository), scaled into the face. SMIL, so it runs inside the card's own
+   SVG with no timer; left still for a visitor who asks for reduced motion. */
+const EYE_GLANCES = {
+  values: "0 0;-9 -6;8 -9;10 5;-4 10;-11 3;6 -2",
+  keyTimes: "0;0.1333;0.2333;0.4333;0.6;0.7;0.8333",
+  dur: "15s",
+};
+
+function eyeMarkup() {
+  const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return '<g transform="translate(23 28) scale(0.72)">' +
+    '<circle cx="50" cy="50" r="40" fill="#fff" stroke="#000" stroke-width="3"/>' +
+    "<g>" +
+    '<circle cx="50" cy="50" r="20" fill="#ff0000" stroke="#000" stroke-width="1"/>' +
+    '<circle cx="50" cy="50" r="10" fill="#000"/>' +
+    (still
+      ? ""
+      : '<animateTransform attributeName="transform" type="translate" calcMode="discrete" ' +
+        'repeatCount="indefinite" dur="' + EYE_GLANCES.dur + '" values="' + EYE_GLANCES.values +
+        '" keyTimes="' + EYE_GLANCES.keyTimes + '"/>') +
+    "</g>" +
+    '<circle cx="42" cy="42" r="9" fill="#fff" fill-opacity="0.8"/>' +
+    "</g>";
+}
+
+/* The card faces. A placeholder face is the hatch plus the topic's
    glyph; a poster face is a picture bled to the card edge under a veil that
    darkens the top and bottom strips, so the coordinate and the title keep
-   their contrast whatever the picture happens to be. Everything outside the
+   their contrast whatever the picture happens to be. An art face is the hatch
+   with a drawing of the topic's own in place of the glyph. Everything outside the
    face — frame, coordinate, title, tag, pips — is the same either way. */
 function faceMarkup(theme, uid) {
+  if (theme.art === "eye") {
+    return '<rect x="1.5" y="1.5" width="115" height="175" rx="9" fill="url(#hatch' + uid + ')"/>' +
+      eyeMarkup();
+  }
   if (theme.poster) {
     return '<g clip-path="url(#clip' + uid + ')">' +
       '<image href="' + escapeHtml(theme.poster) + '" x="1.5" y="1.5" width="115" height="175" ' +
@@ -365,7 +398,7 @@ function cardSvg(record, index) {
     .join("");
 
   return '<svg viewBox="0 0 118 178" role="img" aria-label="' + escapeHtml(label) +
-    (theme.poster ? " card" : " placeholder card") + '">' +
+    (theme.poster || theme.art ? " card" : " placeholder card") + '">' +
     "<defs>" +
     '<linearGradient id="bg' + uid + '" x1="0" y1="0" x2="0" y2="1">' +
     '<stop offset="0" stop-color="#16262c"/><stop offset="1" stop-color="#060c10"/></linearGradient>' +
@@ -388,7 +421,7 @@ function cardSvg(record, index) {
     '<text x="59" y="128" text-anchor="middle" font-family="Trebuchet MS, Segoe UI, sans-serif" font-size="' +
     fontSize.toFixed(1) + '" font-weight="700" fill="#eef7f2" letter-spacing="0.4">' + escapeHtml(label) + "</text>" +
     '<text x="59" y="145" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="6.5" ' +
-    'fill="#eef7f2" fill-opacity="' + (theme.poster ? "0.62" : "0.42") + '" letter-spacing="1.6">' +
+    'fill="#eef7f2" fill-opacity="' + (theme.poster || theme.art ? "0.62" : "0.42") + '" letter-spacing="1.6">' +
     escapeHtml(tag) + "</text>" +
     pips +
     "</svg>";

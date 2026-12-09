@@ -4,11 +4,12 @@ The front-door deck for Toot Toot Engineering. Ten records, one per
 top-level topic plus one for TTDB itself, laid out on a sine-wave ribbon
 that wraps the globe once and a fifth
 (`lat = 34 · sin((lon + 150) · 1.2°)`, `lon ∈ [-150, 150]`), then closes back
-on itself along the equator. Four records are still placeholder cards:
+on itself along the equator. Three records are still placeholder cards:
 draft copy, a generated SVG face, and one link out to the topic it stands for.
 A topic that has a picture of its own wears it instead: banjo shows the banjo
 card from its own deck, ICU2 the still from the fight its deck opens on,
-personal_grimoire the photographed book its name is taken from, RFCs the lane
+personal_grimoire the photographed book its name is taken from, verbalizer the
+Toot Toot Engineering eye its firmware draws, glancing about, RFCs the lane
 chart its own record draws, github the avatar the account is kept under, and
 TTDB the globe of linked notes its home page explains. TTDB has no directory
 of its own: its home is [TTDB.html](TTDB.html), the plain-language guide to
