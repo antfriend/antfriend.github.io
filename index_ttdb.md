@@ -1,10 +1,10 @@
 # Index TTDB
 
-The front-door deck for Toot Toot Engineering. Nine records, one per
+The front-door deck for Toot Toot Engineering. Ten records, one per
 top-level topic plus one for TTDB itself, laid out on a sine-wave ribbon
 that wraps the globe once and a fifth
 (`lat = 34 · sin((lon + 150) · 1.2°)`, `lon ∈ [-150, 150]`), then closes back
-on itself along the equator. Three records are still placeholder cards:
+on itself along the equator. Four records are still placeholder cards:
 draft copy, a generated SVG face, and one link out to the topic it stands for.
 A topic that has a picture of its own wears it instead: banjo shows the banjo
 card from its own deck, ICU2 the still from the fight its deck opens on,
@@ -34,8 +34,8 @@ umwelt:
   globe:
     frame: "ribbon"
     origin: "banjo at (0, -150); the ribbon runs west to east."
-    mapping: "lat = 34 * sin((lon + 150) * 1.2deg), sampled every 60deg of lon, plus half-steps at lon -120 for ICU2, lon 60 for TTDB, and lon 120 for github."
-    note: "A single closed circuit: nine cards forward along the sine, one dashed return arc along the equator. The three newest records were inserted at half-steps rather than respacing the ribbon, so every other record kept its coordinate and its id."
+    mapping: "lat = 34 * sin((lon + 150) * 1.2deg), sampled every 60deg of lon, plus half-steps at lon -120 for ICU2, lon -60 for verbalizer, lon 60 for TTDB, and lon 120 for github."
+    note: "A single closed circuit: ten cards forward along the sine, one dashed return arc along the equator. The four newest records were inserted at half-steps rather than respacing the ribbon, so every other record kept its coordinate and its id."
 cursor_policy:
   max_preview_chars: 260
   max_nodes: 12
@@ -83,7 +83,7 @@ preview:
 
 ---
 
-@LAT32LON-90 | created:1789689660 | updated:1789689660 | relates:prev>@LAT20LON-120,next>@LAT20LON-30,opens>games/index.html
+@LAT32LON-90 | created:1789689660 | updated:1789689660 | relates:prev>@LAT20LON-120,next>@LAT32LON-60,opens>games/index.html
 
 ## games
 
@@ -93,7 +93,21 @@ preview:
 
 ---
 
-@LAT20LON-30 | created:1789689720 | updated:1789689720 | relates:prev>@LAT32LON-90,next>@LAT-20LON30,opens>global_models/index.html
+@LAT32LON-60 | created:1796774400 | updated:1796774400 | relates:prev>@LAT32LON-90,next>@LAT20LON-30,opens>verbalizer/index.html
+
+## verbalizer
+
+### a speaking instrument's vocal tract, playing on a pocket synth
+
+![verbalizer](verbalizer/index.html)
+
+Dan Ray's Verbalizer and Chip Gracey's `VocalTract`, ported to the M-VAVE FM-1
+and run here in the firmware's own simulator: keys or a MIDI keyboard play four
+voices. Source: [MVAVE-FM1-Verbalizer](https://github.com/antfriend/MVAVE-FM1-Verbalizer).
+
+---
+
+@LAT20LON-30 | created:1789689720 | updated:1789689720 | relates:prev>@LAT32LON-60,next>@LAT-20LON30,opens>global_models/index.html
 
 ## global_models
 

@@ -41,6 +41,9 @@ const THEMES = {
     tag: "SIX FIGHTS",
   },
   games: { accent: "#7cc7ff", glyph: "grid" },
+  // No picture yet: the face is a voiced wave over the formant peaks that
+  // shape it, which is what the vocal tract computes.
+  verbalizer: { accent: "#c3a6ff", glyph: "voice", tag: "FOUR VOICES" },
   global_models: { accent: "#8fe6d2", glyph: "orbits" },
   // The grimoire is a real book with an eye in its cover, photographed. The
   // portrait plate slices into the card upright; glyph stays as the face if
@@ -296,6 +299,10 @@ function glyphMarkup(kind, accent) {
         '<ellipse cx="66" cy="64" rx="5.5" ry="13" fill="none" stroke="' + accent + '" stroke-width="1.5" opacity="0.8"/>' +
         stroke("M53 64 L79 64", 'opacity="0.8" stroke-width="1.5"') +
         '<circle cx="66" cy="64" r="2.6" fill="' + accent + '"/>';
+    case "voice":
+      return stroke("M28 60 C33 42 38 42 43 60 S53 78 58 60 S68 46 73 60 S83 70 90 60") +
+        stroke("M38 92 L38 82") + stroke("M54 92 L54 76") + stroke("M70 92 L70 84") +
+        stroke("M86 92 L86 87") + stroke("M30 92 L90 92", 'opacity="0.5"');
     case "brackets":
       return stroke("M48 36 C34 36 34 58 30 64 C34 70 34 92 48 92") +
         stroke("M70 36 C84 36 84 58 88 64 C84 70 84 92 70 92") +
