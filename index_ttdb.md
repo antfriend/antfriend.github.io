@@ -105,7 +105,7 @@ preview:
 Dan Ray's Verbalizer and Chip Gracey's `VocalTract`, ported to the M-VAVE FM-1
 and run here in the firmware's own simulator: keys or a MIDI keyboard play four
 voices. The same page installs it on an FM-1 (Chrome or Edge; unofficial, at your
-own risk). Release: [v1.0.0](https://github.com/antfriend/fm1-verbalizer/releases/tag/v1.0.0).
+own risk). Release: [v1.0.1](https://github.com/antfriend/fm1-verbalizer/releases/tag/v1.0.1).
 Source: [fm1-verbalizer](https://github.com/antfriend/fm1-verbalizer) and
 [MVAVE-FM1-Verbalizer](https://github.com/antfriend/MVAVE-FM1-Verbalizer).
 
