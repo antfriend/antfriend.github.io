@@ -94,7 +94,7 @@ preview:
 
 ---
 
-@LAT32LON-60 | created:1796774400 | updated:1796774400 | relates:prev>@LAT32LON-90,next>@LAT20LON-30,opens>verbalizer/index.html
+@LAT32LON-60 | created:1796774400 | updated:1796947200 | relates:prev>@LAT32LON-90,next>@LAT20LON-30,opens>verbalizer/index.html
 
 ## verbalizer
 
@@ -104,7 +104,10 @@ preview:
 
 Dan Ray's Verbalizer and Chip Gracey's `VocalTract`, ported to the M-VAVE FM-1
 and run here in the firmware's own simulator: keys or a MIDI keyboard play four
-voices. Source: [MVAVE-FM1-Verbalizer](https://github.com/antfriend/MVAVE-FM1-Verbalizer).
+voices. The same page installs it on an FM-1 (Chrome or Edge; unofficial, at your
+own risk). Release: [v1.0.0](https://github.com/antfriend/fm1-verbalizer/releases/tag/v1.0.0).
+Source: [fm1-verbalizer](https://github.com/antfriend/fm1-verbalizer) and
+[MVAVE-FM1-Verbalizer](https://github.com/antfriend/MVAVE-FM1-Verbalizer).
 
 ---
 
