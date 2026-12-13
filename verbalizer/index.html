@@ -6006,7 +6006,7 @@ const FM1_SIMULATOR = {"schema":1,"release_version":"V14","sha256":"af3716176cba
     if(completed&&pkg.kind==='stock'){
       updateResult='stock';finishingUpdate=false;status('原厂 V15 和 128 个出厂音色已恢复。请切换音色试听。',100);enable();
     }else if(completed){
-      try {/* Verbalizer: no sample bank to check (firmware/finish_install_page.py) */updateResult='ready';status('Verbalizer installed. Quick start: SEQ opens PARTS and SONG; PLAY plays the song chosen there (ARR 2-6 start as examples). SEL makes the keys sing the part shown on PARTS. REC on PARTS records that part a phrase from the keys (stagger OFF or CANON). SAVE keeps it all. The Verbalizer has no sampler: it needs no sample bank, and writing one can erase its SAVE.',100);}
+      try {/* Verbalizer: no sample bank to check (firmware/finish_install_page.py) */updateResult='ready';status('Verbalizer installed. Quick start: ALGORITHM picks the word and PRESETS the song PLAY plays (ARR 2-6 start as examples). SELECT turns the pages of the four knobs; turning any knob shows what it does. SEQ opens PARTS, MIX and SONG. SEL makes the keys sing the part shown on PARTS, and REC there records it a phrase from the keys. SAVE keeps it all. The Verbalizer has no sampler: it needs no sample bank, and writing one can erase its SAVE.',100);}
       catch(error){updateResult='samples';FM1I18n.text($('error'),error.message);status('固件已更新；采样初始化未完成，请在采样页写入内置采样库。',100);}
       finally{finishingUpdate=false;enable();}
     }
