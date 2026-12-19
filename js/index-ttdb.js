@@ -47,9 +47,10 @@ const THEMES = {
   // eye goes.
   verbalizer: { accent: "#c3a6ff", glyph: "voice", art: "eye", tag: "FOUR VOICES" },
   global_models: { accent: "#8fe6d2", glyph: "orbits" },
-  // No picture yet: the face is the app's own layout, a centre globe with
-  // the other stores in orbit beside it.
-  model_existence: { accent: "#ffe9a8", glyph: "orbitrow", tag: "24 STEPS" },
+  // The Toot Toot Engineering eye, glancing about as on the verbalizer card:
+  // the map that names itself, looking back. glyph stays as the face if the
+  // eye goes.
+  model_existence: { accent: "#ffe9a8", glyph: "orbitrow", art: "eye", eyePhase: 7, tag: "24 STEPS" },
   // The grimoire is a real book with an eye in its cover, photographed. The
   // portrait plate slices into the card upright; glyph stays as the face if
   // the poster goes.
@@ -345,7 +346,9 @@ const EYE_GLANCES = {
   dur: "15s",
 };
 
-function eyeMarkup() {
+/* `phase` starts the glances that many seconds in, so two eyes on the
+   ribbon do not look about in lockstep. */
+function eyeMarkup(phase) {
   const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   return '<g transform="translate(23 28) scale(0.72)">' +
     '<circle cx="50" cy="50" r="40" fill="#fff" stroke="#000" stroke-width="3"/>' +
@@ -355,7 +358,7 @@ function eyeMarkup() {
     (still
       ? ""
       : '<animateTransform attributeName="transform" type="translate" calcMode="discrete" ' +
-        'repeatCount="indefinite" dur="' + EYE_GLANCES.dur + '" values="' + EYE_GLANCES.values +
+        'repeatCount="indefinite" begin="' + (phase ? -phase : 0) + 's" dur="' + EYE_GLANCES.dur + '" values="' + EYE_GLANCES.values +
         '" keyTimes="' + EYE_GLANCES.keyTimes + '"/>') +
     "</g>" +
     '<circle cx="42" cy="42" r="9" fill="#fff" fill-opacity="0.8"/>' +
@@ -371,7 +374,7 @@ function eyeMarkup() {
 function faceMarkup(theme, uid) {
   if (theme.art === "eye") {
     return '<rect x="1.5" y="1.5" width="115" height="175" rx="9" fill="url(#hatch' + uid + ')"/>' +
-      eyeMarkup();
+      eyeMarkup(theme.eyePhase);
   }
   if (theme.poster) {
     return '<g clip-path="url(#clip' + uid + ')">' +
