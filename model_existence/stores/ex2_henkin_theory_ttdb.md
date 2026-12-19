@@ -51,6 +51,8 @@ preview:
 
 A one-place predicate in the signature.
 
+Wikipedia: [Signature (logic)](https://en.wikipedia.org/wiki/Signature_%28logic%29) · [Predicate (logic)](https://en.wikipedia.org/wiki/Predicate_%28logic%29)
+
 ---
 
 @LAT10LON2 | created:1797552000 | updated:1797552000 | relates:
@@ -61,6 +63,8 @@ A one-place predicate in the signature.
 
 A second one-place predicate.
 
+Wikipedia: [Signature (logic)](https://en.wikipedia.org/wiki/Signature_%28logic%29) · [Predicate (logic)](https://en.wikipedia.org/wiki/Predicate_%28logic%29)
+
 ---
 
 @LAT10LON3 | created:1797552000 | updated:1797552000 | relates:
@@ -70,6 +74,8 @@ A second one-place predicate.
 `east(x, y)`
 
 A two-place relation: y lies east of x.
+
+Wikipedia: [Signature (logic)](https://en.wikipedia.org/wiki/Signature_%28logic%29) · [Binary relation](https://en.wikipedia.org/wiki/Binary_relation)
 
 ---
 
@@ -87,6 +93,8 @@ touched:1797552000
 
 A sentence the walk will have to decide. Until it does, it sits at conf 128.
 
+Wikipedia: [Sentence (mathematical logic)](https://en.wikipedia.org/wiki/Sentence_%28mathematical_logic%29) · [Lindenbaum's lemma](https://en.wikipedia.org/wiki/Lindenbaum%27s_lemma)
+
 ---
 
 @LAT20LON1 | created:1797552000 | updated:1797552000 | relates:witnessed_by@LAT30LON1,satisfied_in@db:me-henkin-model-001 | tags:axiom
@@ -96,6 +104,8 @@ A sentence the walk will have to decide. Until it does, it sits at conf 128.
 `∃x P(x)`
 
 Some node is powered. An axiom that promises a thing without naming it.
+
+Wikipedia: [Theory (mathematical logic)](https://en.wikipedia.org/wiki/Theory_%28mathematical_logic%29) · [Existential quantification](https://en.wikipedia.org/wiki/Existential_quantification)
 
 ---
 
@@ -107,6 +117,8 @@ Some node is powered. An axiom that promises a thing without naming it.
 
 Every powered node is listening. An axiom.
 
+Wikipedia: [Theory (mathematical logic)](https://en.wikipedia.org/wiki/Theory_%28mathematical_logic%29) · [Universal quantification](https://en.wikipedia.org/wiki/Universal_quantification)
+
 ---
 
 @LAT20LON3 | created:1797552000 | updated:1797552000 | relates:witnessed_by@LAT30LON2
@@ -116,6 +128,8 @@ Every powered node is listening. An axiom.
 `∃y east(c₁, y)`
 
 A sentence about c₁, added along the way. It asks for a second name.
+
+Wikipedia: [Witness (mathematics)](https://en.wikipedia.org/wiki/Witness_%28mathematics%29) · [Gödel's completeness theorem: Henkin's proof](https://en.wikipedia.org/wiki/G%C3%B6del%27s_completeness_theorem#Proofs)
 
 ---
 
@@ -127,6 +141,8 @@ A sentence about c₁, added along the way. It asks for a second name.
 
 If anything is powered, c₁ is. A fresh name cannot make a consistent theory inconsistent.
 
+Wikipedia: [Witness (mathematics)](https://en.wikipedia.org/wiki/Witness_%28mathematics%29) · [Gödel's completeness theorem: Henkin's proof](https://en.wikipedia.org/wiki/G%C3%B6del%27s_completeness_theorem#Proofs)
+
 ---
 
 @LAT30LON2 | created:1797552000 | updated:1797552000 | relates:witness_for@LAT20LON3
@@ -137,6 +153,8 @@ If anything is powered, c₁ is. A fresh name cannot make a consistent theory in
 
 The sentence about c₁ gets a name of its own: c₂.
 
+Wikipedia: [Witness (mathematics)](https://en.wikipedia.org/wiki/Witness_%28mathematics%29) · [Gödel's completeness theorem: Henkin's proof](https://en.wikipedia.org/wiki/G%C3%B6del%27s_completeness_theorem#Proofs)
+
 ---
 
 @LAT40LON1 | created:1797552000 | updated:1797552000 | relates:extends@LAT20LON1
@@ -146,6 +164,8 @@ The sentence about c₁ gets a name of its own: c₂.
 `Γ₁ = {A1, A2} ∪ {witnesses}`
 
 The axioms with their witnesses. The Lindenbaum walk starts here.
+
+Wikipedia: [Lindenbaum's lemma](https://en.wikipedia.org/wiki/Lindenbaum%27s_lemma) · [Gödel's completeness theorem: Henkin's proof](https://en.wikipedia.org/wiki/G%C3%B6del%27s_completeness_theorem#Proofs)
 
 ---
 
@@ -163,6 +183,8 @@ touched:1797552000
 
 Forced by A1, A2 and the witness c₁, so it goes in at conf 255.
 
+Wikipedia: [Lindenbaum's lemma](https://en.wikipedia.org/wiki/Lindenbaum%27s_lemma) · [Logical consequence](https://en.wikipedia.org/wiki/Logical_consequence)
+
 ---
 
 @LAT40LON3 | created:1797552000 | updated:1797552000 | relates:contradicts@LAT40LON2
@@ -178,6 +200,8 @@ touched:1797552000
 `Γ₂ ∪ {¬Q(c₁)} ⊢ ⊥`
 
 Adding it would contradict Γ₂, so it stays undecided at 128.
+
+Wikipedia: [Consistency](https://en.wikipedia.org/wiki/Consistency) · [Lindenbaum's lemma](https://en.wikipedia.org/wiki/Lindenbaum%27s_lemma)
 
 ---
 
@@ -195,6 +219,8 @@ touched:1797552000
 
 Nothing forces P(c₂) either way. Walker A, in its order, takes it.
 
+Wikipedia: [Complete theory](https://en.wikipedia.org/wiki/Complete_theory) · [Lindenbaum's lemma](https://en.wikipedia.org/wiki/Lindenbaum%27s_lemma)
+
 ---
 
 @LAT45LON4 | created:1797552000 | updated:1797552000 | relates:extends@LAT40LON2
@@ -210,5 +236,7 @@ touched:1797552000
 `Γ₃ᴮ = Γ₂ ∪ {¬P(c₂)}`
 
 Walker B, in another order, takes the negation. Both stay consistent.
+
+Wikipedia: [Complete theory](https://en.wikipedia.org/wiki/Complete_theory) · [Lindenbaum's lemma](https://en.wikipedia.org/wiki/Lindenbaum%27s_lemma)
 
 ---

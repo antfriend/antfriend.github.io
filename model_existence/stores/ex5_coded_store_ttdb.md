@@ -51,6 +51,8 @@ preview:
 
 Zero is no number's successor.
 
+Wikipedia: [Peano axioms](https://en.wikipedia.org/wiki/Peano_axioms) · [Robinson arithmetic](https://en.wikipedia.org/wiki/Robinson_arithmetic)
+
 ---
 
 @LAT20LON2 | created:1797552000 | updated:1797552000 | relates: | tags:axiom
@@ -60,6 +62,8 @@ Zero is no number's successor.
 `∀x ∀y (S(x) = S(y) → x = y)`
 
 Different numbers have different successors.
+
+Wikipedia: [Peano axioms](https://en.wikipedia.org/wiki/Peano_axioms) · [Robinson arithmetic](https://en.wikipedia.org/wiki/Robinson_arithmetic)
 
 ---
 
@@ -71,6 +75,8 @@ Different numbers have different successors.
 
 Adding zero changes nothing.
 
+Wikipedia: [Peano axioms](https://en.wikipedia.org/wiki/Peano_axioms) · [Robinson arithmetic](https://en.wikipedia.org/wiki/Robinson_arithmetic)
+
 ---
 
 @LAT40LON1 | created:1797552000 | updated:1797552000 | relates:derived_from@LAT20LON3
@@ -80,6 +86,8 @@ Adding zero changes nothing.
 `0 + 0 = 0`
 
 Axiom 3 at x = 0.
+
+Wikipedia: [Formal proof](https://en.wikipedia.org/wiki/Formal_proof) · [Peano axioms](https://en.wikipedia.org/wiki/Peano_axioms)
 
 ---
 
@@ -91,6 +99,8 @@ Axiom 3 at x = 0.
 
 Equals have equal successors.
 
+Wikipedia: [Formal proof](https://en.wikipedia.org/wiki/Formal_proof) · [Peano axioms](https://en.wikipedia.org/wiki/Peano_axioms)
+
 ---
 
 @LAT40LON3 | created:1797552000 | updated:1797552000 | relates:derived_from@LAT40LON2
@@ -101,6 +111,8 @@ Equals have equal successors.
 
 Axiom 3 again, at x = S(0).
 
+Wikipedia: [Formal proof](https://en.wikipedia.org/wiki/Formal_proof) · [Peano axioms](https://en.wikipedia.org/wiki/Peano_axioms)
+
 ---
 
 @LAT40LON4 | created:1797552000 | updated:1797552000 | relates:derived_from@LAT40LON3
@@ -110,6 +122,8 @@ Axiom 3 again, at x = S(0).
 `S(0 + 0) = S(0) + 0`
 
 The end of a four-step chain back to the axioms.
+
+Wikipedia: [Formal proof](https://en.wikipedia.org/wiki/Formal_proof) · [Peano axioms](https://en.wikipedia.org/wiki/Peano_axioms)
 
 ---
 
@@ -124,5 +138,7 @@ This record's own coordinates, folded into one number.
 ```math
 \langle x, y \rangle = \frac{(x + y)(x + y + 1)}{2} + y
 ```
+
+Wikipedia: [Pairing function: the Cantor pairing function](https://en.wikipedia.org/wiki/Pairing_function#Cantor_pairing_function) · [Gödel numbering](https://en.wikipedia.org/wiki/G%C3%B6del_numbering)
 
 ---

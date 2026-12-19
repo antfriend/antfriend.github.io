@@ -599,6 +599,14 @@ function buildSteps() {
   return steps;
 }
 
+/* Every step and every exhibit record ends with a "Wikipedia:" line
+   naming its sources; it is set smaller than the text it cites. */
+function markSources(root) {
+  root.querySelectorAll("p").forEach((p) => {
+    if (/^Wikipedia:/.test(p.textContent)) p.classList.add("sources");
+  });
+}
+
 function narrationOf(rec) {
   return rec.body
     .replace(/^##\s+.*$/m, "")
@@ -1011,10 +1019,7 @@ function fillSlide(slideEl, key) {
   if (onStep) {
     narration.appendChild(el("p", "step-tag", `Step ${state.stepIndex + 1} · ${step.title}`));
     narration.appendChild(renderMarkdown(step.narration));
-    // Each step ends with a "Wikipedia:" line naming its sources.
-    narration.querySelectorAll("p").forEach((p) => {
-      if (/^Wikipedia:/.test(p.textContent)) p.classList.add("sources");
-    });
+    markSources(narration);
     if (step.action === "window") {
       const n = Number(step.args.max_nodes) || store.maxNodes;
       narration.appendChild(el("p", "window-note", `window: ${n} of ∞`));
@@ -1077,6 +1082,7 @@ function buildRecordFrame(store, rec) {
   const body = store.stem === NARRATIVE ? rec.body.replace(narrationOf(rec), "") : rec.body;
   const bodyEl = el("div", "record-body");
   bodyEl.appendChild(renderMarkdown(body));
+  markSources(bodyEl);
   frame.appendChild(bodyEl);
   const edges = edgesOf(store, rec);
   if (edges.length) frame.appendChild(buildEdgeList(store, edges));

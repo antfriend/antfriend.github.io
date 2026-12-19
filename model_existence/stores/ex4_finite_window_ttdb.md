@@ -51,6 +51,8 @@ preview:
 
 One axiom for every numeral: c > 0, c > 1, c > 2, and on without end.
 
+Wikipedia: [Compactness theorem](https://en.wikipedia.org/wiki/Compactness_theorem) · [Axiom schema](https://en.wikipedia.org/wiki/Axiom_schema)
+
 ---
 
 @LAT20LON1 | created:1797552000 | updated:1797552000 | relates:instance_of@LAT20LON0
@@ -60,6 +62,8 @@ One axiom for every numeral: c > 0, c > 1, c > 2, and on without end.
 `c > 1`
 
 Instance 1 of the generator, written out.
+
+Wikipedia: [Compactness theorem](https://en.wikipedia.org/wiki/Compactness_theorem) · [Axiom schema](https://en.wikipedia.org/wiki/Axiom_schema)
 
 ---
 
@@ -71,6 +75,8 @@ Instance 1 of the generator, written out.
 
 Instance 2 of the generator, written out.
 
+Wikipedia: [Compactness theorem](https://en.wikipedia.org/wiki/Compactness_theorem) · [Axiom schema](https://en.wikipedia.org/wiki/Axiom_schema)
+
 ---
 
 @LAT20LON3 | created:1797552000 | updated:1797552000 | relates:instance_of@LAT20LON0
@@ -80,6 +86,8 @@ Instance 2 of the generator, written out.
 `c > 3`
 
 Instance 3 of the generator, written out.
+
+Wikipedia: [Compactness theorem](https://en.wikipedia.org/wiki/Compactness_theorem) · [Axiom schema](https://en.wikipedia.org/wiki/Axiom_schema)
 
 ---
 
@@ -91,6 +99,8 @@ Instance 3 of the generator, written out.
 
 Instance 4 of the generator, written out.
 
+Wikipedia: [Compactness theorem](https://en.wikipedia.org/wiki/Compactness_theorem) · [Axiom schema](https://en.wikipedia.org/wiki/Axiom_schema)
+
 ---
 
 @LAT20LON5 | created:1797552000 | updated:1797552000 | relates:instance_of@LAT20LON0
@@ -100,6 +110,8 @@ Instance 4 of the generator, written out.
 `c > 5`
 
 Instance 5 of the generator, written out.
+
+Wikipedia: [Compactness theorem](https://en.wikipedia.org/wiki/Compactness_theorem) · [Axiom schema](https://en.wikipedia.org/wiki/Axiom_schema)
 
 ---
 
@@ -111,6 +123,8 @@ Instance 5 of the generator, written out.
 
 Instance 6 of the generator, written out.
 
+Wikipedia: [Compactness theorem](https://en.wikipedia.org/wiki/Compactness_theorem) · [Axiom schema](https://en.wikipedia.org/wiki/Axiom_schema)
+
 ---
 
 @LAT20LON7 | created:1797552000 | updated:1797552000 | relates:instance_of@LAT20LON0
@@ -120,6 +134,8 @@ Instance 6 of the generator, written out.
 `c > 7`
 
 Instance 7 of the generator, written out.
+
+Wikipedia: [Compactness theorem](https://en.wikipedia.org/wiki/Compactness_theorem) · [Axiom schema](https://en.wikipedia.org/wiki/Axiom_schema)
 
 ---
 
@@ -131,6 +147,8 @@ Instance 7 of the generator, written out.
 
 Instance 8 of the generator, written out.
 
+Wikipedia: [Compactness theorem](https://en.wikipedia.org/wiki/Compactness_theorem) · [Axiom schema](https://en.wikipedia.org/wiki/Axiom_schema)
+
 ---
 
 @LAT20LON9 | created:1797552000 | updated:1797552000 | relates:instance_of@LAT20LON0
@@ -141,6 +159,8 @@ Instance 8 of the generator, written out.
 
 Instance 9 of the generator, written out.
 
+Wikipedia: [Compactness theorem](https://en.wikipedia.org/wiki/Compactness_theorem) · [Axiom schema](https://en.wikipedia.org/wiki/Axiom_schema)
+
 ---
 
 @LAT50LON1 | created:1797552000 | updated:1797552000 | relates:satisfies@LAT20LON0
@@ -150,5 +170,7 @@ Instance 9 of the generator, written out.
 `c > n` for every numeral n
 
 A number above every numeral. No finite window rules it out, so the whole list has it.
+
+Wikipedia: [Non-standard model of arithmetic](https://en.wikipedia.org/wiki/Non-standard_model_of_arithmetic) · [Compactness theorem](https://en.wikipedia.org/wiki/Compactness_theorem)
 
 ---

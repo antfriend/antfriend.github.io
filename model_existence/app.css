@@ -242,16 +242,20 @@ body {
   color: var(--accent);
 }
 
-.narration .sources {
+.narration .sources,
+.record-body .sources {
   margin-top: 0.7em;
   font: 13px/1.6 "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
   color: var(--muted);
   max-width: 110ch;
 }
 
-.narration .sources a { color: var(--accent); text-decoration: none; }
+.narration .sources a,
+.record-body .sources a { color: var(--accent); text-decoration: none; }
 .narration .sources a:hover,
-.narration .sources a:focus-visible { text-decoration: underline; }
+.narration .sources a:focus-visible,
+.record-body .sources a:hover,
+.record-body .sources a:focus-visible { text-decoration: underline; }
 
 .narration .off-walk {
   font: italic 17px/1.4 Georgia, serif;

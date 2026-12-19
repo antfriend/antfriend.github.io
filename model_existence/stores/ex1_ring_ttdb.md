@@ -52,6 +52,8 @@ preview:
 
 Its eastern neighbour is node 2.
 
+Wikipedia: [Structure (mathematical logic)](https://en.wikipedia.org/wiki/Structure_%28mathematical_logic%29) · [Binary relation](https://en.wikipedia.org/wiki/Binary_relation)
+
 ---
 
 @LAT10LON2 | created:1797552000 | updated:1797552000 | relates:east@LAT10LON3
@@ -61,6 +63,8 @@ Its eastern neighbour is node 2.
 `east(n2, n3)`
 
 Its eastern neighbour is node 3.
+
+Wikipedia: [Structure (mathematical logic)](https://en.wikipedia.org/wiki/Structure_%28mathematical_logic%29) · [Binary relation](https://en.wikipedia.org/wiki/Binary_relation)
 
 ---
 
@@ -72,6 +76,8 @@ Its eastern neighbour is node 3.
 
 Its eastern neighbour is node 4.
 
+Wikipedia: [Structure (mathematical logic)](https://en.wikipedia.org/wiki/Structure_%28mathematical_logic%29) · [Binary relation](https://en.wikipedia.org/wiki/Binary_relation)
+
 ---
 
 @LAT10LON4 | created:1797552000 | updated:1797552000 | relates:east@LAT10LON5
@@ -81,6 +87,8 @@ Its eastern neighbour is node 4.
 `east(n4, n5)`
 
 Its eastern neighbour is node 5.
+
+Wikipedia: [Structure (mathematical logic)](https://en.wikipedia.org/wiki/Structure_%28mathematical_logic%29) · [Binary relation](https://en.wikipedia.org/wiki/Binary_relation)
 
 ---
 
@@ -92,6 +100,8 @@ Its eastern neighbour is node 5.
 
 Its eastern neighbour is node 1: the ring closes.
 
+Wikipedia: [Structure (mathematical logic)](https://en.wikipedia.org/wiki/Structure_%28mathematical_logic%29) · [Binary relation](https://en.wikipedia.org/wiki/Binary_relation)
+
 ---
 
 @LAT90LON1 | created:1797552000 | updated:1797552000 | relates:
@@ -101,5 +111,7 @@ Its eastern neighbour is node 1: the ring closes.
 `∀x ∃y east(x, y)`
 
 Every node has a neighbour to its east.
+
+Wikipedia: [Sentence (mathematical logic)](https://en.wikipedia.org/wiki/Sentence_%28mathematical_logic%29) · [Universal quantification](https://en.wikipedia.org/wiki/Universal_quantification) · [Structure (mathematical logic): the satisfaction relation](https://en.wikipedia.org/wiki/Structure_%28mathematical_logic%29#Satisfaction_relation)
 
 ---

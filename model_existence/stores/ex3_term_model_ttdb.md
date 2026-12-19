@@ -51,6 +51,8 @@ preview:
 
 The first thing in the model is the name c₁ itself. It is powered and listening.
 
+Wikipedia: [Term algebra](https://en.wikipedia.org/wiki/Term_algebra) · [Herbrand structure](https://en.wikipedia.org/wiki/Herbrand_structure)
+
 ---
 
 @LAT10LON2 | created:1797552000 | updated:1797552000 | relates:named_by@db:me-henkin-theory-001#LAT30LON2
@@ -60,6 +62,8 @@ The first thing in the model is the name c₁ itself. It is powered and listenin
 `east(c₁, c₂)`
 
 The second thing is the name c₂, and east(c₁, c₂) holds.
+
+Wikipedia: [Term algebra](https://en.wikipedia.org/wiki/Term_algebra) · [Herbrand structure](https://en.wikipedia.org/wiki/Herbrand_structure)
 
 ---
 
@@ -72,5 +76,7 @@ The second thing is the name c₂, and east(c₁, c₂) holds.
 ```
 
 A sentence is true in the model of names exactly when the completed theory contains it.
+
+Wikipedia: [Gödel's completeness theorem: the model existence theorem](https://en.wikipedia.org/wiki/G%C3%B6del%27s_completeness_theorem#Model_existence_theorem) · [Term algebra](https://en.wikipedia.org/wiki/Term_algebra)
 
 ---
