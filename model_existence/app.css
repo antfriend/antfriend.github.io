@@ -91,6 +91,7 @@ body {
   padding: 0;
 }
 
+.is-embedded .sound { display: none; }
 .sound[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
 .sound:hover { color: var(--text); }
 .sound:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }

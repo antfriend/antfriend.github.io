@@ -159,6 +159,7 @@ function parseTtdb(text) {
 
     const edges = [];
     let opens = "";
+    let plays = "";
     attrs.forEach((attr) => {
       if (!/^relates:/i.test(attr)) return;
       attr.replace(/^relates:/i, "").split(",").forEach((pair) => {
@@ -167,6 +168,7 @@ function parseTtdb(text) {
         const target = parts[1];
         if (!type || !target) return;
         if (type === "opens") opens = target;
+        else if (type === "plays") plays = target;
         else edges.push({ type: type, target: target.replace(/^@/, "") });
       });
     });
@@ -190,6 +192,7 @@ function parseTtdb(text) {
       subtitle: subtitle,
       edges: edges,
       opens: opens,
+      plays: plays,
       body: rest.join("\n").trim(),
     });
   });
@@ -971,6 +974,7 @@ function select(id, options) {
   beginLeg(id);
   markActiveSlide();
   renderRail();
+  syncCardSound();
 
   if (els.status) {
     els.status.textContent = (state.meta.dbName || "Index") + " — " + record.title + " (@" + record.id + ")";
@@ -1003,6 +1007,51 @@ function nearestRecordId() {
 
 function nextId(id) { return stepId(id, "next", 1); }
 function prevId(id) { return stepId(id, "prev", -1); }
+
+/* ------------------------------------------------------------- sound */
+
+/* A record may declare `plays>file` beside `opens>`: its card then loops
+   that file while it is the current card, pauses when the globe turns to
+   another, and resumes where it left off on coming back. Browsers refuse
+   sound before the visitor's first interaction, so a refused start waits
+   for the first press on the page, or for a press inside the card's own
+   embed, which says so with a `tte-song-gesture` message. */
+const cardSound = { audio: null, src: "", waiting: false };
+
+function syncCardSound() {
+  const record = state.byId.get(state.activeId);
+  const src = record && record.plays;
+  if (!src) {
+    if (cardSound.audio) cardSound.audio.pause();
+    cardSound.waiting = false;
+    return;
+  }
+  if (!cardSound.audio || cardSound.src !== src) {
+    if (cardSound.audio) cardSound.audio.pause();
+    cardSound.audio = new Audio(src);
+    cardSound.audio.loop = true;
+    cardSound.audio.preload = "auto";
+    cardSound.src = src;
+  }
+  cardSound.waiting = false;
+  const started = cardSound.audio.play();
+  if (started && typeof started.catch === "function") {
+    started.catch(function () { cardSound.waiting = true; });
+  }
+}
+
+function bindCardSound() {
+  function retry() {
+    if (cardSound.waiting) syncCardSound();
+  }
+  ["pointerdown", "keydown"].forEach(function (type) {
+    window.addEventListener(type, retry, true);
+  });
+  window.addEventListener("message", function (event) {
+    if (event.origin !== location.origin) return;
+    if (event.data && event.data.type === "tte-song-gesture") retry();
+  });
+}
 
 /* -------------------------------------------------------------- tour */
 
@@ -1196,6 +1245,7 @@ async function boot() {
   bindGlobeDrag();
   bindDelegatedNav();
   bindIdleWatch();
+  bindCardSound();
 
   const fromHash = location.hash.replace(/^#/, "");
   select(state.byId.has(fromHash) ? fromHash : state.records[0].id);

@@ -2242,7 +2242,21 @@ function onFirstInteraction(event) {
   playSong();
 }
 
+/* Inside the home globe's card, the page around it plays the song (its
+   record says plays>), so the embed stays quiet and hides its switch. It
+   passes on the reader's presses, so a press in here can start the song
+   out there. */
+const EMBEDDED = window.self !== window.top;
+
 function bindMusic() {
+  if (EMBEDDED) {
+    document.documentElement.classList.add("is-embedded");
+    const tell = () => {
+      try { window.parent.postMessage({ type: "tte-song-gesture" }, location.origin); } catch (e) { /* not ours */ }
+    };
+    FIRST_EVENTS.forEach((type) => window.addEventListener(type, tell, true));
+    return;
+  }
   FIRST_EVENTS.forEach((type) => window.addEventListener(type, onFirstInteraction, true));
   const button = document.getElementById("sound");
   if (button) {
