@@ -23,7 +23,7 @@ import {
 } from "./ttdb_core.js";
 import {
   BOOKS, STORY_SLUGS, storePaths, bookOfStem, buildBook, pathFor, optionsOf, requirementMet,
-  scoreFit, narrationFor, shotsFor, splitFor,
+  scoreFit, narrationFor, shotsFor,
 } from "./books.js";
 
 /* ------------------------------------------------------------ constants */
@@ -46,7 +46,7 @@ const LANE_B = "#ffb454";
 const ALARM = "#ff5a4f";
 const SOFT = "rgba(255, 214, 150, 0.85)"; // a child's beliefs from Tootle Go
 
-const SPLIT_DEFAULT = 1 / 3;
+const SPLIT_DEFAULT = 0.4;
 const SPLIT_SNAPS = [0.25, 1 / 3, 0.75];
 const ZOOM_MIN = 0.7;
 const ZOOM_MAX = 24;
@@ -57,6 +57,12 @@ const ZOOM_DETAIL = 1.6;    // past this, side globes fade and every record is l
 const SONG_PATH = "../sounds/hello_you_why.MP3";
 
 const reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+// Side by side: the globe left, the text right. Keep in step with app.css.
+const WIDE_QUERY = window.matchMedia("(min-width: 1000px) and (min-aspect-ratio: 5/4)");
+function isWide() { return WIDE_QUERY.matches; }
+const SPLIT_DEFAULT_WIDE = 0.5;
+function splitDefault() { return isWide() ? SPLIT_DEFAULT_WIDE : SPLIT_DEFAULT; }
+function splitStorageKey() { return isWide() ? "me-split-wide" : "me-split"; }
 function reduceMotion() { return reduceMotionQuery.matches; }
 
 const params = new URLSearchParams(location.search);
@@ -116,7 +122,8 @@ const state = {
   // Divider, camera and zoom.
   split: SPLIT_DEFAULT,
   splitAnim: null,       // { from, to, start, dur }
-  readerSplit: false,    // a drag overrides the shots until the next step
+  sourcesOpen: false,    // the reader opened a Sources line
+  readerSplit: false,    // the reader has moved the divider this visit
   zoom: 1,
   zoomTarget: 1,
   zoomRate: 400,         // ms time constant of the log-space zoom ease
@@ -222,7 +229,7 @@ function facing(p) {
 
 /* How far the divider gives the globe room: 0 at the default third, 1 with
    the globe at three quarters. */
-function splitT() { return clamp((state.split - 1 / 3) / (0.75 - 1 / 3), 0, 1); }
+function splitT() { return isWide() ? 1 : clamp((state.split - 1 / 3) / (0.75 - 1 / 3), 0, 1); }
 
 /* The centre globe at zoom 1. Globe geometry follows the split: as the
    globe gets the room, it rises to the middle and the focus point drops to
@@ -232,6 +239,11 @@ function baseGeometry() {
   const W = state.width;
   const widthFrac = W < H * 1.2 ? CENTER.portraitWidthFrac : CENTER.maxWidthFrac;
   const r0 = Math.max(30, Math.min(H * CENTER.radiusFrac, W * widthFrac));
+  if (isWide()) {
+    // Side by side: a whole globe, a little above centre, with the row of
+    // side globes beneath it.
+    return { cx: W / 2 + state.shiftPx, cy: H * 0.45, radius: Math.max(30, Math.min(H * 0.36, W * 0.4)) };
+  }
   const t = splitT();
   const r1 = Math.max(30, Math.min(H * 0.44, W * 0.42));
   return { cx: W / 2 + state.shiftPx, cy: H * lerp(CENTER.cyFrac, 0.5, t), radius: lerp(r0, r1, t) };
@@ -244,6 +256,8 @@ function buttonSize() {
 /* The orbit canvas above the divider, less a clear zone over the button. */
 function visibleBox() {
   const clear = buttonSize() * 0.6;
+  // Side by side the button hangs off the right edge, at mid-height.
+  if (isWide()) return { cx: (state.width - clear) / 2, cy: state.height / 2, w: Math.max(40, state.width - clear), h: state.height };
   return { cx: state.width / 2, cy: (state.height - clear) / 2, w: state.width, h: Math.max(40, state.height - clear) };
 }
 
@@ -872,8 +886,9 @@ function fillSlide(slideEl, key) {
 
   const narration = el("div", "narration");
   if (onStep) {
-    if (state.focusOn && rec) narration.appendChild(el("p", "slug", slugLine(step, store, rec)));
-    narration.appendChild(el("p", "step-tag", `Step ${state.stepIndex + 1} · ${step.title}`));
+    const tag = el("p", "step-tag", `Step ${state.stepIndex + 1} · ${step.title}`);
+    if (state.focusOn && rec) tag.appendChild(el("span", "slug", slugLine(step, store, rec)));
+    narration.appendChild(tag);
     const text = narrationFor(state.model, step, state.held);
     if (state.focusOn) {
       narration.appendChild(renderLines(text));
@@ -914,6 +929,29 @@ function fillSlide(slideEl, key) {
   if (onStep && step.action === "parser_reject" && store.rejected[0]) {
     slideEl.appendChild(buildRejectedFrame(store.rejected[0]));
   }
+  gatherSources(slideEl);
+}
+
+/* The step's and the record's Wikipedia lines, folded into one small
+   "Sources" line under the record, so the text the reader came for sits
+   higher. Opening it once keeps it open on the next slides. */
+function gatherSources(slideEl) {
+  const lines = [...slideEl.querySelectorAll("p.sources")].filter((p) => /^Wikipedia:/.test(p.textContent.trim()));
+  if (!lines.length) return;
+  const box = el("details", "sources-box");
+  box.open = state.sourcesOpen;
+  const count = lines.reduce((n, p) => n + p.querySelectorAll("a").length, 0);
+  box.appendChild(el("summary", "", `Sources · ${count} Wikipedia article${count === 1 ? "" : "s"}`));
+  lines.forEach((p) => {
+    const line = p;
+    // Drop the "Wikipedia:" word: the summary already says it.
+    const first = line.firstChild && line.firstChild.firstChild ? line.firstChild : line;
+    const textNode = [...first.childNodes].find((n) => n.nodeType === 3);
+    if (textNode) textNode.textContent = textNode.textContent.replace(/^\s*Wikipedia:\s*/, "");
+    box.appendChild(line);
+  });
+  box.addEventListener("toggle", () => { state.sourcesOpen = box.open; });
+  slideEl.appendChild(box);
 }
 
 /* Every step and every exhibit record ends with a "Wikipedia:" line
@@ -973,10 +1011,6 @@ function isNarrativeStem(stem) {
 function buildRecordFrame(store, rec) {
   const frame = el("article", "record-frame");
   frame.dataset.recordId = rec.id;
-  const head = el("div", "record-head");
-  head.appendChild(el("code", "record-header", rec.header));
-  head.appendChild(el("span", "record-store", store.name));
-  frame.appendChild(head);
   const verdict = verdictFor(store, rec);
   if (verdict.text) frame.appendChild(el("p", "verdict" + (verdict.alarm ? " is-alarm" : ""), verdict.text));
   if (rec.ew) frame.appendChild(buildEpistemicWeightEl(rec.ew));
@@ -989,13 +1023,30 @@ function buildRecordFrame(store, rec) {
   const bodyEl = el("div", "record-body");
   bodyEl.appendChild(renderMarkdown(body));
   markSources(bodyEl);
-  frame.appendChild(bodyEl);
+  frame.insertBefore(bodyEl, frame.firstChild);
   const edges = edgesOf(store, rec);
   const echoes = edges.filter((e) => e.type === "echo" && e.kind === "db");
   const rest = edges.filter((e) => !(e.type === "echo" && e.kind === "db"));
   if (echoes.length) frame.appendChild(buildEchoes(echoes));
   if (rest.length) frame.appendChild(buildEdgeList(store, rest));
+  frame.appendChild(buildRecordFoot(rec.header, store.name));
   return frame;
+}
+
+/* The header line exactly as in the file, under the record: one line,
+   cut short on a narrow screen until the reader taps it open. */
+function buildRecordFoot(header, label) {
+  const foot = el("div", "record-head record-foot");
+  const code = el("code", "record-header", header);
+  code.title = header;
+  code.tabIndex = 0;
+  code.setAttribute("role", "button");
+  code.setAttribute("aria-label", "Record header: " + header + ". Press to show it whole.");
+  const toggle = () => code.classList.toggle("is-open");
+  code.addEventListener("click", toggle);
+  code.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); toggle(); } });
+  foot.append(code, el("span", "record-store", label));
+  return foot;
 }
 
 /* "Echoes: Exhibit 7, witness c_G". Following one leaves the story for the
@@ -1219,7 +1270,8 @@ function buildDbSideGlobes(cx, mainRadius) {
   const H = state.height;
   const b = baseGeometry();
   let s = Math.max(8, Math.min(mainRadius * DB_SIDE_GLOBE_SCALE, H * 0.17));
-  const y = H * 0.5;
+  if (isWide()) s = Math.max(8, Math.min(s, H * 0.055));
+  const y = isWide() ? Math.min(H - s - 14, b.cy + b.radius + s + 18) : H * 0.5;
   const dy = (b.cy - (y + s)) / mainRadius;
   const limb = Math.abs(dy) < 1 ? mainRadius * Math.sqrt(1 - dy * dy) : 0;
 
@@ -1249,7 +1301,8 @@ function buildDbSideGlobes(cx, mainRadius) {
       return { e, at, r, end: x - gap() };
     });
   };
-  const room = state.width / 2 - 4;
+  // Side by side, the row stops short of the button on the right edge.
+  const room = state.width / 2 - (isWide() ? buttonSize() * 0.6 : 4);
   const extent = (list) => (list.length ? place(list)[list.length - 1].end : 0);
   const need = Math.max(extent(left), extent(right));
   if (need > room) {
@@ -1908,7 +1961,8 @@ function frame(now) {
 /* ========================================================== the divider */
 
 /* The split between globe and record, 0.2..0.8 of what the footer leaves.
-   Shots move it in focus mode; a reader's drag wins until the next step. */
+   Only the reader moves it: shots frame the globe with the camera instead,
+   so the text never jumps. The reader's choice is remembered. */
 function setSplit(v) {
   const s = clamp(v, 0.2, 0.8);
   if (Math.abs(s - state.split) < 1e-4) return;
@@ -1945,15 +1999,32 @@ function readerSetSplit(v, animate) {
   state.readerSplit = true;
   if (animate) animateSplit(v, 320);
   else { state.splitAnim = null; setSplit(v); }
+  const s = clamp(v, 0.2, 0.8);
+  try { window.localStorage.setItem(splitStorageKey(), s.toFixed(3)); } catch (e) { /* private mode */ }
+}
+
+/* Stacked and side by side each remember their own split. */
+function savedSplit() {
+  const v = Number(storage(splitStorageKey()));
+  return v >= 0.2 && v <= 0.8 ? v : splitDefault();
+}
+
+function syncDividerOrientation() {
+  if (!els.divider) return;
+  els.divider.setAttribute("aria-orientation", isWide() ? "vertical" : "horizontal");
+  els.divider.setAttribute("aria-label", isWide()
+    ? "Divider between the globe and the record. Drag, or use the left and right arrows; G gives the globe the room, R the record, D the default."
+    : "Divider between the globe and the record. Drag, or use the up and down arrows; G gives the globe the room, R the record, D the default.");
 }
 
 function bindDivider() {
   const grip = els.divider;
   if (!grip) return;
   let dragging = false;
-  const toSplit = (clientY) => {
+  const toSplit = (e) => {
+    if (isWide()) return e.clientX / Math.max(1, window.innerWidth);
     const foot = parseFloat(getComputedStyle(document.body).getPropertyValue("--foot")) || 0;
-    return clientY / Math.max(1, window.innerHeight - foot);
+    return e.clientY / Math.max(1, window.innerHeight - foot);
   };
   grip.addEventListener("pointerdown", (e) => {
     dragging = true;
@@ -1963,7 +2034,7 @@ function bindDivider() {
   });
   grip.addEventListener("pointermove", (e) => {
     if (!dragging) return;
-    readerSetSplit(toSplit(e.clientY), false);
+    readerSetSplit(toSplit(e), false);
   });
   const end = (e) => {
     if (!dragging) return;
@@ -1976,13 +2047,23 @@ function bindDivider() {
   grip.addEventListener("pointercancel", end);
   // Double-click cycles split, globe, record.
   grip.addEventListener("dblclick", () => {
-    const order = [1 / 3, 0.75, 0.25];
+    const order = [splitDefault(), 0.75, 0.25];
     const i = order.findIndex((s) => Math.abs(s - state.split) < 0.02);
     readerSetSplit(order[(i + 1) % order.length], true);
   });
   grip.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowUp") { e.preventDefault(); readerSetSplit(state.split - 0.05, true); }
-    else if (e.key === "ArrowDown") { e.preventDefault(); readerSetSplit(state.split + 0.05, true); }
+    const less = isWide() ? "ArrowLeft" : "ArrowUp";
+    const more = isWide() ? "ArrowRight" : "ArrowDown";
+    if (e.key === less) { e.preventDefault(); e.stopPropagation(); readerSetSplit(state.split - 0.05, true); }
+    else if (e.key === more) { e.preventDefault(); e.stopPropagation(); readerSetSplit(state.split + 0.05, true); }
+  });
+  syncDividerOrientation();
+  WIDE_QUERY.addEventListener && WIDE_QUERY.addEventListener("change", () => {
+    // Crossing between stacked and side by side: take that layout's split.
+    state.splitAnim = null;
+    setSplit(savedSplit());
+    syncDividerOrientation();
+    state.needResize = true;
   });
 }
 
@@ -2086,7 +2167,6 @@ function applyShot(k) {
   const moveMs = shot.move * barSeconds() * 1000;
   state.zoomRate = moveMs / 4;
   state.readerZoom = false;
-  if (!state.readerSplit) animateSplit(splitFor(shot.focus), moveMs);
 
   // Twins: shot a centres the step's store (or the book's loom a), shot b
   // its partner, each framing its own list.
@@ -2263,7 +2343,6 @@ function goToStep(index, opts = {}) {
   leaveStep();
   state.stepIndex = i;
   state.offWalk = false;
-  state.readerSplit = false;
   state.readerZoom = false;
   const step = currentStep();
   // At the choice, the pick is open again, however the reader got there.
@@ -2634,7 +2713,7 @@ function bindInput() {
     } else if (event.key === "r" || event.key === "R") {
       readerSetSplit(0.25, true);
     } else if (event.key === "d" || event.key === "D") {
-      readerSetSplit(SPLIT_DEFAULT, true);
+      readerSetSplit(splitDefault(), true);
     } else if (event.key === "f" || event.key === "F") {
       if (score()) setFocus(!state.focusOn);
     }
@@ -3012,8 +3091,8 @@ async function boot() {
 
   panel.track = el("div", "record-track");
   els.record.replaceChildren(panel.track);
-  setSplit(SPLIT_DEFAULT + 1e-3);
-  setSplit(SPLIT_DEFAULT);
+  setSplit(savedSplit() + 1e-3);
+  setSplit(savedSplit());
 
   await loadAll();
   const fits = [];

@@ -1,7 +1,8 @@
 /* model_existence/app.css — one viewport, three regions: the orbit of TTDB
-   stores in the top third, the advance button on the divider, and the
-   record panel in the bottom two thirds. The page never scrolls; the
-   panel scrolls inside itself. */
+   stores, the advance button on the divider, and the record panel. Stacked
+   (globe above, text below) on phones and narrow screens; side by side
+   (globe left, text right) on wide landscape screens. Only the reader moves
+   the divider. The page never scrolls; the panel scrolls inside itself. */
 
 :root {
   color-scheme: dark;
@@ -247,6 +248,8 @@ body {
 
 .record-slide {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 14px;
   align-content: start;
   width: 100%;
@@ -327,6 +330,8 @@ body {
   background: rgba(5, 10, 14, 0.55);
   padding: 12px 14px 14px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 8px;
 }
 
@@ -348,6 +353,42 @@ body {
   font-size: 12px;
   color: var(--muted);
 }
+
+/* The address line closes the frame: one quiet line, whole on a tap. */
+.record-foot {
+  flex-wrap: nowrap;
+  padding-top: 6px;
+  border-top: 1px solid rgba(124, 199, 255, 0.12);
+}
+.record-foot .record-header {
+  min-width: 0;
+  flex: 1 1 auto;
+  font-size: 12px;
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.record-foot .record-header.is-open { white-space: normal; overflow-wrap: anywhere; }
+.record-foot .record-header:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.record-foot .record-store { flex: 0 0 auto; }
+
+/* Wikipedia sources, folded into one line under the record. */
+.sources-box {
+  margin-top: 10px;
+  font: 13px/1.6 "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  color: var(--muted);
+}
+.sources-box summary {
+  cursor: pointer;
+  width: max-content;
+  list-style-position: inside;
+}
+.sources-box summary:hover, .sources-box summary:focus-visible { color: var(--text); }
+.sources-box p.sources { margin: 4px 0 0 1.1em; }
+.sources-box a { color: var(--accent); text-decoration: none; }
+.sources-box a:hover, .sources-box a:focus-visible { text-decoration: underline; }
 
 .verdict {
   margin: 0;
@@ -592,9 +633,10 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 /* --------------------------------------------------------- focus mode */
 
 /* The screenplay slug, in small caps monospace. */
-.narration .slug {
-  margin: 0 0 0.35em;
-  font: 600 12px/1.4 ui-monospace, Consolas, monospace;
+.narration .step-tag .slug {
+  display: inline-block;
+  white-space: nowrap;
+  margin-left: 0.9em;
   font-variant: small-caps;
   letter-spacing: 0.12em;
   color: var(--gold);
@@ -656,4 +698,59 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   #recordView { transition: none; }
   .choice { transition: none; }
   .record-slide.reveal .narration .line { transition: none; }
+}
+
+/* ------------------------------------------------------- side by side */
+
+/* On a wide landscape screen the globe and the record sit side by side:
+   the globe on the left, the text in a full-height column on the right,
+   and the divider (with the advance button on it) runs top to bottom.
+   --split is then the globe's share of the width. Keep this media query
+   in step with WIDE_QUERY in app.js. */
+@media (min-width: 1000px) and (min-aspect-ratio: 5/4) {
+  :root {
+    --divide: calc(100% * var(--split));
+  }
+  body {
+    grid-template-columns: calc(100vw * var(--split)) 1fr;
+    grid-template-rows: 1fr var(--foot);
+  }
+  #orbitRegion { grid-column: 1; grid-row: 1; background: radial-gradient(ellipse at 50% 45%, #12303a 0%, #08141a 60%, var(--ink) 100%); }
+  #recordView {
+    grid-column: 2;
+    grid-row: 1;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+    padding: 34px clamp(20px, 3vw, 44px) 40px calc(var(--button) / 2 + 26px);
+    background: linear-gradient(90deg, var(--panel-2), var(--panel) 30%);
+  }
+  .has-satchel #recordView { padding-top: 34px; }
+  .credits { grid-column: 1 / -1; grid-row: 2; }
+
+  #advance,
+  #choices {
+    left: var(--divide);
+    top: calc((100% - var(--foot)) / 2);
+  }
+  #choices { flex-direction: column; max-width: none; max-height: calc(100% - var(--foot) - 16px); }
+  #satchel,
+  .is-choosing #satchel {
+    left: var(--divide);
+    top: auto;
+    bottom: calc(var(--foot) + 14px);
+  }
+
+  #divider {
+    left: var(--divide);
+    right: auto;
+    top: 0;
+    bottom: var(--foot);
+    width: 16px;
+    height: auto;
+    transform: translateX(-50%);
+    cursor: col-resize;
+  }
+  #divider .notch { top: auto; left: 50%; width: 4px; height: 28px; transform: translateX(-50%); }
+  #divider .notch.left { right: auto; bottom: calc(50% + var(--button) / 2 + 14px); }
+  #divider .notch.right { left: 50%; top: calc(50% + var(--button) / 2 + 14px); }
 }
