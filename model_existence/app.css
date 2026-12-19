@@ -1,0 +1,353 @@
+/* model_existence/app.css — one viewport, three regions: the orbit of TTDB
+   stores in the top third, the advance button on the divider, and the
+   record panel in the bottom two thirds. The page never scrolls; the
+   panel scrolls inside itself. */
+
+:root {
+  color-scheme: dark;
+  --ink: #050a0e;
+  --panel: #0b1418;
+  --panel-2: #102027;
+  --line: rgba(124, 199, 255, 0.18);
+  --text: #dbe9ee;
+  --muted: #8ea6ae;
+  --accent: #7cc7ff;
+  --mint: #8fe6d2;
+  --gold: #ffe9a8;
+  --alarm: #ff5a4f;
+  --button: clamp(72px, 12vmin, 128px);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  display: grid;
+  grid-template-rows: 1fr 2fr;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  position: relative;
+  background: var(--ink);
+  color: var(--text);
+  font: 16px/1.55 "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+}
+
+/* ---------------------------------------------------------------- orbit */
+
+#orbitRegion {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 110%, #12303a 0%, #08141a 55%, var(--ink) 100%);
+}
+
+#orbit {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+#orbit.is-dragging { cursor: grabbing; }
+
+.home {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 2;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-decoration: none;
+}
+
+.home:hover, .home:focus-visible { color: var(--text); }
+
+.essay-title {
+  position: absolute;
+  top: 8px;
+  right: 14px;
+  z-index: 2;
+  margin: 0;
+  color: var(--muted);
+  font: italic 14px/1.4 Georgia, "Iowan Old Style", serif;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- button */
+
+#advance {
+  position: absolute;
+  left: 50%;
+  top: 33.333%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  width: var(--button);
+  height: var(--button);
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: radial-gradient(circle at 38% 32%, #1e4656, #0a1a21 70%);
+  color: #eaf6ff;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  cursor: pointer;
+  box-shadow: 0 0 0 6px rgba(5, 10, 14, 0.85), 0 8px 30px rgba(124, 199, 255, 0.25);
+  transition: box-shadow 160ms ease, border-color 160ms ease;
+}
+
+#advance:hover { box-shadow: 0 0 0 6px rgba(5, 10, 14, 0.85), 0 8px 36px rgba(124, 199, 255, 0.45); }
+#advance:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+#advance:active { border-color: var(--gold); }
+#advance.is-loop { border-color: var(--mint); }
+
+#advance .glyph {
+  font-size: calc(var(--button) * 0.34);
+  line-height: 1;
+  transform: translateX(6%);
+}
+
+#advance.is-loop .glyph { transform: none; }
+
+#advance .counter {
+  font: 600 calc(var(--button) * 0.12) / 1 ui-monospace, Consolas, monospace;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+/* ---------------------------------------------------------------- panel */
+
+#recordView {
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-top: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--panel-2), var(--panel) 30%);
+  /* Clear the half of the button that hangs below the divider. */
+  padding: calc(var(--button) / 2 + 14px) clamp(12px, 4vw, 40px) 32px;
+  overscroll-behavior: contain;
+}
+
+/* From css/index-ttdb.css: the slide sheet. */
+.record-track {
+  position: relative;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.record-slide {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  width: 100%;
+  padding: 4px 2px 16px;
+}
+
+/* Mid-transition every slide leaves the flow and the track carries an
+   explicit height, blended from the old record's to the new one's. At rest
+   the single slide is back in flow and sizes the panel itself. */
+.record-track.is-moving > .record-slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+.record-slide.fade-in { animation: fade-in 260ms linear; }
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+.narration {
+  font: clamp(18px, 2.1vw, 23px) / 1.5 Georgia, "Iowan Old Style", serif;
+  color: #f1f7f9;
+}
+
+.narration p { margin: 0 0 0.4em; max-width: 60ch; }
+
+.narration .step-tag {
+  font: 600 12px/1.4 ui-monospace, Consolas, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.narration .off-walk {
+  font: italic 17px/1.4 Georgia, serif;
+  color: var(--gold);
+}
+
+.narration .window-note {
+  display: inline-block;
+  font: 600 14px/1.4 ui-monospace, Consolas, monospace;
+  color: var(--mint);
+  border: 1px dashed var(--mint);
+  border-radius: 6px;
+  padding: 2px 8px;
+}
+
+.narration code,
+.record-body code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.88em;
+  background: rgba(124, 199, 255, 0.1);
+  border-radius: 4px;
+  padding: 0 4px;
+}
+
+/* --------------------------------------------------------- record frame */
+
+.record-frame {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(5, 10, 14, 0.55);
+  padding: 12px 14px 14px;
+  display: grid;
+  gap: 8px;
+}
+
+.record-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.record-header {
+  font: 13px/1.45 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+
+.record-store {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.verdict {
+  margin: 0;
+  font: 12.5px/1.45 ui-monospace, Consolas, monospace;
+  color: var(--mint);
+}
+
+.verdict.is-alarm {
+  color: var(--alarm);
+  font-weight: 700;
+}
+
+.record-ew {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 12px/1 ui-monospace, Consolas, monospace;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 9px;
+  background: rgba(124, 199, 255, 0.06);
+}
+
+.chip-conf.is-decided { border-color: var(--mint); color: var(--mint); }
+.chip-conf.is-undecided { border-color: var(--gold); color: var(--gold); }
+.chip-eps { color: #ffb48a; }
+
+.record-ew-conf-bar-bg {
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.record-ew-conf-bar-fill {
+  display: block;
+  height: 100%;
+  background: currentColor;
+}
+
+.record-body h3, .record-body h4 {
+  margin: 2px 0;
+  font-size: 18px;
+  color: #ffffff;
+}
+
+.record-body p { margin: 0 0 0.45em; max-width: 66ch; }
+
+.record-body pre {
+  margin: 4px 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(124, 199, 255, 0.07);
+  font: 12.5px/1.5 ui-monospace, Consolas, monospace;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.record-body .math { margin: 6px 0; overflow-x: auto; }
+
+.record-edges {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px dashed var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 14px;
+}
+
+.record-edges em {
+  color: var(--muted);
+  font-style: normal;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12.5px;
+}
+
+.record-edges a { color: var(--accent); }
+.record-edges a.is-db { color: var(--mint); }
+.record-edges .edge-id { color: var(--muted); font: 11.5px ui-monospace, Consolas, monospace; }
+.record-edges .edge-unresolved { color: var(--alarm); font-family: ui-monospace, Consolas, monospace; }
+.record-edges li.is-temp a, .record-edges li.is-temp em { color: var(--alarm); }
+
+.record-frame.is-rejected { border-color: rgba(255, 90, 79, 0.6); background: rgba(40, 8, 8, 0.45); }
+.record-frame.is-rejected .record-header { color: var(--alarm); }
+.record-frame.is-error { border-color: rgba(255, 90, 79, 0.6); }
+
+.muted { color: var(--muted); }
+
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .essay-title { display: none; }
+  .record-frame { padding: 10px 11px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #advance { transition: none; }
+}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The map that names itself — Toot Toot Engineering</title>
+  <meta name="description" content="An interactive walk through Model Existence, Completeness, Compactness, Gödel numbering and the First Incompleteness Theorem, told with TTDB stores on globes." />
+  <link rel="icon" href="../favicon.ico" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <header id="orbitRegion" aria-label="Orbit of TTDB stores">
+    <canvas id="orbit" aria-label="The centre globe shows the current store; the small globes around it are the other exhibits. Press a small globe to jump to it, or drag the centre globe to look around."></canvas>
+    <a class="home" href="../index.html" title="Toot Toot Engineering home">TTE</a>
+    <p class="essay-title">The map that names itself</p>
+  </header>
+
+  <button id="advance" type="button" aria-label="Next">
+    <span class="glyph" aria-hidden="true">▶</span>
+    <span class="counter" aria-hidden="true">1 / 24</span>
+  </button>
+
+  <main id="recordView" aria-live="polite" aria-label="Narration and record"></main>
+
+  <p id="status" class="visually-hidden" role="status"></p>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
