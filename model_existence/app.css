@@ -138,14 +138,29 @@ body {
 
 .essay-title {
   position: absolute;
-  top: 8px;
-  right: 14px;
-  z-index: 2;
+  top: 6px;
+  right: 10px;
+  z-index: 12;
   margin: 0;
+}
+.essay-title select {
+  appearance: none;
+  -webkit-appearance: none;
+  max-width: min(46vw, 360px);
+  padding: 3px 24px 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2395afb9' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 8px center;
   color: var(--muted);
   font: italic 14px/1.4 Georgia, "Iowan Old Style", serif;
-  pointer-events: none;
+  text-overflow: ellipsis;
+  text-align: right;
+  text-align-last: right;
+  cursor: pointer;
 }
+.essay-title select:hover { color: var(--text); border-color: rgba(149, 175, 185, 0.35); }
+.essay-title select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; color: var(--text); }
+.essay-title option { background: #0b141a; color: var(--text); font-style: normal; }
 
 /* ---------------------------------------------------------------- button */
 
@@ -630,7 +645,7 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .dev-overlay button { float: right; background: none; border: 0; color: var(--muted); font-size: 18px; cursor: pointer; }
 
 @media (max-width: 640px) {
-  .essay-title { display: none; }
+  .essay-title select { max-width: 52vw; font-size: 13px; }
   .focus-toggle .word { display: none; }
   .choice { width: clamp(84px, 28vw, 120px); font-size: 11.5px; }
   .record-frame { padding: 10px 11px 12px; }

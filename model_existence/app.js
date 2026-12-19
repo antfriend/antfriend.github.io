@@ -76,7 +76,7 @@ const els = {
   divider: document.getElementById("divider"),
   choices: document.getElementById("choices"),
   satchel: document.getElementById("satchel"),
-  title: document.querySelector(".essay-title"),
+  title: document.getElementById("bookPicker"),
 };
 const ctx = els.orbit.getContext("2d");
 
@@ -417,7 +417,7 @@ function setBook(slug) {
   // yet the song cannot start, so the clock runs silent until one comes.
   state.focusOn = state.model && state.model.score ? storage("me-focus:" + slug) === "1" : false;
   document.documentElement.dataset.book = slug;
-  if (els.title) els.title.textContent = book().title;
+  if (els.title) els.title.value = slug;
   document.title = `${book().title} — Toot Toot Engineering`;
   syncSongSource();
   syncFocusButton();
@@ -2612,7 +2612,7 @@ function bindInput() {
 
   document.addEventListener("keydown", (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.target.closest && event.target.closest("input, textarea")) return;
+    if (event.target.closest && event.target.closest("input, textarea, select")) return;
     const onButton = event.target === els.advance;
     const onControl = event.target.closest && event.target.closest("a, button, [role=separator]");
     if (event.key === " " || event.key === "Spacebar") {
@@ -2983,6 +2983,26 @@ async function loadAll() {
   });
 }
 
+/* The title at top right is a picker: the essay and every story that
+   loaded. Choosing one switches books the same way a side globe does. */
+function fillBookPicker() {
+  const picker = els.title;
+  if (!picker) return;
+  picker.replaceChildren();
+  ["essay", ...STORY_SLUGS].filter((slug) => state.models.has(slug)).forEach((slug) => {
+    const option = document.createElement("option");
+    option.value = slug;
+    option.textContent = BOOKS[slug].title;
+    picker.appendChild(option);
+  });
+  picker.addEventListener("change", () => {
+    const slug = picker.value;
+    if (slug === state.book) return;
+    switchBook(slug);
+    picker.blur();
+  });
+}
+
 async function boot() {
   bindMusic();
   resize();
@@ -3012,6 +3032,7 @@ async function boot() {
     syncButton();
     return;
   }
+  fillBookPicker();
   setBook(slug);
   state.activeStem = currentStep().stem;
   bindInput();
