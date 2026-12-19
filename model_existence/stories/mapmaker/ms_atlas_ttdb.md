@@ -43,11 +43,17 @@ preview:
 
 ---
 
-@LAT0LON1 | created:1797552000 | updated:1797552000 | relates:
+@LAT0LON1 | created:1797552000 | updated:1797552000 | relates: | tags:card
 
 ## grandmother's atlas
 
 Vellum and sea-stained boards. The last page is torn out at the stitching.
+
+```me-card
+kind: artefact
+glyph: "▦"
+tag: "GRANDMOTHER'S"
+```
 
 ---
 
@@ -83,11 +89,17 @@ Cliffs, and a cove nobody has named yet.
 
 ---
 
-@LAT90LON1 | created:1797552000 | updated:1797552000 | relates:
+@LAT90LON1 | created:1797552000 | updated:1797552000 | relates: | tags:card
 
 ## the missing last page
 
 Torn stitching, and the ghost of a margin on the board beneath.
+
+```me-card
+kind: artefact
+glyph: "▯"
+tag: "NEVER BOUND IN"
+```
 
 ---
 

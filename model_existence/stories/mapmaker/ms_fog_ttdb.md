@@ -51,11 +51,17 @@ White on every side. Every direction looks like east.
 
 ---
 
-@LAT10LON2 | created:1797552000 | updated:1797552000 | relates:
+@LAT10LON2 | created:1797552000 | updated:1797552000 | relates: | tags:card
 
 ## the lighthouse
 
 A light kept burning for every mapmaker who turned back.
+
+```me-card
+kind: place
+glyph: "✷"
+tag: "A LIGHT IN THE FOG"
+```
 
 ---
 

@@ -143,7 +143,7 @@ Wikipedia: [Diagonal lemma](https://en.wikipedia.org/wiki/Diagonal_lemma) · [G�
 
 ---
 
-@LAT70LON7 | created:1797552000 | updated:1797552000 | relates:built_from@LAT70LON6
+@LAT70LON7 | created:1797552000 | updated:1797552000 | relates:built_from@LAT70LON6 | tags:card
 [ew]
 conf:128
 rev:0
@@ -158,5 +158,11 @@ No chain of derived_from edges in this store ends at @LAT70LON7.
 A record about itself, made by the template. If no chain ends here, what it says is true.
 
 Wikipedia: [Gödel's incompleteness theorems: the first theorem](https://en.wikipedia.org/wiki/G%C3%B6del%27s_incompleteness_theorems#First_incompleteness_theorem) · [Self-reference](https://en.wikipedia.org/wiki/Self-reference)
+
+```me-card
+kind: idea
+glyph: "↻"
+tag: "IT SPEAKS OF ITSELF"
+```
 
 ---

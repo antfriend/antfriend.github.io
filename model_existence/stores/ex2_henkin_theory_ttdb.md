@@ -133,7 +133,7 @@ Wikipedia: [Witness (mathematics)](https://en.wikipedia.org/wiki/Witness_%28math
 
 ---
 
-@LAT30LON1 | created:1797552000 | updated:1797552000 | relates:witness_for@LAT20LON1
+@LAT30LON1 | created:1797552000 | updated:1797552000 | relates:witness_for@LAT20LON1 | tags:card
 
 ## Witness c₁
 
@@ -142,6 +142,12 @@ Wikipedia: [Witness (mathematics)](https://en.wikipedia.org/wiki/Witness_%28math
 If anything is powered, c₁ is. A fresh name cannot make a consistent theory inconsistent.
 
 Wikipedia: [Witness (mathematics)](https://en.wikipedia.org/wiki/Witness_%28mathematics%29) · [Gödel's completeness theorem: Henkin's proof](https://en.wikipedia.org/wiki/G%C3%B6del%27s_completeness_theorem#Proofs)
+
+```me-card
+kind: idea
+glyph: "∃"
+tag: "THE ONE WHO WAS NAMED"
+```
 
 ---
 

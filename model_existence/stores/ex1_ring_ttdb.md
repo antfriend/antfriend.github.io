@@ -104,7 +104,7 @@ Wikipedia: [Structure (mathematical logic)](https://en.wikipedia.org/wiki/Struct
 
 ---
 
-@LAT90LON1 | created:1797552000 | updated:1797552000 | relates:
+@LAT90LON1 | created:1797552000 | updated:1797552000 | relates: | tags:card
 
 ## S1
 
@@ -113,5 +113,11 @@ Wikipedia: [Structure (mathematical logic)](https://en.wikipedia.org/wiki/Struct
 Every node has a neighbour to its east.
 
 Wikipedia: [Sentence (mathematical logic)](https://en.wikipedia.org/wiki/Sentence_%28mathematical_logic%29) · [Universal quantification](https://en.wikipedia.org/wiki/Universal_quantification) · [Structure (mathematical logic): the satisfaction relation](https://en.wikipedia.org/wiki/Structure_%28mathematical_logic%29#Satisfaction_relation)
+
+```me-card
+kind: idea
+glyph: "∀"
+tag: "TRUE IN THE RING"
+```
 
 ---

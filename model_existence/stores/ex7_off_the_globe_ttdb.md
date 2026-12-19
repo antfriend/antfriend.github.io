@@ -113,7 +113,7 @@ Wikipedia: [Non-standard model of arithmetic](https://en.wikipedia.org/wiki/Non-
 
 ---
 
-@LAT30LON9 | created:1797552000 | updated:1797552000 | relates:witness_for@LAT70LON7
+@LAT30LON9 | created:1797552000 | updated:1797552000 | relates:witness_for@LAT70LON7 | tags:card
 
 ## witness c_G
 
@@ -122,5 +122,11 @@ Wikipedia: [Non-standard model of arithmetic](https://en.wikipedia.org/wiki/Non-
 A Henkin name for the proof that has no coordinate, from the witness lane where the loop began.
 
 Wikipedia: [Witness (mathematics)](https://en.wikipedia.org/wiki/Witness_%28mathematics%29) · [Non-standard model of arithmetic](https://en.wikipedia.org/wiki/Non-standard_model_of_arithmetic)
+
+```me-card
+kind: idea
+glyph: "⌀"
+tag: "A WITNESS, NO PROOF"
+```
 
 ---

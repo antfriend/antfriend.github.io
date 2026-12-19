@@ -314,6 +314,9 @@ export function parseTtdb(text, stem) {
     const stepYaml = fencedBlock(rec.body, "me-step");
     if (stepYaml) rec.step = parseYaml(stepYaml);
     rec.variants = fencedBlocks(rec.body, "me-variant").map(parseYaml);
+    // ADDENDUM 2: a record with tags:card stands on the globe as a card.
+    const cardYaml = fencedBlock(rec.body, "me-card");
+    rec.card = cardYaml && rec.tags.includes("card") ? parseYaml(cardYaml) : null;
     store.records.push(rec);
     store.byId.set(id, rec);
   });

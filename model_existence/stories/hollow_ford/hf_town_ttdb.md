@@ -67,19 +67,31 @@ A long room with a bell above it. The elders meet when the bell says so.
 
 ---
 
-@LAT20LON1 | created:1797552000 | updated:1797552000 | relates:mends@LAT10LON2
+@LAT20LON1 | created:1797552000 | updated:1797552000 | relates:mends@LAT10LON2 | tags:card
 
 ## Tobiah Wren
 
 A man mending the wheel. Everyone swears he has always lived here. The register has no line for him.
 
+```me-card
+kind: character
+glyph: "⚙"
+tag: "THE MAN WITH NO LINE"
+```
+
 ---
 
-@LAT20LON2 | created:1797552000 | updated:1797552000 | relates:
+@LAT20LON2 | created:1797552000 | updated:1797552000 | relates: | tags:card
 
 ## Mara Quill
 
 Census-taker, newly appointed, after Abel Fenn. A satchel, an appointment, and a habit of counting twice.
+
+```me-card
+kind: character
+glyph: "✍"
+tag: "THE CENSUS-TAKER"
+```
 
 ---
 

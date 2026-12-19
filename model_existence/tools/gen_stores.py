@@ -76,10 +76,58 @@ def record(rid, edges=(), tags=None, ew=None, body="", header=None):
     return "\n".join(out)
 
 
+# The card deck (ADDENDUM 2, A.1): records that stand on the globe as SVG
+# cards. Keyed by store file name, then record id. Each card gets
+# `tags:card` and a fenced me-card block; the glyph is its face until
+# hand-drawn art exists.
+CARDS = {
+    "ex1_ring": {"LAT90LON1": ("idea", "∀", "TRUE IN THE RING")},
+    "ex2_henkin_theory": {"LAT30LON1": ("idea", "∃", "THE ONE WHO WAS NAMED")},
+    "ex6_self_reference": {"LAT70LON7": ("idea", "↻", "IT SPEAKS OF ITSELF")},
+    "ex7_off_the_globe": {"LAT30LON9": ("idea", "⌀", "A WITNESS, NO PROOF")},
+    "hf_register": {"LAT0LON1": ("artefact", "▤", "EVERY NAME IN TOWN"),
+                    "LAT30LON2": ("artefact", "▭", "THE EMPTY LINE")},
+    "hf_town": {"LAT20LON1": ("character", "⚙", "THE MAN WITH NO LINE"),
+                "LAT20LON2": ("character", "✍", "THE CENSUS-TAKER")},
+    "tt_fleet": {"LAT10LON1": ("character", "◎", "A SMALL ROBOT"),
+                 "LAT10LON2": ("character", "♪", "TOOTLE'S FRIEND"),
+                 "LAT10LON3": ("character", "⚡", "TOOTLE'S OTHER FRIEND"),
+                 "LAT20LON2": ("place", "⌁", "WHERE TOOTLE CHARGES")},
+    "tt_mind": {"LAT50LON1": ("idea", "✺", "NOT SURE, AND THAT'S OK")},
+    "ms_atlas": {"LAT0LON1": ("artefact", "▦", "GRANDMOTHER'S"),
+                 "LAT90LON1": ("artefact", "▯", "NEVER BOUND IN")},
+    "ms_fog": {"LAT10LON2": ("place", "✷", "A LIGHT IN THE FOG")},
+    "ms_sea": {"LAT10LON2": ("character", "⚓", "THE MAPMAKER")},
+    "tw_village": {"LAT10LON2": ("character", "✿", "WOVE BLOSSOM"),
+                   "LAT10LON3": ("character", "❅", "WOVE BARE BRANCHES"),
+                   "LAT20LON1": ("artefact", "▥", "THEIR MOTHER'S")},
+}
+
+
+def apply_cards(name, text):
+    """Tag each carded record and close it with its me-card block."""
+    deck = CARDS.get(name, {})
+    for rid, (kind, glyph, tag) in deck.items():
+        start = text.find(f"\n@{rid} |")
+        assert start >= 0, (name, rid)
+        line_end = text.index("\n", start + 1)
+        header = text[start + 1:line_end]
+        if " | tags:" in header:
+            new = header.replace(" | tags:", " | tags:card,", 1)
+        else:
+            new = header + " | tags:card"
+        text = text[:start + 1] + new + text[line_end:]
+        end = text.find("\n\n---", start + 1)
+        block = f'\n\n```me-card\nkind: {kind}\nglyph: "{glyph}"\ntag: "{tag}"\n```'
+        text = text[:end] + block + text[end:]
+    return text
+
+
 def store(stem, title, intro, head, recs):
     recs = cite_records(stem, recs)
     text = f"# {title}\n\n{intro.strip()}\n\n{head}\n\n" + "\n\n---\n\n".join([""] + recs).lstrip("\n") + "\n\n---\n"
     text = text.replace("\n\n\n---", "\n\n---")
+    text = apply_cards(os.path.basename(stem).replace("_ttdb", ""), text)
     path = os.path.join(ROOT, stem + ".md")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:

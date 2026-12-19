@@ -6,7 +6,9 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { parseTtdb } from "../ttdb_core.js";
-import { BOOKS, storePaths, buildBook, scoreFit, shotsFor, pathFor, narrationFor } from "../books.js";
+import { BOOKS, STORY_SLUGS, storePaths, buildBook, scoreFit, shotsFor, pathFor, narrationFor } from "../books.js";
+import { buildAwards, earnedIds, unlocksFor } from "../awards.js";
+import { existsSync } from "node:fs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const stores = new Map();
@@ -18,8 +20,10 @@ for (const [stem, path] of Object.entries(storePaths())) {
 }
 console.log(`${stores.size} stores parsed`);
 
+const models = new Map();
 for (const slug of Object.keys(BOOKS)) {
   const model = buildBook(slug, stores);
+  if (model) models.set(slug, model);
   if (!model) { bad += 1; console.log(`✗ ${slug}: no steps`); continue; }
   const fit = scoreFit(model, stores);
   console.log(`${fit.ok ? "✓" : "✗"} ${slug}: ${model.steps.size} steps, ${fit.paths.length} paths` +
@@ -39,6 +43,41 @@ for (const slug of Object.keys(BOOKS)) {
     console.log(`    opening, all held: ${narrationFor(model, model.steps.get(model.first), new Set(model.tokens))}`);
   }
 }
+// ADDENDUM 2: every card parses, sits on a real record, and has its face.
+let cards = 0;
+for (const [stem, store] of stores) {
+  store.records.filter((r) => r.tags.includes("card")).forEach((r) => {
+    cards += 1;
+    if (!r.card || !r.card.glyph) { bad += 1; console.log(`✗ ${stem} @${r.id}: tags:card without a me-card glyph`); }
+    if (r.card && r.card.art && !existsSync(join(ROOT, dirname(storePaths()[stem]), String(r.card.art)))) {
+      bad += 1; console.log(`✗ ${stem} @${r.id}: art ${r.card.art} is missing`);
+    }
+  });
+}
+console.log(`✓ ${cards} cards`);
+
+// Every award is earnable: some path grants each token, and holding every
+// token earns every medal and the grand award.
+const awards = buildAwards(models);
+const allTokens = (slug) => new Set(models.get(slug) ? models.get(slug).tokens : []);
+const recorded = new Set(["essay:once-around", "site:heard-through", "site:across-the-map"]);
+const ids = earnedIds(awards, { models, tokens: allTokens, recorded, epilogues: STORY_SLUGS });
+const missing = awards.filter((a) => !ids.has(a.id));
+missing.forEach((a) => { bad += 1; console.log(`✗ award ${a.id} cannot be earned`); });
+awards.filter((a) => a.tier === "badge" && a.token && !a.endingId).forEach((a) => { bad += 1; console.log(`✗ ${a.id}: no ending grants it`); });
+console.log(`✓ ${awards.length} awards, all earnable`);
+// What each first ending unlocks, as the splash will list it.
+STORY_SLUGS.forEach((slug) => {
+  const m = models.get(slug);
+  const first = unlocksFor(m, new Set(), new Set([m.tokens[0]]));
+  const last = unlocksFor(m, new Set(m.tokens.slice(0, 2)), new Set(m.tokens));
+  console.log(`    ${slug} first ending unlocks: ${first.map((r) => r.text).join(" | ") || "nothing"}`);
+  console.log(`    ${slug} third ending unlocks: ${last.map((r) => r.text).join(" | ") || "nothing"}`);
+});
+const essayRows = unlocksFor(models.get("essay"), new Set(), new Set(["epilogues"]));
+console.log(`    grand award unlocks in the essay: ${essayRows.map((r) => r.text).join(" | ") || "nothing!"}`);
+if (!essayRows.length) bad += 1;
+
 const fog = stores.get("ms_fog");
 console.log(`ms_fog rejected: ${fog.rejected.map((r) => r.header).join(" | ") || "none!"}`);
 if (!fog.rejected.length) bad += 1;

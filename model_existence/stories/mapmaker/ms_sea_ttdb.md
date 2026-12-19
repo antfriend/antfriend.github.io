@@ -51,11 +51,17 @@ Tarred bollards and a small boat, its oars shipped.
 
 ---
 
-@LAT10LON2 | created:1797552000 | updated:1797552000 | relates:
+@LAT10LON2 | created:1797552000 | updated:1797552000 | relates: | tags:card
 
 ## Isel Varra
 
 A mapmaker with a blank page and her grandmother's habit of naming things.
+
+```me-card
+kind: character
+glyph: "⚓"
+tag: "THE MAPMAKER"
+```
 
 ---
 

@@ -43,11 +43,17 @@ preview:
 
 ---
 
-@LAT0LON1 | created:1797552000 | updated:1797552000 | relates:
+@LAT0LON1 | created:1797552000 | updated:1797552000 | relates: | tags:card
 
 ## the register
 
 A ledger bound in green cloth, its spine cracked at the same page for years. *The Register of Hollow Ford.*
+
+```me-card
+kind: artefact
+glyph: "▤"
+tag: "EVERY NAME IN TOWN"
+```
 
 ---
 
@@ -83,11 +89,17 @@ The first line, in ink gone brown. No number stands beside it: the town's name, 
 
 ---
 
-@LAT30LON2 | created:1797552000 | updated:1797552000 | relates:older@LAT30LON1,echo@db:me-off-globe-001#LAT30LON9
+@LAT30LON2 | created:1797552000 | updated:1797552000 | relates:older@LAT30LON1,echo@db:me-off-globe-001#LAT30LON9 | tags:card
 
 ## line 213, blank
 
 `213` · the number that walks off. A name in wet ink, and beside it no number at all.
+
+```me-card
+kind: artefact
+glyph: "▭"
+tag: "THE EMPTY LINE"
+```
 
 ---
 

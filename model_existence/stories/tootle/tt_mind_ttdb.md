@@ -85,7 +85,7 @@ Checked, many times.
 
 ---
 
-@LAT50LON1 | created:1797552000 | updated:1797552000 | relates:echo@db:me-self-ref-001#LAT70LON7
+@LAT50LON1 | created:1797552000 | updated:1797552000 | relates:echo@db:me-self-ref-001#LAT70LON7 | tags:card
 [ew]
 conf:128
 rev:0
@@ -96,6 +96,12 @@ touched:1797552000
 ## the lantern belief
 
 *You will never be sure of me.* Not sure, not unsure: right in the middle.
+
+```me-card
+kind: idea
+glyph: "✺"
+tag: "NOT SURE, AND THAT'S OK"
+```
 
 ---
 

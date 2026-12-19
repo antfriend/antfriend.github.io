@@ -25,6 +25,8 @@ import {
   BOOKS, STORY_SLUGS, storePaths, bookOfStem, buildBook, pathFor, optionsOf, requirementMet,
   scoreFit, narrationFor, shotsFor,
 } from "./books.js";
+import { cardSvg, badgeSvg, BOOK_ACCENT } from "./cards.js";
+import { buildAwards, earnedIds, unlocksFor, progressFor, nextLocked, EVENT_AWARDS } from "./awards.js";
 
 /* ------------------------------------------------------------ constants */
 
@@ -78,6 +80,10 @@ const els = {
   counter: document.querySelector("#advance .counter"),
   ring: document.querySelector("#advance .ring"),
   status: document.getElementById("status"),
+  cardLayer: document.getElementById("cardLayer"),
+  award: document.getElementById("award"),
+  shelf: document.getElementById("shelf"),
+  awardsButton: document.getElementById("awardsButton"),
   focus: document.getElementById("focusMode"),
   divider: document.getElementById("divider"),
   choices: document.getElementById("choices"),
@@ -123,6 +129,13 @@ const state = {
   split: SPLIT_DEFAULT,
   splitAnim: null,       // { from, to, start, dur }
   sourcesOpen: false,    // the reader opened a Sources line
+  cardFrame: [],         // this frame's carded records on the centre globe
+  awards: [],            // the award registry (awards.js)
+  awarded: {},           // award id -> unix time earned
+  awardQueue: [],        // awards waiting for the next step boundary
+  splash: null,          // the award splash on screen
+  newCards: [],          // cards met since the last splash
+  listen: null,          // an unbroken Focus-mode listen, for Heard Through
   readerSplit: false,    // the reader has moved the divider this visit
   zoom: 1,
   zoomTarget: 1,
@@ -464,16 +477,33 @@ function slotOfBook(slug) {
 /* Entering a step may grant a token (an ending) or mark an epilogue. */
 function onEnterStep(step) {
   if (step.grants && !state.held.has(step.grants)) {
+    const before = new Set(state.held);
     state.held.add(step.grants);
     saveHeld();
     recomputePath();
+    // An ending's badge (and, on the third, the story's medal), with what
+    // the new token opened, worked out before and after.
+    const fresh = recordAwards();
+    const rows = unlocksFor(state.model, before, state.held).map((r) => Object.assign({ book: state.book }, r));
+    queueAwards(fresh, rows);
   }
   if (step.requires === "all" && step.loop) {
     const seen = readJson("me-epilogues", []);
     if (!seen.includes(state.book)) {
       seen.push(state.book);
       storage("me-epilogues", JSON.stringify(seen));
+      // The fourth epilogue: the grand award, and the essay's new line.
+      const fresh = recordAwards();
+      const essay = state.models.get("essay");
+      const rows = fresh.some((a) => a.tier === "grand") && essay
+        ? unlocksFor(essay, new Set(), new Set(["epilogues"])).map((r) => Object.assign({ book: "essay" }, r))
+        : [];
+      queueAwards(fresh, rows);
     }
+  }
+  // Once Around: the essay's last step.
+  if (state.book === "essay" && state.steps.length && step.id === state.steps[state.steps.length - 1].step.id) {
+    grantEvent(EVENT_AWARDS.onceAround);
   }
 }
 
@@ -925,6 +955,7 @@ function fillSlide(slideEl, key) {
     slideEl.appendChild(el("p", "muted", `@${id} is not in ${store.name}.`));
     return;
   }
+  if (rec.card) markMet(stem, rec);
   slideEl.appendChild(buildRecordFrame(store, rec));
   if (onStep && step.action === "parser_reject" && store.rejected[0]) {
     slideEl.appendChild(buildRejectedFrame(store.rejected[0]));
@@ -1020,6 +1051,7 @@ function buildRecordFrame(store, rec) {
     const own = rec.body.replace(/^##\s+.*$/m, "").replace(/```me-step[\s\S]*?```/m, "").replace(/```me-variant[\s\S]*?```/gm, "").trim();
     body = rec.body.replace(own, "");
   }
+  body = body.replace(/```me-card[\s\S]*?```/m, "").trim();
   const bodyEl = el("div", "record-body");
   bodyEl.appendChild(renderMarkdown(body));
   markSources(bodyEl);
@@ -1398,6 +1430,16 @@ function drawDbSideGlobes(sideGlobes) {
     ctx.textBaseline = "middle";
     ctx.fillText(entry.badge, x, y);
     ctx.restore();
+    // A store with cards on it wears a small gold notch.
+    if (entry.stem && storeHasCards(entry.stem)) {
+      ctx.save();
+      ctx.globalAlpha = state.sideFade;
+      ctx.fillStyle = "#ffe9a8";
+      ctx.beginPath();
+      ctx.arc(x + radius * 0.72, y - radius * 0.72, Math.max(2, radius * 0.13), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
   });
 }
 
@@ -1596,6 +1638,12 @@ function drawStoreGlobe(stem, cx, cy, radius, opts = {}) {
   nodes.forEach(({ rec, p, x, y }) => {
     const f = Math.max(0, facing(p));
     const front = p[2] > 0;
+    // A carded record stands on the centre globe as its card (ADDENDUM 2):
+    // no dot, no label; placeCards puts the card here after the frame.
+    if (opts.main && rec.card) {
+      state.cardFrame.push({ stem, rec, x, y, z: p[2], f, store });
+      return;
+    }
     const scale = Math.min(radius, baseGeometry().radius * 1.6) / 220;
     let r = Math.max(2, (2.4 + 5.5 * f * f) * Math.max(0.55, Math.min(1.4, scale)));
     let color = pickDeterministicNodeColor(store.dbId + rec.id);
@@ -1826,6 +1874,12 @@ function drawFog(g, store, lit) {
 /* ------------------------------------------------------------- render */
 
 function render() {
+  state.cardFrame = [];
+  renderGlobes();
+  placeCards();
+}
+
+function renderGlobes() {
   const W = state.width;
   const H = state.height;
   ctx.clearRect(0, 0, W, H);
@@ -2124,6 +2178,9 @@ function tickFocus() {
   const t = songTime();
   const bar = barAt(t);
   state.bar = bar;
+  trackListen(bar);
+  // In Focus mode the splash closes itself when its step ends.
+  if (state.splash && state.splash.closeAtBar !== null && bar >= state.splash.closeAtBar) closeSplash();
   const beatsPerBar = Number(s.beats_per_bar) || 4;
   state.beat = ((bar * beatsPerBar) % 1 + 1) % 1;
 
@@ -2363,6 +2420,7 @@ function goToStep(index, opts = {}) {
   syncSatchel();
   els.record.scrollTop = 0;
   writeUrl();
+  presentQueuedAwards();
   if (opts.instant) {
     placeInstantly(step.stem, step.recordId);
     startOverlay();
@@ -2485,6 +2543,7 @@ function goDb(stem, id) {
   const recId = store.byId.has(id) ? id : cursorRecord(store);
   const other = bookOfStem(stem);
   if (other && other.slug !== state.book) {
+    if (other.slug === "essay") grantEvent(EVENT_AWARDS.acrossTheMap);
     const step = currentStep();
     const from = { book: state.book, stepId: step ? step.id : null, choiceKey: state.choiceKey };
     switchBook(other.slug, { stem, recordId: recId, offWalk: true, rejoin: from });
@@ -2649,8 +2708,11 @@ function syncSatchel() {
   if (state.rejoin) {
     box.appendChild(el("span", "note", "Off the story · press ▶ to rejoin"));
   } else if (state.book !== "essay") {
-    const bag = el("span", "tokens");
-    bag.setAttribute("aria-label", tokens.length ? `Satchel: ${tokens.join(", ")}` : "Satchel: empty");
+    const bag = el("button", "tokens");
+    bag.type = "button";
+    bag.title = "Your awards";
+    bag.setAttribute("aria-label", (tokens.length ? `Satchel: ${tokens.join(", ")}` : "Satchel: empty") + ". Open your awards.");
+    bag.addEventListener("click", openShelf);
     tokens.forEach((t) => {
       const g = el("span", "token", glyphs[t] || "•");
       g.title = t;
@@ -2670,6 +2732,9 @@ function syncSatchel() {
       reset.title = "Forget the tokens gained in this story";
       reset.addEventListener("click", () => {
         storage(tokenKey(state.book), null);
+        // The story's badges and medal go with its tokens.
+        Object.keys(state.awarded).forEach((id) => { if (id.startsWith(state.book + ":")) delete state.awarded[id]; });
+        storage("me-awards", JSON.stringify(state.awarded));
         state.held = loadHeld(state.book);
         recomputePath();
         syncSatchel();
@@ -3008,6 +3073,495 @@ function devOverlay(fits) {
   document.body.appendChild(box);
 }
 
+/* ===================================================== cards and awards */
+
+/* ADDENDUM 2. Carded records stand on the centre globe as SVG cards, on a
+   DOM layer over the canvas, as on the home page. A card is a silhouette
+   until the reader has met its record, then turns over once. Awards are
+   recorded the moment they are earned and presented at the next step
+   boundary, with what they unlocked. */
+
+const CARD_FLIP_MS = 420;
+
+function storeHasCards(stem) {
+  const store = storeFor(stem);
+  return Boolean(store && store.ok && store.records.some((r) => r.card));
+}
+
+function bookSlugOfStem(stem) {
+  const b = bookOfStem(stem);
+  return b ? b.slug : state.book;
+}
+
+function metKey(slug) { return "me-met:" + slug; }
+
+function metSet(slug) { return new Set(readJson(metKey(slug), [])); }
+
+function isMet(stem, id) { return metSet(bookSlugOfStem(stem)).has(`${stem}:${id}`); }
+
+/* The record's slide is on screen: its card is met. */
+function markMet(stem, rec) {
+  const slug = bookSlugOfStem(stem);
+  const met = metSet(slug);
+  const key = `${stem}:${rec.id}`;
+  if (met.has(key)) return;
+  met.add(key);
+  storage(metKey(slug), JSON.stringify([...met]));
+  state.newCards.push({ slug, title: rec.title });
+}
+
+/* Every card in a book's stores, for the shelf's count. */
+function cardsOfBook(slug) {
+  const out = [];
+  const b = BOOKS[slug];
+  if (!b) return out;
+  Object.keys(b.stores).forEach((stem) => {
+    const store = storeFor(stem);
+    if (store && store.ok) store.records.forEach((r) => { if (r.card) out.push(`${stem}:${r.id}`); });
+  });
+  return out;
+}
+
+function cardNode(entry) {
+  const key = `${entry.stem}:${entry.rec.id}`;
+  let node = els.cardLayer.querySelector(`[data-key="${CSS.escape(key)}"]`);
+  if (!node) {
+    node = el("button", "card-node");
+    node.type = "button";
+    node.dataset.key = key;
+    node.addEventListener("click", () => {
+      if (entry.stem !== state.activeStem || state.dragMoved) return;
+      goLocal(entry.rec.id);
+    });
+    els.cardLayer.appendChild(node);
+  }
+  return node;
+}
+
+function paintCard(node, entry, met) {
+  const store = entry.store;
+  const carded = store.records.filter((r) => r.card);
+  const accent = BOOK_ACCENT[bookSlugOfStem(entry.stem)] || BOOK_ACCENT.essay;
+  node.innerHTML = cardSvg({
+    title: entry.rec.title,
+    lat: entry.rec.lat,
+    lon: entry.rec.lon,
+    glyph: entry.rec.card.glyph,
+    tag: entry.rec.card.tag || entry.rec.card.kind,
+    accent,
+    locked: !met,
+    pips: carded.length,
+    index: carded.indexOf(entry.rec),
+  });
+  node.dataset.met = met ? "1" : "0";
+  node.setAttribute("aria-label", met ? `${entry.rec.title}, ${entry.rec.card.kind || "card"} card` : "A card not yet met");
+}
+
+/* Each frame: put the centre globe's cards on their records. A card grows
+   as it turns toward the reader and fades round the back. */
+function placeCards() {
+  const layer = els.cardLayer;
+  if (!layer) return;
+  const seen = new Set();
+  const base = baseGeometry().radius;
+  const width = clamp(base * 0.2, 30, 64);
+  const zoomBoost = state.zoom > ZOOM_DETAIL ? 1.35 : 1;
+  state.cardFrame.forEach((entry) => {
+    const node = cardNode(entry);
+    seen.add(node.dataset.key);
+    const met = isMet(entry.stem, entry.rec.id);
+    if (node.dataset.met !== (met ? "1" : "0")) {
+      const flip = node.dataset.met === "0" && met && !reduceMotion();
+      paintCard(node, entry, met);
+      if (flip) {
+        node.classList.remove("is-flipping");
+        void node.offsetWidth;
+        node.classList.add("is-flipping");
+        setTimeout(() => node.classList.remove("is-flipping"), CARD_FLIP_MS + 40);
+      }
+    }
+    const scale = (0.55 + 0.7 * entry.f) * zoomBoost;
+    const alpha = clamp((entry.z + 0.15) / 0.4, 0, 1);
+    node.style.width = `${width.toFixed(1)}px`;
+    node.style.transform = `translate(${entry.x.toFixed(1)}px, ${entry.y.toFixed(1)}px) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+    node.style.opacity = alpha.toFixed(3);
+    node.style.zIndex = String(Math.round(100 + entry.z * 80));
+    node.hidden = alpha < 0.02;
+    node.classList.toggle("is-selected", entry.rec.id === state.selectedId && entry.stem === state.activeStem);
+    node.tabIndex = alpha > 0.5 ? 0 : -1;
+    node.style.pointerEvents = alpha > 0.5 && !state.dragging ? "auto" : "none";
+  });
+  layer.querySelectorAll(".card-node").forEach((node) => {
+    if (!seen.has(node.dataset.key)) node.hidden = true;
+  });
+}
+
+/* -------------------------------------------------------------- awards */
+
+function awardById(id) { return state.awards.find((a) => a.id === id) || null; }
+
+function tokensOf(slug) {
+  if (slug === state.book) return new Set([...state.held].filter((t) => t !== "epilogues"));
+  return new Set(readJson(tokenKey(slug), []).map(String));
+}
+
+function awardCtx() {
+  return {
+    models: state.models,
+    tokens: tokensOf,
+    recorded: new Set(Object.keys(state.awarded)),
+    epilogues: readJson("me-epilogues", []),
+  };
+}
+
+/* Record every award that now holds. Returns the ones new this time. */
+function recordAwards() {
+  const ids = earnedIds(state.awards, awardCtx());
+  const fresh = [];
+  const now = Math.floor(Date.now() / 1000);
+  ids.forEach((id) => {
+    if (state.awarded[id]) return;
+    state.awarded[id] = now;
+    const a = awardById(id);
+    if (a) fresh.push(a);
+  });
+  if (fresh.length) storage("me-awards", JSON.stringify(state.awarded));
+  return fresh;
+}
+
+function grantEvent(id) {
+  if (state.awarded[id]) return;
+  state.awarded[id] = Math.floor(Date.now() / 1000);
+  storage("me-awards", JSON.stringify(state.awarded));
+  const a = awardById(id);
+  if (a) queueAwards([a], []);
+}
+
+/* Awards earned before this addendum (tokens, epilogues) are recorded
+   quietly at boot. */
+function backfillAwards() {
+  state.awarded = readJson("me-awards", {}) || {};
+  recordAwards();
+}
+
+/* Where on screen a record sits now, for the token's flight. */
+function recordScreenPoint(stem, id) {
+  const store = storeFor(stem);
+  const rect = els.orbit.getBoundingClientRect();
+  if (!store || !store.ok || !store.byId.has(id) || stem !== state.activeStem) {
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  }
+  const g = geometry();
+  const [lat, lon] = displayCoords(store, id);
+  const p = projectPoint(lat, lon);
+  return { x: rect.left + g.cx + p[0] * g.radius, y: rect.top + g.cy - p[1] * g.radius };
+}
+
+/* Hold awards for the next step boundary, with the unlock rows worked out
+   now, while the before-and-after is known. */
+function queueAwards(awards, rows) {
+  if (!awards.length) return;
+  const step = currentStep();
+  const from = recordScreenPoint(state.activeStem, state.selectedId);
+  if (EMBEDDED) return; // inside the home card: recorded, never presented
+  state.awardQueue.push({ awards, rows, book: state.book, fromStepId: step ? step.id : null, from });
+}
+
+/* After each step change: present what the step before earned. */
+function presentQueuedAwards() {
+  if (!state.awardQueue.length || state.splash) return;
+  const step = currentStep();
+  const ready = state.awardQueue.filter((q) => !step || q.fromStepId !== step.id || q.book !== state.book);
+  if (!ready.length) return;
+  state.awardQueue = state.awardQueue.filter((q) => !ready.includes(q));
+  const merged = {
+    awards: ready.flatMap((q) => q.awards),
+    rows: ready.flatMap((q) => q.rows),
+    from: ready[0].from,
+    replay: false,
+  };
+  showSplash(merged);
+}
+
+/* The order awards are shown in: smallest first, the grand award last. */
+const TIER_ORDER = { badge: 0, medal: 1, grand: 2 };
+
+function badgeFor(a, locked) {
+  return badgeSvg({ tier: a.tier, glyphs: a.glyphs, accent: a.accent, title: a.title, locked });
+}
+
+function kickerFor(a) {
+  if (a.tier === "badge" && a.ending) return `Ending reached · “${a.ending}”`;
+  if (a.tier === "medal" && a.book !== "essay") return `Every ending of ${BOOKS[a.book].title}`;
+  if (a.id === EVENT_AWARDS.onceAround) return `${BOOKS.essay.title}, walked once around`;
+  if (a.id === EVENT_AWARDS.heardThrough) return "The whole song, start to finish";
+  if (a.id === EVENT_AWARDS.acrossTheMap) return "From a story into the essay";
+  if (a.tier === "grand") return "Four stories, every way each one could go";
+  return "";
+}
+
+function splashBarSeconds() {
+  return state.focusOn && score() ? barSeconds() : 0.9;
+}
+
+/* The splash: dim, fly the token in, swell it into the badge, draw the
+   rim, write the title, then list what opened. In Focus mode the bars are
+   the song's bars and the splash closes itself when the step ends. */
+function showSplash(data) {
+  const dlg = els.award;
+  if (!dlg || typeof dlg.showModal !== "function") return;
+  const awards = data.awards.slice().sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]);
+  const bar = splashBarSeconds();
+  dlg.replaceChildren();
+  dlg.style.setProperty("--bar", `${bar.toFixed(3)}s`);
+  dlg.classList.toggle("is-replay", Boolean(data.replay));
+  const stage = el("div", "award-stage");
+  const titleId = "award-title";
+  dlg.setAttribute("aria-labelledby", titleId);
+
+  awards.forEach((a, i) => {
+    if (i > 0) stage.appendChild(el("p", "award-and", "…and"));
+    const item = el("div", `award-item tier-${a.tier}`);
+    item.style.setProperty("--delay", String(i * 2));
+    const art = el("div", "award-art");
+    art.innerHTML = badgeFor(a, false);
+    item.appendChild(art);
+    const kicker = kickerFor(a);
+    if (kicker) item.appendChild(el("p", "award-kicker", kicker));
+    const h = el("h2", "award-title", a.title);
+    if (i === awards.length - 1) h.id = titleId;
+    item.appendChild(h);
+    stage.appendChild(item);
+  });
+
+  const unlocked = el("section", "award-unlocked");
+  unlocked.style.setProperty("--delay", String((awards.length - 1) * 2));
+  const announce = [`Award${awards.length > 1 ? "s" : ""}: ${awards.map((a) => a.title).join(", ")}.`];
+  if (!data.replay) {
+    unlocked.appendChild(el("h3", "", "Unlocked"));
+    const cards = state.newCards.splice(0);
+    const rows = data.rows.slice();
+    if (cards.length) rows.push({ kind: "cards", text: `New card${cards.length > 1 ? "s" : ""} met: ${cards.map((c) => c.title).join(", ")}` });
+    if (rows.length) {
+      const list = el("ul", "unlock-list");
+      rows.forEach((row) => {
+        const li = el("li", `unlock is-${row.kind}`);
+        li.appendChild(el("span", "unlock-icon", { choice: "⑂", epilogue: "★", variants: "✎", cards: "▯" }[row.kind] || "•"));
+        li.appendChild(el("span", "unlock-text", row.text));
+        if (row.stepId && row.kind !== "cards") {
+          const go = el("button", "pill", row.kind === "epilogue" || row.kind === "variants" ? "Read it" : "Go there");
+          go.type = "button";
+          go.addEventListener("click", () => { closeSplash(); goToAwardStep(row.book || data.book || state.book, row.stepId); });
+          li.appendChild(go);
+        }
+        list.appendChild(li);
+      });
+      unlocked.appendChild(list);
+      announce.push(`Unlocked: ${rows.map((r) => r.text).join("; ")}.`);
+    } else {
+      unlocked.appendChild(el("p", "unlock-none", "Nothing new opens this time."));
+      announce.push("Nothing new opens this time.");
+    }
+    const last = awards[awards.length - 1];
+    const ids = new Set(Object.keys(state.awarded));
+    const progress = progressFor(last, state.awards, ids, awardCtx());
+    const next = nextLocked(last, state.awards, ids);
+    if (progress || next) {
+      const row = el("div", "award-next");
+      if (next) {
+        const mini = el("span", "award-mini");
+        mini.innerHTML = badgeFor(next, true);
+        row.appendChild(mini);
+      }
+      const words = el("p", "");
+      if (progress) words.appendChild(el("strong", "", progress));
+      const where = next && next.book !== last.book && BOOKS[next.book] ? `${BOOKS[next.book].title}: ` : "";
+      if (next) words.appendChild(el("span", "", `${progress ? " · " : ""}Next: ${where}${next.hint}`));
+      row.appendChild(words);
+      unlocked.appendChild(row);
+    }
+  } else if (data.endingId) {
+    const go = el("button", "pill", "Go to the ending");
+    go.type = "button";
+    go.addEventListener("click", () => { closeSplash(); goToAwardStep(data.book, data.endingId); });
+    unlocked.appendChild(go);
+  }
+  stage.appendChild(unlocked);
+
+  const actions = el("div", "award-actions");
+  const go = el("button", "big", "Continue");
+  go.type = "button";
+  go.addEventListener("click", closeSplash);
+  const shelfBtn = el("button", "pill", "See your awards");
+  shelfBtn.type = "button";
+  shelfBtn.addEventListener("click", () => { closeSplash(); openShelf(); });
+  actions.append(go, shelfBtn);
+  stage.appendChild(actions);
+  dlg.appendChild(stage);
+
+  const entry = currentEntry();
+  state.splash = { closeAtBar: state.focusOn && entry ? entry.end - 0.05 : null };
+  dlg.showModal();
+  go.focus();
+  if (els.status) els.status.textContent = announce.join(" ");
+  if (!data.replay) flyToken(awards[0], data.from, bar);
+  chime(awards[awards.length - 1].tier);
+}
+
+/* The first award's glyph lifts off its record and flies to the badge. */
+function flyToken(a, from, bar) {
+  if (reduceMotion() || !from || !a) return;
+  const target = els.award.querySelector(".award-art");
+  if (!target) return;
+  const to = target.getBoundingClientRect();
+  const flyer = el("span", "award-flyer", a.glyphs[0] + "\uFE0E");
+  flyer.style.color = a.tier === "badge" ? a.accent : "#ffe9a8";
+  els.award.appendChild(flyer);
+  const dx = to.left + to.width / 2 - from.x;
+  const dy = to.top + to.height / 2 - from.y;
+  flyer.style.left = `${from.x}px`;
+  flyer.style.top = `${from.y}px`;
+  const beat = (bar * 1000) / 4;
+  flyer.animate([
+    { transform: "translate(-50%, -50%) scale(0.6)", opacity: 0 },
+    { transform: "translate(-50%, -50%) scale(1)", opacity: 1, offset: 0.25 },
+    { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(2.2)`, opacity: 1, offset: 0.85 },
+    { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(2.6)`, opacity: 0 },
+  ], { duration: beat * 4, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" }).onfinish = () => flyer.remove();
+}
+
+/* A small bell under the song, only while the music plays. */
+function chime(tier) {
+  if (!song.playing || reduceMotion()) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try {
+    if (!state.chimeCtx) state.chimeCtx = new AC();
+    const c = state.chimeCtx;
+    const t = c.currentTime + 0.02;
+    const notes = tier === "grand" ? [784, 988, 1175, 1568] : tier === "medal" ? [784, 988, 1319] : [988, 1319];
+    notes.forEach((f, i) => {
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = "sine";
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t + i * 0.09);
+      g.gain.exponentialRampToValueAtTime(0.05, t + i * 0.09 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.09 + 1.1);
+      o.connect(g).connect(c.destination);
+      o.start(t + i * 0.09);
+      o.stop(t + i * 0.09 + 1.2);
+    });
+  } catch (e) { /* no audio: the splash is silent */ }
+}
+
+function closeSplash() {
+  if (!state.splash) return;
+  state.splash = null;
+  if (els.award.open) els.award.close();
+  if (els.advance && !els.advance.hidden) els.advance.focus();
+  // Another award may have queued meanwhile.
+  setTimeout(presentQueuedAwards, 50);
+}
+
+function goToAwardStep(slug, stepId) {
+  if (!stepId) return;
+  if (slug && slug !== state.book) { switchBook(slug, { stepId }); return; }
+  goToStep(indexForStepId(stepId));
+}
+
+/* --------------------------------------------------------------- shelf */
+
+function openShelf() {
+  const dlg = els.shelf;
+  if (!dlg || typeof dlg.showModal !== "function") return;
+  dlg.replaceChildren();
+  const box = el("div", "shelf-box");
+  const head = el("div", "shelf-head");
+  head.appendChild(el("h2", "", "Your awards"));
+  const earned = state.awards.filter((a) => state.awarded[a.id]).length;
+  head.appendChild(el("p", "shelf-count", `${earned} of ${state.awards.length}`));
+  const x = el("button", "shelf-close", "×");
+  x.type = "button";
+  x.setAttribute("aria-label", "Close");
+  x.addEventListener("click", () => dlg.close());
+  head.appendChild(x);
+  box.appendChild(head);
+
+  const rows = [...STORY_SLUGS, "essay", "site"];
+  rows.forEach((slug) => {
+    const list = state.awards.filter((a) => a.book === slug);
+    if (!list.length) return;
+    const row = el("section", "shelf-row");
+    const label = el("div", "shelf-label");
+    label.appendChild(el("h3", "", slug === "site" ? "Across every story" : BOOKS[slug].title));
+    if (BOOKS[slug]) {
+      const all = cardsOfBook(slug);
+      if (all.length) {
+        const met = metSet(slug);
+        label.appendChild(el("p", "shelf-cards", `Cards ${all.filter((k) => met.has(k)).length} / ${all.length}`));
+      }
+    }
+    row.appendChild(label);
+    const items = el("div", "shelf-items");
+    list.forEach((a) => {
+      const when = state.awarded[a.id];
+      const item = el("button", `shelf-item tier-${a.tier}${when ? "" : " is-locked"}`);
+      item.type = "button";
+      const art = el("span", "shelf-art");
+      art.innerHTML = badgeFor(a, !when);
+      item.appendChild(art);
+      item.appendChild(el("span", "shelf-name", when ? a.title : "Locked"));
+      item.appendChild(el("span", "shelf-sub", when ? new Date(when * 1000).toLocaleDateString() : a.hint));
+      item.setAttribute("aria-label", when ? `${a.title}, earned ${new Date(when * 1000).toLocaleDateString()}` : `Locked: ${a.hint}`);
+      if (when) {
+        item.addEventListener("click", () => {
+          dlg.close();
+          showSplash({ awards: [a], rows: [], replay: true, book: a.book, endingId: a.endingId });
+        });
+      } else {
+        item.disabled = true;
+      }
+      items.appendChild(item);
+    });
+    row.appendChild(items);
+    box.appendChild(row);
+  });
+  const foot = el("div", "shelf-foot");
+  const reset = el("button", "reset", "Reset the site-wide awards");
+  reset.type = "button";
+  reset.addEventListener("click", () => {
+    if (!window.confirm("Forget Once Around, Heard Through and Across the Map?")) return;
+    Object.values(EVENT_AWARDS).forEach((id) => { delete state.awarded[id]; });
+    storage("me-awards", JSON.stringify(state.awarded));
+    openShelf();
+  });
+  foot.appendChild(reset);
+  box.appendChild(foot);
+  dlg.appendChild(box);
+  if (!dlg.open) dlg.showModal();
+  x.focus();
+}
+
+/* Heard Through: one Focus-mode listen from bar 0 to the last bar, with no
+   seek. A seek or a book change starts it over. */
+function trackListen(bar) {
+  const s = score();
+  if (!s) return;
+  const total = Number(s.bars) || 0;
+  const L = state.listen;
+  if (!L || L.book !== state.book) {
+    state.listen = bar < 0.5 ? { book: state.book, last: bar } : null;
+    return;
+  }
+  if (bar < L.last - 0.25 || bar > L.last + 2) { state.listen = bar < 0.5 ? { book: state.book, last: bar } : null; return; }
+  L.last = bar;
+  if (total && bar >= total - 0.3) {
+    state.listen = null;
+    grantEvent(EVENT_AWARDS.heardThrough);
+  }
+}
+
 /* ---------------------------------------------------------------- boot */
 
 function resize() {
@@ -3082,6 +3636,16 @@ function fillBookPicker() {
   });
 }
 
+function bindAwards() {
+  if (els.awardsButton) els.awardsButton.addEventListener("click", openShelf);
+  if (els.award) {
+    // Esc, or a press on the dim backdrop, closes the splash.
+    els.award.addEventListener("cancel", (e) => { e.preventDefault(); closeSplash(); });
+    els.award.addEventListener("click", (e) => { if (e.target === els.award) closeSplash(); });
+  }
+  if (els.shelf) els.shelf.addEventListener("click", (e) => { if (e.target === els.shelf) els.shelf.close(); });
+}
+
 async function boot() {
   bindMusic();
   resize();
@@ -3112,6 +3676,9 @@ async function boot() {
     return;
   }
   fillBookPicker();
+  state.awards = buildAwards(state.models);
+  backfillAwards();
+  bindAwards();
   setBook(slug);
   state.activeStem = currentStep().stem;
   bindInput();
@@ -3124,6 +3691,7 @@ window.modelExistence = {
   state, panel, song, BOOKS, validate, proofChain, soundness, missingWitnesses, cantor, storeFor, goToStep,
   switchBook, setFocus, seekBar, pick, scoreFit: (slug) => scoreFit(state.models.get(slug), state.stores),
   setSplit: (v) => readerSetSplit(v, false), geometry, frameRecords,
+  openShelf, closeSplash, grantEvent, awards: () => state.awards, awarded: () => state.awarded,
 };
 
 boot();

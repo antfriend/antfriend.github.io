@@ -12,7 +12,7 @@ sys.dont_write_bytecode = True  # keep __pycache__ out of the site
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-from gen_stores import mmpdb, cursor, T  # noqa: E402  (gen_stores writes the essay on import)
+from gen_stores import mmpdb, cursor, T, apply_cards  # noqa: E402  (gen_stores writes the essay on import)
 
 SONG = "../../../sounds/hello_you_why.MP3"
 
@@ -58,6 +58,7 @@ def score_block(pacing):
 
 
 def write(path, text):
+    text = apply_cards(os.path.basename(path).replace("_ttdb.md", ""), text)
     full = os.path.join(ROOT, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
     with open(full, "w", encoding="utf-8", newline="\n") as f:

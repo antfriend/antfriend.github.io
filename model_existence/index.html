@@ -12,9 +12,11 @@
 <body>
   <header id="orbitRegion" aria-label="Orbit of TTDB stores">
     <canvas id="orbit" aria-label="The centre globe shows the current store; the small globes around it are the other exhibits. Press a small globe to jump to it, or drag the centre globe to look around."></canvas>
+    <div id="cardLayer" aria-label="Cards on the globe"></div>
     <a class="home" href="../index.html" title="Toot Toot Engineering home">TTE</a>
     <button id="sound" class="sound" type="button" aria-pressed="false" aria-label="Music: starts with your first press" title="Music: starts with your first press"><span aria-hidden="true">♪</span></button>
     <button id="focusMode" class="sound focus-toggle" type="button" aria-pressed="false" aria-label="Focus: play as a screenplay timed to the song" title="Focus: play as a screenplay timed to the song" hidden><span aria-hidden="true">◎</span><span class="word">Focus</span></button>
+    <button id="awardsButton" class="sound awards-toggle" type="button" aria-label="Your awards" title="Your awards"><span aria-hidden="true">✪</span></button>
     <label class="essay-title"><span class="visually-hidden">Story</span><select id="bookPicker" aria-label="Choose a story"><option>The map that names itself</option></select></label>
   </header>
 
@@ -37,6 +39,9 @@
     <a href="../verbalizer/index.html"><span class="long">The song was made on the FM-1 Verbalizer</span><span class="short">Song: the FM-1 Verbalizer</span>&nbsp;&rarr;</a>
     <a href="../index.html">&larr;&nbsp;<span class="long">Toot Toot Engineering home</span><span class="short">Home</span></a>
   </footer>
+
+  <dialog id="award" class="award" aria-modal="true"></dialog>
+  <dialog id="shelf" class="shelf" aria-label="Your awards"></dialog>
 
   <p id="status" class="visually-hidden" role="status"></p>
 

@@ -43,27 +43,45 @@ preview:
 
 ---
 
-@LAT10LON1 | created:1797552000 | updated:1797552000 | relates:
+@LAT10LON1 | created:1797552000 | updated:1797552000 | relates: | tags:card
 
 ## Tootle
 
 A small robot with one antenna and a beep for hello.
 
+```me-card
+kind: character
+glyph: "◎"
+tag: "A SMALL ROBOT"
+```
+
 ---
 
-@LAT10LON2 | created:1797552000 | updated:1797552000 | relates:
+@LAT10LON2 | created:1797552000 | updated:1797552000 | relates: | tags:card
 
 ## Pip
 
 Quick, giggly, and always first to an answer.
 
+```me-card
+kind: character
+glyph: "♪"
+tag: "TOOTLE'S FRIEND"
+```
+
 ---
 
-@LAT10LON3 | created:1797552000 | updated:1797552000 | relates:
+@LAT10LON3 | created:1797552000 | updated:1797552000 | relates: | tags:card
 
 ## Bolt
 
 Square, steady, and fond of puzzles.
+
+```me-card
+kind: character
+glyph: "⚡"
+tag: "TOOTLE'S OTHER FRIEND"
+```
 
 ---
 
@@ -75,10 +93,16 @@ A big green field with room for every robot to roll.
 
 ---
 
-@LAT20LON2 | created:1797552000 | updated:1797552000 | relates:
+@LAT20LON2 | created:1797552000 | updated:1797552000 | relates: | tags:card
 
 ## the charging post
 
 Where the fleet goes home to charge. It hums.
+
+```me-card
+kind: place
+glyph: "⌁"
+tag: "WHERE TOOTLE CHARGES"
+```
 
 ---

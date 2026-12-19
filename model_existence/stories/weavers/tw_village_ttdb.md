@@ -51,27 +51,45 @@ A long room with one wall kept bare for a tapestry.
 
 ---
 
-@LAT10LON2 | created:1797552000 | updated:1797552000 | relates:
+@LAT10LON2 | created:1797552000 | updated:1797552000 | relates: | tags:card
 
 ## Wren
 
 The elder sister. She begins at the bottom of things.
 
+```me-card
+kind: character
+glyph: "✿"
+tag: "WOVE BLOSSOM"
+```
+
 ---
 
-@LAT10LON3 | created:1797552000 | updated:1797552000 | relates:
+@LAT10LON3 | created:1797552000 | updated:1797552000 | relates: | tags:card
 
 ## Lark
 
 The younger. She begins at the top.
 
+```me-card
+kind: character
+glyph: "❅"
+tag: "WOVE BARE BRANCHES"
+```
+
 ---
 
-@LAT20LON1 | created:1797552000 | updated:1797552000 | relates:
+@LAT20LON1 | created:1797552000 | updated:1797552000 | relates: | tags:card
 
 ## the mother's loom
 
 An upright loom, warped and waiting, older than either sister.
+
+```me-card
+kind: artefact
+glyph: "▥"
+tag: "THEIR MOTHER'S"
+```
 
 ---
 

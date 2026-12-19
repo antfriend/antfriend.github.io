@@ -754,3 +754,193 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   #divider .notch.left { right: auto; bottom: calc(50% + var(--button) / 2 + 14px); }
   #divider .notch.right { left: 50%; top: calc(50% + var(--button) / 2 + 14px); }
 }
+
+/* --------------------------------------------- cards and awards (ADD. 2) */
+
+.awards-toggle { left: 162px; font: 15px/1 "Segoe UI Symbol", Georgia, serif; }
+.is-embedded .awards-toggle { display: none; }
+@media (max-width: 640px) { .awards-toggle { left: 120px; } }
+
+/* Cards stand on the centre globe, over the canvas. */
+#cardLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+.card-node {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+  transition: filter 160ms ease;
+}
+.card-node svg { display: block; width: 100%; height: auto; }
+.card-node.is-selected { filter: drop-shadow(0 0 0 #ffe9a8) drop-shadow(0 0 5px rgba(255, 233, 168, 0.85)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6)); }
+.card-node:hover, .card-node:focus-visible { filter: drop-shadow(0 0 6px rgba(124, 199, 255, 0.8)); outline: none; }
+/* A met card turns over once. */
+.card-node.is-flipping svg { animation: card-flip 420ms ease-in-out; }
+@keyframes card-flip {
+  0% { transform: perspective(300px) rotateY(0deg); }
+  50% { transform: perspective(300px) rotateY(90deg); filter: brightness(1.8); }
+  100% { transform: perspective(300px) rotateY(0deg); }
+}
+
+/* The award splash. --bar is a bar of the song in Focus mode, else 0.9 s;
+   each part waits its turn in bars, offset by --delay for a second award. */
+.award {
+  --bar: 0.9s;
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 1px solid rgba(255, 233, 168, 0.35);
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 50% 0%, #1d3a46 0%, #0b1418 60%);
+  color: var(--text);
+  box-shadow: 0 20px 80px rgba(0, 0, 0, 0.6), 0 0 60px rgba(255, 233, 168, 0.12);
+  overflow: auto;
+}
+.award::backdrop { background: rgba(2, 6, 9, 0.72); animation: award-dim calc(var(--bar, 0.9s) * 0.5) ease both; }
+.award[open] { animation: award-in calc(var(--bar) * 0.5) ease both; }
+@keyframes award-dim { from { opacity: 0; } to { opacity: 1; } }
+@keyframes award-in { from { opacity: 0; transform: translateY(12px) scale(0.97); } to { opacity: 1; transform: none; } }
+
+.award-stage { display: grid; justify-items: center; gap: 6px; padding: 26px clamp(16px, 4vw, 34px) 22px; text-align: center; }
+.award-item { display: grid; justify-items: center; gap: 4px; --delay: 0; }
+.award-art { width: clamp(120px, 34vw, 170px); position: relative; }
+.award-item.tier-badge .award-art { width: clamp(110px, 30vw, 150px); }
+.award-item.tier-grand .award-art { width: clamp(140px, 40vw, 200px); }
+.award-art svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* Bar 1: the badge swells in; the ring draws itself on; the rays burst. */
+.award-art { animation: badge-swell calc(var(--bar) * 0.75) cubic-bezier(.2, 1.4, .4, 1) both; animation-delay: calc(var(--bar) * (1 + var(--delay) * 2)); }
+.award-art .b-ring { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ring-draw var(--bar) ease forwards; animation-delay: calc(var(--bar) * (1.2 + var(--delay) * 2)); }
+.award-art .b-title { opacity: 0; animation: fade-up calc(var(--bar) * 0.6) ease forwards; animation-delay: calc(var(--bar) * (1.8 + var(--delay) * 2)); }
+.award-art .b-rays { transform-origin: 60px 60px; animation: rays calc(var(--bar) * 2) ease-out both; animation-delay: calc(var(--bar) * (1.4 + var(--delay) * 2)); }
+.award-art .b-ribbon { transform-origin: 60px 84px; animation: ribbon calc(var(--bar) * 0.8) ease-out both; animation-delay: calc(var(--bar) * (1.5 + var(--delay) * 2)); }
+.award-art::after {
+  content: "";
+  position: absolute;
+  inset: -18%;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 233, 168, 0.7);
+  opacity: 0;
+  animation: burst calc(var(--bar) * 0.9) ease-out both;
+  animation-delay: calc(var(--bar) * (1.3 + var(--delay) * 2));
+  pointer-events: none;
+}
+/* Bar 2: the words. */
+.award-kicker, .award-title, .award-and {
+  opacity: 0;
+  animation: fade-up calc(var(--bar) * 0.6) ease forwards;
+  animation-delay: calc(var(--bar) * (2 + var(--delay) * 2));
+}
+.award-and { --delay: 0.5; margin: 6px 0 0; font: italic 16px Georgia, serif; color: var(--gold); }
+.award-kicker { margin: 4px 0 0; font: 13px/1.4 "Trebuchet MS", system-ui, sans-serif; color: var(--muted); }
+.award-title { margin: 0; font: 600 clamp(22px, 4.6vw, 30px)/1.2 Georgia, "Iowan Old Style", serif; color: #fff4d0; }
+/* Bar 3: what opened. */
+.award-unlocked {
+  width: 100%;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  opacity: 0;
+  animation: fade-up calc(var(--bar) * 0.7) ease forwards;
+  animation-delay: calc(var(--bar) * (3 + var(--delay) * 2));
+}
+.award-unlocked h3 { margin: 0 0 8px; font: 700 11px/1 ui-monospace, Consolas, monospace; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mint); }
+.unlock-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.unlock { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: rgba(143, 230, 210, 0.07); border: 1px solid rgba(143, 230, 210, 0.2); }
+.unlock-icon { font-size: 18px; text-align: center; color: var(--mint); }
+.unlock.is-epilogue .unlock-icon { color: var(--gold); }
+.unlock-text { font-size: 14.5px; line-height: 1.4; }
+.unlock-none { margin: 0; font: italic 15px Georgia, serif; color: var(--muted); }
+.award-next { display: flex; gap: 12px; align-items: center; margin-top: 12px; font-size: 13px; color: var(--muted); }
+.award-next p { margin: 0; }
+.award-next strong { color: var(--text); font-weight: 600; }
+.award-mini { width: 44px; flex: 0 0 auto; }
+.award-mini svg { display: block; width: 100%; height: auto; }
+.award-actions {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px;
+  opacity: 0; animation: fade-up calc(var(--bar) * 0.5) ease forwards; animation-delay: calc(var(--bar) * 2.5);
+}
+.award .big, .award .pill, .shelf .pill {
+  border-radius: 999px; border: 1.5px solid var(--accent); background: rgba(5, 10, 14, 0.6);
+  color: var(--text); font: 600 14px/1 "Trebuchet MS", system-ui, sans-serif; padding: 9px 16px; cursor: pointer;
+}
+.award .big { border-color: var(--gold); color: #fff4d0; padding: 11px 26px; font-size: 15px; }
+.award .pill { padding: 7px 12px; font-size: 13px; }
+.award .big:hover, .award .pill:hover { border-color: var(--gold); }
+.award button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.award-flyer {
+  position: fixed;
+  z-index: 3;
+  font: 34px/1 "Segoe UI Symbol", Georgia, serif;
+  text-shadow: 0 0 12px rgba(255, 233, 168, 0.9);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+/* A replay from the shelf skips the waiting. */
+.award.is-replay * { animation-delay: 0s !important; }
+
+@keyframes badge-swell { from { opacity: 0; transform: scale(0.2) rotate(-25deg); } to { opacity: 1; transform: none; } }
+@keyframes ring-draw { to { stroke-dashoffset: 0; } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes rays { 0% { opacity: 0; transform: scale(0.6) rotate(0deg); } 30% { opacity: 1; } 100% { opacity: 0.85; transform: scale(1) rotate(22.5deg); } }
+@keyframes ribbon { from { opacity: 0; transform: scaleY(0.2); } to { opacity: 1; transform: none; } }
+@keyframes burst { 0% { opacity: 0.9; transform: scale(0.55); } 100% { opacity: 0; transform: scale(1.25); } }
+
+/* The shelf. */
+.shelf {
+  width: min(760px, calc(100vw - 20px));
+  max-height: calc(100dvh - 20px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #0b1418;
+  color: var(--text);
+  box-shadow: 0 20px 80px rgba(0, 0, 0, 0.6);
+}
+.shelf::backdrop { background: rgba(2, 6, 9, 0.66); }
+.shelf-box { padding: 18px clamp(14px, 3vw, 26px) 16px; }
+.shelf-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+.shelf-head h2 { margin: 0; font: 600 22px Georgia, serif; }
+.shelf-count { margin: 0; color: var(--muted); font-size: 13px; }
+.shelf-close { margin-left: auto; background: none; border: 0; color: var(--muted); font-size: 24px; cursor: pointer; line-height: 1; }
+.shelf-close:hover, .shelf-close:focus-visible { color: var(--text); }
+.shelf-row { display: grid; grid-template-columns: minmax(120px, 170px) 1fr; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.shelf-label h3 { margin: 0; font: italic 15px/1.3 Georgia, serif; color: var(--text); }
+.shelf-cards { margin: 4px 0 0; font: 12px ui-monospace, Consolas, monospace; color: var(--muted); }
+.shelf-items { display: flex; flex-wrap: wrap; gap: 8px; }
+.shelf-item {
+  width: 96px; display: grid; justify-items: center; gap: 2px; padding: 6px 4px;
+  border: 1px solid transparent; border-radius: 10px; background: none; color: var(--text); cursor: pointer; text-align: center;
+}
+.shelf-item:hover:not(:disabled), .shelf-item:focus-visible { border-color: var(--line); background: rgba(124, 199, 255, 0.06); outline: none; }
+.shelf-item:disabled { cursor: default; }
+.shelf-art { width: 64px; }
+.shelf-item.tier-medal .shelf-art, .shelf-item.tier-grand .shelf-art { width: 72px; }
+.shelf-art svg { display: block; width: 100%; height: auto; }
+.shelf-name { font: 600 12px/1.25 "Trebuchet MS", system-ui, sans-serif; }
+.shelf-sub { font-size: 10.5px; line-height: 1.3; color: var(--muted); }
+.shelf-item.is-locked .shelf-name { color: var(--muted); }
+.shelf-foot { border-top: 1px solid var(--line); padding-top: 10px; text-align: right; }
+.shelf-foot .reset { background: none; border: 0; color: var(--muted); font-size: 12px; cursor: pointer; text-decoration: underline; }
+@media (max-width: 560px) { .shelf-row { grid-template-columns: 1fr; } }
+
+/* The satchel's bag is a button now: it opens the shelf. */
+#satchel .tokens { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: var(--gold); }
+#satchel .tokens:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .award *, .award, .award::backdrop, .card-node svg { animation: none !important; }
+  .award-art .b-ring { stroke-dashoffset: 0; }
+  .award-art .b-title, .award-kicker, .award-title, .award-and, .award-unlocked, .award-actions { opacity: 1; }
+}
