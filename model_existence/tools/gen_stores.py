@@ -11,7 +11,7 @@ from wikipedia_sources import cite_line, cite_records  # noqa: E402
 T = 1797552000  # 2026-12-18 UTC
 
 
-def mmpdb(db_id, name, role, perspective, scope, mapping, display=None, max_nodes=32, constraints=()):
+def mmpdb(db_id, name, role, perspective, scope, mapping, display=None, max_nodes=32, constraints=(), extra=()):
     lines = [
         "```mmpdb",
         f"db_id: {db_id}",
@@ -45,6 +45,7 @@ def mmpdb(db_id, name, role, perspective, scope, mapping, display=None, max_node
     ]
     if display:
         lines += ["display:"] + [f"  {k}: {v}" for k, v in display.items()]
+    lines += list(extra)
     lines.append("```")
     return "\n".join(lines)
 
@@ -142,17 +143,52 @@ STEPS = [
      "Completeness belongs to the logic, incompleteness to the theory. No store can vouch for itself. Once more around?"),
 ]
 
+# The essay's score (loop_stories_ADDENDUM_1.md, section A): the same song
+# as the stories, with the essay's turns on the song's turns. The split
+# (step 11) closes the quiet section, the model made of names (12) arrives
+# as the music lifts at bar 77, the parser's refusal (22) hits the outro's
+# peak at bar 137, and the loop line (24) plays over the fade.
+STEP_BARS = [13, 6, 7, 7, 6, 6, 7, 6, 6, 6, 7] + [6] * 12 + [8]
+assert len(STEP_BARS) == len(STEPS) and sum(STEP_BARS) == 157
+SCORE = [
+    "score:",
+    "  song: ../sounds/hello_you_why.MP3",
+    "  bpm: 136",
+    "  offset_s: 0.511",
+    "  beats_per_bar: 4",
+    "  bars: 157",
+    "  sections: { act1: [0, 77], act2: [77, 137], return: [137, 149], loop: [149, 157] }",
+    "  pacing: exhibit",
+]
+# The parser's refusal is read, not watched: record focus for the whole step.
+STEP_SHOTS = {22: ["{ bars: 6, focus: record, reveal: lines }"]}
+STORY_LINKS = ("Four stories walk the same loop: [The Census of Hollow Ford](?story=hollow-ford) · "
+               "[Tootle and the Lantern Belief](?story=tootle) · "
+               "[The Mapmaker of the Unfinished Sea](?story=mapmaker) · [The Two Weavers](?story=weavers)")
+# Shown once a reader has reached the epilogue of all four stories.
+EPILOGUES_SEEN = "Four stories, every way each one could go. The loop is still open."
+
 recs = []
 n = len(STEPS)
 for i, (title, st, rec, action, args, narration) in enumerate(STEPS, start=1):
     nxt = i % n + 1
-    block = ["```me-step", f"store: {'narrative' if st == 'narrative' else st}", f"record: {rec}"]
+    block = ["```me-step", f"store: {'narrative' if st == 'narrative' else st}", f"record: {rec}",
+             f"bars: {STEP_BARS[i - 1]}"]
     if action:
         block.append(f"action: {action}")
     if args:
         block.append(f"action_args: {args}")
+    if i in STEP_SHOTS:
+        block.append("shots:")
+        block += [f"  - {shot}" for shot in STEP_SHOTS[i]]
     block.append("```")
-    body = f"## {title}\n\n{narration}\n\n{cite_line(i)}\n\n" + "\n".join(block)
+    extra = ""
+    variant = ""
+    if i == n:
+        extra = f"{STORY_LINKS}\n\n"
+        variant = "\n\n" + "\n".join(["```me-variant", "when: [epilogues]", "mode: append",
+                                         f'text: "{EPILOGUES_SEEN}"', "```"])
+    body = f"## {title}\n\n{narration}\n\n{extra}{cite_line(i)}\n\n" + "\n".join(block) + variant
     recs.append(record(f"LAT0LON{i}", [f"next@LAT0LON{nxt}"], body=body))
 
 store("narrative_ttdb", "The map that names itself: the walk",
@@ -164,7 +200,7 @@ store("narrative_ttdb", "The map that names itself: the walk",
             "24 steps, one per beat of the essay, looping",
             "lat 0 = the walk, lon = step number",
             "LAT0LON1", "Prologue: an address with three lives",
-            display={"lon_scale": 14, "lon_offset": -168, "lat_scale": 1}, max_nodes=24),
+            display={"lon_scale": 14, "lon_offset": -168, "lat_scale": 1}, max_nodes=24, extra=SCORE),
       recs)
 
 # ------------------------------------------------------------- exhibit 1

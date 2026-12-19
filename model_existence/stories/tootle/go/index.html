@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Tootle Go — Toot Toot Engineering</title>
+  <meta name="description" content="Help Tootle catch beliefs that float around your room, on the beat. A tabletop game for young readers: no location, no camera, no microphone, nothing leaves the device." />
+  <link rel="icon" type="image/svg+xml" href="../../../toot-toot-eye.svg" />
+  <link rel="stylesheet" href="go.css" />
+</head>
+<body>
+  <header id="roomRegion" aria-label="The room, seen from the middle">
+    <canvas id="room" aria-label="The room around you. Belief sparks float here. Hold one inside the ring and tap on the beat to help Tootle believe it."></canvas>
+    <button id="tootle" class="tootle" type="button" aria-label="Tootle. Grown-ups: press and hold for three seconds for settings.">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><line x1="32" y1="6" x2="32" y2="15" class="antenna"/><circle cx="32" cy="5" r="3.5" class="bulb"/><rect x="12" y="15" width="40" height="32" rx="10" class="head"/><circle cx="24" cy="30" r="5" class="eye"/><circle cx="40" cy="30" r="5" class="eye"/><path d="M24 40 q8 5 16 0" class="mouth"/><rect x="20" y="49" width="24" height="9" rx="4" class="body"/></svg>
+      <span class="hold" aria-hidden="true"></span>
+    </button>
+    <p class="title">Tootle Go</p>
+    <div id="cast" aria-live="polite"></div>
+    <p id="toast" role="status" aria-live="polite"></p>
+  </header>
+
+  <div id="divider" role="separator" aria-orientation="horizontal" aria-valuemin="20" aria-valuemax="80" aria-valuenow="67" aria-label="Divider between the room and Tootle's mind" tabindex="0"><span class="notch" aria-hidden="true"></span></div>
+
+  <main id="mindRegion" aria-label="Tootle's mind">
+    <canvas id="mind" aria-label="Tootle's mind as a globe: every caught belief sits where it was found in the room."></canvas>
+    <section id="mindPanel">
+      <div id="belief" aria-live="polite"></div>
+      <div class="actions">
+        <button id="lookAround" type="button" class="pill">Look around</button>
+        <button id="nameLantern" type="button" class="pill gold" hidden>Give it a name</button>
+        <button id="customBelief" type="button" class="pill" hidden>A belief of my own</button>
+        <button id="goodnight" type="button" class="pill moon">Goodnight, Tootle</button>
+      </div>
+      <p id="tiltNote" class="note" hidden>Tootle uses your phone's tilt to look around.</p>
+    </section>
+  </main>
+
+  <footer class="credits">
+    <a href="../../../index.html?story=tootle">&larr;&nbsp;Back to the story</a>
+    <a href="../../../../index.html">Toot Toot Engineering</a>
+  </footer>
+
+  <!-- The first press: browsers start sound only after one. -->
+  <div id="splash" class="overlay">
+    <div class="card">
+      <h1>Tootle Go</h1>
+      <p>Beliefs are floating around your room. Help Tootle catch them!</p>
+      <p class="small">Find a spark, hold it inside the ring, and tap on the beat.</p>
+      <button id="play" type="button" class="big">Play</button>
+    </div>
+  </div>
+
+  <div id="postSetup" class="overlay" hidden>
+    <div class="card">
+      <h2>Where does Tootle charge?</h2>
+      <p>Point at something real in the room, like a lamp or a window, and put it in the ring.</p>
+      <button id="setPost" type="button" class="big">Tootle's post goes here</button>
+    </div>
+  </div>
+
+  <div id="names" class="overlay" hidden>
+    <div class="card wide">
+      <h2>Give the lantern a name</h2>
+      <p class="small">A lantern is never sure, and that's OK. It gets a name instead of a number.</p>
+      <div id="nameGrid" class="grid"></div>
+      <form id="nameOwn" hidden><label>Or type one <input id="nameInput" maxlength="16" autocomplete="off" /></label> <button type="submit" class="pill">Name it</button></form>
+      <button type="button" class="pill close" data-close>Not now</button>
+    </div>
+  </div>
+
+  <div id="own" class="overlay" hidden>
+    <div class="card">
+      <h2>A belief of your own</h2>
+      <form id="ownForm"><input id="ownInput" maxlength="40" autocomplete="off" aria-label="Your belief, up to 40 letters" placeholder="The bus is always late" /> <button type="submit" class="pill">Add it</button></form>
+      <p class="small">It floats in the room from tomorrow.</p>
+      <button type="button" class="pill close" data-close>Not now</button>
+    </div>
+  </div>
+
+  <div id="bedtime" class="overlay" hidden>
+    <div class="card">
+      <h2>Tootle is sleepy</h2>
+      <p>*Yawn.* Time for bed?</p>
+      <button id="toBed" type="button" class="big moon">Goodnight, Tootle</button>
+    </div>
+  </div>
+
+  <div id="asleep" class="overlay" hidden>
+    <div class="card">
+      <h2>Tootle is asleep</h2>
+      <p>Come back tomorrow, and Tootle will check the beliefs from the dream.</p>
+    </div>
+  </div>
+
+  <div id="gate" class="overlay" hidden>
+    <div class="card">
+      <h2>Grown-ups</h2>
+      <form id="gateForm"><label><span id="gateQ">What is 3 + 4?</span> <input id="gateA" inputmode="numeric" autocomplete="off" size="4" /></label> <button type="submit" class="pill">OK</button></form>
+      <button type="button" class="pill close" data-close>Cancel</button>
+    </div>
+  </div>
+
+  <div id="panel" class="overlay" hidden>
+    <div class="card wide grown">
+      <h2>Grown-up settings</h2>
+      <label>Play time <select id="timer"><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option></select></label>
+      <label>Volume <input id="volume" type="range" min="0" max="1" step="0.05" /></label>
+      <label><input id="assist" type="checkbox" /> Assist catching: any tap catches, as <em>kind of sure</em></label>
+      <label><input id="allowCustom" type="checkbox" /> Allow custom beliefs and lantern names (typed text stays on this device)</label>
+      <fieldset>
+        <legend>Share Tootle's mind</legend>
+        <label><input id="includeCustom" type="checkbox" /> Include custom beliefs in the file</label>
+        <button id="export" type="button" class="pill">Export tootle_mind_ttdb.md</button>
+        <label class="file">Import a friend's field <input id="import" type="file" accept=".md,text/markdown,text/plain" /></label>
+        <button id="clearFriend" type="button" class="pill" hidden>Remove the friend's field</button>
+      </fieldset>
+      <p class="small">Tootle Go never asks where you are, never uses the camera or microphone, and sends nothing anywhere. Everything is kept in this browser. Sharing is a file you send yourself.</p>
+      <div class="row">
+        <button id="wake" type="button" class="pill">Wake Tootle and restart the timer</button>
+        <button id="reset" type="button" class="pill danger">Reset Tootle</button>
+        <button type="button" class="pill close" data-close>Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="go.js"></script>
+</body>
+</html>

@@ -14,13 +14,22 @@
     <canvas id="orbit" aria-label="The centre globe shows the current store; the small globes around it are the other exhibits. Press a small globe to jump to it, or drag the centre globe to look around."></canvas>
     <a class="home" href="../index.html" title="Toot Toot Engineering home">TTE</a>
     <button id="sound" class="sound" type="button" aria-pressed="false" aria-label="Music: starts with your first press" title="Music: starts with your first press"><span aria-hidden="true">♪</span></button>
+    <button id="focusMode" class="sound focus-toggle" type="button" aria-pressed="false" aria-label="Focus: play as a screenplay timed to the song" title="Focus: play as a screenplay timed to the song" hidden><span aria-hidden="true">◎</span><span class="word">Focus</span></button>
     <p class="essay-title">The map that names itself</p>
   </header>
 
+  <div id="divider" role="separator" aria-orientation="horizontal" aria-valuemin="20" aria-valuemax="80" aria-valuenow="33" aria-label="Divider between the globe and the record. Drag, or use the up and down arrows; G gives the globe the room, R the record, D the default." tabindex="0">
+    <span class="notch left" aria-hidden="true"></span><span class="notch right" aria-hidden="true"></span>
+  </div>
+
   <button id="advance" type="button" aria-label="Next">
+    <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-track" cx="50" cy="50" r="46"/><circle class="ring-fill" cx="50" cy="50" r="46"/><g class="ring-ticks"></g></svg>
     <span class="glyph" aria-hidden="true">▶</span>
     <span class="counter" aria-hidden="true">1 / 24</span>
   </button>
+
+  <div id="choices" role="group" aria-label="Choose what happens next" hidden></div>
+  <div id="satchel" aria-live="polite" hidden></div>
 
   <main id="recordView" aria-live="polite" aria-label="Narration and record"></main>
 

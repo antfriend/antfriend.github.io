@@ -34,6 +34,14 @@ display:
   lon_scale: 14
   lon_offset: -168
   lat_scale: 1
+score:
+  song: ../sounds/hello_you_why.MP3
+  bpm: 136
+  offset_s: 0.511
+  beats_per_bar: 4
+  bars: 157
+  sections: { act1: [0, 77], act2: [77, 137], return: [137, 149], loop: [149, 157] }
+  pacing: exhibit
 ```
 
 ```cursor
@@ -56,6 +64,7 @@ Wikipedia: [Gödel numbering](https://en.wikipedia.org/wiki/G%C3%B6del_numbering
 ```me-step
 store: narrative
 record: LAT0LON1
+bars: 13
 ```
 
 ---
@@ -71,6 +80,7 @@ Wikipedia: [Structure (mathematical logic)](https://en.wikipedia.org/wiki/Struct
 ```me-step
 store: ex1_ring
 record: LAT90LON1
+bars: 6
 ```
 
 ---
@@ -86,6 +96,7 @@ Wikipedia: [Structure (mathematical logic): the satisfaction relation](https://e
 ```me-step
 store: ex1_ring
 record: LAT10LON1
+bars: 7
 action: walk
 action_args: { from: LAT10LON1, type: east }
 ```
@@ -103,6 +114,7 @@ Wikipedia: [Structure (mathematical logic): the satisfaction relation](https://e
 ```me-step
 store: ex1_line
 record: LAT10LON5
+bars: 7
 action: walk
 action_args: { from: LAT10LON1, type: east }
 ```
@@ -120,6 +132,7 @@ Wikipedia: [Theory (mathematical logic)](https://en.wikipedia.org/wiki/Theory_%2
 ```me-step
 store: ex2_henkin_theory
 record: LAT20LON1
+bars: 6
 ```
 
 ---
@@ -135,6 +148,7 @@ Wikipedia: [Gödel's completeness theorem: Henkin's proof](https://en.wikipedia.
 ```me-step
 store: ex2_henkin_theory
 record: LAT30LON1
+bars: 6
 ```
 
 ---
@@ -150,6 +164,7 @@ Wikipedia: [Witness (mathematics)](https://en.wikipedia.org/wiki/Witness_%28math
 ```me-step
 store: ex2_henkin_theory
 record: LAT30LON2
+bars: 7
 action: walk
 action_args: { from: LAT20LON3, type: witnessed_by }
 ```
@@ -167,6 +182,7 @@ Wikipedia: [Lindenbaum's lemma](https://en.wikipedia.org/wiki/Lindenbaum%27s_lem
 ```me-step
 store: ex2_henkin_theory
 record: LAT40LON1
+bars: 6
 ```
 
 ---
@@ -182,6 +198,7 @@ Wikipedia: [Lindenbaum's lemma](https://en.wikipedia.org/wiki/Lindenbaum%27s_lem
 ```me-step
 store: ex2_henkin_theory
 record: LAT40LON2
+bars: 6
 ```
 
 ---
@@ -197,6 +214,7 @@ Wikipedia: [Consistency](https://en.wikipedia.org/wiki/Consistency) · [Lindenba
 ```me-step
 store: ex2_henkin_theory
 record: LAT40LON3
+bars: 6
 ```
 
 ---
@@ -212,6 +230,7 @@ Wikipedia: [Complete theory](https://en.wikipedia.org/wiki/Complete_theory) · [
 ```me-step
 store: ex2_henkin_theory
 record: LAT40LON4
+bars: 7
 action: split
 action_args: { a: 40, b: 45 }
 ```
@@ -229,6 +248,7 @@ Wikipedia: [Term algebra](https://en.wikipedia.org/wiki/Term_algebra) · [Gödel
 ```me-step
 store: ex3_term_model
 record: LAT10LON1
+bars: 6
 ```
 
 ---
@@ -244,6 +264,7 @@ Wikipedia: [Gödel's completeness theorem: the model existence theorem](https://
 ```me-step
 store: ex3_term_model
 record: LAT90LON1
+bars: 6
 ```
 
 ---
@@ -259,6 +280,7 @@ Wikipedia: [Compactness theorem](https://en.wikipedia.org/wiki/Compactness_theor
 ```me-step
 store: ex4_finite_window
 record: LAT20LON0
+bars: 6
 action: window
 action_args: { max_nodes: 6 }
 ```
@@ -276,6 +298,7 @@ Wikipedia: [Compactness theorem](https://en.wikipedia.org/wiki/Compactness_theor
 ```me-step
 store: ex4_finite_window
 record: LAT50LON1
+bars: 6
 action: window
 action_args: { max_nodes: 6 }
 ```
@@ -293,6 +316,7 @@ Wikipedia: [Pairing function: the Cantor pairing function](https://en.wikipedia.
 ```me-step
 store: ex5_coded_store
 record: LAT70LON7
+bars: 6
 ```
 
 ---
@@ -308,6 +332,7 @@ Wikipedia: [Gödel numbering](https://en.wikipedia.org/wiki/G%C3%B6del_numbering
 ```me-step
 store: ex5_coded_store
 record: LAT40LON4
+bars: 6
 action: walk
 action_args: { from: LAT40LON4, type: derived_from }
 ```
@@ -325,6 +350,7 @@ Wikipedia: [Gödel's incompleteness theorems: the first theorem](https://en.wiki
 ```me-step
 store: ex6_self_reference
 record: LAT70LON7
+bars: 6
 ```
 
 ---
@@ -340,6 +366,7 @@ Wikipedia: [Soundness](https://en.wikipedia.org/wiki/Soundness) · [Gödel's inc
 ```me-step
 store: ex6_self_reference
 record: LAT70LON7
+bars: 6
 action: add_edge
 action_args: { from: LAT70LON7, type: derived_from, to: LAT40LON4 }
 ```
@@ -357,6 +384,7 @@ Wikipedia: [Diagonal lemma](https://en.wikipedia.org/wiki/Diagonal_lemma) · [G�
 ```me-step
 store: ex6_self_reference
 record: LAT70LON6
+bars: 6
 ```
 
 ---
@@ -372,6 +400,7 @@ Wikipedia: [Gödel's completeness theorem](https://en.wikipedia.org/wiki/G%C3%B6
 ```me-step
 store: ex7_off_the_globe
 record: LAT70LON7
+bars: 6
 action: fog
 ```
 
@@ -388,7 +417,10 @@ Wikipedia: [Non-standard model of arithmetic](https://en.wikipedia.org/wiki/Non-
 ```me-step
 store: ex7_off_the_globe
 record: LAT40LON9
+bars: 6
 action: parser_reject
+shots:
+  - { bars: 6, focus: record, reveal: lines }
 ```
 
 ---
@@ -404,6 +436,7 @@ Wikipedia: [Witness (mathematics)](https://en.wikipedia.org/wiki/Witness_%28math
 ```me-step
 store: ex7_off_the_globe
 record: LAT30LON9
+bars: 6
 ```
 
 ---
@@ -414,11 +447,20 @@ record: LAT30LON9
 
 Completeness belongs to the logic, incompleteness to the theory. No store can vouch for itself. Once more around?
 
+Four stories walk the same loop: [The Census of Hollow Ford](?story=hollow-ford) · [Tootle and the Lantern Belief](?story=tootle) · [The Mapmaker of the Unfinished Sea](?story=mapmaker) · [The Two Weavers](?story=weavers)
+
 Wikipedia: [Gödel's completeness theorem: relationship to the incompleteness theorems](https://en.wikipedia.org/wiki/G%C3%B6del%27s_completeness_theorem#Relationship_to_the_incompleteness_theorems) · [Gödel's incompleteness theorems: the second theorem](https://en.wikipedia.org/wiki/G%C3%B6del%27s_incompleteness_theorems#Second_incompleteness_theorem)
 
 ```me-step
 store: narrative
 record: LAT0LON24
+bars: 8
+```
+
+```me-variant
+when: [epilogues]
+mode: append
+text: "Four stories, every way each one could go. The loop is still open."
 ```
 
 ---

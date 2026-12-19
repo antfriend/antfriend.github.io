@@ -17,6 +17,9 @@
   --alarm: #ff5a4f;
   --button: clamp(72px, 12vmin, 128px);
   --foot: 30px;
+  --split: 0.3333;
+  /* The divider: what the footer leaves, times the split. */
+  --divide: calc((100% - var(--foot)) * var(--split));
 }
 
 * { box-sizing: border-box; }
@@ -28,7 +31,8 @@ html, body {
 
 body {
   display: grid;
-  grid-template-rows: 1fr 2fr var(--foot);
+  grid-template-rows: calc((100vh - var(--foot)) * var(--split)) 1fr var(--foot);
+  grid-template-rows: calc((100dvh - var(--foot)) * var(--split)) 1fr var(--foot);
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
@@ -148,8 +152,8 @@ body {
 #advance {
   position: absolute;
   left: 50%;
-  /* On the divider: a third of what the footer leaves. */
-  top: calc((100% - var(--foot)) / 3);
+  /* On the divider, wherever the reader or the shot has put it. */
+  top: var(--divide);
   transform: translate(-50%, -50%);
   z-index: 10;
   width: var(--button);
@@ -180,6 +184,25 @@ body {
 
 #advance.is-loop .glyph { transform: none; }
 
+#advance[hidden] { display: none; }
+
+/* Focus mode: a thin ring fills over the step's bars, a tick per bar. */
+#advance .ring,
+.choice .countdown {
+  position: absolute;
+  inset: -7px;
+  width: calc(100% + 14px);
+  height: calc(100% + 14px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms linear;
+}
+#advance .ring.is-on, .choice .countdown { opacity: 1; }
+.ring .ring-track, .countdown .ring-track { fill: none; stroke: rgba(124, 199, 255, 0.14); stroke-width: 2.5; }
+.ring .ring-fill, .countdown .ring-fill { fill: none; stroke: var(--gold); stroke-width: 2.5; stroke-dasharray: 0 400; stroke-linecap: round; }
+.ring .ring-ticks line { stroke: rgba(255, 233, 168, 0.5); stroke-width: 1.2; }
+
 #advance .counter {
   font: 600 calc(var(--button) * 0.12) / 1 ui-monospace, Consolas, monospace;
   color: var(--muted);
@@ -196,6 +219,7 @@ body {
   background: linear-gradient(180deg, var(--panel-2), var(--panel) 30%);
   /* Clear the half of the button that hangs below the divider. */
   padding: calc(var(--button) / 2 + 14px) clamp(12px, 4vw, 40px) 32px;
+  transition: padding-top 200ms ease;
   overscroll-behavior: contain;
 }
 
@@ -419,11 +443,202 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   white-space: nowrap;
 }
 
+/* ------------------------------------------------------------- divider */
+
+#divider {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--divide);
+  height: 16px;
+  transform: translateY(-50%);
+  z-index: 9;
+  cursor: row-resize;
+  touch-action: none;
+}
+
+#divider .notch {
+  position: absolute;
+  top: 50%;
+  width: 28px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(124, 199, 255, 0.35);
+  transform: translateY(-50%);
+}
+#divider .notch.left { right: calc(50% + var(--button) / 2 + 14px); }
+#divider .notch.right { left: calc(50% + var(--button) / 2 + 14px); }
+#divider:hover .notch, #divider.is-dragging .notch { background: var(--gold); }
+#divider:focus-visible { outline: none; }
+#divider:focus-visible .notch { background: var(--gold); box-shadow: 0 0 0 3px rgba(255, 233, 168, 0.25); }
+
+/* The focus switch beside the music switch. */
+.focus-toggle {
+  left: 84px;
+  width: auto;
+  padding: 0 9px 0 7px;
+  border-radius: 14px;
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  font: 600 12px/1 "Trebuchet MS", system-ui, sans-serif;
+  letter-spacing: 0.06em;
+}
+.focus-toggle span:first-child { font: 15px/1 Georgia, serif; }
+.focus-toggle[hidden] { display: none; }
+.is-embedded .focus-toggle { display: none; }
+
+/* ------------------------------------------------------------- choices */
+
+/* At the choice the advance button splits into buttons on the divider. */
+#choices {
+  position: absolute;
+  left: 50%;
+  top: var(--divide);
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  display: flex;
+  gap: clamp(8px, 2vw, 18px);
+  max-width: calc(100% - 16px);
+}
+#choices[hidden] { display: none; }
+
+.choice {
+  position: relative;
+  width: clamp(96px, 16vmin, 150px);
+  min-height: clamp(72px, 12vmin, 110px);
+  border-radius: 999px;
+  border: 2px solid var(--accent);
+  background: radial-gradient(circle at 38% 32%, #1e4656, #0a1a21 70%);
+  color: #eaf6ff;
+  box-shadow: 0 0 0 5px rgba(5, 10, 14, 0.85), 0 6px 24px rgba(124, 199, 255, 0.2);
+  padding: 8px 12px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 3px;
+  cursor: pointer;
+  font: 600 clamp(11.5px, 1.6vmin, 14px)/1.25 "Trebuchet MS", system-ui, sans-serif;
+  transition: opacity 300ms ease, border-color 160ms ease, transform 160ms ease;
+}
+.choice .choice-key {
+  font: 700 11px/1 ui-monospace, Consolas, monospace;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.choice .choice-label { text-align: center; }
+.choice:hover { border-color: var(--gold); }
+.choice:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+.choice.is-witness { border-color: var(--mint); }
+.choice.is-witness .choice-key { color: var(--mint); }
+.choice.is-picked { border-color: var(--gold); transform: scale(1.06); }
+.choice.is-faded { opacity: 0.28; }
+.choice .countdown { inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); transform: none; }
+.choice .countdown circle { vector-effect: non-scaling-stroke; }
+
+/* ------------------------------------------------------------- satchel */
+
+#satchel {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--divide) + var(--button) / 2 + 10px);
+  transform: translateX(-50%);
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(5, 10, 14, 0.82);
+  font: 12px/1.6 "Trebuchet MS", system-ui, sans-serif;
+  color: var(--muted);
+  white-space: nowrap;
+}
+#satchel[hidden] { display: none; }
+.is-choosing #satchel { top: calc(var(--divide) + clamp(72px, 12vmin, 110px) / 2 + 12px); }
+#satchel .tokens { display: inline-flex; gap: 5px; color: var(--gold); font-size: 14px; }
+#satchel .token.star { color: #fff4c8; text-shadow: 0 0 6px rgba(255, 233, 168, 0.8); }
+#satchel .empty { color: var(--muted); font-size: 11px; letter-spacing: 0.08em; }
+#satchel .note { color: var(--gold); font-style: italic; }
+#satchel .reset {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 11px/1 "Trebuchet MS", system-ui, sans-serif;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+}
+#satchel .reset:hover, #satchel .reset:focus-visible { color: var(--text); }
+.has-satchel #recordView { padding-top: calc(var(--button) / 2 + 44px); }
+
+/* --------------------------------------------------------- focus mode */
+
+/* The screenplay slug, in small caps monospace. */
+.narration .slug {
+  margin: 0 0 0.35em;
+  font: 600 12px/1.4 ui-monospace, Consolas, monospace;
+  font-variant: small-caps;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+
+/* A `lines` shot reveals the narration one sentence per bar. */
+.record-slide.reveal .narration .line { opacity: 0.08; transition: opacity 420ms ease; }
+.record-slide.reveal .narration .line.is-shown { opacity: 1; }
+
+.narration .play-go {
+  display: inline-block;
+  margin-top: 0.5em;
+  padding: 6px 14px;
+  border: 1.5px solid var(--mint);
+  border-radius: 999px;
+  color: var(--mint);
+  font: 600 15px/1.3 "Trebuchet MS", system-ui, sans-serif;
+  text-decoration: none;
+}
+.narration .play-go:hover, .narration .play-go:focus-visible { background: rgba(143, 230, 210, 0.12); }
+
+.record-frame .echoes { margin: 0; font-size: 14px; }
+.record-frame .echoes em { color: var(--muted); font-style: normal; font: 12.5px ui-monospace, Consolas, monospace; }
+.record-frame .echoes a { color: var(--mint); }
+
+.narration em, .record-body em { font-style: italic; }
+
+/* ?dev=1: the validator's findings. */
+.dev-overlay {
+  position: fixed;
+  right: 10px;
+  bottom: calc(var(--foot) + 10px);
+  z-index: 50;
+  max-width: min(520px, 90vw);
+  max-height: 50vh;
+  overflow: auto;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(5, 10, 14, 0.94);
+  font: 12px/1.5 ui-monospace, Consolas, monospace;
+}
+.dev-overlay h2 { margin: 0 0 4px; font-size: 13px; color: var(--accent); }
+.dev-overlay p { margin: 0; }
+.dev-overlay .ok { color: var(--mint); }
+.dev-overlay .bad { color: var(--alarm); }
+.dev-overlay .small { padding-left: 1.5em; font-size: 11px; }
+.dev-overlay button { float: right; background: none; border: 0; color: var(--muted); font-size: 18px; cursor: pointer; }
+
 @media (max-width: 640px) {
   .essay-title { display: none; }
+  .focus-toggle .word { display: none; }
+  .choice { width: clamp(84px, 28vw, 120px); font-size: 11.5px; }
   .record-frame { padding: 10px 11px 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   #advance { transition: none; }
+  #recordView { transition: none; }
+  .choice { transition: none; }
+  .record-slide.reveal .narration .line { transition: none; }
 }

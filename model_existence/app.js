@@ -1,47 +1,37 @@
-/* model_existence/app.js — The map that names itself, as a walk.
+/* model_existence/app.js — The map that names itself, as a walk, and four
+   loop stories on the same engine.
 
-   One page in three regions: an orbit of TTDB stores (top third), one large
-   advance button on the divider, and a record panel (bottom two thirds).
-   The walk is itself a TTDB store, narrative_ttdb.md: its records are the
-   steps, joined by next@ edges that loop, so the button follows data.
+   One page in three regions: an orbit of TTDB stores (top), one large
+   advance button on a movable divider, and a record panel (bottom). Each
+   book is a TTDB store whose records are the steps: the essay is a single
+   next@ chain that loops; a story is a graph with a trunk, a choice,
+   branches that end, and a loop step. Books with a `score` play in focus
+   mode as a screenplay timed to the song.
 
-   Pieces of the site's two globe browsers are copied in rather than
-   imported, because js/index.js and js/index-ttdb.js bind to DOM ids when
-   they load. Each copied function says where it came from. */
+   The parser, coordinates and sphere drawing live in ttdb_core.js, shared
+   with Tootle Go; books, paths and shots live in books.js. Pieces of the
+   site's two globe browsers are copied in rather than imported, because
+   js/index.js and js/index-ttdb.js bind to DOM ids when they load. Each
+   copied function says where it came from. */
 
 import { renderLatex } from "../js/latex-renderer.js";
+import {
+  rad, clamp, lerp, angleDelta, easeInOutCubic, pickDeterministicNodeColor,
+  normId, parseTtdb, missingStore, displayCoords, orientationFor,
+  projectPoint as projectWith, unitVector, vectorToLatLon, cross, normalize, angleBetween,
+  drawGraticule as drawGraticuleWith, drawSphere as drawSphereWith, drawArc as drawArcWith,
+} from "./ttdb_core.js";
+import {
+  BOOKS, STORY_SLUGS, storePaths, bookOfStem, buildBook, pathFor, optionsOf, requirementMet,
+  scoreFit, narrationFor, shotsFor, splitFor,
+} from "./books.js";
 
 /* ------------------------------------------------------------ constants */
 
-const NARRATIVE = "narrative";
-const STORE_PATHS = {
-  narrative: "narrative_ttdb.md",
-  ex1_ring: "stores/ex1_ring_ttdb.md",
-  ex1_line: "stores/ex1_line_ttdb.md",
-  ex2_henkin_theory: "stores/ex2_henkin_theory_ttdb.md",
-  ex3_term_model: "stores/ex3_term_model_ttdb.md",
-  ex4_finite_window: "stores/ex4_finite_window_ttdb.md",
-  ex5_coded_store: "stores/ex5_coded_store_ttdb.md",
-  ex6_self_reference: "stores/ex6_self_reference_ttdb.md",
-  ex7_off_the_globe: "stores/ex7_off_the_globe_ttdb.md",
-};
-
-/* The orbit, in order. Exhibit 1 is one slot holding two stores: the ring in
-   the centre and the line on a small twin globe beside it. */
-const SLOTS = [
-  { badge: "N", stems: [NARRATIVE] },
-  { badge: "1", stems: ["ex1_ring", "ex1_line"] },
-  { badge: "2", stems: ["ex2_henkin_theory"] },
-  { badge: "3", stems: ["ex3_term_model"] },
-  { badge: "4", stems: ["ex4_finite_window"] },
-  { badge: "5", stems: ["ex5_coded_store"] },
-  { badge: "6", stems: ["ex6_self_reference"] },
-  { badge: "7", stems: ["ex7_off_the_globe"] },
-];
+const STORE_PATHS = storePaths();
 
 const CENTER = { cyFrac: 0.96, radiusFrac: 0.88, maxWidthFrac: 0.30, portraitWidthFrac: 0.44 };
 const FOCUS_LAT_DEG = 38; // record rests 38° up the face, well clear of the button
-const FOCUS = { y: Math.sin(rad(FOCUS_LAT_DEG)), z: Math.cos(rad(FOCUS_LAT_DEG)) };
 
 // From js/index.js: the legacy side-globe size, a quarter of the centre globe.
 const DB_SIDE_GLOBE_SCALE = 0.25;
@@ -50,10 +40,17 @@ const EASE = 0.14;          // per-frame share of the remaining turn, as on the 
 const EASE_COAST = 0.07;    // let go of a drag and glide the nearest record home
 const HOP_MS = 600;         // one hop of a `walk` overlay
 const SPIN_MS = 1500;       // the loop restart's extra full turn
-const TWIN_SWAP_MS = 520;   // ring <-> line cross-slide
+const TWIN_SWAP_MS = 520;   // twin <-> centre cross-slide
 const LANE_A = "#7cc7ff";
 const LANE_B = "#ffb454";
 const ALARM = "#ff5a4f";
+const SOFT = "rgba(255, 214, 150, 0.85)"; // a child's beliefs from Tootle Go
+
+const SPLIT_DEFAULT = 1 / 3;
+const SPLIT_SNAPS = [0.25, 1 / 3, 0.75];
+const ZOOM_MIN = 0.7;
+const ZOOM_MAX = 24;
+const ZOOM_DETAIL = 1.6;    // past this, side globes fade and every record is labelled
 
 // The song loops from the reader's first press: browsers allow sound only
 // after an interaction, and the walk is driven by presses anyway.
@@ -61,6 +58,9 @@ const SONG_PATH = "../sounds/hello_you_why.MP3";
 
 const reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 function reduceMotion() { return reduceMotionQuery.matches; }
+
+const params = new URLSearchParams(location.search);
+const DEV = params.get("dev") === "1";
 
 /* ---------------------------------------------------------------- state */
 
@@ -70,16 +70,29 @@ const els = {
   advance: document.getElementById("advance"),
   glyph: document.querySelector("#advance .glyph"),
   counter: document.querySelector("#advance .counter"),
+  ring: document.querySelector("#advance .ring"),
   status: document.getElementById("status"),
+  focus: document.getElementById("focusMode"),
+  divider: document.getElementById("divider"),
+  choices: document.getElementById("choices"),
+  satchel: document.getElementById("satchel"),
+  title: document.querySelector(".essay-title"),
 };
 const ctx = els.orbit.getContext("2d");
 
 const state = {
   stores: new Map(),     // stem -> parsed store
   dbIds: new Map(),      // mmpdb.db_id -> stem
-  steps: [],
+  models: new Map(),     // book slug -> buildBook()
+  book: "essay",
+  model: null,
+  held: new Set(),       // tokens of the active book, plus `epilogues` on the essay
+  choiceKey: null,       // this pass's pick at the choice
+  storyChose: false,     // the window closed with no pick
+  rejoin: null,          // { book, stepId } after following an echo out of a story
+  steps: [],             // the reader's path: [{ step, start, end }]
   stepIndex: 0,
-  activeStem: NARRATIVE,
+  activeStem: "narrative",
   selectedId: null,
   offWalk: false,
   width: 1,
@@ -89,56 +102,39 @@ const state = {
   targetLat: 0,
   targetLon: 0,
   ease: EASE,
-  spin: null,            // { start, dur }: extra longitude turn for the loop restart
+  spin: null,            // { start, dur, linear }: extra longitude turn
   shift: null,           // orbit shift in flight
   shiftPx: 0,
   twinSwap: null,        // { start, dur, to }
   overlay: null,         // the current step's action, while it is on screen
-  tempEdge: null,        // add_edge: { stem, from, edge }
+  tempEdge: null,        // add_edge: { stem, from, edge, fromBar }
   dragging: false,
   dragMoved: false,
   dragX: 0,
   dragY: 0,
   hits: [],              // side and twin globe hit targets
+  // Divider, camera and zoom.
+  split: SPLIT_DEFAULT,
+  splitAnim: null,       // { from, to, start, dur }
+  readerSplit: false,    // a drag overrides the shots until the next step
+  zoom: 1,
+  zoomTarget: 1,
+  zoomRate: 400,         // ms time constant of the log-space zoom ease
+  readerZoom: false,     // a wheel or pinch holds until the next shot
+  camera: null,          // { stem, ids, zoom, wide }: what the globe frames
+  focusLat: FOCUS_LAT_DEG,
+  sideFade: 1,
+  needResize: true,
+  // Focus mode.
+  focusOn: false,
+  shotIndex: -1,
+  shots: [],
+  reveal: null,          // { mode, startBar }
+  beat: 0,               // 0..1 phase of the current beat
+  bar: 0,
 };
 
 /* ---------------------------------------------------------------- utils */
-
-function rad(deg) { return (deg * Math.PI) / 180; }
-
-// From js/index.js: angleDelta, unchanged.
-function angleDelta(target, current) {
-  let delta = target - current;
-  while (delta > Math.PI) delta -= Math.PI * 2;
-  while (delta < -Math.PI) delta += Math.PI * 2;
-  return delta;
-}
-
-// From js/index.js: easeInOutCubic, unchanged.
-function easeInOutCubic(t) {
-  if (t <= 0) return 0;
-  if (t >= 1) return 1;
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-}
-
-// From js/index.js: hashRecordId, unchanged.
-function hashRecordId(recordId) {
-  let hash = 2166136261;
-  for (let i = 0; i < recordId.length; i += 1) {
-    hash ^= recordId.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  return hash >>> 0;
-}
-
-// From js/index.js: pickDeterministicNodeColor, unchanged.
-function pickDeterministicNodeColor(recordId) {
-  const hash = hashRecordId(recordId);
-  const hue = hash % 360;
-  const saturation = 62 + (Math.floor(hash / 360) % 22);
-  const lightness = 48 + (Math.floor(hash / (360 * 22)) % 16);
-  return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
-}
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -147,319 +143,141 @@ function el(tag, className, text) {
   return node;
 }
 
-/* -------------------------------------------------------- tiny YAML reader */
-
-/* Enough YAML for mmpdb, cursor and me-step blocks: nested maps by indent,
-   lists of scalars, quoted scalars and one-line flow maps `{ a: 1, b: x }`. */
-function parseScalar(raw) {
-  const v = raw.trim();
-  if (v === "") return "";
-  if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) return v.slice(1, -1);
-  if (v.startsWith("{") && v.endsWith("}")) {
-    const map = {};
-    v.slice(1, -1).split(",").forEach((pair) => {
-      const i = pair.indexOf(":");
-      if (i > 0) map[pair.slice(0, i).trim()] = parseScalar(pair.slice(i + 1));
-    });
-    return map;
-  }
-  if (v === "[]") return [];
-  if (/^-?\d+(\.\d+)?$/.test(v)) return Number(v);
-  if (v === "true") return true;
-  if (v === "false") return false;
-  return v;
+function storage(key, value) {
+  try {
+    if (value === undefined) return window.localStorage.getItem(key);
+    if (value === null) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, value);
+  } catch (e) { /* private mode: nothing persists */ }
+  return null;
 }
 
-function parseYaml(text) {
-  const root = {};
-  const stack = [{ indent: -1, node: root }];
-  let pendingKey = null; // { parent, key, indent } waiting to learn map vs list
-  text.split(/\r?\n/).forEach((rawLine) => {
-    if (!rawLine.trim() || rawLine.trim().startsWith("#")) return;
-    const indent = rawLine.match(/^\s*/)[0].length;
-    const line = rawLine.trim();
-    while (stack.length > 1 && indent <= stack[stack.length - 1].indent) stack.pop();
-    let parent = stack[stack.length - 1].node;
-    if (line.startsWith("- ")) {
-      if (pendingKey && !Array.isArray(pendingKey.parent[pendingKey.key])) {
-        pendingKey.parent[pendingKey.key] = [];
-        stack.push({ indent: pendingKey.indent, node: pendingKey.parent[pendingKey.key] });
-        parent = pendingKey.parent[pendingKey.key];
-      }
-      if (Array.isArray(parent)) parent.push(parseScalar(line.slice(2)));
-      return;
-    }
-    const i = line.indexOf(":");
-    if (i <= 0 || Array.isArray(parent)) return;
-    const key = line.slice(0, i).trim().replace(/^"|"$/g, "");
-    const rest = line.slice(i + 1);
-    if (rest.trim() === "") {
-      parent[key] = {};
-      pendingKey = { parent, key, indent };
-      stack.push({ indent, node: parent[key] });
-    } else {
-      parent[key] = parseScalar(rest);
-      pendingKey = null;
-    }
-  });
-  return root;
+function readJson(key, fallback) {
+  try { const v = JSON.parse(storage(key) || "null"); return v === null ? fallback : v; } catch (e) { return fallback; }
 }
 
-function fencedBlock(text, lang) {
-  const m = text.match(new RegExp("^```" + lang + "\\s*\\r?\\n([\\s\\S]*?)^```", "m"));
-  return m ? m[1] : null;
-}
-
-/* ---------------------------------------------------------------- parser */
-
-const ID_RE = /^LAT(-?\d+)LON(-?\d+)$/i;
-const HEADER_RE = /^@LAT(-?\d+)LON(-?\d+)\s*(\|.*)?$/i;
-
-/* Edges come in both syntaxes: `type@LATxLONy` (RFC) and `type>target`
-   (main site). `db:<db_id>` and `db:<db_id>#LATxLONy` cross into another
-   store. A target that is not a valid id is kept as `unresolved`, never
-   dropped. */
-function parseEdge(raw) {
-  const m = raw.trim().match(/^([A-Za-z_][\w-]*)\s*(?:@|>)\s*(.+)$/);
-  if (!m) return null;
-  const type = m[1];
-  let target = m[2].trim();
-  if (/^db:/i.test(target)) {
-    const [db, rec] = target.slice(3).split("#");
-    const recId = rec ? rec.replace(/^@/, "") : null;
-    return { type, kind: "db", db: db.trim(), target: recId && ID_RE.test(recId) ? normId(recId) : null, raw: raw.trim() };
-  }
-  target = target.replace(/^@/, "");
-  if (ID_RE.test(target)) return { type, kind: "local", target: normId(target), raw: raw.trim() };
-  return { type, kind: "unresolved", target, raw: raw.trim() };
-}
-
-function normId(token) {
-  const m = token.match(ID_RE);
-  return "LAT" + Number(m[1]) + "LON" + Number(m[2]);
-}
-
-// From js/index.js: parseEpistemicWeight, unchanged apart from taking lines.
-function parseEpistemicWeight(lines) {
-  let start = -1;
-  for (let i = 0; i < lines.length; i++) {
-    const t = lines[i].trim();
-    if (t === "") continue;
-    if (t === "[ew]") { start = i; break; }
-    break;
-  }
-  if (start < 0) return { ew: null, remaining: lines };
-  let end = -1;
-  for (let i = start + 1; i < lines.length; i++) {
-    if (lines[i].trim() === "[/ew]") { end = i; break; }
-  }
-  if (end < 0) return { ew: null, remaining: lines };
-  const ew = { conf: 128, rev: 0, sal: 0, touched: 0 };
-  for (let i = start + 1; i < end; i++) {
-    const m = lines[i].trim().match(/^([a-z]{1,16}):(\d+)$/);
-    if (!m) continue;
-    const k = m[1];
-    const v = parseInt(m[2], 10);
-    if (k === "conf") ew.conf = Math.min(255, Math.max(0, v));
-    else if (k === "rev") ew.rev = Math.min(65535, Math.max(0, v));
-    else if (k === "sal") ew.sal = Math.min(255, Math.max(0, v));
-    else if (k === "touched") ew.touched = Math.min(4294967295, Math.max(0, v));
-  }
-  ew.eps = Math.round(ew.sal * (255 - ew.conf) / 255);
-  return { ew, remaining: lines.slice(end + 1) };
-}
-
-/* Started from parseTtdb in js/index-ttdb.js, with three changes: both edge
-   syntaxes, db: targets, and no silent drops — a section whose header starts
-   with @LAT but fails the id pattern goes into store.rejected with its raw
-   text and the reason. */
-function parseTtdb(text, stem) {
-  const store = {
-    stem,
-    ok: true,
-    error: "",
-    title: (text.match(/^#\s+(.+)$/m) || [])[1] || stem,
-    meta: {},
-    cursor: {},
-    records: [],
-    byId: new Map(),
-    rejected: [],
-    structure: [],
-  };
-  const mm = fencedBlock(text, "mmpdb");
-  const cur = fencedBlock(text, "cursor");
-  store.meta = mm ? parseYaml(mm) : {};
-  store.cursor = cur ? parseYaml(cur) : {};
-  store.dbId = store.meta.db_id || stem;
-  store.name = store.meta.db_name || store.title;
-  store.role = (store.meta.umwelt && store.meta.umwelt.role) || "";
-  store.display = store.meta.display || null;
-  store.maxNodes = Number((store.meta.cursor_policy || {}).max_nodes) || Infinity;
-  store.structure = checkStructure(text, mm, cur);
-
-  text.split(/^---\s*$/m).forEach((chunk) => {
-    const lines = chunk.split(/\r?\n/);
-    const headerIdx = lines.findIndex((l) => /^@LAT/i.test(l.trim()));
-    if (headerIdx < 0) return;
-    const headerLine = lines[headerIdx].trim();
-    const m = headerLine.match(HEADER_RE);
-    const fields = headerLine.split("|").map((s) => s.trim());
-    if (!m) {
-      const idToken = fields[0];
-      store.rejected.push({
-        raw: chunk.trim(),
-        header: headerLine,
-        id: idToken,
-        reason: `${idToken} is not an address: the longitude "${idToken.replace(/^@LAT-?\d+LON/i, "")}" is not a numeral, so this section has no place on the globe.`,
-        edges: edgesFrom(fields),
-        title: titleFrom(lines.slice(headerIdx + 1)),
-      });
-      return;
-    }
-    const id = "LAT" + Number(m[1]) + "LON" + Number(m[2]);
-    const attrs = {};
-    fields.slice(1).forEach((f) => {
-      const i = f.indexOf(":");
-      if (i > 0) attrs[f.slice(0, i).trim()] = f.slice(i + 1).trim();
-    });
-    const { ew, remaining } = parseEpistemicWeight(lines.slice(headerIdx + 1));
-    const rec = {
-      id,
-      lat: Number(m[1]),
-      lon: Number(m[2]),
-      header: headerLine,
-      attrs,
-      tags: (attrs.tags || "").split(/[\s,]+/).filter(Boolean),
-      edges: edgesFrom(fields),
-      ew,
-      title: titleFrom(remaining) || id,
-      body: remaining.join("\n").trim(),
-      step: null,
-    };
-    const stepYaml = fencedBlock(rec.body, "me-step");
-    if (stepYaml) rec.step = parseYaml(stepYaml);
-    store.records.push(rec);
-    store.byId.set(id, rec);
-  });
-  return store;
-}
-
-function edgesFrom(fields) {
-  const rel = fields.find((f) => /^relates:/i.test(f));
-  if (!rel) return [];
-  return rel.replace(/^relates:/i, "").split(",").map(parseEdge).filter(Boolean);
-}
-
-function titleFrom(lines) {
-  const line = lines.find((l) => /^##\s+/.test(l));
-  return line ? line.replace(/^##\s+/, "").trim() : "";
-}
-
-/* TTDB-RFC-0001 §1: title line, fenced mmpdb, fenced cursor, then records
-   separated by `---`, in that order. */
-function checkStructure(text, mm, cur) {
-  const problems = [];
-  const title = text.search(/^#\s+\S/m);
-  const mmAt = text.search(/^```mmpdb/m);
-  const curAt = text.search(/^```cursor/m);
-  const recAt = text.search(/^@LAT/m);
-  if (title !== 0) problems.push("no title line first");
-  if (!mm) problems.push("no mmpdb block");
-  if (!cur) problems.push("no cursor block");
-  if (recAt < 0) problems.push("no records");
-  if (mm && cur && !(title < mmAt && mmAt < curAt && curAt < recAt)) problems.push("sections out of order");
-  return problems;
-}
-
+function book() { return BOOKS[state.book]; }
 function storeFor(stem) { return state.stores.get(stem); }
 function activeStore() { return storeFor(state.activeStem); }
-
 function resolveDb(dbId) { return state.dbIds.get(dbId) || null; }
+function slots() { return book().slots; }
 
-/* Shown edges, including a temporary add_edge while its step is on screen. */
+/* The step's store and, for twin pairs, its partner: a shot may centre
+   either, and the panel still counts both as on the walk. */
+function twinOf(stem) {
+  const slot = slots().find((s) => s.stems && s.stems.length === 2 && s.stems.includes(stem));
+  return slot ? slot.stems.find((s) => s !== stem) : null;
+}
+function stepStems(step) {
+  const t = twinOf(step.stem);
+  return t ? [step.stem, t] : [step.stem];
+}
+
+/* Shown edges, including a temporary add_edge while its step is on screen.
+   In focus mode the added edge appears on the step's second downbeat, so
+   the reader sees the record before it is derived. */
 function edgesOf(store, rec) {
   const edges = rec.edges.slice();
   const t = state.tempEdge;
-  if (t && t.stem === store.stem && t.from === rec.id) edges.push(t.edge);
+  if (t && t.stem === store.stem && t.from === rec.id && (!state.focusOn || state.bar >= t.fromBar)) edges.push(t.edge);
   return edges;
 }
 
 /* ----------------------------------------------------------- coordinates */
 
-/* The exhibits keep the essay's RFC-style ids, whose lon runs 0..9; drawn
-   raw they would bunch up. An mmpdb `display` block spreads them; ids,
-   links and headers always show the true coordinates. */
-function displayCoords(store, id) {
-  const rec = store && store.byId.get(id);
-  if (!rec) return [0, 0];
-  const d = store.display || {};
-  const lat = rec.lat * (Number(d.lat_scale) || 1);
-  const lon = rec.lon * (Number(d.lon_scale) || 1) + (Number(d.lon_offset) || 0);
-  return [Math.max(-90, Math.min(90, lat)), lon];
+function focusVector() {
+  const f = rad(state.focusLat);
+  return { y: Math.sin(f), z: Math.cos(f) };
 }
 
-// From js/index-ttdb.js: orientationFor, taking (lat, lon) in degrees.
-function orientationFor(lat, lon) {
-  const la = rad(lat);
-  const lo = rad(lon);
-  const x = Math.cos(la) * Math.sin(lo);
-  const y = Math.sin(la);
-  const z = Math.cos(la) * Math.cos(lo);
-  return { lon: -Math.atan2(x, z), lat: Math.atan2(y, Math.hypot(x, z)) };
-}
-
-/* The rotation that brings a record to the focus point, FOCUS_LAT_DEG up
-   the visible face: y1 = sin(la - rotLat) = sin(38°). */
-function focusRotation(stem, id) {
-  const store = storeFor(stem);
-  const [lat, lon] = displayCoords(store, id);
+/* The rotation that brings a point to the focus point, focusLat up the
+   visible face: y1 = sin(la - rotLat) = sin(focusLat). */
+function rotationFor(lat, lon) {
   const o = orientationFor(lat, lon);
-  return { lat: o.lat - rad(FOCUS_LAT_DEG), lon: o.lon };
+  return { lat: o.lat - rad(state.focusLat), lon: o.lon };
+}
+
+function focusRotation(stem, id) {
+  const [lat, lon] = displayCoords(storeFor(stem), id);
+  return rotationFor(lat, lon);
 }
 
 function spinOffset() {
   if (!state.spin) return 0;
   const t = (performance.now() - state.spin.start) / state.spin.dur;
   if (t >= 1) { state.spin = null; return 0; }
-  return Math.PI * 2 * (1 - easeInOutCubic(t));
+  return Math.PI * 2 * (1 - (state.spin.linear ? t : easeInOutCubic(t)));
 }
 
-// From js/index.js: projectPoint, unchanged apart from the loop spin.
-function projectPoint(lat, lon, rot) {
-  const r = rot || { lat: state.rotLat, lon: state.rotLon + spinOffset() };
-  const latR = (lat * Math.PI) / 180;
-  const lonR = (lon * Math.PI) / 180;
-  const x = Math.cos(latR) * Math.sin(lonR);
-  const y = Math.sin(latR);
-  const z = Math.cos(latR) * Math.cos(lonR);
+function currentRot() { return { lat: state.rotLat, lon: state.rotLon + spinOffset() }; }
 
-  const cosY = Math.cos(r.lon);
-  const sinY = Math.sin(r.lon);
-  const x1 = x * cosY + z * sinY;
-  const z1 = -x * sinY + z * cosY;
-
-  const cosX = Math.cos(r.lat);
-  const sinX = Math.sin(r.lat);
-  const y1 = y * cosX - z1 * sinX;
-  const z2 = y * sinX + z1 * cosX;
-
-  return [x1, y1, z2];
-}
+// From js/index.js: projectPoint, with the loop spin when no rotation is given.
+function projectPoint(lat, lon, rot) { return projectWith(lat, lon, rot || currentRot()); }
 
 /* How squarely a projected point faces the focus point, 1 dead on. */
 function facing(p) {
-  return p[1] * FOCUS.y + p[2] * FOCUS.z;
+  const F = focusVector();
+  return p[1] * F.y + p[2] * F.z;
 }
 
-function geometry() {
+/* How far the divider gives the globe room: 0 at the default third, 1 with
+   the globe at three quarters. */
+function splitT() { return clamp((state.split - 1 / 3) / (0.75 - 1 / 3), 0, 1); }
+
+/* The centre globe at zoom 1. Globe geometry follows the split: as the
+   globe gets the room, it rises to the middle and the focus point drops to
+   its centre, so a full globe frames its record at the centre. */
+function baseGeometry() {
   const H = state.height;
   const W = state.width;
   const widthFrac = W < H * 1.2 ? CENTER.portraitWidthFrac : CENTER.maxWidthFrac;
-  const radius = Math.max(30, Math.min(H * CENTER.radiusFrac, W * widthFrac));
-  return { cx: W / 2 + state.shiftPx, cy: H * CENTER.cyFrac, radius };
+  const r0 = Math.max(30, Math.min(H * CENTER.radiusFrac, W * widthFrac));
+  const t = splitT();
+  const r1 = Math.max(30, Math.min(H * 0.44, W * 0.42));
+  return { cx: W / 2 + state.shiftPx, cy: H * lerp(CENTER.cyFrac, 0.5, t), radius: lerp(r0, r1, t) };
 }
 
-/* ------------------------------------------------------------- validator */
+function buttonSize() {
+  return els.advance.offsetWidth || 96;
+}
+
+/* The orbit canvas above the divider, less a clear zone over the button. */
+function visibleBox() {
+  const clear = buttonSize() * 0.6;
+  return { cx: state.width / 2, cy: (state.height - clear) / 2, w: state.width, h: Math.max(40, state.height - clear) };
+}
+
+/* The drawn globe. Zoomed, it grows about the focus point, which moves
+   toward the middle of the visible box so framed records clear the button. */
+function geometry() {
+  const b = baseGeometry();
+  const z = state.zoom;
+  const f = rad(state.focusLat);
+  const fx = b.cx;
+  const fy = b.cy - b.radius * Math.sin(f);
+  const vis = visibleBox();
+  const s = clamp((z - 1) / 0.6, 0, 1);
+  const ax = lerp(fx, vis.cx + state.shiftPx, s);
+  const ay = lerp(fy, vis.cy, s);
+  const R = b.radius * z;
+  return { cx: ax, cy: ay + R * Math.sin(f), radius: R, base: b };
+}
+
+/* frameRecords (BUILD section 5): the centroid of the framed records on
+   the sphere, and the zoom that fits them in the visible box. */
+function frameRecords(stem, ids) {
+  const store = storeFor(stem);
+  const vs = ids.filter((id) => store && store.byId.has(id)).map((id) => unitVector(...displayCoords(store, id)));
+  if (!vs.length) return null;
+  const c = normalize(vs.reduce((a, v) => [a[0] + v[0], a[1] + v[1], a[2] + v[2]], [0, 0, 0]));
+  const alpha = Math.max(rad(2), ...vs.map((v) => angleBetween(c, v)));
+  const vis = visibleBox();
+  const R = baseGeometry().radius;
+  const zoom = clamp((0.42 * Math.min(vis.w, vis.h)) / (R * Math.sin(Math.min(alpha, Math.PI / 2))), 1, ZOOM_MAX);
+  return { point: vectorToLatLon(c), zoom };
+}
+
+/* -------------------------------------------------------------- validator */
 
 function isAxiom(rec) { return rec.tags.includes("axiom"); }
 
@@ -497,13 +315,7 @@ function soundness(store) {
     const about = normId(m[1]);
     const chainTo = proofChain(store, about);
     const derived = proofChain(store, rec.id);
-    out.push({
-      id: rec.id,
-      about,
-      claimTrue: !chainTo,
-      derived: Boolean(derived),
-      flag: derived && chainTo ? "derived and false" : "",
-    });
+    out.push({ id: rec.id, about, claimTrue: !chainTo, derived: Boolean(derived), flag: derived && chainTo ? "derived and false" : "" });
   });
   return out;
 }
@@ -566,62 +378,89 @@ function titleIn(store, id) {
   return rec ? rec.title : id;
 }
 
-/* ------------------------------------------------------------- the walk */
+/* ============================================================== books */
 
-/* Steps follow next@ from the narrative cursor's selection until the loop
-   closes. The loop is data: the last step's next@ points at the first. */
-function buildSteps() {
-  const store = storeFor(NARRATIVE);
-  if (!store || !store.ok || !store.records.length) return [];
-  const sel = ((store.cursor.selected || [])[0] || "").replace(/^@/, "");
-  let id = store.byId.has(sel) ? sel : store.records[0].id;
-  const steps = [];
-  const seen = new Set();
-  while (id && !seen.has(id)) {
-    seen.add(id);
-    const rec = store.byId.get(id);
-    if (!rec) break;
-    const s = rec.step || {};
-    const stem = s.store === NARRATIVE || !s.store ? NARRATIVE : String(s.store);
-    steps.push({
-      id,
-      rec,
-      stem,
-      recordId: s.record ? normId(String(s.record)) : id,
-      action: s.action || null,
-      args: s.action_args || {},
-      title: rec.title,
-      narration: narrationOf(rec),
-    });
-    const next = rec.edges.find((e) => e.type === "next" && e.kind === "local");
-    id = next ? next.target : null;
+function tokenKey(slug) { return "me-tokens:" + slug; }
+
+function loadHeld(slug) {
+  const held = new Set(readJson(tokenKey(slug), []).map(String));
+  if (slug === "essay") {
+    const seen = readJson("me-epilogues", []);
+    if (STORY_SLUGS.every((s) => seen.includes(s))) held.add("epilogues");
   }
-  return steps;
+  return held;
 }
 
-/* Every step and every exhibit record ends with a "Wikipedia:" line
-   naming its sources; it is set smaller than the text it cites. */
-function markSources(root) {
-  root.querySelectorAll("p").forEach((p) => {
-    if (/^Wikipedia:/.test(p.textContent)) p.classList.add("sources");
-  });
+function saveHeld() {
+  const tokens = Array.from(state.held).filter((t) => t !== "epilogues");
+  storage(tokenKey(state.book), JSON.stringify(tokens));
 }
 
-function narrationOf(rec) {
-  return rec.body
-    .replace(/^##\s+.*$/m, "")
-    .replace(/```me-step[\s\S]*?```/m, "")
-    .trim();
+/* The reader's path for this pass, recomputed whenever a pick or a token
+   changes what comes next. The prefix already walked never changes, so the
+   step index stays good. */
+function recomputePath() {
+  if (!state.model) { state.steps = []; return; }
+  state.steps = pathFor(state.model, { choice: state.choiceKey, held: state.held });
+  if (state.stepIndex >= state.steps.length) state.stepIndex = state.steps.length - 1;
 }
 
-function currentStep() { return state.steps[state.stepIndex]; }
+function setBook(slug) {
+  state.book = slug;
+  state.model = state.models.get(slug) || null;
+  state.held = loadHeld(slug);
+  state.choiceKey = null;
+  state.storyChose = false;
+  state.stepIndex = 0;
+  recomputePath();
+  // Focus mode is off by default and remembered per book. With no press
+  // yet the song cannot start, so the clock runs silent until one comes.
+  state.focusOn = state.model && state.model.score ? storage("me-focus:" + slug) === "1" : false;
+  document.documentElement.dataset.book = slug;
+  if (els.title) els.title.textContent = book().title;
+  document.title = `${book().title} — Toot Toot Engineering`;
+  syncSongSource();
+  syncFocusButton();
+}
+
+/* A new pass begins at the first step: the pick is forgotten, tokens are
+   not. */
+function newPass() {
+  state.choiceKey = null;
+  state.storyChose = false;
+  state.held = loadHeld(state.book);
+  recomputePath();
+}
+
+function currentEntry() { return state.steps[state.stepIndex]; }
+function currentStep() { const e = currentEntry(); return e ? e.step : null; }
 
 function firstStepFor(stem) {
-  return state.steps.findIndex((s) => s.stem === stem);
+  return state.steps.findIndex((e) => e.step.stem === stem);
 }
 
 function slotOf(stem) {
-  return SLOTS.findIndex((slot) => slot.stems.includes(stem));
+  return slots().findIndex((slot) => slot.stems && slot.stems.includes(stem));
+}
+
+function slotOfBook(slug) {
+  return slots().findIndex((slot) => slot.book === slug);
+}
+
+/* Entering a step may grant a token (an ending) or mark an epilogue. */
+function onEnterStep(step) {
+  if (step.grants && !state.held.has(step.grants)) {
+    state.held.add(step.grants);
+    saveHeld();
+    recomputePath();
+  }
+  if (step.requires === "all" && step.loop) {
+    const seen = readJson("me-epilogues", []);
+    if (!seen.includes(state.book)) {
+      seen.push(state.book);
+      storage("me-epilogues", JSON.stringify(seen));
+    }
+  }
 }
 
 /* ======================================================= record panel */
@@ -637,8 +476,9 @@ function slotOf(stem) {
    whichever record the globe is being turned to.
 
    Changed here: slides are keyed "stem:id", because exhibits share ids, and
-   legTo measures to the focus-adjusted rotation (section 4 of the build
-   spec), or the panel would arrive before the record reaches the focus. */
+   legTo measures to the focus-adjusted rotation, or the panel would arrive
+   before the record reaches the focus. A framed shot may aim the globe a
+   little off the record; the leg then lands when the globe settles. */
 
 const SLIDE_GAP = 24;       // px of clear panel between neighbouring slides
 const DRAG_TAKEOVER = 0.12; // lead a rival record needs to take over a drag leg
@@ -837,6 +677,8 @@ function beginLeg(key) {
 }
 
 function layoutSlides() {
+  // A store-change transition runs on its own clock; leave it be.
+  if (!panel.track || panel.cross) return;
   const target = panel.target ? panel.slides.get(panel.target) : null;
   const t = target ? panel.t : 0;
   const endH = target ? target.el.offsetHeight : panel.startH; // read before writing
@@ -846,7 +688,7 @@ function layoutSlides() {
     slide.el.style.transform =
       "translate3d(" + (slide.x - sx).toFixed(2) + "px, " + (slide.y - sy).toFixed(2) + "px, 0)";
   });
-  panel.track.style.height = (panel.startH + (endH - panel.startH) * t).toFixed(1) + "px";
+  if (isMoving()) panel.track.style.height = (panel.startH + (endH - panel.startH) * t).toFixed(1) + "px";
   markActiveSlide();
 }
 
@@ -1007,26 +849,53 @@ function dropSlidesExcept(key) {
 
 /* ---------------------------------------------------------- slide content */
 
+/* The screenplay slug above the narration in focus mode, from the store's
+   umwelt.scope (the setting) and the record's title. The essay's exhibits
+   are not places, so they use the store's name. */
+function slugLine(step, store, rec) {
+  if (step.slug) return step.slug;
+  if (state.book === "essay") return `${store.name.split(":")[0]} — ${rec.title}`.toUpperCase();
+  const inside = /^(inside|in)\b/i.test(store.scope || "") || /register|atlas|tapestry/i.test(store.scope || "");
+  const scope = String(store.scope || store.name).replace(/^(inside|in)\s+/i, "").replace(/^the\s+/i, "");
+  return `${inside ? "INT." : "EXT."} ${scope.toUpperCase()} — ${rec.title.toUpperCase()}`;
+}
+
 function fillSlide(slideEl, key) {
   const { stem, id } = splitKey(key);
   const store = storeFor(stem);
   slideEl.replaceChildren();
   slideEl.dataset.key = key;
   const step = currentStep();
-  const onStep = step && !state.offWalk && step.stem === stem && step.recordId === id;
+  const onStep = step && !state.offWalk && stepStems(step).includes(stem) &&
+    (step.recordId === id || (state.camera && state.camera.ids && state.camera.ids.includes(id) && state.selectedId === id));
+  const rec = store && store.ok ? store.byId.get(id) : null;
 
   const narration = el("div", "narration");
   if (onStep) {
+    if (state.focusOn && rec) narration.appendChild(el("p", "slug", slugLine(step, store, rec)));
     narration.appendChild(el("p", "step-tag", `Step ${state.stepIndex + 1} · ${step.title}`));
-    narration.appendChild(renderMarkdown(step.narration));
+    const text = narrationFor(state.model, step, state.held);
+    if (state.focusOn) {
+      narration.appendChild(renderLines(text));
+      slideEl.classList.add("reveal");
+    } else {
+      narration.appendChild(renderMarkdown(text));
+      slideEl.classList.remove("reveal");
+    }
     markSources(narration);
     if (step.action === "window") {
       const n = Number(step.args.max_nodes) || store.maxNodes;
       narration.appendChild(el("p", "window-note", `window: ${n} of ∞`));
     }
+    if (state.book === "tootle" && (step.ending || (step.loop && step.requires === "all"))) {
+      const go = el("a", "play-go", "Play Tootle Go");
+      go.href = BOOKS.tootle.slots.find((s) => s.href).href;
+      narration.appendChild(go);
+    }
   } else if (step) {
     const next = (state.stepIndex + 1) % state.steps.length;
-    narration.appendChild(el("p", "off-walk", `Off the walk · press ▶ to rejoin at step ${next + 1}`));
+    const msg = state.rejoin ? "Off the story · press ▶ to rejoin" : `Off the walk · press ▶ to rejoin at step ${next + 1}`;
+    narration.appendChild(el("p", "off-walk", msg));
   }
   slideEl.appendChild(narration);
 
@@ -1037,7 +906,6 @@ function fillSlide(slideEl, key) {
     slideEl.appendChild(err);
     return;
   }
-  const rec = store.byId.get(id);
   if (!rec) {
     slideEl.appendChild(el("p", "muted", `@${id} is not in ${store.name}.`));
     return;
@@ -1046,6 +914,34 @@ function fillSlide(slideEl, key) {
   if (onStep && step.action === "parser_reject" && store.rejected[0]) {
     slideEl.appendChild(buildRejectedFrame(store.rejected[0]));
   }
+}
+
+/* Every step and every exhibit record ends with a "Wikipedia:" line
+   naming its sources, and every loop step with its echo of the essay; they
+   are set smaller than the text they cite. */
+function markSources(root) {
+  root.querySelectorAll("p").forEach((p) => {
+    if (/^(Wikipedia:|Echoes the essay:|Four stories walk)/.test(p.textContent)) p.classList.add("sources");
+  });
+}
+
+/* Narration for focus mode: each sentence its own span, so a `lines` shot
+   can reveal one per bar. */
+function renderLines(text) {
+  const fragment = document.createDocumentFragment();
+  text.split(/\n\s*\n/).forEach((para) => {
+    const p = document.createElement("p");
+    const trailer = /^(Wikipedia:|Echoes the essay:|Four stories walk)/.test(para.trim());
+    const parts = trailer ? [para.trim()] : para.trim().split(/(?<=[.!?…]["”’*)]*)\s+(?=["“*(A-Z])/);
+    parts.forEach((sentence, i) => {
+      const span = el("span", "line");
+      appendInline(span, sentence);
+      p.appendChild(span);
+      if (i < parts.length - 1) p.appendChild(document.createTextNode(" "));
+    });
+    fragment.appendChild(p);
+  });
+  return fragment;
 }
 
 // From js/index.js: buildEpistemicWeightEl, as chips, with conf 128 and 255
@@ -1067,8 +963,13 @@ function buildEpistemicWeightEl(ew) {
   return row;
 }
 
+function isNarrativeStem(stem) {
+  return Object.values(BOOKS).some((b) => b.narrativeStem === stem);
+}
+
 /* After buildRecordFrame in js/index.js: the header line exactly as in the
-   file, the validator's verdict, [ew] chips, the body, then the edges. */
+   file, the validator's verdict, [ew] chips, the body, then the edges.
+   Echo edges are set apart, as a line naming what they echo. */
 function buildRecordFrame(store, rec) {
   const frame = el("article", "record-frame");
   frame.dataset.recordId = rec.id;
@@ -1079,14 +980,45 @@ function buildRecordFrame(store, rec) {
   const verdict = verdictFor(store, rec);
   if (verdict.text) frame.appendChild(el("p", "verdict" + (verdict.alarm ? " is-alarm" : ""), verdict.text));
   if (rec.ew) frame.appendChild(buildEpistemicWeightEl(rec.ew));
-  const body = store.stem === NARRATIVE ? rec.body.replace(narrationOf(rec), "") : rec.body;
+  let body = rec.body;
+  if (isNarrativeStem(store.stem)) {
+    // The narration is already above the frame; the frame keeps the rest.
+    const own = rec.body.replace(/^##\s+.*$/m, "").replace(/```me-step[\s\S]*?```/m, "").replace(/```me-variant[\s\S]*?```/gm, "").trim();
+    body = rec.body.replace(own, "");
+  }
   const bodyEl = el("div", "record-body");
   bodyEl.appendChild(renderMarkdown(body));
   markSources(bodyEl);
   frame.appendChild(bodyEl);
   const edges = edgesOf(store, rec);
-  if (edges.length) frame.appendChild(buildEdgeList(store, edges));
+  const echoes = edges.filter((e) => e.type === "echo" && e.kind === "db");
+  const rest = edges.filter((e) => !(e.type === "echo" && e.kind === "db"));
+  if (echoes.length) frame.appendChild(buildEchoes(echoes));
+  if (rest.length) frame.appendChild(buildEdgeList(store, rest));
   return frame;
+}
+
+/* "Echoes: Exhibit 7, witness c_G". Following one leaves the story for the
+   essay; the satchel then says how to rejoin. */
+function buildEchoes(echoes) {
+  const p = el("p", "echoes");
+  p.appendChild(el("em", "", "Echoes: "));
+  echoes.forEach((edge, i) => {
+    const stem = resolveDb(edge.db);
+    const target = stem && storeFor(stem);
+    if (i) p.appendChild(document.createTextNode(" · "));
+    if (target && target.ok) {
+      const label = `${target.name.split(":")[0]}${edge.target ? ", " + titleIn(target, edge.target) : ""}`;
+      const a = el("a", "edge is-db", label);
+      a.href = "#";
+      a.dataset.gotoStem = stem;
+      a.dataset.gotoId = edge.target || cursorRecord(target);
+      p.appendChild(a);
+    } else {
+      p.appendChild(el("span", "muted", edge.raw));
+    }
+  });
+  return p;
 }
 
 function buildEdgeList(store, edges) {
@@ -1227,24 +1159,31 @@ function renderMarkdown(text) {
 }
 
 /* After renderInlineMarkdownLinks and appendTextWithInlineLatex in
-   js/index.js: `code`, **bold**, [label](href), and \( inline math \). */
+   js/index.js: `code`, **bold**, *emphasis*, [label](href), and
+   \( inline math \). A `?story=` link switches books in place. */
 function appendInline(parent, text) {
-  const pattern = /`([^`]+)`|\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|\\\(([\s\S]*?)\\\)/g;
+  const pattern = /`([^`]+)`|\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|\[([^\]]+)\]\(([^)\s]+)\)|\\\(([\s\S]*?)\\\)/g;
   let last = 0;
   let m = pattern.exec(text);
   while (m) {
     if (m.index > last) parent.appendChild(document.createTextNode(text.slice(last, m.index)));
     if (m[1] !== undefined) parent.appendChild(el("code", "", m[1]));
     else if (m[2] !== undefined) parent.appendChild(el("strong", "", m[2]));
-    else if (m[3] !== undefined) {
-      const href = m[4];
+    else if (m[3] !== undefined) parent.appendChild(el("em", "", m[3]));
+    else if (m[4] !== undefined) {
+      const href = m[5];
       const local = href.match(/^lat(-?\d+)lon(-?\d+)$/i);
-      const a = el("a", "", m[3]);
+      const a = el("a", "", m[4]);
       if (local) {
         a.href = "#";
         a.dataset.gotoLocal = "LAT" + Number(local[1]) + "LON" + Number(local[2]);
       } else if (!/^javascript:/i.test(href)) {
         a.href = href;
+        const story = href.match(/^\?story=([\w-]+)(#step-([\w-]+))?$/);
+        if (story) {
+          a.dataset.gotoBook = story[1];
+          if (story[3]) a.dataset.gotoStep = story[3];
+        }
         // Off-site sources open beside the walk, not in place of it.
         if (/^https?:/i.test(href)) {
           a.target = "_blank";
@@ -1252,9 +1191,9 @@ function appendInline(parent, text) {
         }
       }
       parent.appendChild(a);
-    } else if (m[5] !== undefined) {
+    } else if (m[6] !== undefined) {
       const span = el("span", "math-inline");
-      try { renderLatex(span, m[5].trim(), { displayMode: false }); } catch (e) { span.textContent = m[5]; }
+      try { renderLatex(span, m[6].trim(), { displayMode: false }); } catch (e) { span.textContent = m[6]; }
       parent.appendChild(span);
     }
     last = m.index + m[0].length;
@@ -1266,21 +1205,23 @@ function appendInline(parent, text) {
 /* ======================================================== the orbit */
 
 /* After buildDbSideGlobes in js/index.js: the other slots alternate right
-   and left by rank around the active one, with the exhibit number as the
-   badge, on y = orbitH * 0.5. Changed: the row starts outside the centre
-   globe's limb, neighbours no longer overlap, exhibit 1's twin globe takes
-   the first place on the left, and the whole row shrinks to fit a narrow
-   screen instead of running off its edges. */
+   and left by rank around the active one, with the slot's badge, on
+   y = orbitH * 0.5. Changed: the row starts outside the centre globe's
+   limb, neighbours no longer overlap, a twin globe takes the first place on
+   the left, and the whole row shrinks to fit a narrow screen instead of
+   running off its edges. A slot may lead to another book or off the page. */
 function buildDbSideGlobes(cx, mainRadius) {
-  const total = SLOTS.length;
+  const all = slots();
+  const total = all.length;
   const activeIndex = slotOf(state.activeStem);
   if (total < 2 || activeIndex < 0) return { globes: [], twin: null };
 
   const H = state.height;
+  const b = baseGeometry();
   let s = Math.max(8, Math.min(mainRadius * DB_SIDE_GLOBE_SCALE, H * 0.17));
   const y = H * 0.5;
-  const dy = (H * CENTER.cyFrac - (y + s)) / mainRadius;
-  const limb = dy < 1 ? mainRadius * Math.sqrt(1 - dy * dy) : 0;
+  const dy = (b.cy - (y + s)) / mainRadius;
+  const limb = Math.abs(dy) < 1 ? mainRadius * Math.sqrt(1 - dy * dy) : 0;
 
   const right = [];
   const left = [];
@@ -1292,8 +1233,8 @@ function buildDbSideGlobes(cx, mainRadius) {
     const l = (activeIndex - rank + total) % total;
     if (!seen.has(l)) { seen.add(l); left.push({ slot: l, side: -1, rank }); }
   }
-  const twinStem = SLOTS[activeIndex].stems.length === 2
-    ? SLOTS[activeIndex].stems.find((st) => st !== state.activeStem) : null;
+  const twinStem = all[activeIndex].stems.length === 2
+    ? all[activeIndex].stems.find((st) => st !== state.activeStem) : null;
   if (twinStem) left.unshift({ twin: true, side: -1, rank: 0, scale: 1.25 });
 
   const lead = () => s * 0.45;
@@ -1322,31 +1263,37 @@ function buildDbSideGlobes(cx, mainRadius) {
   [place(right), place(left)].forEach((row) => row.forEach(({ e, at, r }) => {
     const offsetX = e.side * at;
     if (e.twin) {
-      twin = { stem: twinStem, x: cx + offsetX, y, radius: r, offsetX };
+      twin = { stem: twinStem, x: cx + offsetX, y, radius: r, offsetX, label: (all[activeIndex].labels || {})[twinStem] || "" };
       return;
     }
-    const stem = SLOTS[e.slot].stems[0];
-    const store = storeFor(stem);
+    const slot = all[e.slot];
+    let missing = false;
+    if (slot.stems) { const st = storeFor(slot.stems[0]); missing = !st || !st.ok; }
+    if (slot.book) missing = !state.models.get(slot.book);
     globes.push({
       slot: e.slot,
-      stem,
+      stem: slot.stems ? slot.stems[0] : null,
+      book: slot.book || null,
+      href: slot.href || null,
       side: e.side,
       rank: e.rank,
       offsetX,
       x: cx + offsetX,
       y,
       radius: r,
-      badge: SLOTS[e.slot].badge,
-      missing: !store || !store.ok,
+      badge: slot.badge,
+      kind: slot.book ? "book" : slot.href ? "href" : "store",
+      missing,
     });
   }));
   return { globes, twin };
 }
 
 // From js/index.js: drawDbSideGlobes. A store that failed to load is drawn
-// hollow and labelled `missing`.
+// hollow and labelled `missing`. Another book's globe is gold, and a globe
+// that leaves the page is mint; all of them fade while the globe is zoomed.
 function drawDbSideGlobes(sideGlobes) {
-  if (!sideGlobes.length) return;
+  if (!sideGlobes.length || state.sideFade < 0.02) return;
   const drawOrder = [...sideGlobes].sort((a, b) => b.rank - a.rank);
   drawOrder.forEach((entry) => {
     const depthFade = Math.max(0.34, 0.62 - (entry.rank - 1) * 0.08);
@@ -1354,6 +1301,7 @@ function drawDbSideGlobes(sideGlobes) {
     const { x, y, radius } = entry;
 
     ctx.save();
+    ctx.globalAlpha = state.sideFade;
     if (entry.missing) {
       ctx.setLineDash([4, 4]);
       ctx.strokeStyle = `rgba(255, 90, 79, ${0.7 * depthFade + 0.2})`;
@@ -1371,8 +1319,9 @@ function drawDbSideGlobes(sideGlobes) {
       ctx.restore();
       return;
     }
+    const rim = entry.kind === "book" ? "255, 233, 168" : entry.kind === "href" ? "143, 230, 210" : "124, 199, 255";
     ctx.fillStyle = `rgba(7, 10, 18, ${Math.min(0.95, 0.7 + depthFade * 0.2)})`;
-    ctx.strokeStyle = `rgba(124, 199, 255, ${0.4 * depthFade + 0.1})`;
+    ctx.strokeStyle = `rgba(${rim}, ${0.4 * depthFade + 0.1})`;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
@@ -1385,7 +1334,7 @@ function drawDbSideGlobes(sideGlobes) {
     ctx.arc(x, y, radius * 0.84, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.fillStyle = `rgba(124, 199, 255, ${haloAlpha * 0.44})`;
+    ctx.fillStyle = `rgba(${rim}, ${haloAlpha * 0.44})`;
     ctx.beginPath();
     ctx.arc(x - radius * 0.16, y - radius * 0.18, radius * 0.33, 0, Math.PI * 2);
     ctx.fill();
@@ -1402,7 +1351,8 @@ function drawDbSideGlobes(sideGlobes) {
 /* From js/index.js: animateDbShift and startDbShiftAndLoad. On arrival the
    next store comes from the cache instead of loadDb, the globe is placed
    on its record, and the panel slides in from the side the orbit moved. A
-   press mid-shift retargets the shift from where it stands. */
+   press mid-shift retargets the shift from where it stands. A shift may
+   carry a book switch, done on arrival. */
 function animateDbShift(now) {
   const animation = state.shift;
   if (!animation) return;
@@ -1416,36 +1366,31 @@ function animateDbShift(now) {
   }
   state.shift = null;
   state.shiftPx = 0;
-  arriveInStore(animation.stem, animation.recordId, {
-    dirX: Math.sign(animation.offsetX) || 1,
-    durationMs: animation.durationMs,
-  });
+  const transition = { dirX: Math.sign(animation.offsetX) || 1, durationMs: animation.durationMs };
+  if (animation.onArrive) animation.onArrive(transition);
+  else arriveInStore(animation.stem, animation.recordId, transition);
 }
 
-function startDbShiftAndLoad(stem, recordId) {
+function shiftTo(slotIndex, plan) {
   const cx = state.width / 2;
-  const g = geometry();
-  const targets = buildDbSideGlobes(cx, g.radius).globes;
-  const slot = slotOf(stem);
-  const target = targets.find((t) => t.slot === slot);
+  const targets = buildDbSideGlobes(cx, baseGeometry().radius).globes;
+  const target = targets.find((t) => t.slot === slotIndex);
   const offsetX = target ? target.offsetX : 0;
   const from = state.shiftPx;
   const to = -offsetX;
   const distance = Math.abs(to - from);
   const durationMs = reduceMotion() ? 0 : Math.round(Math.max(220, Math.min(760, 260 + distance * 0.35)));
   if (state.shift) {
-    state.shift.from = from;
-    state.shift.to = to;
-    state.shift.start = performance.now();
-    state.shift.durationMs = durationMs;
-    state.shift.stem = stem;
-    state.shift.recordId = recordId;
-    state.shift.offsetX = offsetX;
+    Object.assign(state.shift, { from, to, start: performance.now(), durationMs, offsetX }, plan);
     return;
   }
   finishCross();
-  state.shift = { from, to, start: performance.now(), durationMs, stem, recordId, offsetX };
+  state.shift = Object.assign({ from, to, start: performance.now(), durationMs, offsetX, onArrive: null }, plan);
   requestAnimationFrame(animateDbShift);
+}
+
+function startDbShiftAndLoad(stem, recordId) {
+  shiftTo(slotOf(stem), { stem, recordId, onArrive: null });
 }
 
 /* A store becomes the centre globe: snap the rotation to its record (it
@@ -1469,8 +1414,8 @@ function arriveInStore(stem, recordId, transition) {
   startOverlay();
 }
 
-/* Exhibit 1's two stores share a slot: the twin globe and the centre swap
-   places with a short cross-slide. */
+/* Twin stores share a slot: the twin globe and the centre swap places with
+   a short cross-slide. */
 function startTwinSwap(stem, recordId) {
   if (state.twinSwap) finishTwinSwap();
   const swap = { start: performance.now(), dur: reduceMotion() ? 0 : TWIN_SWAP_MS, to: stem, recordId };
@@ -1487,137 +1432,34 @@ function finishTwinSwap() {
 
 /* ------------------------------------------------------------- drawing */
 
-// From js/index.js: drawGraticule and drawVisibleLine, with a colour for
-// the dark orbit strip.
 function drawGraticule(cx, cy, radius, rot) {
-  ctx.strokeStyle = "rgba(124, 199, 255, 0.10)";
-  ctx.lineWidth = 1;
-  for (let lon = -150; lon < 180; lon += 30) {
-    const points = [];
-    for (let lat = -90; lat <= 90; lat += 6) {
-      const [x, y, z] = projectPoint(lat, lon, rot);
-      points.push(z > 0 ? [cx + x * radius, cy - y * radius, true] : [0, 0, false]);
-    }
-    drawVisibleLine(points);
-  }
-  for (let lat = -60; lat < 90; lat += 30) {
-    const points = [];
-    for (let lon = -180; lon <= 180; lon += 6) {
-      const [x, y, z] = projectPoint(lat, lon, rot);
-      points.push(z > 0 ? [cx + x * radius, cy - y * radius, true] : [0, 0, false]);
-    }
-    drawVisibleLine(points);
-  }
+  drawGraticuleWith(ctx, cx, cy, radius, rot || currentRot(), state.zoom > ZOOM_DETAIL ? 0.05 : 0.10);
 }
 
-function drawVisibleLine(points) {
-  let segment = [];
-  points.forEach(([px, py, visible]) => {
-    if (visible) {
-      segment.push([px, py]);
-      return;
-    }
-    if (segment.length >= 2) {
-      ctx.beginPath();
-      ctx.moveTo(segment[0][0], segment[0][1]);
-      segment.slice(1).forEach(([x, y]) => ctx.lineTo(x, y));
-      ctx.stroke();
-    }
-    segment = [];
-  });
-  if (segment.length >= 2) {
-    ctx.beginPath();
-    ctx.moveTo(segment[0][0], segment[0][1]);
-    segment.slice(1).forEach(([x, y]) => ctx.lineTo(x, y));
-    ctx.stroke();
-  }
-}
-
-function unitVector(lat, lon) {
-  const la = rad(lat);
-  const lo = rad(lon);
-  return [Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)];
-}
-
-function vectorToLatLon(v) {
-  return [Math.asin(Math.max(-1, Math.min(1, v[1]))) * 180 / Math.PI, Math.atan2(v[0], v[2]) * 180 / Math.PI];
-}
-
-/* Points along the great circle between two coordinates, by slerp. */
-function greatCircle(a, b, steps = 28) {
-  const va = unitVector(a[0], a[1]);
-  const vb = unitVector(b[0], b[1]);
-  const dot = Math.max(-1, Math.min(1, va[0] * vb[0] + va[1] * vb[1] + va[2] * vb[2]));
-  const omega = Math.acos(dot);
-  const out = [];
-  for (let i = 0; i <= steps; i += 1) {
-    const t = i / steps;
-    let v;
-    if (omega < 1e-4) v = va;
-    else {
-      const s1 = Math.sin((1 - t) * omega) / Math.sin(omega);
-      const s2 = Math.sin(t * omega) / Math.sin(omega);
-      v = [va[0] * s1 + vb[0] * s2, va[1] * s1 + vb[1] * s2, va[2] * s1 + vb[2] * s2];
-    }
-    out.push(vectorToLatLon(v));
-  }
-  return out;
-}
-
-/* An arc on the globe: bright on the front face, dim on the back. */
 function drawArc(g, a, b, style) {
-  const pts = greatCircle(a, b).map(([lat, lon]) => {
-    const p = projectPoint(lat, lon, g.rot);
-    return [g.cx + p[0] * g.radius, g.cy - p[1] * g.radius, p[2]];
-  });
-  ctx.save();
-  ctx.lineWidth = style.width || 1.4;
-  if (style.dash) ctx.setLineDash(style.dash);
-  for (let i = 1; i < pts.length; i += 1) {
-    const front = pts[i][2] > 0 && pts[i - 1][2] > 0;
-    ctx.globalAlpha = front ? style.alpha ?? 0.7 : (style.backAlpha ?? 0.12);
-    ctx.strokeStyle = style.color;
-    ctx.beginPath();
-    ctx.moveTo(pts[i - 1][0], pts[i - 1][1]);
-    ctx.lineTo(pts[i][0], pts[i][1]);
-    ctx.stroke();
-  }
-  ctx.restore();
-  return pts;
+  return drawArcWith(ctx, { cx: g.cx, cy: g.cy, radius: g.radius, rot: g.rot || currentRot() }, a, b, style);
 }
 
-function drawSphere(cx, cy, radius, hollow) {
-  ctx.save();
-  if (hollow) {
-    ctx.setLineDash([6, 6]);
-    ctx.strokeStyle = "rgba(255, 90, 79, 0.75)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-    return;
-  }
-  const grad = ctx.createRadialGradient(cx - radius * 0.3, cy - radius * 0.45, radius * 0.1, cx, cy, radius);
-  grad.addColorStop(0, "#14303a");
-  grad.addColorStop(0.65, "#0a1820");
-  grad.addColorStop(1, "#050b10");
-  ctx.fillStyle = grad;
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = "rgba(124, 199, 255, 0.35)";
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.restore();
+/* The beliefs a child caught in Tootle Go, if any are stored here. */
+function goBeliefs() {
+  const mind = readJson("tootle-go:mind", null);
+  return mind && Array.isArray(mind.beliefs) ? mind.beliefs : [];
 }
 
-/* The whole centre globe of one store, at any position and size, so the
-   ring/line twin can share it. */
+/* The whole globe of one store, at any position and size, so twins can
+   share it. With `clip`, the globe is drawn zoomed inside a small circle. */
 function drawStoreGlobe(stem, cx, cy, radius, opts = {}) {
   const store = storeFor(stem);
-  const g = { cx, cy, radius, rot: opts.rot };
-  drawSphere(cx, cy, radius, !store || !store.ok);
+  const rot = opts.rot || currentRot();
+  const g = { cx, cy, radius, rot };
+  const clip = opts.clip || null;
+  if (clip) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(clip.x, clip.y, clip.r, 0, Math.PI * 2);
+    ctx.clip();
+  }
+  drawSphereWith(ctx, cx, cy, radius, !store || !store.ok);
   if (!store || !store.ok) {
     ctx.save();
     ctx.fillStyle = "rgba(255, 160, 150, 0.9)";
@@ -1625,20 +1467,28 @@ function drawStoreGlobe(stem, cx, cy, radius, opts = {}) {
     ctx.textAlign = "center";
     ctx.fillText("missing", cx, cy - radius * 0.55);
     ctx.restore();
+    if (clip) ctx.restore();
     return;
   }
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, Math.PI * 2);
   ctx.clip();
-  drawGraticule(cx, cy, radius, opts.rot);
+  drawGraticule(cx, cy, radius, rot);
   ctx.restore();
 
-  const overlay = opts.main && state.overlay && state.overlay.stem === stem ? state.overlay : null;
-  const lit = overlay ? litEdges(overlay) : new Set();
-  const lanes = overlay && overlay.action === "split" ? overlay.args : null;
+  const overlay = state.overlay && state.overlay.stems.includes(stem) ? state.overlay : null;
+  const ownOverlay = overlay && opts.main ? overlay : null;
+  const lit = ownOverlay ? litEdges(ownOverlay) : new Set();
+  // The split colours lane a on the step's own store and lane b on its twin.
+  let lanes = null;
+  if (overlay && overlay.action === "split") {
+    const a = Number(overlay.args.a);
+    const b = Number(overlay.args.b);
+    lanes = stem === overlay.stem ? { a, b: a === b ? null : b } : { a: null, b };
+  }
 
-  if (overlay && overlay.action === "window") drawWindow(g, store, overlay);
+  if (ownOverlay && ownOverlay.action === "window") drawWindow(g, store, ownOverlay);
 
   // Edges first, under the nodes.
   store.records.forEach((rec) => {
@@ -1649,11 +1499,9 @@ function drawStoreGlobe(stem, cx, cy, radius, opts = {}) {
       const key = rec.id + ">" + edge.target;
       let style = { color: "rgba(180, 220, 255, 1)", alpha: 0.32, width: 1.2 };
       if (lanes) {
-        const la = Number(lanes.a);
-        const lb = Number(lanes.b);
         const tgt = store.byId.get(edge.target);
-        if (rec.lat === la || (tgt && tgt.lat === la && rec.lat === la)) style = { color: LANE_A, alpha: 0.9, width: 2.2 };
-        if (rec.lat === lb) style = { color: LANE_B, alpha: 0.95, width: 2.2 };
+        if (rec.lat === lanes.a || (tgt && tgt.lat === lanes.a && rec.lat === lanes.a)) style = { color: LANE_A, alpha: 0.9, width: 2.2 };
+        if (rec.lat === lanes.b) style = { color: LANE_B, alpha: 0.95, width: 2.2 };
       }
       if (lit.has(key)) style = { color: "#ffe9a8", alpha: 1, width: 2.6 };
       if (edge.temp) style = { color: ALARM, alpha: 1, width: 2.4, dash: [6, 5] };
@@ -1661,28 +1509,58 @@ function drawStoreGlobe(stem, cx, cy, radius, opts = {}) {
     });
   });
 
-  if (overlay && (overlay.action === "fog" || overlay.action === "parser_reject")) drawFog(g, store, lit);
+  if (ownOverlay && (ownOverlay.action === "fog" || ownOverlay.action === "parser_reject")) drawFog(g, store, lit);
+
+  // A child's caught beliefs from Tootle Go, at the room coordinates where
+  // they were found, in a soft second colour: the story's Tootle and the
+  // child's Tootle share one head.
+  if (stem === "tt_mind") {
+    goBeliefs().forEach((b) => {
+      const p = projectPoint(Number(b.lat) || 0, Number(b.lon) || 0, rot);
+      if (p[2] <= 0) return;
+      ctx.save();
+      ctx.globalAlpha = 0.35 + 0.5 * ((Number(b.conf) || 128) / 255);
+      ctx.fillStyle = SOFT;
+      ctx.beginPath();
+      ctx.arc(cx + p[0] * radius, cy - p[1] * radius, Math.max(2.5, radius / 55), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+  }
 
   // Nodes, sized and faded by how squarely they face the focus point.
   const selected = opts.main ? state.selectedId : null;
+  const framed = opts.main && state.camera && state.camera.stem === stem && state.zoom > ZOOM_DETAIL ? new Set(state.camera.ids || []) : null;
   const nodes = store.records.map((rec) => {
     const [lat, lon] = displayCoords(store, rec.id);
-    const p = projectPoint(lat, lon, opts.rot);
+    const p = projectPoint(lat, lon, rot);
     return { rec, p, x: cx + p[0] * radius, y: cy - p[1] * radius };
   }).sort((a, b) => a.p[2] - b.p[2]);
 
+  const pulse = opts.main && state.focusOn && !reduceMotion() ? Math.pow(1 - state.beat, 3) * 3 : 0;
+  const detail = opts.main && state.zoom > ZOOM_DETAIL;
   const labels = [];
   nodes.forEach(({ rec, p, x, y }) => {
     const f = Math.max(0, facing(p));
     const front = p[2] > 0;
-    const scale = radius / 220;
-    const r = Math.max(2, (2.4 + 5.5 * f * f) * Math.max(0.55, Math.min(1.4, scale)));
+    const scale = Math.min(radius, baseGeometry().radius * 1.6) / 220;
+    let r = Math.max(2, (2.4 + 5.5 * f * f) * Math.max(0.55, Math.min(1.4, scale)));
     let color = pickDeterministicNodeColor(store.dbId + rec.id);
     if (lanes) {
-      if (rec.lat === Number(lanes.a)) color = LANE_A;
-      else if (rec.lat === Number(lanes.b)) color = LANE_B;
+      if (rec.lat === lanes.a) color = LANE_A;
+      else if (rec.lat === lanes.b) color = LANE_B;
     }
     ctx.save();
+    if (framed && framed.has(rec.id) && front) {
+      const halo = ctx.createRadialGradient(x, y, r, x, y, r * 4.5);
+      halo.addColorStop(0, "rgba(255, 233, 168, 0.35)");
+      halo.addColorStop(1, "rgba(255, 233, 168, 0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(x, y, r * 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (rec.id === selected) r += pulse;
     ctx.globalAlpha = front ? 0.35 + 0.65 * Math.min(1, f + 0.25) : 0.12;
     ctx.fillStyle = color;
     ctx.beginPath();
@@ -1696,10 +1574,12 @@ function drawStoreGlobe(stem, cx, cy, radius, opts = {}) {
       ctx.arc(x, y, r + 5, 0, Math.PI * 2);
       ctx.stroke();
     }
-    if (opts.labels && front && f > 0.55) labels.push({ rec, f, x, y, r });
+    const onScreen = x > -20 && x < state.width + 20 && y > -20 && y < state.height + 20;
+    if (opts.labels && front && (f > 0.55 || (detail && onScreen))) labels.push({ rec, f: detail ? Math.max(f, 0.86) : f, x, y, r });
     ctx.restore();
   });
-  if (opts.labels) drawLabels(labels, selected, radius);
+  if (opts.labels) drawLabels(labels, selected, Math.min(radius, baseGeometry().radius * 1.4));
+  if (clip) ctx.restore();
 }
 
 /* Labels fade in as a node turns toward the focus point. The selected
@@ -1736,13 +1616,23 @@ function drawLabels(labels, selected, radius) {
 
 function startOverlay() {
   const step = currentStep();
-  if (!step || state.offWalk || step.stem !== state.activeStem || !step.action) {
+  if (!step || state.offWalk || !stepStems(step).includes(state.activeStem) || !step.action) {
     state.overlay = null;
     return;
   }
-  if (state.overlay && state.overlay.stepIndex === state.stepIndex) return;
+  if (state.overlay && state.overlay.stepIndex === state.stepIndex && state.overlay.book === state.book) return;
   const store = storeFor(step.stem);
-  const overlay = { stepIndex: state.stepIndex, stem: step.stem, action: step.action, args: step.args, start: performance.now() };
+  const entry = currentEntry();
+  const overlay = {
+    book: state.book,
+    stepIndex: state.stepIndex,
+    stem: step.stem,
+    stems: stepStems(step),
+    action: step.action,
+    args: step.args,
+    start: performance.now(),
+    startBar: entry ? entry.start : 0,
+  };
   if (step.action === "walk") overlay.layers = walkLayers(store, String(step.args.from), String(step.args.type));
   if (step.action === "fog" || step.action === "parser_reject") overlay.layers = walkLayers(store, step.recordId, "derived_from");
   state.overlay = overlay;
@@ -1776,14 +1666,18 @@ function walkLayers(store, from, type) {
   return { hops, loop };
 }
 
-/* Which edges a walk has lit by now: one hop per HOP_MS. A loop keeps going
-   round; a chain stays lit once it ends. */
+/* Which edges a walk has lit by now: one hop per HOP_MS, or in focus mode
+   one hop per beat. A loop keeps going round; a chain stays lit once it
+   ends. */
 function litEdges(overlay) {
   const lit = new Set();
   const layers = overlay.layers;
   if (!layers || !layers.hops.length) return lit;
   const n = layers.hops.length;
-  const elapsed = Math.floor((performance.now() - overlay.start) / HOP_MS) + 1;
+  const score = state.model && state.model.score;
+  const elapsed = state.focusOn && score
+    ? Math.max(0, Math.floor((state.bar - overlay.startBar) * (Number(score.beats_per_bar) || 4))) + 1
+    : Math.floor((performance.now() - overlay.start) / HOP_MS) + 1;
   const count = layers.loop ? ((elapsed - 1) % (n + 1)) + 1 : Math.min(n, elapsed);
   overlay.offLit = false;
   for (let i = 0; i < Math.min(count, n); i += 1) {
@@ -1804,8 +1698,7 @@ function drawWindow(g, store, overlay) {
   const n = Number(overlay.args.max_nodes) || store.maxNodes;
   const dists = store.records.map((rec) => {
     const [la, lo] = displayCoords(store, rec.id);
-    const v = unitVector(la, lo);
-    return Math.acos(Math.max(-1, Math.min(1, v[0] * vc[0] + v[1] * vc[1] + v[2] * vc[2])));
+    return angleBetween(unitVector(la, lo), vc);
   }).sort((a, b) => a - b);
   const inside = dists[Math.min(n, dists.length) - 1] || 0;
   const outside = dists[n] !== undefined ? dists[n] : inside + rad(10);
@@ -1835,9 +1728,6 @@ function drawWindow(g, store, overlay) {
   ctx.stroke();
   ctx.restore();
 }
-
-function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
-function normalize(v) { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
 
 /* Fog past the globe's eastern limb, and every edge the parser could not
    resolve running into it. */
@@ -1874,7 +1764,7 @@ function drawFog(g, store, lit) {
   ctx.fillStyle = grad;
   ctx.fillRect(fx - g.radius * 0.8, fy - g.radius * 0.8, g.radius * 1.6, g.radius * 1.6);
   ctx.fillStyle = "rgba(235, 242, 248, 0.8)";
-  ctx.font = `600 ${Math.max(10, Math.round(g.radius / 20))}px Trebuchet MS`;
+  ctx.font = `600 ${Math.max(10, Math.min(22, Math.round(g.radius / 20)))}px Trebuchet MS`;
   ctx.textAlign = "center";
   ctx.fillText("past every numeral", g.cx + g.radius * 1.02, g.cy - g.radius * 0.72);
   ctx.restore();
@@ -1887,9 +1777,12 @@ function render() {
   const H = state.height;
   ctx.clearRect(0, 0, W, H);
   const g = geometry();
+  const base = g.base;
 
-  const layout = buildDbSideGlobes(g.cx, g.radius);
-  state.hits = layout.globes.map((sg) => ({ kind: "slot", slot: sg.slot, stem: sg.stem, x: sg.x, y: sg.y, r: sg.radius }));
+  const layout = buildDbSideGlobes(base.cx, base.radius);
+  state.hits = state.sideFade > 0.3
+    ? layout.globes.map((sg) => ({ kind: sg.kind, slot: sg.slot, stem: sg.stem, book: sg.book, href: sg.href, x: sg.x, y: sg.y, r: sg.radius }))
+    : [];
   drawDbSideGlobes(layout.globes);
 
   const twin = layout.twin;
@@ -1907,34 +1800,96 @@ function render() {
       return;
     }
     drawStoreGlobe(state.activeStem, g.cx, g.cy, g.radius, { main: true, labels: true });
-    drawStoreGlobe(twin.stem, twin.x, twin.y, twin.radius, { main: false });
-    ctx.save();
-    ctx.fillStyle = "rgba(220, 236, 255, 0.85)";
-    ctx.font = `600 ${Math.max(10, Math.min(13, Math.round(twin.radius * 0.24)))}px Trebuchet MS`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "top";
-    ctx.fillText(twin.stem === "ex1_line" ? "the line" : "the ring", twin.x, twin.y + twin.radius + 5);
-    ctx.restore();
+    // Twins zoom together: the twin shows the same zoom inside its circle.
+    const z = Math.max(1, state.zoom);
+    const tr = twin.radius * z;
+    const tcy = twin.y + (tr - twin.radius) * Math.sin(rad(state.focusLat));
+    drawStoreGlobe(twin.stem, twin.x, tcy, tr, { main: false, clip: z > 1 ? { x: twin.x, y: twin.y, r: twin.radius } : null });
+    if (z > 1) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(124, 199, 255, 0.45)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(twin.x, twin.y, twin.radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (twin.label) {
+      ctx.save();
+      ctx.fillStyle = "rgba(220, 236, 255, 0.85)";
+      ctx.font = `600 ${Math.max(10, Math.min(13, Math.round(twin.radius * 0.24)))}px Trebuchet MS`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText(twin.label, twin.x, twin.y + twin.radius + 5);
+      ctx.restore();
+    }
     state.hits.push({ kind: "twin", stem: twin.stem, x: twin.x, y: twin.y, r: twin.radius });
     return;
   }
   drawStoreGlobe(state.activeStem, g.cx, g.cy, g.radius, { main: true, labels: true });
 }
 
-function lerp(a, b, t) { return a + (b - a) * t; }
+/* The camera: what the globe aims at. A framed shot aims at the centroid of
+   its records, otherwise the globe faces the selected record. Recomputed
+   every frame, so a moving divider keeps the frame in place. */
+function aimTarget() {
+  if (state.dragging) return;
+  const cam = state.camera;
+  let o = null;
+  if (cam && cam.stem === state.activeStem && cam.point) o = rotationFor(cam.point[0], cam.point[1]);
+  else if (state.selectedId && storeFor(state.activeStem)) o = focusRotation(state.activeStem, state.selectedId);
+  if (!o) return;
+  state.targetLat = o.lat;
+  state.targetLon = o.lon;
+}
 
-function frame() {
+/* The zoom the camera asks for: a number, the fit of its records, or 1. */
+function desiredZoom() {
+  if (state.readerZoom) return state.zoomTarget;
+  const cam = state.camera;
+  if (!cam || cam.stem !== state.activeStem) return 1;
+  if (cam.wide) return 1;
+  if (typeof cam.zoom === "number") return clamp(cam.zoom, ZOOM_MIN, ZOOM_MAX);
+  const fit = frameRecords(cam.stem, cam.ids);
+  return fit ? fit.zoom : 1;
+}
+
+let lastFrame = performance.now();
+
+function frame(now) {
+  const dt = Math.min(100, Math.max(0, now - lastFrame));
+  lastFrame = now;
+  if (state.needResize) { state.needResize = false; resize(); }
+
+  if (state.focusOn) tickFocus(now);
+  updateSplit(now);
+
+  // Zoom eases in log space; the side globes fade out past ZOOM_DETAIL.
+  const want = desiredZoom();
+  if (!state.readerZoom) state.zoomTarget = want;
+  if (reduceMotion()) state.zoom = state.zoomTarget;
+  else {
+    const k = 1 - Math.exp(-dt / Math.max(60, state.zoomRate));
+    state.zoom = Math.exp(lerp(Math.log(state.zoom), Math.log(state.zoomTarget), k));
+    if (Math.abs(state.zoom - state.zoomTarget) < 0.002) state.zoom = state.zoomTarget;
+  }
+  const fadeTo = state.zoom > ZOOM_DETAIL ? 0 : 1;
+  state.sideFade = reduceMotion() ? fadeTo : clamp(state.sideFade + Math.sign(fadeTo - state.sideFade) * (dt / 300), 0, 1);
+
+  aimTarget();
   const dLat = angleDelta(state.targetLat, state.rotLat);
   const dLon = angleDelta(state.targetLon, state.rotLon);
   let settled = false;
   if (!state.dragging) {
+    // In focus mode the camera eases over the shot's move, about a bar.
+    const ease = state.focusOn ? 1 - Math.exp(-dt / Math.max(80, state.zoomRate)) : state.ease;
     if (reduceMotion()) {
       state.rotLat = state.targetLat;
       state.rotLon = state.targetLon;
       settled = true;
     } else if (Math.abs(dLat) > 0.0005 || Math.abs(dLon) > 0.0005) {
-      state.rotLat += dLat * state.ease;
-      state.rotLon += dLon * state.ease;
+      state.rotLat += dLat * ease;
+      state.rotLon += dLon * ease;
     } else {
       // Land exactly, so the record panel lands with the globe. Taking the
       // target's own value also drops any whole turn left by the loop spin.
@@ -1945,7 +1900,336 @@ function frame() {
   }
   render();
   updatePanel(settled);
+  updateReveal();
+  updateRing();
   requestAnimationFrame(frame);
+}
+
+/* ========================================================== the divider */
+
+/* The split between globe and record, 0.2..0.8 of what the footer leaves.
+   Shots move it in focus mode; a reader's drag wins until the next step. */
+function setSplit(v) {
+  const s = clamp(v, 0.2, 0.8);
+  if (Math.abs(s - state.split) < 1e-4) return;
+  state.split = s;
+  document.documentElement.style.setProperty("--split", s.toFixed(4));
+  state.focusLat = lerp(FOCUS_LAT_DEG, 0, splitT());
+  if (els.divider) els.divider.setAttribute("aria-valuenow", String(Math.round(s * 100)));
+  state.needResize = true;
+  layoutSlides();
+}
+
+function animateSplit(to, durMs) {
+  if (reduceMotion() || durMs <= 0) { state.splitAnim = null; setSplit(to); return; }
+  if (Math.abs(to - state.split) < 1e-3) { state.splitAnim = null; return; }
+  state.splitAnim = { from: state.split, to, start: performance.now(), dur: durMs };
+}
+
+function updateSplit(now) {
+  const a = state.splitAnim;
+  if (!a) return;
+  const t = (now - a.start) / a.dur;
+  setSplit(lerp(a.from, a.to, easeInOutCubic(t)));
+  if (t >= 1) state.splitAnim = null;
+}
+
+function snapSplit(v) {
+  const near = SPLIT_SNAPS.find((s) => Math.abs(s - v) <= 0.04);
+  return near === undefined ? v : near;
+}
+
+/* A reader's move of the divider: it holds against the shots until the
+   next step begins. */
+function readerSetSplit(v, animate) {
+  state.readerSplit = true;
+  if (animate) animateSplit(v, 320);
+  else { state.splitAnim = null; setSplit(v); }
+}
+
+function bindDivider() {
+  const grip = els.divider;
+  if (!grip) return;
+  let dragging = false;
+  const toSplit = (clientY) => {
+    const foot = parseFloat(getComputedStyle(document.body).getPropertyValue("--foot")) || 0;
+    return clientY / Math.max(1, window.innerHeight - foot);
+  };
+  grip.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    grip.classList.add("is-dragging");
+    try { grip.setPointerCapture(e.pointerId); } catch (err) { /* no capture */ }
+    e.preventDefault();
+  });
+  grip.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    readerSetSplit(toSplit(e.clientY), false);
+  });
+  const end = (e) => {
+    if (!dragging) return;
+    dragging = false;
+    grip.classList.remove("is-dragging");
+    readerSetSplit(snapSplit(state.split), true);
+    try { grip.releasePointerCapture(e.pointerId); } catch (err) { /* released */ }
+  };
+  grip.addEventListener("pointerup", end);
+  grip.addEventListener("pointercancel", end);
+  // Double-click cycles split, globe, record.
+  grip.addEventListener("dblclick", () => {
+    const order = [1 / 3, 0.75, 0.25];
+    const i = order.findIndex((s) => Math.abs(s - state.split) < 0.02);
+    readerSetSplit(order[(i + 1) % order.length], true);
+  });
+  grip.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowUp") { e.preventDefault(); readerSetSplit(state.split - 0.05, true); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); readerSetSplit(state.split + 0.05, true); }
+  });
+}
+
+/* ============================================================ focus mode */
+
+const song = { audio: null, playing: false, src: "" };
+const clock = { origin: performance.now() }; // performance.now() at song time 0
+
+function score() { return state.model && state.model.score; }
+function barSeconds() { const s = score(); return (60 / Number(s.bpm)) * (Number(s.beats_per_bar) || 4); }
+
+function songLength() {
+  const a = song.audio;
+  if (a && Number.isFinite(a.duration) && a.duration > 0) return a.duration;
+  const s = score();
+  return Number(s.offset_s) + Number(s.bars) * barSeconds() + 1;
+}
+
+/* Song time in seconds. The audio clock leads while it plays; when the
+   music is muted, blocked or missing, a performance.now() clock at the same
+   tempo carries on from where the audio was. */
+function songTime() {
+  const a = song.audio;
+  if (a && song.playing && !a.paused && a.readyState >= 2) {
+    clock.origin = performance.now() - a.currentTime * 1000;
+    return a.currentTime;
+  }
+  const len = songLength();
+  return (((performance.now() - clock.origin) / 1000) % len + len) % len;
+}
+
+function barAt(t) { const s = score(); return (t - Number(s.offset_s)) / barSeconds(); }
+
+function seekBar(bar) {
+  const s = score();
+  if (!s) return;
+  const t = Math.max(0, Number(s.offset_s) + bar * barSeconds() + 0.004);
+  clock.origin = performance.now() - t * 1000;
+  if (song.audio) {
+    try { song.audio.currentTime = t; } catch (e) { /* not seekable yet */ }
+  }
+  state.bar = bar;
+}
+
+/* Which entry of the path holds this bar. Before the first downbeat is
+   the first step; past the last bar, the loop holds until the song wraps. */
+function indexForBar(bar) {
+  const steps = state.steps;
+  if (bar < 0) return 0;
+  for (let i = 0; i < steps.length; i += 1) if (bar < steps[i].end) return i;
+  return steps.length - 1;
+}
+
+/* Each frame in focus mode: the clock decides the step and the shot. */
+function tickFocus() {
+  const s = score();
+  if (!s || !state.steps.length) return;
+  const t = songTime();
+  const bar = barAt(t);
+  state.bar = bar;
+  const beatsPerBar = Number(s.beats_per_bar) || 4;
+  state.beat = ((bar * beatsPerBar) % 1 + 1) % 1;
+
+  // add_edge appears on its step's second downbeat, in the list as well.
+  if (state.tempEdge && !state.tempEdge.shown && bar >= state.tempEdge.fromBar) {
+    state.tempEdge.shown = true;
+    refreshSlides();
+  }
+  const i = indexForBar(bar);
+  // The song looped, or advance sought past the end: so does the story.
+  if (i === 0 && state.steps.length > 1 && state.stepIndex === state.steps.length - 1) {
+    goToStep(0, { loop: true, fromClock: true });
+    return;
+  }
+  if (i !== state.stepIndex) {
+    const step = currentStep();
+    if (i > state.stepIndex && step && step.choice && !state.choiceKey) {
+      // The window closed with no pick: the story takes its default.
+      state.choiceKey = step.choice.default;
+      state.storyChose = true;
+      recomputePath();
+    }
+    goToStep(i, { fromClock: true });
+    return;
+  }
+  const entry = currentEntry();
+  const within = bar - entry.start;
+  let k = 0;
+  while (k < state.shots.length - 1 && within >= state.shots[k + 1].start) k += 1;
+  if (k !== state.shotIndex) applyShot(k);
+}
+
+/* A shot sets where focus is (the divider), what the globe frames (zoom),
+   and when the narration appears. Moves ease over `move` bars. */
+function applyShot(k) {
+  state.shotIndex = k;
+  const shot = state.shots[k];
+  const step = currentStep();
+  const entry = currentEntry();
+  if (!shot || !step) return;
+  const moveMs = shot.move * barSeconds() * 1000;
+  state.zoomRate = moveMs / 4;
+  state.readerZoom = false;
+  if (!state.readerSplit) animateSplit(splitFor(shot.focus), moveMs);
+
+  // Twins: shot a centres the step's store (or the book's loom a), shot b
+  // its partner, each framing its own list.
+  const twins = book().twins;
+  let stem = step.stem;
+  let ids = shot.frame || null;
+  const partner = twinOf(step.stem);
+  if (shot.twin && partner) {
+    const a = twins ? twins.a : step.stem;
+    const b = twins ? twins.b : partner;
+    stem = shot.twin === "a" ? a : b;
+    const own = shot.twin === "a" ? step.frameA : step.frameB;
+    ids = ids || (own.length ? own : (step.frame.length ? step.frame : [step.recordId]));
+  } else if (shot.twin === "b") {
+    // A shuttle on a store with no twin passes from the frame to the record.
+    ids = ids || [step.recordId];
+  }
+  ids = ids || defaultFrame(step);
+  const id = ids.includes(step.recordId) ? step.recordId : ids[0];
+  if (stem !== state.activeStem && !state.shift && !state.offWalk) {
+    if (slotOf(stem) === slotOf(state.activeStem)) startTwinSwap(stem, id);
+  } else if (stem === state.activeStem && id !== state.selectedId && !state.offWalk) {
+    state.selectedId = id;
+    beginLeg(keyOf(stem, id));
+  }
+  const wide = shot.wide || (step.wide && shot.zoom === null && shot.focus !== "record" && !shot.frame);
+  const zoom = typeof shot.zoom === "number" ? shot.zoom : (typeof step.zoom === "number" && !wide ? step.zoom : null);
+  setCamera(stem, ids, zoom, wide);
+  if (shot.spin && !reduceMotion()) state.spin = { start: performance.now(), dur: shot.bars * barSeconds() * 1000, linear: true };
+  state.reveal = { mode: shot.reveal, startBar: entry.start + shot.start };
+}
+
+function setCamera(stem, ids, zoom, wide) {
+  const fit = frameRecords(stem, ids);
+  state.camera = { stem, ids, zoom, wide, point: fit ? fit.point : null };
+}
+
+/* The records a step frames when it names none: its own record, or on the
+   essay the record and its neighbours, so an exhibit keeps its context. */
+function defaultFrame(step) {
+  if (step.frame.length) return step.frame;
+  if (book().defaultFrame !== "neighbours") return [step.recordId];
+  const store = storeFor(step.stem);
+  if (!store || !store.byId.has(step.recordId)) return [step.recordId];
+  const ids = new Set([step.recordId]);
+  edgesOf(store, store.byId.get(step.recordId)).forEach((e) => { if (e.kind === "local" && store.byId.has(e.target)) ids.add(e.target); });
+  store.records.forEach((r) => { if (r.edges.some((e) => e.kind === "local" && e.target === step.recordId)) ids.add(r.id); });
+  return Array.from(ids);
+}
+
+/* Outside focus mode a story still frames its step (no divider moves); the
+   essay stays as it always was, the record at the focus point. */
+function applyManualCamera(step) {
+  state.readerZoom = false;
+  state.zoomRate = 400;
+  if (state.book === "essay") { state.camera = null; return; }
+  const ids = step.frame.length ? step.frame : [step.recordId];
+  // Read at the reader's pace, a single record keeps some of its context.
+  const fit = frameRecords(step.stem, ids);
+  const zoom = typeof step.zoom === "number" ? step.zoom : fit ? Math.min(fit.zoom, 3) : null;
+  setCamera(step.stem, ids, zoom, step.wide);
+}
+
+/* Sentences appear one per bar on a `lines` shot. */
+function updateReveal() {
+  if (!panel.track) return;
+  const slides = panel.track.querySelectorAll(".record-slide.reveal");
+  if (!slides.length) return;
+  const r = state.reveal;
+  const count = !state.focusOn || !r || r.mode !== "lines" ? Infinity : Math.max(1, Math.floor(state.bar - r.startBar) + 1);
+  slides.forEach((slide) => {
+    const lines = slide.querySelectorAll(".narration .line");
+    lines.forEach((line, i) => line.classList.toggle("is-shown", i < count));
+  });
+}
+
+/* The advance button's ring fills over the step's bars, a tick per bar. */
+function updateRing() {
+  const ring = els.ring;
+  if (!ring) return;
+  const entry = currentEntry();
+  if (!state.focusOn || !entry) { ring.classList.remove("is-on"); return; }
+  ring.classList.add("is-on");
+  const bars = entry.end - entry.start;
+  const p = clamp((state.bar - entry.start) / bars, 0, 1);
+  const fill = ring.querySelector(".ring-fill");
+  const C = 2 * Math.PI * 46;
+  fill.style.strokeDasharray = `${(C * p).toFixed(2)} ${C.toFixed(2)}`;
+  const ticks = ring.querySelector(".ring-ticks");
+  if (ticks.dataset.bars !== String(bars)) {
+    ticks.dataset.bars = String(bars);
+    ticks.replaceChildren();
+    for (let i = 0; i < bars; i += 1) {
+      const a = (i / bars) * Math.PI * 2 - Math.PI / 2;
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", (50 + Math.cos(a) * 42).toFixed(2));
+      line.setAttribute("y1", (50 + Math.sin(a) * 42).toFixed(2));
+      line.setAttribute("x2", (50 + Math.cos(a) * 49).toFixed(2));
+      line.setAttribute("y2", (50 + Math.sin(a) * 49).toFixed(2));
+      ticks.appendChild(line);
+    }
+  }
+  // The choice countdown ring around the default option, a tick per bar.
+  const countdown = els.choices && els.choices.querySelector(".countdown .ring-fill");
+  if (countdown) countdown.style.strokeDasharray = `${(C * (1 - p)).toFixed(2)} ${C.toFixed(2)}`;
+}
+
+function setFocus(on) {
+  if (!score()) on = false;
+  state.focusOn = on;
+  storage("me-focus:" + state.book, on ? "1" : "0");
+  if (on) {
+    if (!song.playing) playSong();
+    const entry = currentEntry();
+    seekBar(entry ? entry.start : 0);
+    state.shotIndex = -1;
+    state.shots = shotsFor(state.model, currentStep());
+  } else {
+    state.reveal = null;
+    state.splitAnim = null;
+    const step = currentStep();
+    if (step) applyManualCamera(step);
+  }
+  refreshSlides();
+  syncFocusButton();
+  syncChoices();
+}
+
+function syncFocusButton() {
+  const b = els.focus;
+  if (!b) return;
+  const can = Boolean(score());
+  b.hidden = !can;
+  b.setAttribute("aria-pressed", String(state.focusOn));
+  const label = state.focusOn ? "Focus: on, playing as a screenplay timed to the song. Press to stop" : "Focus: play as a screenplay timed to the song";
+  b.setAttribute("aria-label", label);
+  b.title = label;
+  document.documentElement.classList.toggle("is-focus", state.focusOn);
+}
+
+/* Re-render what is on screen with the current context. */
+function refreshSlides() {
+  panel.slides.forEach((slide, key) => fillSlide(slide.el, key));
 }
 
 /* ========================================================= navigation */
@@ -1956,33 +2240,57 @@ function leaveStep() {
   state.overlay = null;
 }
 
-function enterStepAction(step) {
+function enterStepAction(step, entry) {
   if (step.action === "add_edge") {
     const a = step.args;
     state.tempEdge = {
       stem: step.stem,
       from: normId(String(a.from)),
       edge: { type: String(a.type), kind: "local", target: normId(String(a.to)), raw: `${a.type}@${a.to}`, temp: true },
+      fromBar: (entry ? entry.start : 0) + 1,
     };
   }
 }
 
 function goToStep(index, opts = {}) {
-  const total = state.steps.length;
+  let total = state.steps.length;
   if (!total) return;
+  const wrapped = index >= total || opts.loop;
+  if (wrapped) newPass();
+  total = state.steps.length;
   const i = ((index % total) + total) % total;
-  const loop = Boolean(opts.loop);
+  const loop = Boolean(opts.loop) || (wrapped && i === 0);
   leaveStep();
   state.stepIndex = i;
   state.offWalk = false;
+  state.readerSplit = false;
+  state.readerZoom = false;
   const step = currentStep();
-  enterStepAction(step);
+  // At the choice, the pick is open again, however the reader got there.
+  if (step.choice) { state.choiceKey = null; state.storyChose = false; recomputePath(); }
+  onEnterStep(step);
+  const entry = currentEntry();
+  enterStepAction(step, entry);
+  state.shots = state.model && state.model.score ? shotsFor(state.model, step) : [];
+  state.shotIndex = -1;
+  if (state.focusOn) {
+    if (!opts.fromClock) seekBar(entry.start);
+    state.bar = Math.max(state.bar, entry.start);
+  } else {
+    applyManualCamera(step);
+  }
   syncButton();
+  syncChoices();
+  syncSatchel();
   els.record.scrollTop = 0;
-  history.replaceState(null, "", "#step-" + (i + 1));
+  writeUrl();
   if (opts.instant) {
     placeInstantly(step.stem, step.recordId);
     startOverlay();
+    return;
+  }
+  if (opts.transition) {
+    arriveInStore(step.stem, step.recordId, opts.transition);
     return;
   }
   navigate(step.stem, step.recordId, { loop });
@@ -2004,22 +2312,24 @@ function navigate(stem, id, opts = {}) {
     return;
   }
   if (state.shift || stem !== state.activeStem) {
-    if (!state.shift && slotOf(stem) === slotOf(state.activeStem)) {
+    if (!state.shift && slotOf(stem) >= 0 && slotOf(stem) === slotOf(state.activeStem)) {
       startTwinSwap(stem, id);
       return;
     }
-    if (state.shift && stem === destination) {
+    if (state.shift && stem === destination && !state.shift.onArrive) {
       state.shift.recordId = id;
       return;
     }
+    if (slotOf(stem) < 0) { arriveInStore(stem, id, { dirX: 1, durationMs: 420 }); return; }
     startDbShiftAndLoad(stem, id);
     return;
   }
-  selectRecord(id);
+  selectRecord(id, undefined, true);
 }
 
-function selectRecord(id, ease) {
+function selectRecord(id, ease, keepCamera) {
   state.selectedId = id;
+  if (!keepCamera) state.camera = null;
   const o = focusRotation(state.activeStem, id);
   state.targetLat = o.lat;
   state.targetLon = o.lon;
@@ -2040,19 +2350,45 @@ function placeInstantly(stem, id) {
   restOn(keyOf(stem, id));
 }
 
-function advance() { goToStep(state.stepIndex + 1, { loop: state.stepIndex === state.steps.length - 1 }); }
-function back() { goToStep(state.stepIndex - 1); }
+function advance() {
+  if (state.rejoin) { rejoin(); return; }
+  const step = currentStep();
+  if (state.focusOn) {
+    // The music is never left out of step with the story: advance seeks.
+    const next = state.stepIndex + 1;
+    if (next >= state.steps.length) seekBar(0);
+    else seekBar(state.steps[next].start);
+    return;
+  }
+  if (step && step.choice && !state.offWalk) {
+    const first = els.choices.querySelector("button");
+    if (first) first.focus();
+    return;
+  }
+  goToStep(state.stepIndex + 1, { loop: state.stepIndex === state.steps.length - 1 });
+}
+
+function back() {
+  if (state.focusOn) {
+    const prev = Math.max(0, state.stepIndex - 1);
+    seekBar(state.steps[prev].start);
+    if (state.stepIndex > 0) goToStep(prev, { fromClock: true });
+    return;
+  }
+  goToStep(state.stepIndex - 1);
+}
 
 /* Leaving the walk: an edge link, a drag, a db: hop. The narration then
    says how to rejoin, and the step's overlay comes off. */
 function noteOffWalk(id, quiet) {
   const step = currentStep();
-  if (step && step.stem === state.activeStem && step.recordId === id && !state.offWalk) return;
+  if (step && stepStems(step).includes(state.activeStem) && step.recordId === id && !state.offWalk) return;
   if (!state.offWalk) {
     state.offWalk = true;
     state.overlay = null;
     if (state.tempEdge) state.tempEdge = null;
   }
+  state.camera = null;
   state.selectedId = id;
   if (!quiet) syncButton();
 }
@@ -2062,16 +2398,94 @@ function goLocal(id) {
   selectRecord(id);
 }
 
+/* A db: hop. Into another book (an echo from a story into the essay), it
+   switches books and leaves a way back in the satchel. */
 function goDb(stem, id) {
   const store = storeFor(stem);
   if (!store || !store.ok) return;
   const recId = store.byId.has(id) ? id : cursorRecord(store);
+  const other = bookOfStem(stem);
+  if (other && other.slug !== state.book) {
+    const step = currentStep();
+    const from = { book: state.book, stepId: step ? step.id : null, choiceKey: state.choiceKey };
+    switchBook(other.slug, { stem, recordId: recId, offWalk: true, rejoin: from });
+    return;
+  }
   if (!state.offWalk) {
     state.offWalk = true;
     state.overlay = null;
     state.tempEdge = null;
   }
+  state.camera = null;
   navigate(stem, recId);
+}
+
+function rejoin() {
+  const r = state.rejoin;
+  state.rejoin = null;
+  switchBook(r.book, { stepId: r.stepId, choiceKey: r.choiceKey });
+}
+
+/* Switching books runs the orbit shift toward the book's globe, then swaps
+   the book, rebuilds the steps and lands on its first step (or the one
+   asked for). The record panel uses the store-change slide. */
+function switchBook(slug, opts = {}) {
+  if (!BOOKS[slug] || !state.models.get(slug)) return;
+  const land = (transition) => {
+    setBook(slug);
+    state.rejoin = opts.rejoin || null;
+    if (opts.choiceKey) { state.choiceKey = opts.choiceKey; recomputePath(); }
+    if (opts.offWalk) {
+      // Off the walk in another book: the satchel says how to get back.
+      leaveStep();
+      state.offWalk = true;
+      state.camera = null;
+      syncButton();
+      syncChoices();
+      syncSatchel();
+      writeUrl();
+      arriveInStore(opts.stem, opts.recordId, transition);
+      return;
+    }
+    let index = 0;
+    if (opts.stepId) index = indexForStepId(opts.stepId);
+    else if (opts.stepNumber) index = clamp(opts.stepNumber - 1, 0, state.steps.length - 1);
+    goToStep(index, { transition });
+  };
+  const slot = slotOfBook(slug);
+  if (slot >= 0 && !reduceMotion()) shiftTo(slot, { stem: null, recordId: null, onArrive: land });
+  else land({ dirX: 1, durationMs: 420 });
+}
+
+/* A step id may sit on a branch: take the pick that puts it on the path. */
+function indexForStepId(id) {
+  let i = state.steps.findIndex((e) => e.step.id === id);
+  if (i >= 0) return i;
+  const choice = Array.from(state.model.steps.values()).find((s) => s.choice);
+  if (choice) {
+    for (const o of choice.choice.options) {
+      const p = pathFor(state.model, { choice: o.key, held: state.held });
+      if (p.some((e) => e.step.id === id)) {
+        state.choiceKey = o.key;
+        recomputePath();
+        i = state.steps.findIndex((e) => e.step.id === id);
+        if (i >= 0) return i;
+      }
+    }
+  }
+  // An epilogue the reader has not earned lands on the loop instead.
+  return Math.max(0, state.steps.findIndex((e) => e.step.loop));
+}
+
+function writeUrl() {
+  const step = currentStep();
+  if (!step) return;
+  const q = new URLSearchParams(location.search);
+  if (state.book === "essay") q.delete("story");
+  else q.set("story", state.book);
+  const qs = q.toString();
+  const hash = state.book === "essay" ? "#step-" + (state.stepIndex + 1) : "#step-" + step.id;
+  history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + hash);
 }
 
 function syncButton() {
@@ -2081,27 +2495,128 @@ function syncButton() {
     return;
   }
   const last = state.stepIndex === total - 1;
-  const next = state.steps[(state.stepIndex + 1) % total];
-  els.glyph.textContent = last ? "↻" : "▶";
+  const next = state.steps[(state.stepIndex + 1) % total].step;
+  els.glyph.textContent = state.rejoin ? "↩" : last ? "↻" : "▶";
   els.counter.textContent = `${state.stepIndex + 1} / ${total}`;
-  const label = last ? `Again: ${next.title.split(":")[0]}` : `Next: ${next.title}`;
+  const label = state.rejoin ? `Rejoin ${BOOKS[state.rejoin.book].title}` : last ? `Again: ${next.title.split(":")[0]}` : `Next: ${next.title}`;
   els.advance.setAttribute("aria-label", label);
   els.advance.title = label;
-  els.advance.classList.toggle("is-loop", last);
+  els.advance.classList.toggle("is-loop", last && !state.rejoin);
   if (els.status) els.status.textContent = `Step ${state.stepIndex + 1} of ${total}: ${currentStep().title}`;
+}
+
+/* ------------------------------------------------------------- choices */
+
+/* At the choice the advance button splits into buttons on the divider. In
+   focus mode a countdown ring runs round the default; a pick commits at
+   once, but the branch still begins at bar 77. Manual mode has no timer. */
+function syncChoices() {
+  const box = els.choices;
+  if (!box) return;
+  const step = currentStep();
+  const show = step && step.choice && !state.offWalk && !state.rejoin;
+  box.hidden = !show;
+  els.advance.hidden = Boolean(show);
+  document.documentElement.classList.toggle("is-choosing", Boolean(show));
+  if (!show) { box.replaceChildren(); return; }
+  const options = optionsOf(state.model, step, state.held);
+  box.replaceChildren();
+  options.forEach((o) => {
+    const b = el("button", "choice");
+    b.type = "button";
+    b.dataset.key = o.key;
+    if (o.key === "w") b.classList.add("is-witness");
+    if (state.choiceKey === o.key) b.classList.add("is-picked");
+    else if (state.choiceKey) b.classList.add("is-faded");
+    b.appendChild(el("span", "choice-key", o.key));
+    b.appendChild(el("span", "choice-label", o.label));
+    if (state.focusOn && o.key === step.choice.default && !state.choiceKey) {
+      const ring = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      ring.setAttribute("viewBox", "0 0 100 100");
+      ring.setAttribute("class", "countdown");
+      ring.setAttribute("aria-hidden", "true");
+      ring.innerHTML = '<circle class="ring-track" cx="50" cy="50" r="46"/><circle class="ring-fill" cx="50" cy="50" r="46"/>';
+      b.appendChild(ring);
+      b.setAttribute("aria-label", `${o.label} (the story takes this one if you don't choose)`);
+    }
+    b.addEventListener("click", () => pick(o.key));
+    box.appendChild(b);
+  });
+}
+
+function pick(key) {
+  state.choiceKey = key;
+  state.storyChose = false;
+  recomputePath();
+  if (state.focusOn) {
+    syncChoices();
+    syncSatchel();
+    return;
+  }
+  goToStep(state.stepIndex + 1);
+}
+
+/* ------------------------------------------------------------- satchel */
+
+/* Under the counter: the glyphs of the tokens gained in this story, a star
+   once all three are held, and small notes. Reset clears the tokens. */
+function syncSatchel() {
+  const box = els.satchel;
+  if (!box) return;
+  box.replaceChildren();
+  const glyphs = book().glyphs || {};
+  const model = state.model;
+  const tokens = model ? model.tokens.filter((t) => state.held.has(t)) : [];
+  if (state.rejoin) {
+    box.appendChild(el("span", "note", "Off the story · press ▶ to rejoin"));
+  } else if (state.book !== "essay") {
+    const bag = el("span", "tokens");
+    bag.setAttribute("aria-label", tokens.length ? `Satchel: ${tokens.join(", ")}` : "Satchel: empty");
+    tokens.forEach((t) => {
+      const g = el("span", "token", glyphs[t] || "•");
+      g.title = t;
+      bag.appendChild(g);
+    });
+    if (model && requirementMet(model, "all", state.held)) {
+      const star = el("span", "token star", "★");
+      star.title = "every way this story could go";
+      bag.appendChild(star);
+    }
+    if (!tokens.length) bag.appendChild(el("span", "empty", "satchel"));
+    box.appendChild(bag);
+    if (state.storyChose) box.appendChild(el("span", "note", "the story chose"));
+    if (tokens.length) {
+      const reset = el("button", "reset", "Reset");
+      reset.type = "button";
+      reset.title = "Forget the tokens gained in this story";
+      reset.addEventListener("click", () => {
+        storage(tokenKey(state.book), null);
+        state.held = loadHeld(state.book);
+        recomputePath();
+        syncSatchel();
+        syncChoices();
+        refreshSlides();
+      });
+      box.appendChild(reset);
+    }
+  }
+  box.hidden = !box.childNodes.length;
+  document.documentElement.classList.toggle("has-satchel", !box.hidden);
 }
 
 /* --------------------------------------------------------- interaction */
 
 function bindInput() {
   els.advance.addEventListener("click", advance);
+  if (els.focus) els.focus.addEventListener("click", () => setFocus(!state.focusOn));
 
   document.addEventListener("keydown", (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.target.closest && event.target.closest("input, textarea")) return;
     const onButton = event.target === els.advance;
+    const onControl = event.target.closest && event.target.closest("a, button, [role=separator]");
     if (event.key === " " || event.key === "Spacebar") {
-      if (onButton) return; // the button's own click handles it
-      if (event.target.closest && event.target.closest("a, button, input, textarea")) return;
+      if (onButton || onControl) return; // the control's own handler has it
       event.preventDefault();
       advance();
     } else if (event.key === "ArrowRight") {
@@ -2112,15 +2627,35 @@ function bindInput() {
       back();
     } else if (event.key === "Home") {
       event.preventDefault();
-      goToStep(0);
+      if (state.focusOn) seekBar(0);
+      else goToStep(0);
+    } else if (event.key === "g" || event.key === "G") {
+      readerSetSplit(0.75, true);
+    } else if (event.key === "r" || event.key === "R") {
+      readerSetSplit(0.25, true);
+    } else if (event.key === "d" || event.key === "D") {
+      readerSetSplit(SPLIT_DEFAULT, true);
+    } else if (event.key === "f" || event.key === "F") {
+      if (score()) setFocus(!state.focusOn);
     }
   });
 
-  els.record.addEventListener("click", (event) => {
-    const a = event.target.closest ? event.target.closest("a[data-goto-local], a[data-goto-stem]") : null;
+  document.addEventListener("click", (event) => {
+    const a = event.target.closest ? event.target.closest("a[data-goto-local], a[data-goto-stem], a[data-goto-book]") : null;
     if (!a) return;
     event.preventDefault();
-    if (a.dataset.gotoLocal) goLocal(a.dataset.gotoLocal);
+    if (a.dataset.gotoBook) {
+      const slug = a.dataset.gotoBook;
+      const stepRef = a.dataset.gotoStep || "";
+      const n = /^\d+$/.test(stepRef) ? Number(stepRef) : null;
+      if (slug === state.book) {
+        if (n) goToStep(n - 1);
+        else if (stepRef) goToStep(indexForStepId(normId(stepRef)));
+        else goToStep(0);
+      } else {
+        switchBook(slug, n ? { stepNumber: n } : stepRef ? { stepId: normId(stepRef) } : {});
+      }
+    } else if (a.dataset.gotoLocal) goLocal(a.dataset.gotoLocal);
     else goDb(a.dataset.gotoStem, a.dataset.gotoId);
   });
 
@@ -2130,27 +2665,53 @@ function bindInput() {
   });
 
   bindGlobeDrag();
+  bindDivider();
 }
 
 /* From bindGlobeDrag in js/index-ttdb.js. A press on a side globe or the
-   twin jumps the walk to the first step that uses that store; a drag on
-   the centre globe turns it, and the panel steers with it. */
+   twin jumps the walk to the first step that uses that store (another
+   book's globe switches books); a drag on the centre globe turns it, and
+   the panel steers with it. The wheel and a two-finger pinch zoom the
+   globe; a double tap puts the shot's framing back. */
 function bindGlobeDrag() {
   const canvas = els.orbit;
+  const pointers = new Map();
+  let pinch = null;
+  let lastTap = 0;
+
+  const readerZoom = (z) => {
+    state.readerZoom = true;
+    state.zoomTarget = clamp(z, ZOOM_MIN, ZOOM_MAX);
+    state.zoomRate = 90;
+  };
 
   canvas.addEventListener("pointerdown", (event) => {
     const r = canvas.getBoundingClientRect();
     const x = event.clientX - r.left;
     const y = event.clientY - r.top;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.size === 2) {
+      const [a, b] = Array.from(pointers.values());
+      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), zoom: state.zoomTarget };
+      state.dragging = false;
+      return;
+    }
     const hit = state.hits.slice().reverse().find((h) => Math.hypot(x - h.x, y - h.y) <= h.r);
     if (hit) {
-      const stem = hit.kind === "slot" ? SLOTS[hit.slot].stems[0] : hit.stem;
-      const n = firstStepFor(stem);
-      if (n >= 0) goToStep(n);
+      pressSlot(hit);
       return;
     }
     const g = geometry();
     if (Math.hypot(x - g.cx, y - g.cy) > g.radius || state.shift || panel.cross) return;
+    const now = performance.now();
+    if (now - lastTap < 320) {
+      // Double tap: back to the shot's framing.
+      lastTap = 0;
+      state.readerZoom = false;
+      state.zoomRate = 300;
+      return;
+    }
+    lastTap = now;
     state.dragging = true;
     state.dragMoved = false;
     state.dragX = event.clientX;
@@ -2160,6 +2721,13 @@ function bindGlobeDrag() {
   });
 
   canvas.addEventListener("pointermove", (event) => {
+    if (pointers.has(event.pointerId)) pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pinch && pointers.size === 2) {
+      const [a, b] = Array.from(pointers.values());
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinch.d > 0) readerZoom(pinch.zoom * (d / pinch.d));
+      return;
+    }
     if (!state.dragging) {
       const r = canvas.getBoundingClientRect();
       const x = event.clientX - r.left;
@@ -2174,24 +2742,24 @@ function bindGlobeDrag() {
     state.dragX = event.clientX;
     state.dragY = event.clientY;
     const limit = Math.PI / 2 - 0.08;
-    state.rotLon += dx * 0.006;
+    const k = 0.006 / Math.max(1, state.zoom);
+    state.rotLon += dx * k;
     // Inverted Y: dragging down tips the globe's near face downward.
-    state.rotLat = Math.max(-limit, Math.min(limit, state.rotLat + dy * 0.006));
+    state.rotLat = Math.max(-limit, Math.min(limit, state.rotLat + dy * k));
     state.targetLon = state.rotLon;
     state.targetLat = state.rotLat;
   });
 
   function end(event) {
+    pointers.delete(event.pointerId);
+    if (pointers.size < 2) pinch = null;
     if (!state.dragging) return;
     state.dragging = false;
     canvas.classList.remove("is-dragging");
     if (canvas.hasPointerCapture && canvas.hasPointerCapture(event.pointerId)) {
       canvas.releasePointerCapture(event.pointerId);
     }
-    if (!state.dragMoved) {
-      selectRecord(state.selectedId);
-      return;
-    }
+    if (!state.dragMoved) return;
     state.dragMoved = false;
     const id = nearestToFocus();
     noteOffWalk(id);
@@ -2199,6 +2767,27 @@ function bindGlobeDrag() {
   }
   canvas.addEventListener("pointerup", end);
   canvas.addEventListener("pointercancel", end);
+
+  canvas.addEventListener("wheel", (event) => {
+    event.preventDefault();
+    const scale = event.deltaMode === 1 ? 40 : 1;
+    readerZoom(state.zoomTarget * Math.exp(-event.deltaY * scale * 0.0015));
+  }, { passive: false });
+}
+
+function pressSlot(hit) {
+  if (hit.kind === "book") { switchBook(hit.book); return; }
+  if (hit.kind === "href") { location.href = hit.href; return; }
+  const stem = hit.kind === "twin" ? hit.stem : slots()[hit.slot].stems[0];
+  const n = firstStepFor(stem);
+  if (n >= 0) {
+    if (state.focusOn) seekBar(state.steps[n].start);
+    else goToStep(n);
+    return;
+  }
+  // A store the path does not visit this pass: look around it off the walk.
+  const store = storeFor(stem);
+  if (store && store.ok) goDb(stem, cursorRecord(store));
 }
 
 /* After nearestRecordId in js/index-ttdb.js: the record that best faces
@@ -2217,14 +2806,41 @@ function nearestToFocus() {
 
 /* ---------------------------------------------------------------- music */
 
-const song = { audio: null, playing: false };
 const FIRST_EVENTS = ["pointerdown", "keydown"];
+
+/* The book's song, resolved against its narrative store's own path. */
+function songUrl() {
+  const s = score();
+  const b = book();
+  if (!s || !s.song) return new URL(SONG_PATH, location.href).href;
+  return new URL(String(s.song), new URL(b.dir + b.narrative, location.href)).href;
+}
+
+function syncSongSource() {
+  const url = songUrl();
+  if (!song.audio || song.src === url) return;
+  const playing = song.playing;
+  song.audio.src = url;
+  song.src = url;
+  if (playing) playSong();
+}
 
 function playSong() {
   if (!song.audio) {
-    song.audio = new Audio(SONG_PATH);
+    song.src = songUrl();
+    song.audio = new Audio(song.src);
     song.audio.loop = true;
     song.audio.preload = "auto";
+    // Once the audio can play, it takes over the clock where the silent
+    // clock had got to, so the story never jumps.
+    song.audio.addEventListener("playing", () => {
+      if (!state.focusOn || !score()) return;
+      const len = songLength();
+      const t = (((performance.now() - clock.origin) / 1000) % len + len) % len;
+      if (Math.abs(song.audio.currentTime - t) > 0.12) {
+        try { song.audio.currentTime = t; } catch (e) { /* not seekable */ }
+      }
+    });
   }
   const started = song.audio.play();
   song.playing = true;
@@ -2255,10 +2871,12 @@ function onFirstInteraction(event) {
   FIRST_EVENTS.forEach((type) => window.removeEventListener(type, onFirstInteraction, true));
   if (event.target && event.target.closest && event.target.closest("#sound")) return;
   playSong();
+  // In focus mode the song joins the clock where the story already is.
+  if (state.focusOn) seekBar(state.bar);
 }
 
 /* Inside the home globe's card, the page around it plays the song (its
-   record says plays>), so the embed stays quiet and hides its switch. It
+   record says plays>), so the embed stays quiet and hides its switches. It
    passes on the reader's presses, so a press in here can start the song
    out there. */
 const EMBEDDED = window.self !== window.top;
@@ -2277,10 +2895,38 @@ function bindMusic() {
   if (button) {
     button.addEventListener("click", () => {
       FIRST_EVENTS.forEach((type) => window.removeEventListener(type, onFirstInteraction, true));
-      if (song.playing) pauseSong();
-      else playSong();
+      if (song.playing) {
+        // Pausing hands the clock to performance.now() where the song was.
+        songTime();
+        pauseSong();
+      } else {
+        playSong();
+        if (state.focusOn) seekBar(barAt(songTime()));
+      }
     });
   }
+}
+
+/* ------------------------------------------------------------ dev overlay */
+
+function devOverlay(fits) {
+  const box = el("aside", "dev-overlay");
+  box.setAttribute("aria-label", "Validator");
+  box.appendChild(el("h2", "", "scoreFit"));
+  fits.forEach(({ slug, fit }) => {
+    const line = el("p", fit.ok ? "ok" : "bad", `${fit.ok ? "✓" : "✗"} ${slug}: ${fit.paths.length} paths · ${[...new Set(fit.paths.map((p) => p.bars))].join("/")} bars`);
+    box.appendChild(line);
+    fit.problems.forEach((p) => box.appendChild(el("p", "bad small", p)));
+  });
+  state.stores.forEach((s) => {
+    if (s.ok && s.structure.length) box.appendChild(el("p", "bad small", `${s.stem}: ${s.structure.join(", ")}`));
+    if (!s.ok) box.appendChild(el("p", "bad small", `${s.stem}: ${s.error}`));
+  });
+  const close = el("button", "", "×");
+  close.type = "button";
+  close.addEventListener("click", () => box.remove());
+  box.prepend(close);
+  document.body.appendChild(box);
 }
 
 /* ---------------------------------------------------------------- boot */
@@ -2292,22 +2938,30 @@ function resize() {
   const dpr = window.devicePixelRatio || 1;
   state.width = Math.max(1, w);
   state.height = Math.max(1, h);
-  els.orbit.width = Math.round(state.width * dpr);
-  els.orbit.height = Math.round(state.height * dpr);
+  const pw = Math.round(state.width * dpr);
+  const ph = Math.round(state.height * dpr);
+  if (els.orbit.width !== pw) els.orbit.width = pw;
+  if (els.orbit.height !== ph) els.orbit.height = ph;
   els.orbit.style.width = state.width + "px";
   els.orbit.style.height = state.height + "px";
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
 function stepFromHash() {
-  const m = location.hash.match(/^#step-(\d+)$/);
+  const m = location.hash.match(/^#step-([\w-]+)$/);
   if (!m) return null;
-  const n = Number(m[1]) - 1;
-  return n >= 0 && n < state.steps.length ? n : null;
+  if (/^\d+$/.test(m[1])) {
+    const n = Number(m[1]) - 1;
+    return n >= 0 && n < state.steps.length ? n : null;
+  }
+  const id = normId(m[1]);
+  if (!state.model || !state.model.steps.has(id)) return null;
+  return indexForStepId(id);
 }
 
-/* All nine stores at boot, cached; a switch never waits on the network. A
-   store that fails is kept as a hollow, `missing` globe. */
+/* Every store of every book at boot, cached; a switch never waits on the
+   network, and cross-book db: echo edges always resolve. A store that
+   fails is kept as a hollow, `missing` globe. */
 async function loadAll() {
   const entries = await Promise.all(Object.entries(STORE_PATHS).map(async ([stem, path]) => {
     try {
@@ -2315,7 +2969,7 @@ async function loadAll() {
       if (!response.ok) throw new Error(response.status + " " + response.statusText);
       return parseTtdb(await response.text(), stem);
     } catch (error) {
-      return { stem, ok: false, error: error.message, records: [], byId: new Map(), rejected: [], cursor: {}, name: stem, dbId: stem, structure: [] };
+      return missingStore(stem, error.message);
     }
   }));
   entries.forEach((store) => {
@@ -2323,31 +2977,53 @@ async function loadAll() {
     if (store.ok) state.dbIds.set(store.dbId, store.stem);
     if (store.ok && store.structure.length) console.warn(`${store.stem}: TTDB-RFC-0001 structure: ${store.structure.join(", ")}`);
   });
+  Object.keys(BOOKS).forEach((slug) => {
+    const model = buildBook(slug, state.stores);
+    if (model) state.models.set(slug, model);
+  });
 }
 
 async function boot() {
   bindMusic();
   resize();
-  if (window.ResizeObserver) new ResizeObserver(resize).observe(els.orbit.parentElement);
-  window.addEventListener("resize", resize);
+  if (window.ResizeObserver) new ResizeObserver(() => { state.needResize = true; }).observe(els.orbit.parentElement);
+  window.addEventListener("resize", () => { state.needResize = true; });
+  reduceMotionQuery.addEventListener && reduceMotionQuery.addEventListener("change", () => setSplit(state.split));
 
   panel.track = el("div", "record-track");
   els.record.replaceChildren(panel.track);
+  setSplit(SPLIT_DEFAULT + 1e-3);
+  setSplit(SPLIT_DEFAULT);
 
   await loadAll();
-  state.steps = buildSteps();
-  if (!state.steps.length) {
-    const narrative = storeFor(NARRATIVE);
+  const fits = [];
+  state.models.forEach((model, slug) => {
+    const fit = scoreFit(model, state.stores);
+    fits.push({ slug, fit });
+    if (!fit.ok) console.warn(`scoreFit ${slug}:`, fit.problems);
+  });
+  if (DEV) devOverlay(fits);
+
+  const asked = params.get("story");
+  const slug = asked && state.models.has(asked) ? asked : "essay";
+  if (!state.models.has(slug)) {
+    const narrative = storeFor(BOOKS.essay.narrativeStem);
     els.record.replaceChildren(el("p", "muted", `The walk did not load: ${narrative && narrative.error ? narrative.error : "no steps"}.`));
     syncButton();
     return;
   }
+  setBook(slug);
+  state.activeStem = currentStep().stem;
   bindInput();
   goToStep(stepFromHash() ?? 0, { instant: true });
   requestAnimationFrame(frame);
 }
 
 // For the acceptance checks and anyone curious in the console.
-window.modelExistence = { state, panel, song, validate, proofChain, soundness, missingWitnesses, cantor, storeFor, goToStep };
+window.modelExistence = {
+  state, panel, song, BOOKS, validate, proofChain, soundness, missingWitnesses, cantor, storeFor, goToStep,
+  switchBook, setFocus, seekBar, pick, scoreFit: (slug) => scoreFit(state.models.get(slug), state.stores),
+  setSplit: (v) => readerSetSplit(v, false), geometry, frameRecords,
+};
 
 boot();
