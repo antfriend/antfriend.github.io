@@ -51,6 +51,8 @@ preview:
 
 Every record opens with an address, `@LAT0LON1`. It is a place on a globe, a line of text, and a pair of numbers. Follow that triple life once around and you meet Gödel twice.
 
+Wikipedia: [Gödel numbering](https://en.wikipedia.org/wiki/G%C3%B6del_numbering) · [Gödel's incompleteness theorems](https://en.wikipedia.org/wiki/G%C3%B6del%27s_incompleteness_theorems)
+
 ```me-step
 store: narrative
 record: LAT0LON1
@@ -64,6 +66,8 @@ record: LAT0LON1
 
 A sentence is never just true. It is true in a structure. Here is one: every node has a neighbour to its east.
 
+Wikipedia: [Structure (mathematical logic)](https://en.wikipedia.org/wiki/Structure_%28mathematical_logic%29) · [Model theory](https://en.wikipedia.org/wiki/Model_theory)
+
 ```me-step
 store: ex1_ring
 record: LAT90LON1
@@ -76,6 +80,8 @@ record: LAT90LON1
 ## The ring
 
 In the ring, the walk east never ends. S1 is true here.
+
+Wikipedia: [Structure (mathematical logic): the satisfaction relation](https://en.wikipedia.org/wiki/Structure_%28mathematical_logic%29#Satisfaction_relation)
 
 ```me-step
 store: ex1_ring
@@ -92,6 +98,8 @@ action_args: { from: LAT10LON1, type: east }
 
 Same sentence, different umwelt. In the line, the walk stops at the fifth node, and S1 is false.
 
+Wikipedia: [Structure (mathematical logic): the satisfaction relation](https://en.wikipedia.org/wiki/Structure_%28mathematical_logic%29#Satisfaction_relation) · [Satisfiability](https://en.wikipedia.org/wiki/Satisfiability)
+
 ```me-step
 store: ex1_line
 record: LAT10LON5
@@ -107,6 +115,8 @@ action_args: { from: LAT10LON1, type: east }
 
 A theory: some node is powered, and every powered node is listening. It promises a powered node but names none.
 
+Wikipedia: [Theory (mathematical logic)](https://en.wikipedia.org/wiki/Theory_%28mathematical_logic%29) · [Existential quantification](https://en.wikipedia.org/wiki/Existential_quantification)
+
 ```me-step
 store: ex2_henkin_theory
 record: LAT20LON1
@@ -120,6 +130,8 @@ record: LAT20LON1
 
 Henkin's trick: invent a name. If anything is powered, c₁ is. A fresh name can't break a consistent theory.
 
+Wikipedia: [Gödel's completeness theorem: Henkin's proof](https://en.wikipedia.org/wiki/G%C3%B6del%27s_completeness_theorem#Proofs) · [Leon Henkin](https://en.wikipedia.org/wiki/Leon_Henkin)
+
 ```me-step
 store: ex2_henkin_theory
 record: LAT30LON1
@@ -132,6 +144,8 @@ record: LAT30LON1
 ## Names breed names
 
 Names breed names. A sentence about c₁ asks for c₂, and the witness lane never stops growing.
+
+Wikipedia: [Witness (mathematics)](https://en.wikipedia.org/wiki/Witness_%28mathematics%29) · [Gödel's completeness theorem: Henkin's proof](https://en.wikipedia.org/wiki/G%C3%B6del%27s_completeness_theorem#Proofs)
 
 ```me-step
 store: ex2_henkin_theory
@@ -148,6 +162,8 @@ action_args: { from: LAT20LON3, type: witnessed_by }
 
 Now decide every sentence in turn. Each step of the Lindenbaum walk is a record; undecided sentences sit at conf 128.
 
+Wikipedia: [Lindenbaum's lemma](https://en.wikipedia.org/wiki/Lindenbaum%27s_lemma)
+
 ```me-step
 store: ex2_henkin_theory
 record: LAT40LON1
@@ -160,6 +176,8 @@ record: LAT40LON1
 ## Q(c₁) goes in
 
 Q(c₁) goes in. The axioms force it, and its conf rises to 255.
+
+Wikipedia: [Lindenbaum's lemma](https://en.wikipedia.org/wiki/Lindenbaum%27s_lemma) · [Complete theory](https://en.wikipedia.org/wiki/Complete_theory)
 
 ```me-step
 store: ex2_henkin_theory
@@ -174,6 +192,8 @@ record: LAT40LON2
 
 ¬Q(c₁) is refused. It stays at 128 and points at the step that ruled it out.
 
+Wikipedia: [Consistency](https://en.wikipedia.org/wiki/Consistency) · [Lindenbaum's lemma](https://en.wikipedia.org/wiki/Lindenbaum%27s_lemma)
+
 ```me-step
 store: ex2_henkin_theory
 record: LAT40LON3
@@ -186,6 +206,8 @@ record: LAT40LON3
 ## Two walkers
 
 Nothing settles P(c₂). Two walkers with different orders choose differently, and both stay consistent. Remember this split.
+
+Wikipedia: [Complete theory](https://en.wikipedia.org/wiki/Complete_theory) · [Lindenbaum's lemma](https://en.wikipedia.org/wiki/Lindenbaum%27s_lemma)
 
 ```me-step
 store: ex2_henkin_theory
@@ -202,6 +224,8 @@ action_args: { a: 40, b: 45 }
 
 Build the model from the names themselves. Its things are c₁, c₂, and so on.
 
+Wikipedia: [Term algebra](https://en.wikipedia.org/wiki/Term_algebra) · [Gödel's completeness theorem: Henkin's proof](https://en.wikipedia.org/wiki/G%C3%B6del%27s_completeness_theorem#Proofs)
+
 ```me-step
 store: ex3_term_model
 record: LAT10LON1
@@ -215,6 +239,8 @@ record: LAT10LON1
 
 The truth lemma: a sentence is true in this model exactly when it is in the theory. That is Model Existence, and Completeness follows.
 
+Wikipedia: [Gödel's completeness theorem: the model existence theorem](https://en.wikipedia.org/wiki/G%C3%B6del%27s_completeness_theorem#Model_existence_theorem) · [Gödel's completeness theorem](https://en.wikipedia.org/wiki/G%C3%B6del%27s_completeness_theorem)
+
 ```me-step
 store: ex3_term_model
 record: LAT90LON1
@@ -227,6 +253,8 @@ record: LAT90LON1
 ## Every finite window
 
 The cursor never sees the whole store. Every finite window here has a model.
+
+Wikipedia: [Compactness theorem](https://en.wikipedia.org/wiki/Compactness_theorem)
 
 ```me-step
 store: ex4_finite_window
@@ -243,6 +271,8 @@ action_args: { max_nodes: 6 }
 
 So the whole infinite list has one, and in it c is larger than every numeral. A nonstandard number.
 
+Wikipedia: [Compactness theorem](https://en.wikipedia.org/wiki/Compactness_theorem) · [Non-standard model of arithmetic](https://en.wikipedia.org/wiki/Non-standard_model_of_arithmetic)
+
 ```me-step
 store: ex4_finite_window
 record: LAT50LON1
@@ -258,6 +288,8 @@ action_args: { max_nodes: 6 }
 
 Turn the map around: coordinates are numbers. ⟨70, 7⟩ = 3010. Text becomes arithmetic.
 
+Wikipedia: [Pairing function: the Cantor pairing function](https://en.wikipedia.org/wiki/Pairing_function#Cantor_pairing_function) · [Gödel numbering](https://en.wikipedia.org/wiki/G%C3%B6del_numbering)
+
 ```me-step
 store: ex5_coded_store
 record: LAT70LON7
@@ -270,6 +302,8 @@ record: LAT70LON7
 ## A proof is a number
 
 A proof is a chain of records, and its code is a number. Checking it is pure bookkeeping.
+
+Wikipedia: [Gödel numbering](https://en.wikipedia.org/wiki/G%C3%B6del_numbering) · [Primitive recursive function](https://en.wikipedia.org/wiki/Primitive_recursive_function)
 
 ```me-step
 store: ex5_coded_store
@@ -286,6 +320,8 @@ action_args: { from: LAT40LON4, type: derived_from }
 
 Now a record about itself. No chain ends here, so what it says is true.
 
+Wikipedia: [Gödel's incompleteness theorems: the first theorem](https://en.wikipedia.org/wiki/G%C3%B6del%27s_incompleteness_theorems#First_incompleteness_theorem) · [Self-reference](https://en.wikipedia.org/wiki/Self-reference)
+
 ```me-step
 store: ex6_self_reference
 record: LAT70LON7
@@ -298,6 +334,8 @@ record: LAT70LON7
 ## Derived and false
 
 Add a chain into it, and G is derived and false. A sound store can never derive G.
+
+Wikipedia: [Soundness](https://en.wikipedia.org/wiki/Soundness) · [Gödel's incompleteness theorems: the first theorem](https://en.wikipedia.org/wiki/G%C3%B6del%27s_incompleteness_theorems#First_incompleteness_theorem)
 
 ```me-step
 store: ex6_self_reference
@@ -314,6 +352,8 @@ action_args: { from: LAT70LON7, type: derived_from, to: LAT40LON4 }
 
 Arithmetic has no word for "this". Gödel built self-reference from substitution, and the sentence is neither provable nor refutable.
 
+Wikipedia: [Diagonal lemma](https://en.wikipedia.org/wiki/Diagonal_lemma) · [Gödel's incompleteness theorems: the first theorem](https://en.wikipedia.org/wiki/G%C3%B6del%27s_incompleteness_theorems#First_incompleteness_theorem)
+
 ```me-step
 store: ex6_self_reference
 record: LAT70LON6
@@ -326,6 +366,8 @@ record: LAT70LON6
 ## Arithmetic plus ¬G
 
 So arithmetic plus ¬G is consistent and has a model. In it, something proves G.
+
+Wikipedia: [Gödel's completeness theorem](https://en.wikipedia.org/wiki/G%C3%B6del%27s_completeness_theorem) · [Non-standard model of arithmetic](https://en.wikipedia.org/wiki/Non-standard_model_of_arithmetic) · [ω-consistent theory](https://en.wikipedia.org/wiki/%CE%A9-consistent_theory)
 
 ```me-step
 store: ex7_off_the_globe
@@ -341,6 +383,8 @@ action: fog
 
 That proof sits at a longitude past every numeral. The parser refuses to read it, and that refusal is the ordinary numbers speaking.
 
+Wikipedia: [Non-standard model of arithmetic](https://en.wikipedia.org/wiki/Non-standard_model_of_arithmetic) · [ω-consistent theory](https://en.wikipedia.org/wiki/%CE%A9-consistent_theory)
+
 ```me-step
 store: ex7_off_the_globe
 record: LAT40LON9
@@ -355,6 +399,8 @@ action: parser_reject
 
 It has a name after all: a Henkin witness, c_G, from the lane where the loop began. Not a coordinate, a name.
 
+Wikipedia: [Witness (mathematics)](https://en.wikipedia.org/wiki/Witness_%28mathematics%29) · [Non-standard model of arithmetic](https://en.wikipedia.org/wiki/Non-standard_model_of_arithmetic)
+
 ```me-step
 store: ex7_off_the_globe
 record: LAT30LON9
@@ -367,6 +413,8 @@ record: LAT30LON9
 ## Epilogue: no store vouches for itself
 
 Completeness belongs to the logic, incompleteness to the theory. No store can vouch for itself. Once more around?
+
+Wikipedia: [Gödel's completeness theorem: relationship to the incompleteness theorems](https://en.wikipedia.org/wiki/G%C3%B6del%27s_completeness_theorem#Relationship_to_the_incompleteness_theorems) · [Gödel's incompleteness theorems: the second theorem](https://en.wikipedia.org/wiki/G%C3%B6del%27s_incompleteness_theorems#Second_incompleteness_theorem)
 
 ```me-step
 store: narrative

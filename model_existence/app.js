@@ -1011,6 +1011,10 @@ function fillSlide(slideEl, key) {
   if (onStep) {
     narration.appendChild(el("p", "step-tag", `Step ${state.stepIndex + 1} · ${step.title}`));
     narration.appendChild(renderMarkdown(step.narration));
+    // Each step ends with a "Wikipedia:" line naming its sources.
+    narration.querySelectorAll("p").forEach((p) => {
+      if (/^Wikipedia:/.test(p.textContent)) p.classList.add("sources");
+    });
     if (step.action === "window") {
       const n = Number(step.args.max_nodes) || store.maxNodes;
       narration.appendChild(el("p", "window-note", `window: ${n} of ∞`));
@@ -1235,6 +1239,11 @@ function appendInline(parent, text) {
         a.dataset.gotoLocal = "LAT" + Number(local[1]) + "LON" + Number(local[2]);
       } else if (!/^javascript:/i.test(href)) {
         a.href = href;
+        // Off-site sources open beside the walk, not in place of it.
+        if (/^https?:/i.test(href)) {
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
       }
       parent.appendChild(a);
     } else if (m[5] !== undefined) {
