@@ -47,6 +47,9 @@ const THEMES = {
   // eye goes.
   verbalizer: { accent: "#c3a6ff", glyph: "voice", art: "eye", tag: "FOUR VOICES" },
   global_models: { accent: "#8fe6d2", glyph: "orbits" },
+  // No picture yet: the face is the app's own layout, a centre globe with
+  // the other stores in orbit beside it.
+  model_existence: { accent: "#ffe9a8", glyph: "orbitrow", tag: "24 STEPS" },
   // The grimoire is a real book with an eye in its cover, photographed. The
   // portrait plate slices into the card upright; glyph stays as the face if
   // the poster goes.
@@ -305,6 +308,14 @@ function glyphMarkup(kind, accent) {
       return stroke("M28 60 C33 42 38 42 43 60 S53 78 58 60 S68 46 73 60 S83 70 90 60") +
         stroke("M38 92 L38 82") + stroke("M54 92 L54 76") + stroke("M70 92 L70 84") +
         stroke("M86 92 L86 87") + stroke("M30 92 L90 92", 'opacity="0.5"');
+    case "orbitrow":
+      return '<circle cx="59" cy="66" r="21" fill="none" stroke="' + accent + '" stroke-width="2"/>' +
+        '<ellipse cx="59" cy="66" rx="21" ry="7" fill="none" stroke="' + accent + '" stroke-width="1.4" opacity="0.7"/>' +
+        '<circle cx="59" cy="56" r="3.2" fill="' + accent + '"/>' +
+        '<circle cx="27" cy="66" r="6" fill="none" stroke="' + accent + '" stroke-width="1.6" opacity="0.8"/>' +
+        '<circle cx="91" cy="66" r="6" fill="none" stroke="' + accent + '" stroke-width="1.6" opacity="0.8"/>' +
+        '<circle cx="14" cy="66" r="3.5" fill="none" stroke="' + accent + '" stroke-width="1.4" opacity="0.55"/>' +
+        '<circle cx="104" cy="66" r="3.5" fill="none" stroke="' + accent + '" stroke-width="1.4" opacity="0.55"/>';
     case "brackets":
       return stroke("M48 36 C34 36 34 58 30 64 C34 70 34 92 48 92") +
         stroke("M70 36 C84 36 84 58 88 64 C84 70 84 92 70 92") +

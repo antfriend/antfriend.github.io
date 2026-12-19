@@ -55,6 +55,10 @@ const LANE_A = "#7cc7ff";
 const LANE_B = "#ffb454";
 const ALARM = "#ff5a4f";
 
+// The song loops from the reader's first press: browsers allow sound only
+// after an interaction, and the walk is driven by presses anyway.
+const SONG_PATH = "../sounds/hello_you_why.MP3";
+
 const reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 function reduceMotion() { return reduceMotionQuery.matches; }
 
@@ -2196,6 +2200,60 @@ function nearestToFocus() {
   return best;
 }
 
+/* ---------------------------------------------------------------- music */
+
+const song = { audio: null, playing: false };
+const FIRST_EVENTS = ["pointerdown", "keydown"];
+
+function playSong() {
+  if (!song.audio) {
+    song.audio = new Audio(SONG_PATH);
+    song.audio.loop = true;
+    song.audio.preload = "auto";
+  }
+  const started = song.audio.play();
+  song.playing = true;
+  if (started && typeof started.catch === "function") {
+    started.catch(() => { song.playing = false; syncSoundButton(); });
+  }
+  syncSoundButton();
+}
+
+function pauseSong() {
+  if (song.audio) song.audio.pause();
+  song.playing = false;
+  syncSoundButton();
+}
+
+function syncSoundButton() {
+  const button = document.getElementById("sound");
+  if (!button) return;
+  const label = song.playing ? "Music: playing, press to pause" : song.audio ? "Music: paused, press to play" : "Music: starts with your first press";
+  button.setAttribute("aria-pressed", String(song.playing));
+  button.setAttribute("aria-label", label);
+  button.title = label;
+}
+
+/* The first press anywhere starts the song, unless it is a press on the
+   switch itself, which then decides. */
+function onFirstInteraction(event) {
+  FIRST_EVENTS.forEach((type) => window.removeEventListener(type, onFirstInteraction, true));
+  if (event.target && event.target.closest && event.target.closest("#sound")) return;
+  playSong();
+}
+
+function bindMusic() {
+  FIRST_EVENTS.forEach((type) => window.addEventListener(type, onFirstInteraction, true));
+  const button = document.getElementById("sound");
+  if (button) {
+    button.addEventListener("click", () => {
+      FIRST_EVENTS.forEach((type) => window.removeEventListener(type, onFirstInteraction, true));
+      if (song.playing) pauseSong();
+      else playSong();
+    });
+  }
+}
+
 /* ---------------------------------------------------------------- boot */
 
 function resize() {
@@ -2239,6 +2297,7 @@ async function loadAll() {
 }
 
 async function boot() {
+  bindMusic();
   resize();
   if (window.ResizeObserver) new ResizeObserver(resize).observe(els.orbit.parentElement);
   window.addEventListener("resize", resize);
@@ -2260,6 +2319,6 @@ async function boot() {
 }
 
 // For the acceptance checks and anyone curious in the console.
-window.modelExistence = { state, panel, validate, proofChain, soundness, missingWitnesses, cantor, storeFor, goToStep };
+window.modelExistence = { state, panel, song, validate, proofChain, soundness, missingWitnesses, cantor, storeFor, goToStep };
 
 boot();

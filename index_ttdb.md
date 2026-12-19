@@ -1,10 +1,10 @@
 # Index TTDB
 
-The front-door deck for Toot Toot Engineering. Ten records, one per
+The front-door deck for Toot Toot Engineering. Eleven records, one per
 top-level topic plus one for TTDB itself, laid out on a sine-wave ribbon
 that wraps the globe once and a fifth
 (`lat = 34 · sin((lon + 150) · 1.2°)`, `lon ∈ [-150, 150]`), then closes back
-on itself along the equator. Three records are still placeholder cards:
+on itself along the equator. Four records are still placeholder cards:
 draft copy, a generated SVG face, and one link out to the topic it stands for.
 A topic that has a picture of its own wears it instead: banjo shows the banjo
 card from its own deck, ICU2 the still from the fight its deck opens on,
@@ -35,8 +35,8 @@ umwelt:
   globe:
     frame: "ribbon"
     origin: "banjo at (0, -150); the ribbon runs west to east."
-    mapping: "lat = 34 * sin((lon + 150) * 1.2deg), sampled every 60deg of lon, plus half-steps at lon -120 for ICU2, lon -60 for verbalizer, lon 60 for TTDB, and lon 120 for github."
-    note: "A single closed circuit: ten cards forward along the sine, one dashed return arc along the equator. The four newest records were inserted at half-steps rather than respacing the ribbon, so every other record kept its coordinate and its id."
+    mapping: "lat = 34 * sin((lon + 150) * 1.2deg), sampled every 60deg of lon, plus half-steps at lon -120 for ICU2, lon -60 for verbalizer, lon 0 for model_existence, lon 60 for TTDB, and lon 120 for github."
+    note: "A single closed circuit: eleven cards forward along the sine, one dashed return arc along the equator. The five newest records were inserted at half-steps rather than respacing the ribbon, so every other record kept its coordinate and its id."
 cursor_policy:
   max_preview_chars: 260
   max_nodes: 12
@@ -111,7 +111,7 @@ Source: [fm1-verbalizer](https://github.com/antfriend/fm1-verbalizer) and
 
 ---
 
-@LAT20LON-30 | created:1789689720 | updated:1789689720 | relates:prev>@LAT32LON-60,next>@LAT-20LON30,opens>global_models/index.html
+@LAT20LON-30 | created:1789689720 | updated:1789689720 | relates:prev>@LAT32LON-60,next>@LAT0LON0,opens>global_models/index.html
 
 ## global_models
 
@@ -121,7 +121,21 @@ Source: [fm1-verbalizer](https://github.com/antfriend/fm1-verbalizer) and
 
 ---
 
-@LAT-20LON30 | created:1789689780 | updated:1795737600 | relates:prev>@LAT20LON-30,next>@LAT-32LON60,corollary_of>@LAT20LON-30,opens>personal_grimoire/index.html?store=examples/scenes_ttdb.md
+@LAT0LON0 | created:1797552000 | updated:1797552000 | relates:prev>@LAT20LON-30,next>@LAT-20LON30,opens>model_existence/index.html
+
+## model_existence
+
+### the map that names itself, walked once around through Gödel
+
+![model_existence](model_existence/index.html)
+
+An address on a globe is also a line of text and a pair of numbers. One button walks
+that triple life through Model Existence, Completeness, Compactness, Gödel numbering,
+incompleteness and nonstandard models, over eight exhibit stores, and loops.
+
+---
+
+@LAT-20LON30 | created:1789689780 | updated:1795737600 | relates:prev>@LAT0LON0,next>@LAT-32LON60,corollary_of>@LAT20LON-30,opens>personal_grimoire/index.html?store=examples/scenes_ttdb.md
 
 ## personal_grimoire
 
