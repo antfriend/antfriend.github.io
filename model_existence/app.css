@@ -16,6 +16,7 @@
   --gold: #ffe9a8;
   --alarm: #ff5a4f;
   --button: clamp(72px, 12vmin, 128px);
+  --foot: 30px;
 }
 
 * { box-sizing: border-box; }
@@ -27,7 +28,7 @@ html, body {
 
 body {
   display: grid;
-  grid-template-rows: 1fr 2fr;
+  grid-template-rows: 1fr 2fr var(--foot);
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
@@ -92,6 +93,41 @@ body {
 }
 
 .is-embedded .sound { display: none; }
+/* In the home globe's card the page around it already links home. */
+.is-embedded { --foot: 0px; }
+.is-embedded .credits { display: none; }
+
+/* --------------------------------------------------------------- credits */
+
+.credits {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 0 clamp(12px, 4vw, 40px);
+  border-top: 1px solid var(--line);
+  background: var(--ink);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.credits a {
+  color: var(--muted);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.credits a:first-child { color: var(--gold); }
+.credits .short { display: none; }
+@media (max-width: 600px) {
+  .credits .long { display: none; }
+  .credits .short { display: inline; }
+}
+.credits a:hover, .credits a:focus-visible { color: var(--text); text-decoration: underline; }
 .sound[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
 .sound:hover { color: var(--text); }
 .sound:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
@@ -112,7 +148,8 @@ body {
 #advance {
   position: absolute;
   left: 50%;
-  top: 33.333%;
+  /* On the divider: a third of what the footer leaves. */
+  top: calc((100% - var(--foot)) / 3);
   transform: translate(-50%, -50%);
   z-index: 10;
   width: var(--button);
