@@ -18,7 +18,10 @@ from gen_stores import mmpdb, cursor, T, apply_cards  # noqa: E402  (gen_stores 
 # `loop_s` is the part that loops, leaving out the silence at the file's ends;
 # `offset_s` is the first downbeat, for a song at the score's own bpm.
 SONG = ["  song: ../../../sounds/hello_you_why.MP3", "  loop_s: [0, 275]", "  offset_s: 0.511"]
-SONGS = {"mapmaker": ["  song: ../../../sounds/shanty.MP3", "  loop_s: [2, 218.5]"]}
+SONGS = {
+    "mapmaker": ["  song: ../../../sounds/shanty.MP3", "  loop_s: [2, 218.5]"],
+    "hollow-ford": ["  song: ../../../sounds/folk.MP3", "  loop_s: [1, 217.5]"],
+}
 
 # The shared bar plan (BUILD section 7). Every path is 157 bars.
 TRUNK_BARS = [13, 12, 12, 12, 12, 8]

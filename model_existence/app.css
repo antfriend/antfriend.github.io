@@ -137,20 +137,36 @@ body {
 .sound:hover { color: var(--text); }
 .sound:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
+/* Framed like a card: a solid rim in the book's accent around a faint
+   dashed inner line, with the site's eye on the left edge. */
 .essay-title {
+  --book-accent: var(--accent);
   position: absolute;
   top: 6px;
   right: 10px;
   z-index: 12;
   margin: 0;
+  padding: 2px;
+  border: 1.6px solid color-mix(in srgb, var(--book-accent) 78%, transparent);
+  border-radius: 9px;
+  background: rgba(7, 14, 18, 0.55);
+}
+.picker-eye {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 .essay-title select {
   appearance: none;
   -webkit-appearance: none;
   max-width: min(46vw, 360px);
-  padding: 3px 24px 3px 8px;
-  border: 1px solid transparent;
-  border-radius: 8px;
+  padding: 3px 24px 3px 20px;
+  border: 1px dashed color-mix(in srgb, var(--book-accent) 26%, transparent);
+  border-radius: 6px;
   background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2395afb9' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 8px center;
   color: var(--muted);
   font: italic 14px/1.4 Georgia, "Iowan Old Style", serif;
@@ -159,7 +175,7 @@ body {
   text-align-last: right;
   cursor: pointer;
 }
-.essay-title select:hover { color: var(--text); border-color: rgba(149, 175, 185, 0.35); }
+.essay-title select:hover { color: var(--text); border-color: color-mix(in srgb, var(--book-accent) 55%, transparent); }
 .essay-title select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; color: var(--text); }
 .essay-title option { background: #0b141a; color: var(--text); font-style: normal; }
 

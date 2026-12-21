@@ -446,7 +446,10 @@ function setBook(slug) {
   // runs either way; the song waits for the first press.
   state.focusOn = state.model && state.model.score ? storage("me-focus:" + slug) === "1" : false;
   document.documentElement.dataset.book = slug;
-  if (els.title) els.title.value = slug;
+  if (els.title) {
+    els.title.value = slug;
+    els.title.parentElement.style.setProperty("--book-accent", BOOK_ACCENT[slug] || "");
+  }
   document.title = `${book().title} — Toot Toot Engineering`;
   syncSongSource();
   syncFocusButton();

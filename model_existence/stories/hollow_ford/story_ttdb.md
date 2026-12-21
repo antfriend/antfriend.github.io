@@ -37,9 +37,8 @@ display:
   lon_offset: -60
   lat_scale: 9
 score:
-  song: ../../../sounds/hello_you_why.MP3
-  loop_s: [0, 275]
-  offset_s: 0.511
+  song: ../../../sounds/folk.MP3
+  loop_s: [1, 217.5]
   bpm: 136
   beats_per_bar: 4
   bars: 157
