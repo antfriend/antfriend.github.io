@@ -36,8 +36,9 @@ display:
   lat_scale: 1
 score:
   song: ../sounds/hello_you_why.MP3
-  bpm: 136
+  loop_s: [0, 275]
   offset_s: 0.511
+  bpm: 136
   beats_per_bar: 4
   bars: 157
   sections: { act1: [0, 77], act2: [77, 137], return: [137, 149], loop: [149, 157] }

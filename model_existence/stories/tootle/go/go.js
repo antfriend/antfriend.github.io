@@ -28,7 +28,6 @@ const BEATS_PER_BAR = 4;
 const BARS = 157;
 const BEAT = 60 / BPM;         // 0.441 s
 const BAR = BEAT * BEATS_PER_BAR;
-const STORM_FROM_BAR = 129;    // 16 bars through the song's loudest stretch
 const SURE_MS = 80;
 const KIND_OF_MS = 160;
 const RING_DEG = 8;            // the focus ring's angular radius
@@ -613,8 +612,7 @@ function startStorm() {
   game.mode = "storm";
   mind.lastStormDay = today();
   saveMind();
-  seekBar(STORM_FROM_BAR);
-  game.storm = { startBar: STORM_FROM_BAR, found: false };
+  game.storm = { startBar: currentBar(), found: false };
   say("storm");
 }
 
@@ -628,9 +626,10 @@ function updateStorm() {
     endStorm("The fleet came home!");
     return;
   }
-  // It always passes within 16 bars.
-  const elapsed = currentBar() - s.startBar;
-  if (elapsed >= 16 || elapsed < -1) endStorm("Storms always pass.");
+  // It always passes within 16 bars, even when the song loops during it.
+  const songBars = audio.length / BAR;
+  const elapsed = (currentBar() - s.startBar + songBars) % songBars;
+  if (elapsed >= 16) endStorm("Storms always pass.");
 }
 
 function endStorm(msg) {

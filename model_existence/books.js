@@ -312,7 +312,7 @@ export function scoreFit(model, stores) {
   if (!score) return { ok: !problems.length, problems, paths: [] };
   const all = paths(model);
   all.forEach((p) => {
-    if (p.bars !== Number(score.bars)) problems.push(`${p.label}: ${p.bars} bars, the song has ${score.bars} (${p.ids.join(" ")})`);
+    if (p.bars !== Number(score.bars)) problems.push(`${p.label}: ${p.bars} bars, the score has ${score.bars} (${p.ids.join(" ")})`);
     const c = p.path.find((e) => e.step.choice);
     const act2 = score.sections && score.sections.act2 ? Number(score.sections.act2[0]) : null;
     if (c && act2 !== null && c.end !== act2) problems.push(`${p.label}: the choice ends at bar ${c.end}, act 2 begins at ${act2}`);

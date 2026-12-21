@@ -6,7 +6,7 @@
    book is a TTDB store whose records are the steps: the essay is a single
    next@ chain that loops; a story is a graph with a trunk, a choice,
    branches that end, and a loop step. Books with a `score` play in focus
-   mode as a screenplay timed to the song.
+   mode as a screenplay on their own clock, while the song loops.
 
    The parser, coordinates and sphere drawing live in ttdb_core.js, shared
    with Tootle Go; books, paths and shots live in books.js. Pieces of the
@@ -57,6 +57,8 @@ const ZOOM_DETAIL = 1.6;    // past this, side globes fade and every record is l
 // The song loops from the reader's first press: browsers allow sound only
 // after an interaction, and the walk is driven by presses anyway.
 const SONG_PATH = "../sounds/hello_you_why.MP3";
+const SONG_FADE_S = 4;      // the song fades out as a story ends in focus mode
+const SONG_CUT_MS = 500;    // and more quickly when the reader starts one over
 
 const reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 // Side by side: the globe left, the text right. Keep in step with app.css.
@@ -440,8 +442,8 @@ function setBook(slug) {
   state.storyChose = false;
   state.stepIndex = 0;
   recomputePath();
-  // Focus mode is off by default and remembered per book. With no press
-  // yet the song cannot start, so the clock runs silent until one comes.
+  // Focus mode is off by default and remembered per book. The story
+  // runs either way; the song waits for the first press.
   state.focusOn = state.model && state.model.score ? storage("me-focus:" + slug) === "1" : false;
   document.documentElement.dataset.book = slug;
   if (els.title) els.title.value = slug;
@@ -1969,6 +1971,7 @@ function frame(now) {
   if (state.needResize) { state.needResize = false; resize(); }
 
   if (state.focusOn) tickFocus(now);
+  tickSong(dt);
   updateSplit(now);
 
   // Zoom eases in log space; the side globes fade out past ZOOM_DETAIL.
@@ -2123,47 +2126,35 @@ function bindDivider() {
 
 /* ============================================================ focus mode */
 
-const song = { audio: null, playing: false, src: "" };
-const clock = { origin: performance.now() }; // performance.now() at song time 0
+const song = { audio: null, playing: false, src: "", restart: false };
+const clock = { origin: performance.now() }; // performance.now() at the story's bar 0
 
 function score() { return state.model && state.model.score; }
 function barSeconds() { const s = score(); return (60 / Number(s.bpm)) * (Number(s.beats_per_bar) || 4); }
 
-function songLength() {
-  const a = song.audio;
-  if (a && Number.isFinite(a.duration) && a.duration > 0) return a.duration;
-  const s = score();
-  return Number(s.offset_s) + Number(s.bars) * barSeconds() + 1;
-}
-
-/* Song time in seconds. The audio clock leads while it plays; when the
-   music is muted, blocked or missing, a performance.now() clock at the same
-   tempo carries on from where the audio was. */
-function songTime() {
-  const a = song.audio;
-  if (a && song.playing && !a.paused && a.readyState >= 2) {
-    clock.origin = performance.now() - a.currentTime * 1000;
-    return a.currentTime;
-  }
-  const len = songLength();
+/* Seconds into the story. The story keeps its own time, at its score's bpm,
+   and loops when its bars run out. The music neither sets it nor follows it. */
+function storyTime() {
+  const len = Number(score().bars) * barSeconds();
   return (((performance.now() - clock.origin) / 1000) % len + len) % len;
 }
 
-function barAt(t) { const s = score(); return (t - Number(s.offset_s)) / barSeconds(); }
-
 function seekBar(bar) {
-  const s = score();
-  if (!s) return;
-  const t = Math.max(0, Number(s.offset_s) + bar * barSeconds() + 0.004);
-  clock.origin = performance.now() - t * 1000;
-  if (song.audio) {
-    try { song.audio.currentTime = t; } catch (e) { /* not seekable yet */ }
-  }
+  if (!score()) return;
+  clock.origin = performance.now() - (Math.max(0, bar) * barSeconds() + 0.004) * 1000;
   state.bar = bar;
 }
 
-/* Which entry of the path holds this bar. Before the first downbeat is
-   the first step; past the last bar, the loop holds until the song wraps. */
+/* Where the song is in its beat, 0 to 1, for the pulse on the globe. A song
+   whose first downbeat isn't in the score has no pulse. */
+function songBeat() {
+  const s = score();
+  if (!song.playing || s.offset_s === undefined) return 1;
+  const beats = (song.audio.currentTime - Number(s.offset_s)) * Number(s.bpm) / 60;
+  return ((beats % 1) + 1) % 1;
+}
+
+/* Which entry of the path holds this bar. */
 function indexForBar(bar) {
   const steps = state.steps;
   if (bar < 0) return 0;
@@ -2175,14 +2166,12 @@ function indexForBar(bar) {
 function tickFocus() {
   const s = score();
   if (!s || !state.steps.length) return;
-  const t = songTime();
-  const bar = barAt(t);
+  const bar = storyTime() / barSeconds();
   state.bar = bar;
   trackListen(bar);
   // In Focus mode the splash closes itself when its step ends.
   if (state.splash && state.splash.closeAtBar !== null && bar >= state.splash.closeAtBar) closeSplash();
-  const beatsPerBar = Number(s.beats_per_bar) || 4;
-  state.beat = ((bar * beatsPerBar) % 1 + 1) % 1;
+  state.beat = songBeat();
 
   // add_edge appears on its step's second downbeat, in the list as well.
   if (state.tempEdge && !state.tempEdge.shown && bar >= state.tempEdge.fromBar) {
@@ -2190,7 +2179,7 @@ function tickFocus() {
     refreshSlides();
   }
   const i = indexForBar(bar);
-  // The song looped, or advance sought past the end: so does the story.
+  // The bars ran out, or advance sought past the end: the story loops.
   if (i === 0 && state.steps.length > 1 && state.stepIndex === state.steps.length - 1) {
     goToStep(0, { loop: true, fromClock: true });
     return;
@@ -2358,7 +2347,7 @@ function syncFocusButton() {
   const can = Boolean(score());
   b.hidden = !can;
   b.setAttribute("aria-pressed", String(state.focusOn));
-  const label = state.focusOn ? "Focus: on, playing as a screenplay timed to the song. Press to stop" : "Focus: play as a screenplay timed to the song";
+  const label = state.focusOn ? "Focus: on, playing as a screenplay. Press to stop" : "Focus: play as a screenplay";
   b.setAttribute("aria-label", label);
   b.title = label;
   document.documentElement.classList.toggle("is-focus", state.focusOn);
@@ -2393,7 +2382,7 @@ function goToStep(index, opts = {}) {
   let total = state.steps.length;
   if (!total) return;
   const wrapped = index >= total || opts.loop;
-  if (wrapped) newPass();
+  if (wrapped) { newPass(); restartSong(); }
   total = state.steps.length;
   const i = ((index % total) + total) % total;
   const loop = Boolean(opts.loop) || (wrapped && i === 0);
@@ -2491,7 +2480,7 @@ function advance() {
   if (state.rejoin) { rejoin(); return; }
   const step = currentStep();
   if (state.focusOn) {
-    // The music is never left out of step with the story: advance seeks.
+    // Advance moves the story's clock; the song plays on.
     const next = state.stepIndex + 1;
     if (next >= state.steps.length) seekBar(0);
     else seekBar(state.steps[next].start);
@@ -2588,6 +2577,7 @@ function switchBook(slug, opts = {}) {
     let index = 0;
     if (opts.stepId) index = indexForStepId(opts.stepId);
     else if (opts.stepNumber) index = clamp(opts.stepNumber - 1, 0, state.steps.length - 1);
+    if (index === 0) restartSong();
     goToStep(index, { transition });
   };
   const slot = slotOfBook(slug);
@@ -2960,12 +2950,27 @@ function songUrl() {
   return new URL(String(s.song), new URL(b.dir + b.narrative, location.href)).href;
 }
 
+/* The part of the song that loops, in seconds: the score's `loop_s` leaves
+   out the silence at the ends of the file. */
+function songLoop() {
+  const s = score();
+  const l = s && Array.isArray(s.loop_s) ? s.loop_s.map(Number) : [];
+  return { from: l[0] || 0, to: l[1] || Infinity };
+}
+
+function cueSong() {
+  song.restart = false;
+  song.audio.volume = 1;
+  try { song.audio.currentTime = songLoop().from; } catch (e) { /* not seekable yet */ }
+}
+
 function syncSongSource() {
   const url = songUrl();
   if (!song.audio || song.src === url) return;
   const playing = song.playing;
   song.audio.src = url;
   song.src = url;
+  cueSong();
   if (playing) playSong();
 }
 
@@ -2975,23 +2980,46 @@ function playSong() {
     song.audio = new Audio(song.src);
     song.audio.loop = true;
     song.audio.preload = "auto";
-    // Once the audio can play, it takes over the clock where the silent
-    // clock had got to, so the story never jumps.
-    song.audio.addEventListener("playing", () => {
-      if (!state.focusOn || !score()) return;
-      const len = songLength();
-      const t = (((performance.now() - clock.origin) / 1000) % len + len) % len;
-      if (Math.abs(song.audio.currentTime - t) > 0.12) {
-        try { song.audio.currentTime = t; } catch (e) { /* not seekable */ }
-      }
+    song.audio.addEventListener("timeupdate", () => {
+      const l = songLoop();
+      if (song.audio.currentTime >= l.to) song.audio.currentTime = l.from;
     });
+    cueSong();
   }
   const started = song.audio.play();
   song.playing = true;
   if (started && typeof started.catch === "function") {
-    started.catch(() => { song.playing = false; syncSoundButton(); });
+    started.catch((e) => {
+      // A new source interrupts the old play(); only a refusal means silence.
+      if (e && e.name === "AbortError") return;
+      song.playing = false;
+      syncSoundButton();
+    });
   }
   syncSoundButton();
+}
+
+/* The song meets the story in two places only: it starts from its top when
+   a story starts, and fades out as one ends. In between it just loops. */
+function restartSong() {
+  if (!song.audio || song.audio.currentTime < songLoop().from + 1) return;
+  if (song.playing) song.restart = true; // tickSong fades, then cues
+  else cueSong();
+}
+
+function tickSong(dt) {
+  const a = song.audio;
+  if (!a) return;
+  if (song.restart) {
+    const v = a.volume - dt / SONG_CUT_MS;
+    if (v > 0.02 && song.playing) a.volume = v;
+    else cueSong();
+    return;
+  }
+  const entry = currentEntry();
+  const ending = state.focusOn && entry && state.stepIndex === state.steps.length - 1;
+  const volume = ending ? clamp((entry.end - state.bar) * barSeconds() / SONG_FADE_S, 0, 1) : 1;
+  if (a.volume !== volume) a.volume = volume;
 }
 
 function pauseSong() {
@@ -3015,8 +3043,6 @@ function onFirstInteraction(event) {
   FIRST_EVENTS.forEach((type) => window.removeEventListener(type, onFirstInteraction, true));
   if (event.target && event.target.closest && event.target.closest("#sound")) return;
   playSong();
-  // In focus mode the song joins the clock where the story already is.
-  if (state.focusOn) seekBar(state.bar);
 }
 
 /* Inside the home globe's card, the page around it plays the song (its
@@ -3039,14 +3065,8 @@ function bindMusic() {
   if (button) {
     button.addEventListener("click", () => {
       FIRST_EVENTS.forEach((type) => window.removeEventListener(type, onFirstInteraction, true));
-      if (song.playing) {
-        // Pausing hands the clock to performance.now() where the song was.
-        songTime();
-        pauseSong();
-      } else {
-        playSong();
-        if (state.focusOn) seekBar(barAt(songTime()));
-      }
+      if (song.playing) pauseSong();
+      else playSong();
     });
   }
 }
@@ -3294,7 +3314,7 @@ function kickerFor(a) {
   if (a.tier === "badge" && a.ending) return `Ending reached · “${a.ending}”`;
   if (a.tier === "medal" && a.book !== "essay") return `Every ending of ${BOOKS[a.book].title}`;
   if (a.id === EVENT_AWARDS.onceAround) return `${BOOKS.essay.title}, walked once around`;
-  if (a.id === EVENT_AWARDS.heardThrough) return "The whole song, start to finish";
+  if (a.id === EVENT_AWARDS.heardThrough) return "The whole story, start to finish";
   if (a.id === EVENT_AWARDS.acrossTheMap) return "From a story into the essay";
   if (a.tier === "grand") return "Four stories, every way each one could go";
   return "";
@@ -3306,7 +3326,7 @@ function splashBarSeconds() {
 
 /* The splash: dim, fly the token in, swell it into the badge, draw the
    rim, write the title, then list what opened. In Focus mode the bars are
-   the song's bars and the splash closes itself when the step ends. */
+   the story's bars and the splash closes itself when the step ends. */
 function showSplash(data) {
   const dlg = els.award;
   if (!dlg || typeof dlg.showModal !== "function") return;

@@ -14,7 +14,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 from gen_stores import mmpdb, cursor, T, apply_cards  # noqa: E402  (gen_stores writes the essay on import)
 
-SONG = "../../../sounds/hello_you_why.MP3"
+# Each story's song, by slug. It loops under the story on its own time.
+# `loop_s` is the part that loops, leaving out the silence at the file's ends;
+# `offset_s` is the first downbeat, for a song at the score's own bpm.
+SONG = ["  song: ../../../sounds/hello_you_why.MP3", "  loop_s: [0, 275]", "  offset_s: 0.511"]
+SONGS = {"mapmaker": ["  song: ../../../sounds/shanty.MP3", "  loop_s: [2, 218.5]"]}
 
 # The shared bar plan (BUILD section 7). Every path is 157 bars.
 TRUNK_BARS = [13, 12, 12, 12, 12, 8]
@@ -43,12 +47,11 @@ def flow_list(ids):
     return "[" + ", ".join(ids) + "]"
 
 
-def score_block(pacing):
+def score_block(pacing, slug):
     return [
         "score:",
-        f"  song: {SONG}",
+        *SONGS.get(slug, SONG),
         "  bpm: 136",
-        "  offset_s: 0.511",
         "  beats_per_bar: 4",
         "  bars: 157",
         "  sections: { act1: [0, 77], choice: [69, 77], act2: [77, 137], return: [137, 149], loop: [149, 157] }",
@@ -213,11 +216,11 @@ def narrative(story):
              "and w (the witness, open once the reader holds a token), with the ending at lon 5. Lat 9 lon 1\n"
              f"is the loop, and lat 9 lon 2 the epilogue for a reader holding {tok['a']}, {tok['b']} and {tok['w']}.")
     hd = head(f"{S['prefix']}-story-001", S["title"], "narrative",
-              S["persp"], f"{S['title']}, one path a pass, looping with the song",
+              S["persp"], f"{S['title']}, one path a pass, looping",
               "lat 0 = trunk and choice, lat 1-3 = branches a, b, w, lat 9 = loop and epilogue; lon = step",
               "LAT0LON1", S["trunk"][0]["title"],
               display={"lon_scale": 18, "lon_offset": -60, "lat_scale": 9},
-              extra=score_block(S["pacing"]), max_nodes=24,
+              extra=score_block(S["pacing"], S["slug"]), max_nodes=24,
               constraints=(f"audience: {S['audience']}", f"default branch: {S['choice']['choice']['default']}"))
     store_file(f"stories/{S['dir']}/story_ttdb.md", S["title"], intro, hd, recs)
 

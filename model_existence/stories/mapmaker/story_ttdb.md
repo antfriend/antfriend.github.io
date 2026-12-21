@@ -17,7 +17,7 @@ umwelt:
   umwelt_id: ms-story
   role: narrative
   perspective: "a reader beside the mapmaker, Isel Varra"
-  scope: "The Mapmaker of the Unfinished Sea, one path a pass, looping with the song"
+  scope: "The Mapmaker of the Unfinished Sea, one path a pass, looping"
   constraints:
     - "audience: adult"
     - "default branch: b"
@@ -37,9 +37,9 @@ display:
   lon_offset: -60
   lat_scale: 9
 score:
-  song: ../../../sounds/hello_you_why.MP3
+  song: ../../../sounds/shanty.MP3
+  loop_s: [2, 218.5]
   bpm: 136
-  offset_s: 0.511
   beats_per_bar: 4
   bars: 157
   sections: { act1: [0, 77], choice: [69, 77], act2: [77, 137], return: [137, 149], loop: [149, 157] }

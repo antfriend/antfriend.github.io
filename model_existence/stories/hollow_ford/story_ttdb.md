@@ -17,7 +17,7 @@ umwelt:
   umwelt_id: hf-story
   role: narrative
   perspective: "a reader beside the census-taker, Mara Quill"
-  scope: "The Census of Hollow Ford, one path a pass, looping with the song"
+  scope: "The Census of Hollow Ford, one path a pass, looping"
   constraints:
     - "audience: adult"
     - "default branch: b"
@@ -38,8 +38,9 @@ display:
   lat_scale: 9
 score:
   song: ../../../sounds/hello_you_why.MP3
-  bpm: 136
+  loop_s: [0, 275]
   offset_s: 0.511
+  bpm: 136
   beats_per_bar: 4
   bars: 157
   sections: { act1: [0, 77], choice: [69, 77], act2: [77, 137], return: [137, 149], loop: [149, 157] }

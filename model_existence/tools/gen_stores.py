@@ -191,18 +191,16 @@ STEPS = [
      "Completeness belongs to the logic, incompleteness to the theory. No store can vouch for itself. Once more around?"),
 ]
 
-# The essay's score (loop_stories_ADDENDUM_1.md, section A): the same song
-# as the stories, with the essay's turns on the song's turns. The split
-# (step 11) closes the quiet section, the model made of names (12) arrives
-# as the music lifts at bar 77, the parser's refusal (22) hits the outro's
-# peak at bar 137, and the loop line (24) plays over the fade.
+# The essay's score (loop_stories_ADDENDUM_1.md, section A). The bars pace
+# the steps in focus mode; the song loops underneath on its own time.
 STEP_BARS = [13, 6, 7, 7, 6, 6, 7, 6, 6, 6, 7] + [6] * 12 + [8]
 assert len(STEP_BARS) == len(STEPS) and sum(STEP_BARS) == 157
 SCORE = [
     "score:",
     "  song: ../sounds/hello_you_why.MP3",
-    "  bpm: 136",
+    "  loop_s: [0, 275]",
     "  offset_s: 0.511",
+    "  bpm: 136",
     "  beats_per_bar: 4",
     "  bars: 157",
     "  sections: { act1: [0, 77], act2: [77, 137], return: [137, 149], loop: [149, 157] }",
