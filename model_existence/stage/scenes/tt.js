@@ -57,7 +57,7 @@ export const tootle_ = {
       body: [
         pip(190, 290, { enter: "l", delay: 0.2 }),
         bolt(460, 290, { enter: "r", delay: 0.4, phase: 0.8 }),
-        tootle(320, 286, { act: "hop" }),
+        tootle(320, 286, { act: "hop", cls: "feel-happy arm-hello" }),
         ...carried(c, 320, 286),
       ],
       over: [bubble(336, 186, "Beep!", { delay: 1.4 }), ...(c.all ? [sparkle(250, 60, 7), sparkle(330, 44, 8, "#fff4c8", 0.6), sparkle(410, 62, 7, "#fff4c8", 1.2)] : [])],
@@ -95,8 +95,8 @@ export const tootle_ = {
       set: FIELD,
       body: [
         pip(180, 290, { act: "bounce" }),
-        bolt(470, 290, { act: "nod" }),
-        tootle(320, 286),
+        bolt(470, 290, { act: "nod", cls: "feel-resolved" }),
+        tootle(320, 286, { cls: "feel-doubtful" }),
       ],
       over: [
         bubble(196, 210, "Delete it, it's broken!", { size: 12, delay: 0.8 }),
@@ -114,7 +114,7 @@ export const tootle_ = {
       body: [
         pip(160, 290, { act: "sway" }),
         bolt(490, 290),
-        tootle(320, 286),
+        tootle(320, 286, { cls: "feel-doubtful" }),
       ],
       over: [thought(330, 186, `<g transform="translate(-14 0) scale(0.7)">${lanternInner()}</g><text x="16" y="8" font-family="Georgia, serif" font-size="22" font-weight="700" fill="${INK}">?</text>`, { r: 26 })],
     }),
@@ -132,19 +132,19 @@ export const tootle_ = {
     LAT1LON2: () => ({
       set: STORM, mood: "storm",
       body: [
-        robot(150, 290, 0, { act: "shiver" }),
-        tootle(320, 288, { act: "shiver" }),
-        robot(480, 290, 2, { act: "shiver" }),
+        robot(150, 290, 0, { act: "shiver", cls: "feel-afraid" }),
+        tootle(320, 288, { act: "shiver", cls: "feel-afraid" }),
+        robot(480, 290, 2, { act: "shiver", cls: "feel-afraid" }),
       ],
       over: [rain({ heavy: true }), lightning()],
     }),
     LAT1LON3: () => ({
       set: STORM, mood: "storm",
       body: [
-        robot(260, 288, 0, { act: "roll", move: [-180, 0], dur: 9 }),
-        robot(360, 290, 1, { act: "roll", move: [170, 0], dur: 10 }),
-        bolt(420, 292, { act: "roll", move: [-60, 0], dur: 12, s: 0.9 }),
-        pip(220, 292, { act: "roll", move: [90, 0], dur: 8 }),
+        robot(260, 288, 0, { act: "roll", move: [-180, 0], dur: 9, cls: "look-left" }),
+        robot(360, 290, 1, { act: "roll", move: [170, 0], dur: 10, cls: "look-right" }),
+        bolt(420, 292, { act: "roll", move: [-60, 0], dur: 12, s: 0.9, cls: "look-left" }),
+        pip(220, 292, { act: "roll", move: [90, 0], dur: 8, cls: "look-right" }),
       ],
       over: [rain(), arrowBubble(250, 220, "←", 0.6, true), arrowBubble(370, 222, "→", 1.4), arrowBubble(230, 228, "→", 2.2), arrowBubble(430, 208, "↖", 3, true), lightning()],
     }),
@@ -153,18 +153,18 @@ export const tootle_ = {
       body: [
         `<rect x="404" y="212" width="92" height="56" rx="4" fill="#ffe9a8" opacity="0.25" class="pulse-soft"/>`,
         belief(450, 186, { lantern: true, inner: lanternInner(), conf: 128, r: 26, enter: "up", enterDelay: 1 }),
-        tootle(220, 284, { s: 0.9 }),
+        tootle(220, 284, { s: 0.9, cls: "feel-wonder" }),
       ],
       over: [glow(450, 186, 60, "#ffe9a8", { strength: 0.45 })],
     }),
     LAT1LON5: () => ({
       set: STORM, mood: "storm",
       body: [
-        tootle(330, 288),
+        tootle(330, 288, { cls: "feel-resolved" }),
         put("tt/lantern", 372, 286, { s: 0.9, act: "sway" }),
-        robot(120, 292, 0, { act: "roll", move: [130, 0], dur: 10 }),
-        robot(560, 292, 1, { act: "roll", move: [-120, 0], dur: 11, flip: true }),
-        pip(80, 294, { act: "roll", move: [120, 0], dur: 12 }),
+        robot(120, 292, 0, { act: "roll", move: [130, 0], dur: 10, cls: "look-right" }),
+        robot(560, 292, 1, { act: "roll", move: [-120, 0], dur: 11, flip: true, cls: "look-right" }),
+        pip(80, 294, { act: "roll", move: [120, 0], dur: 12, cls: "look-right" }),
       ],
       over: [rain(), glow(372, 262, 90, "#ffe9a8", { strength: 0.55 })],
     }),
@@ -173,9 +173,9 @@ export const tootle_ = {
     LAT2LON1: () => ({
       set: FIELD,
       body: [
-        pip(170, 290, { act: "bounce" }),
+        pip(170, 290, { act: "bounce", cls: "feel-happy" }),
         bolt(480, 290, { act: "nod" }),
-        tootle(320, 286),
+        tootle(320, 286, { cls: "feel-content" }),
         put("tt/lantern", 358, 282, { s: 0.85, act: "sway" }),
       ],
       over: [bubble(186, 214, "Hee hee!", { size: 13, delay: 0.6 }), glow(358, 258, 50, "#ffe9a8", { strength: 0.35 })],
@@ -183,8 +183,8 @@ export const tootle_ = {
     LAT2LON2: () => ({
       set: STORM, mood: "storm",
       body: [
-        robot(150, 290, 0), robot(250, 292, 1), robot(410, 292, 2), robot(510, 290, 3),
-        tootle(330, 288),
+        ...[[150, 290], [250, 292], [410, 292], [510, 290]].map(([x, y], i) => robot(x, y, i, { cls: "feel-afraid" })),
+        tootle(330, 288, { cls: "feel-resolved" }),
       ],
       over: [
         rain(),
@@ -205,20 +205,20 @@ export const tootle_ = {
       set: STORM, mood: "storm",
       body: [
         put("tt/lantern", 320, 286, { s: 1 }),
-        robot(250, 290, 0, { enter: "l", delay: 0.4 }),
-        pip(200, 294, { enter: "l", delay: 1.2, act: "sway" }),
-        robot(392, 290, 2, { enter: "r", delay: 0.8, flip: true }),
-        bolt(450, 294, { enter: "r", delay: 1.6, s: 0.9 }),
-        tootle(320, 300, { s: 0.85, enter: "up", delay: 2 }),
+        robot(250, 290, 0, { enter: "l", delay: 0.4, cls: "feel-wonder" }),
+        pip(200, 294, { enter: "l", delay: 1.2, act: "sway", cls: "feel-wonder" }),
+        robot(392, 290, 2, { enter: "r", delay: 0.8, flip: true, cls: "feel-wonder" }),
+        bolt(450, 294, { enter: "r", delay: 1.6, s: 0.9, cls: "feel-wonder" }),
+        tootle(320, 300, { s: 0.85, enter: "up", delay: 2, cls: "feel-content" }),
       ],
       over: [rain(), glow(320, 250, 120, "#ffe9a8", { strength: 0.6 })],
     }),
     LAT2LON5: () => ({
       set: FIELD, mood: "dawn",
       body: [
-        ...[110, 210, 430, 530].map((x, i) => robot(x, 290, i, { act: "hop", phase: i * 0.3 })),
+        ...[110, 210, 430, 530].map((x, i) => robot(x, 290, i, { act: "hop", phase: i * 0.3, cls: "feel-happy" })),
         ...[110, 210, 430, 530].map((x, i) => put("tt/lantern", x + 26, 286, { s: 0.55, act: "sway", phase: i * 0.4, enter: "pop", delay: 0.6 + i * 0.5 })),
-        tootle(320, 288, { act: "hop" }),
+        tootle(320, 288, { act: "hop", cls: "feel-happy" }),
         put("tt/lantern", 356, 286, { s: 0.7, act: "sway" }),
       ],
     }),
@@ -228,7 +228,7 @@ export const tootle_ = {
       set: MIND,
       body: [
         belief(400, 120, { lantern: true, inner: lanternInner(), conf: 128, r: 32, noBar: true }),
-        tootle(240, 284, { s: 1.1 }),
+        tootle(240, 284, { s: 1.1, cls: "feel-curious" }),
       ],
       over: [bubble(260, 168, "What are you about?", { size: 13, delay: 0.8 })],
     }),
@@ -244,7 +244,7 @@ export const tootle_ = {
       body: [
         belief(170, 110, { lantern: true, inner: lanternInner(), conf: 128, r: 30, noBar: true }),
         `<g class="fade-out" style="animation-delay:2.6s"><rect x="70" y="164" width="200" height="16" rx="3" fill="#ffe08a" stroke="${INK}" stroke-width="1.6"/>${Array.from({ length: 19 }, (_, i) => `<path d="M${80 + i * 10} 164 v${i % 5 ? 5 : 9}" stroke="${INK}" stroke-width="1.2"/>`).join("")}</g>`,
-        tootle(300, 286, { act: "nod" }),
+        tootle(300, 286, { act: "nod", cls: "feel-content" }),
       ],
       over: [thought(324, 192, `<path d="M-10 -4 q10 -10 20 0 M-12 6 q12 6 24 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`, { r: 18, delay: 3.4 })],
     }),
@@ -262,7 +262,7 @@ export const tootle_ = {
       set: FIELD, mood: "night",
       back: [stars(16, 3, 140), moon(110, 84, 18)],
       body: [
-        tootle(320, 286, { act: "hop" }),
+        tootle(320, 286, { act: "hop", cls: "feel-happy" }),
         put("tt/lantern", 358, 284, { s: 0.85, act: "sway" }),
         put("tt/name", 300, 200, { s: 0.6, act: "sway", phase: 0.4 }),
       ],
@@ -275,7 +275,7 @@ export const tootle_ = {
       body: [
         pip(180, 290, { act: "sway" }),
         bolt(470, 290),
-        tootle(320, 286, { act: "hop" }),
+        tootle(320, 286, { act: "hop", cls: "feel-happy arm-hello" }),
         ...carried(c, 320, 286),
       ],
       over: [
@@ -287,8 +287,8 @@ export const tootle_ = {
       set: FIELD, mood: "night",
       back: [stars(20, 7, 120), moon(560, 60, 14)],
       body: [
-        ...[120, 220, 420, 520].map((x, i) => robot(x, 290, i, { act: "sway" })),
-        tootle(320, 288),
+        ...[120, 220, 420, 520].map((x, i) => robot(x, 290, i, { act: "sway", cls: "feel-content" })),
+        tootle(320, 288, { cls: "feel-content" }),
       ],
       over: [
         put("tt/spark", 220, 84, { s: 0.9, act: "float", enter: "fade", delay: 0.5 }),

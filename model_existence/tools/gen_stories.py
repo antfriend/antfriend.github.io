@@ -21,6 +21,15 @@ SONG = ["  song: ../../../sounds/hello_you_why.MP3", "  loop_s: [0, 275]", "  of
 SONGS = {
     "mapmaker": ["  song: ../../../sounds/shanty.MP3", "  loop_s: [2, 218.5]"],
     "hollow-ford": ["  song: ../../../sounds/folk.MP3", "  loop_s: [1, 217.5]"],
+    "tootle": ["  song: ../../../sounds/chip.MP3", "  loop_s: [0.9, 158]"],
+}
+
+# The story's clock, in beats a minute. A story whose bpm is in BPMS plays
+# at the pace that makes its 157 bars last exactly as long as its song's
+# loop, so a pass ends as the song does: Tootle's 157 bars in 157.1 s.
+BPM = 136
+BPMS = {
+    "tootle": round(157 * 4 * 60 / (158 - 0.9), 3),
 }
 
 # The shared bar plan (BUILD section 7). Every path is 157 bars.
@@ -54,7 +63,7 @@ def score_block(pacing, slug):
     return [
         "score:",
         *SONGS.get(slug, SONG),
-        "  bpm: 136",
+        f"  bpm: {BPMS.get(slug, BPM)}",
         "  beats_per_bar: 4",
         "  bars: 157",
         "  sections: { act1: [0, 77], choice: [69, 77], act2: [77, 137], return: [137, 149], loop: [149, 157] }",

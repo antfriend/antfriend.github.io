@@ -37,10 +37,9 @@ display:
   lon_offset: -60
   lat_scale: 9
 score:
-  song: ../../../sounds/hello_you_why.MP3
-  loop_s: [0, 275]
-  offset_s: 0.511
-  bpm: 136
+  song: ../../../sounds/chip.MP3
+  loop_s: [0.9, 158]
+  bpm: 239.847
   beats_per_bar: 4
   bars: 157
   sections: { act1: [0, 77], choice: [69, 77], act2: [77, 137], return: [137, 149], loop: [149, 157] }

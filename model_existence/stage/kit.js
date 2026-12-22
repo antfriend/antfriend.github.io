@@ -61,7 +61,8 @@ export function group(markup, x = 0, y = 0, o = {}) {
   let inner = markup;
   if (o.act) {
     const st = [];
-    if (o.phase) st.push(`animation-delay:${-o.phase}s`);
+    // --ph carries the phase to the parts inside (a robot's head, antenna, arms).
+    if (o.phase) st.push(`animation-delay:${-o.phase}s`, `--ph:${-o.phase}s`);
     if (o.speed) st.push(`animation-duration:${o.speed}s`);
     inner = `<g class="act act-${o.act}"${st.length ? ` style="${st.join(";")}"` : ""}>${inner}</g>`;
   }

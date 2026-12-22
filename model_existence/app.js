@@ -2367,6 +2367,8 @@ function setFocus(on) {
   if (on) {
     if (!song.playing) playSong();
     const entry = currentEntry();
+    // Played from its first step, the story begins here, and so does the song.
+    if (!entry || entry.start === 0) restartSong();
     seekBar(entry ? entry.start : 0);
     state.shotIndex = -1;
     state.shots = shotsFor(state.model, currentStep());
@@ -3025,6 +3027,15 @@ function songLoop() {
   return { from: l[0] || 0, to: l[1] || Infinity };
 }
 
+/* A score can set its pace so that its bars last exactly as long as its
+   song's loop (Tootle's does). Such a song ends with the story by itself,
+   so it plays its own ending rather than fading out. */
+function songFitsStory() {
+  const s = score();
+  const l = songLoop();
+  return Boolean(s) && Number.isFinite(l.to) && Math.abs(l.to - l.from - Number(s.bars) * barSeconds()) < 0.25;
+}
+
 function cueSong() {
   song.restart = false;
   song.audio.volume = 1;
@@ -3067,7 +3078,8 @@ function playSong() {
 }
 
 /* The song meets the story in two places only: it starts from its top when
-   a story starts, and fades out as one ends. In between it just loops. */
+   a story starts, and fades out as one ends (a song that fits its story
+   ends by itself). In between it just loops. */
 function restartSong() {
   if (!song.audio || song.audio.currentTime < songLoop().from + 1) return;
   if (song.playing) song.restart = true; // tickSong fades, then cues
@@ -3084,7 +3096,7 @@ function tickSong(dt) {
     return;
   }
   const entry = currentEntry();
-  const ending = state.focusOn && entry && state.stepIndex === state.steps.length - 1;
+  const ending = state.focusOn && entry && state.stepIndex === state.steps.length - 1 && !songFitsStory();
   const volume = ending ? clamp((entry.end - state.bar) * barSeconds() / SONG_FADE_S, 0, 1) : 1;
   if (a.volume !== volume) a.volume = volume;
 }
