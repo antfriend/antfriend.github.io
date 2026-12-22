@@ -110,7 +110,7 @@ export const weavers = {
       set: HALL,
       body: [
         villager(250, 284, VILLAGERS[0], { flip: false }),
-        villager(320, 286, VILLAGERS[1], { phase: 0.5 }),
+        villager(320, 286, VILLAGERS[1], { phase: 0.5, cls: "look-up" }),
         villager(390, 284, VILLAGERS[2], { flip: true, phase: 1 }),
         wren(110, 296, { cls: "no-page" }),
         put("tw/roll", 128, 252, { s: 0.8 }),
@@ -162,7 +162,7 @@ export const weavers = {
       body: [
         put("tw/tree", 110, 246, { s: 0.9 }), put("tw/tree", 540, 246, { s: 0.95 }),
         villager(270, 290, VILLAGERS[2], { act: "shiver" }),
-        villager(370, 292, VILLAGERS[0], { act: "shiver", flip: true }),
+        villager(370, 292, VILLAGERS[0], { act: "shiver", flip: true, cls: "look-up" }),
       ],
       over: [snow(), thought(390, 190, `<text y="8" text-anchor="middle" font-family="Georgia, serif" font-size="22" font-weight="700" fill="${INK}">?</text>`, { r: 20, delay: 1.6 })],
     }),
@@ -204,7 +204,7 @@ export const weavers = {
       set: VILLAGE, mood: "dawn",
       body: [
         put("tw/tree", 110, 246, { s: 0.9 }), put("tw/tree", 540, 246, { s: 0.95 }),
-        villager(280, 290, VILLAGERS[2], { act: "nod" }),
+        villager(280, 290, VILLAGERS[2], { act: "nod", cls: "look-up" }),
         villager(370, 292, VILLAGERS[1], { flip: true, phase: 0.7 }),
       ],
       over: [petals(), thought(296, 188, `<text y="8" text-anchor="middle" font-family="Georgia, serif" font-size="22" font-weight="700" fill="${INK}">?</text>`, { r: 20, delay: 1.6 })],
@@ -242,8 +242,8 @@ export const weavers = {
       set: HALL, mood: "candle",
       body: [
         haze("#2a1c16", 0.3), clothRing(320, 160),
-        wren(104, 296, { cls: "no-page", act: "sway" }),
-        lark(536, 296, { flip: true, cls: "no-page", act: "sway", phase: 0.5 }),
+        wren(104, 296, { cls: "no-page look-up", act: "sway" }),
+        lark(536, 296, { flip: true, cls: "no-page look-up", act: "sway", phase: 0.5 }),
       ],
       over: [sparkles(320, 160, 5, 140)],
     }),

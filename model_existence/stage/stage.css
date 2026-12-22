@@ -295,6 +295,115 @@
 @keyframes ring-turn { to { stroke-dashoffset: -100; } }
 .stage .p-turn-b { animation: turn 5s steps(1) -2.5s infinite; }
 
+/* ------------------------------------------------ the Toot Toot eyeballs
+   Every human's head is a Toot Toot eye, and its iris and pupil act: quick
+   darts that overshoot a little and settle, holds, a glance up, a look
+   back over the shoulder, a look down; the pupil widens at what catches
+   it and narrows when wary. Each piece runs on its own clock (--eye, set
+   by kit.put), and each character has a temper: eye-quick darts, eye-slow
+   muses. Work, gestures, thought and the weather redirect the gaze. The
+   offsets are for an eye of radius 10.5; smaller heads scale them. */
+.stage .p-look, .stage .p-pupil {
+  animation-duration: 9s;
+  animation-iteration-count: infinite;
+  animation-delay: var(--eye, 0s);
+  animation-timing-function: cubic-bezier(0.3, 1.45, 0.5, 1);
+}
+.stage .p-look { animation-name: eye-look; }
+.stage .p-pupil { transform-origin: 50% 50%; animation-name: eye-pupil; }
+.stage .eye-quick .p-look, .stage .eye-quick .p-pupil { animation-duration: 6s; }
+.stage .eye-slow .p-look, .stage .eye-slow .p-pupil { animation-duration: 13s; }
+
+/* Hands at work: eyes on the work, now and then a glance up. */
+.stage .arm-write .p-look, .stage .arm-hammer .p-look, .stage .look-down .p-look { animation-name: eye-work; }
+.stage .arm-write .p-pupil, .stage .arm-hammer .p-pupil, .stage .look-down .p-pupil { animation-name: eye-pupil-work; }
+/* Pointing, calling, waving, giving: fixed on the one addressed. */
+.stage .arm-point .p-look, .stage .arm-call .p-look, .stage .arm-wave .p-look, .stage .arm-give .p-look { animation-name: eye-fix; }
+.stage .arm-point .p-pupil, .stage .arm-call .p-pupil, .stage .arm-wave .p-pupil, .stage .arm-give .p-pupil { animation-name: eye-pupil-wide; }
+/* Thinking, or watching something overhead. */
+.stage .look-up .p-look { animation-name: eye-up; }
+.stage .look-up .p-pupil { animation-name: eye-pupil-wide; }
+.stage .look-back .p-look { animation-name: eye-back; }
+/* The dark opens the pupils; a storm makes the eyes jumpy. */
+.stage .mood-night .p-pupil, .stage .mood-candle .p-pupil { animation-name: eye-pupil-dark; }
+.stage .mood-storm .p-look { animation-name: eye-nervous; animation-duration: 3.4s; }
+.stage .mood-storm .p-pupil { animation-name: eye-pupil-wary; animation-duration: 3.4s; }
+
+@keyframes eye-look {
+  0%, 15% { transform: translate(0, 0); }
+  17%, 29% { transform: translate(1.2px, -2.6px); }
+  31%, 44% { transform: translate(0.4px, 0.2px); }
+  46%, 53% { transform: translate(-4.6px, 0.4px); }
+  55%, 68% { transform: translate(0.6px, 0.6px); }
+  70%, 76% { transform: translate(-0.8px, 2.8px); }
+  78%, 86% { transform: translate(0, -0.2px); }
+  87.5%, 89% { transform: translate(2px, -0.4px); }
+  90.5%, 100% { transform: translate(0, 0); }
+}
+@keyframes eye-pupil {
+  0%, 15% { transform: scale(1); }
+  17%, 29% { transform: scale(1.3); }
+  31%, 44% { transform: scale(1); }
+  46%, 53% { transform: scale(0.8); }
+  55%, 100% { transform: scale(1); }
+}
+@keyframes eye-work {
+  0%, 36% { transform: translate(0.8px, 3px); }
+  38%, 47% { transform: translate(1.4px, -0.8px); }
+  49%, 72% { transform: translate(0.2px, 3.2px); }
+  74%, 78% { transform: translate(2px, 2.4px); }
+  80%, 100% { transform: translate(0.8px, 3px); }
+}
+@keyframes eye-pupil-work {
+  0%, 36% { transform: scale(0.9); }
+  38%, 47% { transform: scale(1.2); }
+  49%, 100% { transform: scale(0.9); }
+}
+@keyframes eye-fix {
+  0%, 30% { transform: translate(1.6px, -1px); }
+  32%, 35% { transform: translate(2.3px, -0.4px); }
+  37%, 66% { transform: translate(1.4px, -1.2px); }
+  68%, 70% { transform: translate(0.8px, -0.6px); }
+  72%, 100% { transform: translate(1.6px, -1px); }
+}
+@keyframes eye-pupil-wide {
+  0%, 30% { transform: scale(1.25); }
+  32%, 66% { transform: scale(1.4); }
+  68%, 100% { transform: scale(1.25); }
+}
+@keyframes eye-up {
+  0%, 24% { transform: translate(0.6px, -3px); }
+  26%, 40% { transform: translate(-2px, -2.4px); }
+  42%, 64% { transform: translate(1.4px, -3.1px); }
+  66%, 72% { transform: translate(0.2px, -0.4px); }
+  74%, 100% { transform: translate(0.6px, -3px); }
+}
+@keyframes eye-back {
+  0%, 40% { transform: translate(-4.4px, -0.4px); }
+  42%, 56% { transform: translate(-3.2px, 1px); }
+  58%, 70% { transform: translate(0, 0); }
+  72%, 100% { transform: translate(-4.4px, -0.4px); }
+}
+@keyframes eye-pupil-dark {
+  0%, 15% { transform: scale(1.4); }
+  17%, 29% { transform: scale(1.6); }
+  31%, 100% { transform: scale(1.4); }
+}
+@keyframes eye-nervous {
+  0%, 12% { transform: translate(1px, -0.4px); }
+  14%, 24% { transform: translate(-3.6px, 0.2px); }
+  26%, 40% { transform: translate(2.2px, -1.6px); }
+  42%, 50% { transform: translate(-1.4px, 2px); }
+  52%, 70% { transform: translate(1.6px, -0.8px); }
+  72%, 80% { transform: translate(-4px, -1px); }
+  82%, 100% { transform: translate(1px, -0.4px); }
+}
+@keyframes eye-pupil-wary {
+  0%, 12% { transform: scale(0.75); }
+  14%, 24% { transform: scale(0.65); }
+  26%, 100% { transform: scale(0.75); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .stage *, .stage svg { animation: none !important; transition: none !important; }
   .stage .flash, .stage .bolt, .stage .ring-out { opacity: 0 !important; }

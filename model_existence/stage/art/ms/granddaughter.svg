@@ -10,11 +10,8 @@
 <g fill="#f3ead6" stroke="none"><circle cx="4" cy="-46" r="1.5"/><circle cx="4.5" cy="-36" r="1.5"/></g>
 <path d="M-9 -53 C-14 -44 -15 -36 -14 -28" fill="none" stroke="#2b2019" stroke-width="7.5"/>
 <path d="M-9 -53 C-14 -44 -15 -36 -14 -28" fill="none" stroke="#8a3026" stroke-width="5"/>
-<circle cx="1" cy="-68" r="9.5" fill="#efc29e"/>
-<path d="M-8 -67 C-9 -79 4 -82 10 -72 C5 -75 -1 -74 -3 -68Z" fill="#7a3a1c"/>
-<circle cx="5.8" cy="-68" r="1.25" fill="#2b2019" stroke="none"/>
-<path d="M4 -62.5 q2 1 3.5 0" fill="none" stroke-width="1"/>
-<circle cx="3" cy="-64.5" r="1.8" fill="#e89a8a" stroke="none" opacity="0.6"/>
+<circle cx="-0.33" cy="-69.52" r="11.9" fill="#7a3a1c"/>
+<g class="eyeball eye-quick"><clipPath id="eye"><circle cx="1" cy="-68" r="9.5"/></clipPath><circle cx="1" cy="-68" r="9.5" fill="#fff"/><g clip-path="url(#eye)"><g transform="translate(2.52 -68) scale(0.9)"><g class="p-look"><circle r="5.25" fill="#f00" stroke="#000" stroke-width="0.8"/><circle class="p-pupil" r="2.6" fill="#000" stroke="none"/></g></g></g><circle cx="-0.9" cy="-69.9" r="2.09" fill="#fff" fill-opacity="0.8" stroke="none"/><circle cx="1" cy="-68" r="9.5" fill="none"/></g>
 <g class="p-arm">
 <path d="M5 -54 C10 -46 12 -38 12 -30" fill="none" stroke="#2b2019" stroke-width="7.5"/>
 <path d="M5 -54 C10 -46 12 -38 12 -30" fill="none" stroke="#b5473a" stroke-width="5"/>

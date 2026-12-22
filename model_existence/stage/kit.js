@@ -54,7 +54,8 @@ const n = (v) => (Math.round(v * 100) / 100).toString();
      face   scale and flip                     (o.s, o.flip, o.rot)
      act    a looping action                   (o.act, o.phase, o.speed)
    The ground shadow sits under the act, so it stays put while the cut-out
-   sways on its rod. */
+   sways on its rod. o.eye starts an eyeball's glances that many seconds
+   into their cycle (put sets it). */
 export function group(markup, x = 0, y = 0, o = {}) {
   const s = o.s || 1;
   let inner = markup;
@@ -77,11 +78,27 @@ export function group(markup, x = 0, y = 0, o = {}) {
   if (o.color) attrs.push(`color="${o.color}"`);
   if (o.opacity !== undefined) attrs.push(`opacity="${o.opacity}"`);
   if (o.cls) attrs.push(`class="${o.cls}"`);
+  if (o.eye !== undefined) attrs.push(`style="--eye:${n(o.eye)}s"`);
   return `<g transform="translate(${n(x)} ${n(y)})"${attrs.length ? " " + attrs.join(" ") : ""}>${out}</g>`;
 }
 
 /* Place a piece of art on its mark. */
-export function put(name, x, y, o = {}) { return group(art(name), x, y, o); }
+export function put(name, x, y, o = {}) {
+  const markup = art(name);
+  if (o.eye === undefined && markup.includes("p-look")) o = Object.assign({}, o, { eye: nextEye() });
+  return group(markup, x, y, o);
+}
+
+/* Where in its cycle each eyeball starts. The stage counts the eyes of a
+   scene from zero (resetEyes) and spaces them by the golden ratio around a
+   13 s cycle, so a scene looks the same each time it is drawn and no two
+   actors on it glance together. */
+let eyeCount = 0;
+export function resetEyes() { eyeCount = 0; }
+function nextEye() {
+  eyeCount += 1;
+  return -Math.round(((eyeCount * 0.6180339887) % 1) * 1300) / 100;
+}
 
 /* --------------------------------------------------------- backcloths */
 

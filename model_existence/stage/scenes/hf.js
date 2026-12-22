@@ -92,7 +92,7 @@ export const hollowFord = {
       set: MILL,
       body: [
         tobiah(372, 270, { cls: "arm-hammer", act: "nod" }),
-        mara(150, 284, { enter: "l", cls: "" }),
+        mara(150, 284, { enter: "l", cls: "look-up" }),
       ],
       over: [thought(176, 150, `<text y="7" text-anchor="middle" font-family="Georgia, serif" font-size="20" font-weight="700" fill="${INK}">?</text>`, { r: 22, delay: 2 })],
     }),
@@ -120,7 +120,7 @@ export const hollowFord = {
       set: MILL,
       body: [
         tobiah(380, 270, { cls: "no-tool", flip: true }),
-        mara(200, 286),
+        mara(200, 286, { cls: "look-up" }),
       ],
       over: [thought(226, 150, `<text y="7" text-anchor="middle" font-family="Georgia, serif" font-size="22" font-weight="700" fill="${INK}">?</text>`, { r: 22 })],
     }),

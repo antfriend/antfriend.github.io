@@ -147,7 +147,7 @@ export const mapmaker = {
           put("ms/boat", 330, 262, { s: 0.95, act: "rock" }),
           W[2],
           put("ms/quay", 0, 0),
-          put("ms/isel", 150, 228, { s: 0.95, shadow: 16, act: "sway" }),
+          put("ms/isel", 150, 228, { s: 0.95, shadow: 16, act: "sway", cls: "look-up" }),
           W[3],
         ],
         over: [thought(176, 104, `<text y="9" text-anchor="middle" font-family="Georgia, serif" font-size="26" font-weight="700" fill="${INK}">?</text>`)],

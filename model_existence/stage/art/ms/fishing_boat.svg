@@ -5,8 +5,8 @@
 <path d="M0 -96 Q30 -66 32 -30 H2Z" fill="#e9d9b6"/>
 <path d="M-4 -92 Q-26 -62 -28 -32 H-6Z" fill="#c9a06a"/>
 <path d="M14 -40 v-8 q-1 -8 6 -8 q7 0 6 8 v8z" fill="#4a5a68"/>
-<circle cx="20" cy="-60" r="5" fill="#d9a27a"/>
-<path d="M14 -62 q6 -8 12 0z" fill="#3a3a3a"/>
+<g class="eyeball" stroke-width="1.1"><clipPath id="eye"><circle cx="20" cy="-60" r="5"/></clipPath><circle cx="20" cy="-60" r="5" fill="#fff"/><g clip-path="url(#eye)"><g transform="translate(20.8 -60) scale(0.48)"><g class="p-look"><circle r="5.25" fill="#f00" stroke="#000" stroke-width="0.8"/><circle class="p-pupil" r="2.6" fill="#000" stroke="none"/></g></g></g><circle cx="19" cy="-61" r="1.1" fill="#fff" fill-opacity="0.8" stroke="none"/><circle cx="20" cy="-60" r="5" fill="none"/></g>
+<path d="M14 -63.5 q6 -8 12 0z" fill="#3a3a3a"/>
 <path d="M-44 -26 Q-38 -4 -18 0 H22 Q40 -4 46 -28Z" fill="#3f6b78"/>
 <path d="M-42 -20 Q0 -14 44 -22" fill="none" stroke="#e9d9b6" stroke-width="3"/>
 </g>

@@ -8,7 +8,7 @@
    stage's lip. The page builds a fresh stage for each step; a stage keeps
    its key, so a step re-drawn for another reason keeps its stage running. */
 
-import { artCache, pending, uid, W, H, INK } from "./kit.js";
+import { artCache, pending, uid, resetEyes, W, H, INK } from "./kit.js";
 import { SCENES } from "./scenes.js";
 
 const ART_ROOT = new URL("./art/", import.meta.url);
@@ -111,6 +111,7 @@ export function stageMarkup(book, stepId, held) {
   if (!fn) return null;
   let sc = null;
   try {
+    resetEyes();
     sc = fn(context(book, held));
   } catch (err) {
     // A scene that fails leaves its step without a stage, never the page broken.
