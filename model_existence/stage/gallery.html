@@ -24,13 +24,14 @@
 </head>
 <body>
   <h1>The toy theatre: every scene</h1>
-  <p class="lede">Each step of the four loop stories is a scene. <a href="../index.html" style="color:#7cc7ff">Back to the walk</a>.</p>
+  <p class="lede">Each step of the four loop stories is a scene, and the essay's Lindenbaum steps are woven on a loom. <a href="../index.html" style="color:#7cc7ff">Back to the walk</a>.</p>
   <nav id="nav"></nav>
   <div class="grid" id="grid"></div>
   <script type="module">
     import { SCENES } from "./scenes.js";
     import { stageFor, prefetchBook } from "./stage.js";
-    import { BOOKS } from "../books.js";
+    import { BOOKS, buildBook, pathFor, storePaths } from "../books.js";
+    import { walkOf } from "./walk.js";
     import { parseTtdb } from "../ttdb_core.js";
 
     const params = new URLSearchParams(location.search);
@@ -62,6 +63,22 @@
       parseTtdb(text, b.narrativeStem).records.forEach((r) => { titles[r.id] = r.title; });
     } catch (e) { /* titles are a nicety */ }
 
+    // The essay's loom weaves the walk, so it needs the stores.
+    let data = null;
+    if (book === "essay") {
+      const paths = storePaths();
+      const stems = [BOOKS.essay.narrativeStem, ...Object.keys(BOOKS.essay.stores)];
+      const stores = new Map();
+      const dbs = new Map();
+      await Promise.all(stems.map(async (stem) => {
+        const st = parseTtdb(await (await fetch("../" + paths[stem])).text(), stem);
+        stores.set(stem, st);
+        if (st.ok) dbs.set(st.dbId, stem);
+      }));
+      const model = buildBook("essay", stores);
+      data = walkOf(pathFor(model, { held }).map((e) => e.step), (s) => stores.get(s), (d) => dbs.get(d));
+      data.bar = 60 / Number(model.score.bpm) * (Number(model.score.beats_per_bar) || 4);
+    }
     await prefetchBook(book);
     const grid = document.getElementById("grid");
     const only = params.get("only");
@@ -71,7 +88,8 @@
       const cap = document.createElement("figcaption");
       cap.innerHTML = `${id} <span>${titles[id] || ""}</span>`;
       fig.appendChild(cap);
-      fig.appendChild(stageFor(book, id, held));
+      const stage = stageFor(book, id, held, data);
+      if (stage) fig.appendChild(stage);
       grid.appendChild(fig);
     });
   </script>

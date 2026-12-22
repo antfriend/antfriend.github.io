@@ -28,6 +28,7 @@ import {
 import { cardSvg, badgeSvg, BOOK_ACCENT } from "./cards.js";
 import { buildAwards, earnedIds, unlocksFor, progressFor, nextLocked, EVENT_AWARDS } from "./awards.js";
 import { stageFor, sceneKey, hasStage, prefetchBook } from "./stage/stage.js";
+import { walkOf } from "./stage/walk.js";
 
 /* ------------------------------------------------------------ constants */
 
@@ -918,7 +919,20 @@ function stageForStep(step, old) {
   if (!hasStage(state.book)) return null;
   const key = sceneKey(state.book, step.id, state.held);
   if (old && old.dataset.scene === key) return old;
-  return stageFor(state.book, step.id, state.held);
+  return stageFor(state.book, step.id, state.held, stageData());
+}
+
+/* The essay's stage is a loom that weaves the reader's walk, a row a step:
+   it reads the path, the stores and the score. Built once per path. */
+let walkCache = { steps: null, walk: null };
+function stageData() {
+  if (state.book !== "essay") return null;
+  if (walkCache.steps !== state.steps) {
+    const walk = walkOf(state.steps.map((e) => e.step), storeFor, resolveDb);
+    walk.bar = score() ? barSeconds() : 60 / 136 * 4;
+    walkCache = { steps: state.steps, walk };
+  }
+  return walkCache.walk;
 }
 
 function fillSlide(slideEl, key) {
@@ -938,7 +952,10 @@ function fillSlide(slideEl, key) {
     if (state.focusOn && rec) tag.appendChild(el("span", "slug", slugLine(step, store, rec)));
     narration.appendChild(tag);
     const stage = stageForStep(step, oldStage);
-    if (stage) narration.appendChild(stage);
+    if (stage) {
+      stage.classList.toggle("sources-open", state.sourcesOpen);
+      narration.appendChild(stage);
+    }
     const text = narrationFor(state.model, step, state.held);
     if (state.focusOn) {
       narration.appendChild(renderLines(text));
@@ -1001,7 +1018,12 @@ function gatherSources(slideEl) {
     if (textNode) textNode.textContent = textNode.textContent.replace(/^\s*Wikipedia:\s*/, "");
     box.appendChild(line);
   });
-  box.addEventListener("toggle", () => { state.sourcesOpen = box.open; });
+  box.addEventListener("toggle", () => {
+    state.sourcesOpen = box.open;
+    // The essay's loom lights the spools this step's yarn comes from.
+    const stage = slideEl.querySelector(".stage");
+    if (stage) stage.classList.toggle("sources-open", box.open);
+  });
   slideEl.appendChild(box);
 }
 

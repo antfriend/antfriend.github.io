@@ -556,6 +556,103 @@
   83%, 100% { transform: translate(1.6px, 0); }
 }
 
+/* ------------------------------------------------------ the essay's loom
+   Each step of the essay weaves a row (scenes/essay.js). The shuttle makes
+   one pass a bar (--bar, from the score) for the step's bars (--n); the
+   row's yarn follows it in; the beater beats each pass home. The cited
+   spools turn and pay out. A sentence that is decided pulls taut, takes
+   the dye and is tied off; a refused one is tried, snaps back and snags.
+   Every resting state is the outcome, so it holds when motion is reduced. */
+.stage .loom :is(.row-weave, .spool-new, .wound, .wrap, .warp-slack, .warp-taut, .warp-try, .tie-in, .snag, .stitch, .badge, .tassel, .selvedge, .lane-in, .beater, .halo, .shuttle) { transform-box: fill-box; }
+.stage .loom .row-weave { transform-origin: 0 50%; animation: weave-in var(--bar, 1.765s) ease-in-out both; }
+.stage .loom .shuttle { animation: shuttle-pass var(--bar, 1.765s) ease-in-out var(--n, 6) alternate both; }
+.stage .loom .beater { animation: beat var(--bar, 1.765s) ease-in-out var(--n, 6); }
+.stage .loom .feed { stroke-dasharray: 5 4; animation: feed 0.9s linear infinite; }
+.stage .loom .spool { transition: opacity 0.4s ease; }
+.stage .loom .spool:not(.spool-on) { opacity: 0.62; }
+.stage .loom .spool-new { transform-origin: 50% 50%; animation: lane-in 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) 0.2s both; }
+.stage .loom .spool-on .wound { transform-origin: 50% 50%; animation: unwind calc(var(--bar, 1.765s) * var(--n, 6)) linear both; }
+.stage .loom .spool-on .wrap { animation: wrap-turn 0.55s linear infinite; }
+.stage .loom .warp-sway { transform-origin: 50% 0; animation: warp-sway 3.4s ease-in-out infinite; }
+.stage .loom .warp-loosen { opacity: 0; animation: loosen var(--bar, 1.765s) ease-in both; }
+.stage .loom .warp-tighten { animation: tighten calc(var(--bar, 1.765s) * 1.6) ease-out both; }
+.stage .loom .tie-in { transform-origin: 50% 50%; animation: tie-in calc(var(--bar, 1.765s) * 1.6) both; }
+.stage .loom .warp-jerk { transform-origin: 50% 0; animation: jerk calc(var(--bar, 1.765s) * 2) ease-in-out both, warp-sway 3.4s ease-in-out calc(var(--bar, 1.765s) * 2) infinite; }
+.stage .loom .warp-try { opacity: 0; animation: try calc(var(--bar, 1.765s) * 2) ease-in-out both; }
+.stage .loom .snag-in { transform-origin: 50% 100%; animation: snag-in calc(var(--bar, 1.765s) * 2) both; }
+.stage .loom .contra-in { stroke-dasharray: 100; animation: contra-in calc(var(--bar, 1.765s) * 3) ease-out both; }
+.stage .loom .stitch-in { transform-origin: 50% 0; animation: stitch-in calc(var(--bar, 1.765s) * 1.5) ease-out both; }
+.stage .loom .lane-in { transform-origin: 50% 50%; animation: lane-in 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 0.3s both; }
+/* Opening the step's Sources lights the spools its row is spun from. */
+.stage.sources-open .loom .spool-on .halo { animation: halo 1.6s ease-in-out infinite; }
+.stage.sources-open .loom .spool:not(.spool-on) { opacity: 0.3; }
+.stage.sources-open .loom .feed { stroke-width: 2.6; }
+/* The reader's eye goes from one walker's cloth to the other's. */
+.stage .eye-between .p-look { animation-name: eye-between; animation-duration: 3.53s; }
+
+@keyframes weave-in { from { transform: scaleX(0); } }
+@keyframes shuttle-pass { to { transform: translateX(var(--run)); } }
+@keyframes beat {
+  0%, 72% { transform: translateY(-7px); }
+  88% { transform: translateY(0); }
+  100% { transform: translateY(-7px); }
+}
+@keyframes feed { to { stroke-dashoffset: -18; } }
+@keyframes unwind { from { transform: scaleY(var(--from, 1)); } }
+@keyframes wrap-turn {
+  from { transform: translateY(0); opacity: 0.05; }
+  50% { opacity: 0.6; }
+  to { transform: translateY(var(--h, 10px)); opacity: 0.05; }
+}
+@keyframes warp-sway { 50% { transform: rotate(1.4deg); } }
+@keyframes loosen { 0%, 62% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes tighten {
+  0%, 60% { opacity: 0; transform: translateX(0); }
+  68% { opacity: 1; transform: translateX(2.2px); }
+  76% { transform: translateX(-1.6px); }
+  84% { transform: translateX(1px); }
+  92% { transform: translateX(-0.5px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes tie-in {
+  0%, 66% { transform: scale(0); }
+  82% { transform: scale(1.5); }
+  100% { transform: scale(1); }
+}
+@keyframes jerk {
+  0%, 28% { transform: rotate(0); }
+  38% { transform: rotate(-3.6deg); }
+  46% { transform: rotate(3deg); }
+  54% { transform: rotate(-1.6deg); }
+  62% { transform: rotate(0.8deg); }
+  70%, 100% { transform: rotate(0); }
+}
+@keyframes try {
+  0%, 28% { opacity: 0; }
+  37% { opacity: 0.95; }
+  45%, 100% { opacity: 0; }
+}
+@keyframes snag-in {
+  0%, 44% { transform: scale(0); }
+  54% { transform: scale(1.6); }
+  64%, 100% { transform: scale(1); }
+}
+@keyframes contra-in {
+  0%, 40% { stroke-dashoffset: 100; }
+  75%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes stitch-in {
+  0%, 50% { opacity: 0; transform: scaleY(0.15); }
+  100% { opacity: 1; transform: scaleY(1); }
+}
+@keyframes lane-in { from { transform: scale(0); } }
+@keyframes halo { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.6; } }
+@keyframes eye-between {
+  0%, 42% { transform: translate(-3.6px, 0.8px); }
+  50%, 92% { transform: translate(3.6px, 0.8px); }
+  100% { transform: translate(-3.6px, 0.8px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .stage *, .stage svg { animation: none !important; transition: none !important; }
   .stage .flash, .stage .bolt, .stage .ring-out { opacity: 0 !important; }
@@ -563,6 +660,7 @@
   .stage .draw-in { stroke-dashoffset: 0; }
   .stage .fade-out { opacity: 0.25; }
   .stage .turn-bare, .stage .p-turn-b { opacity: 0; }
+  .stage.sources-open .loom .spool-on .halo { opacity: 0.45; }
 }
 
 /* On a phone the stage gives the narration a little more room. */

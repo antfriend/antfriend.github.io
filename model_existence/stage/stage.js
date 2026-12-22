@@ -5,8 +5,10 @@
    their marks, the special items, the weather and the light. This module
    loads the art, lays a scene out back to front, lights it, and frames it
    in a proscenium: curtains, a scalloped valance, and footlights on the
-   stage's lip. The page builds a fresh stage for each step; a stage keeps
-   its key, so a step re-drawn for another reason keeps its stage running. */
+   stage's lip. A book may bring its own frame instead (the essay's is a
+   loom) and the page may hand a book's scenes its data (the essay's walk).
+   The page builds a fresh stage for each step; a stage keeps its key, so a
+   step re-drawn for another reason keeps its stage running. */
 
 import { artCache, pending, uid, resetEyes, W, H, INK } from "./kit.js";
 import { SCENES } from "./scenes.js";
@@ -41,10 +43,10 @@ function loadAll(names) { return Promise.all(names.map(loadOne)); }
 
 export function hasStage(book) { return Boolean(SCENES[book]); }
 
-function context(book, held) {
+function context(book, held, data, stepId) {
   const tokens = SCENES[book] ? SCENES[book].tokens : [];
   const has = (t) => held.has(t);
-  return { held, has, all: tokens.length > 0 && tokens.every(has), tokens };
+  return { held, has, all: tokens.length > 0 && tokens.every(has), tokens, data: data || null, stepId: stepId || null };
 }
 
 /* Fetch every piece a book's scenes use, so its stages draw whole. */
@@ -105,14 +107,14 @@ function proscenium(accent) {
 
 function asList(v) { return v === undefined || v === null ? [] : Array.isArray(v) ? v : [v]; }
 
-export function stageMarkup(book, stepId, held) {
+export function stageMarkup(book, stepId, held, data) {
   const S = SCENES[book];
   const fn = S && S.steps[stepId];
   if (!fn) return null;
   let sc = null;
   try {
     resetEyes();
-    sc = fn(context(book, held));
+    sc = fn(context(book, held, data, stepId));
   } catch (err) {
     // A scene that fails leaves its step without a stage, never the page broken.
     console.warn(`stage ${book} ${stepId}:`, err);
@@ -129,7 +131,8 @@ export function stageMarkup(book, stepId, held) {
     asList(sc.body).join("") +
     `<g class="mood">${mood}</g>` +
     asList(sc.over).join("") +
-    proscenium(S.accent) +
+    (S.frame ? S.frame(sc) : proscenium(S.accent)) +
+    asList(sc.top).join("") +
     `</svg>`;
 }
 
@@ -139,9 +142,9 @@ function artFor(name) {
   return a.inner;
 }
 
-function draw(div, book, stepId, held, tries = 0) {
+function draw(div, book, stepId, held, data, tries = 0) {
   pending.clear();
-  const markup = stageMarkup(book, stepId, held);
+  const markup = stageMarkup(book, stepId, held, data);
   const missing = Array.from(pending);
   pending.clear();
   if (markup === null) { div.remove(); return; }
@@ -150,7 +153,7 @@ function draw(div, book, stepId, held, tries = 0) {
     div.classList.add("is-loading");
     loadAll(missing).then(() => {
       div.classList.remove("is-loading");
-      draw(div, book, stepId, held, tries + 1);
+      draw(div, book, stepId, held, data, tries + 1);
     });
   }
 }
@@ -161,14 +164,17 @@ export function sceneKey(book, stepId, held) {
   return `${book}|${stepId}|${tokens.join(",")}`;
 }
 
-/* The stage for a step, or null when the step has no scene. */
-export function stageFor(book, stepId, held) {
+/* The stage for a step, or null when the step has no scene. `data` is the
+   book's own (the essay's walk); a scene that needs it draws nothing
+   without it. */
+export function stageFor(book, stepId, held, data) {
   const S = SCENES[book];
   if (!S || !S.steps[stepId]) return null;
   const div = document.createElement("div");
   div.className = "stage";
   div.dataset.scene = sceneKey(book, stepId, held);
   div.setAttribute("aria-hidden", "true");
-  draw(div, book, stepId, held);
+  draw(div, book, stepId, held, data);
+  if (!div.firstChild) return null;
   return div;
 }
