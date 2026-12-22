@@ -85,7 +85,9 @@ function yarn(order) {
 function n1(v) { return Math.round(v * 10) / 10; }
 
 /* Several yarns seen from afar blend into one colour: the mean of their
-   RGB, from the hsl() strings yarn() makes. */
+   RGB, from the hsl() strings yarn() makes. Different hues average towards
+   grey, so the band keeps the blend's hue but gets back most of a yarn's
+   saturation, and a little more light. */
 function blend(cols) {
   const rgb = cols.map((c) => {
     const m = /hsl\((\d+(?:\.\d+)?),\s*(\d+)%,\s*(\d+)%\)/.exec(c);
@@ -101,8 +103,16 @@ function blend(cols) {
     };
     return [f(h + 1 / 3), f(h), f(h - 1 / 3)].map((v) => v * 255);
   });
-  const avg = [0, 1, 2].map((i) => Math.round(rgb.reduce((n, c) => n + c[i], 0) / rgb.length));
-  return `rgb(${avg.join(", ")})`;
+  const [r, g, b] = [0, 1, 2].map((i) => rgb.reduce((n, c) => n + c[i], 0) / rgb.length / 255);
+  const hi = Math.max(r, g, b);
+  const lo = Math.min(r, g, b);
+  const l = (hi + lo) / 2;
+  const d = hi - lo;
+  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  const h = d === 0 ? 0 : hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  const sat = Math.min(56, s * 100 * 1.7);
+  const lit = Math.min(68, l * 100 + 6);
+  return `hsl(${Math.round(h * 60)}, ${Math.round(sat)}%, ${Math.round(lit)}%)`;
 }
 function bar(walk) { return walk.bar || BAR_S; }
 function colourOf(walk, key) { const a = walk.articles.find((x) => x.key === key); return a ? yarn(a.order) : LINEN; }
