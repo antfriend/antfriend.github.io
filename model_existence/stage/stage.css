@@ -15,6 +15,8 @@
   overflow: hidden;
   background: #10181c;
   box-shadow: 0 0 0 1px rgba(255, 233, 168, 0.16), 0 10px 26px rgba(0, 0, 0, 0.45);
+  /* A stage knows its own width, so a scene can show less when it is small. */
+  container: stage / inline-size;
 }
 
 .stage svg {
@@ -604,6 +606,22 @@
 .stage .loom .reject-in { transform-origin: 50% 50%; animation: snag-in calc(var(--bar, 1.765s) * 2) both; }
 .stage .loom .ring-turn { animation: ring-turn var(--dur, 42s) linear infinite; }
 .stage .loom .parked { animation: none; }
+
+/* A row is drawn as its plies; the blended band is for narrow stages. */
+.stage .loom .band { display: none; }
+
+/* On a narrow stage, past the Lindenbaum walk (loom-dense), the cloth
+   shows less of its history: older rows are one band each, their yarns
+   blended as they look from afar, and the earlier parts' knots, the older
+   stitches, tassels and exhibit badges, the same-yarn ticks, the heddle
+   eyes and the beater's dents are left out. This step's row, its edges,
+   the part's threads and the step's motif stay. */
+@container stage (max-width: 460px) {
+  .stage .loom-dense :is(.past, .ytick, .eyes, .dents, .stitch:not(.stitch-in), .tassel:not(.stitch-in), .selvedge:not(.stitch-in), .badge:not(.stitch-in)) { display: none; }
+  .stage .loom-dense .row:not(.row-weave) :is(.plies, .weave, .shade) { display: none; }
+  .stage .loom-dense .row:not(.row-weave) .band { display: inline; }
+  .stage .loom-dense .warps { stroke-opacity: 0.3; }
+}
 
 /* Opening the step's Sources lights the spools its row is spun from. */
 .stage.sources-open .loom .spool-on .halo { animation: halo 1.6s ease-in-out infinite; }

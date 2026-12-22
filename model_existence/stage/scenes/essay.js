@@ -83,6 +83,27 @@ function yarn(order) {
 }
 
 function n1(v) { return Math.round(v * 10) / 10; }
+
+/* Several yarns seen from afar blend into one colour: the mean of their
+   RGB, from the hsl() strings yarn() makes. */
+function blend(cols) {
+  const rgb = cols.map((c) => {
+    const m = /hsl\((\d+(?:\.\d+)?),\s*(\d+)%,\s*(\d+)%\)/.exec(c);
+    if (!m) return [230, 220, 196];
+    const h = Number(m[1]) / 360;
+    const sat = Number(m[2]) / 100;
+    const l = Number(m[3]) / 100;
+    const q = l < 0.5 ? l * (1 + sat) : l + sat - l * sat;
+    const p = 2 * l - q;
+    const f = (t) => {
+      const u = t < 0 ? t + 1 : t > 1 ? t - 1 : t;
+      return u < 1 / 6 ? p + (q - p) * 6 * u : u < 1 / 2 ? q : u < 2 / 3 ? p + (q - p) * (2 / 3 - u) * 6 : p;
+    };
+    return [f(h + 1 / 3), f(h), f(h - 1 / 3)].map((v) => v * 255);
+  });
+  const avg = [0, 1, 2].map((i) => Math.round(rgb.reduce((n, c) => n + c[i], 0) / rgb.length));
+  return `rgb(${avg.join(", ")})`;
+}
 function bar(walk) { return walk.bar || BAR_S; }
 function colourOf(walk, key) { const a = walk.articles.find((x) => x.key === key); return a ? yarn(a.order) : LINEN; }
 
@@ -419,6 +440,7 @@ function weaveRow(walk, k, t, lay, o = {}) {
   const x1 = o.x1 || t.x1;
   const xs = warpXs({ x0: t.x0, x1 });
   let picks = "";
+  let weave = "";
   cols.forEach((col, j) => {
     const y = y0 + j * ph;
     if (conf === 128) {
@@ -433,8 +455,10 @@ function weaveRow(walk, k, t, lay, o = {}) {
       const over = o.bits ? o.bits[(i + j) % o.bits.length] === "1" : (i + j + k) % 2 === 0;
       if (over) ticks += `M${x} ${n1(y)}v${n1(ph)}`;
     });
-    picks += `<path d="${ticks}" stroke="${LINEN}" stroke-width="${o.bits ? 3 : 2.2}" stroke-opacity="${o.bits ? 0.75 : 0.5}"/>`;
+    weave += `<path d="${ticks}" stroke="${LINEN}" stroke-width="${o.bits ? 3 : 2.2}" stroke-opacity="${o.bits ? 0.75 : 0.5}"/>`;
   });
+  // On a narrow stage an older row is drawn as one band, its yarns blended.
+  const band = `<rect class="band" x="${t.x0}" y="${n1(y0)}" width="${x1 - t.x0}" height="${n1(h)}" fill="${blend(cols)}"${conf === 128 ? ` opacity="0.7"` : ""}/>`;
   const cites = row.cites.map((key) => (walk.articles.find((a) => a.key === key) || { title: key }).title).join(" · ");
   const tip = `Step ${row.i + 1} · ${row.title}${r ? ` — ${r.title}` : ""}${conf !== null ? ` · conf ${conf}` : ""}\nyarn: ${cites}`;
   const edge = conf === 255
@@ -442,9 +466,9 @@ function weaveRow(walk, k, t, lay, o = {}) {
     : conf === 128
       ? `<rect x="${t.x0}" y="${n1(y0)}" width="${x1 - t.x0}" height="${n1(h)}" fill="#8a8a80" opacity="0.3"/>`
       : "";
-  const shade = k % 2 ? `<rect x="${t.x0}" y="${n1(y0)}" width="${x1 - t.x0}" height="${n1(h)}" fill="#000" opacity="0.08"/>` : "";
-  const weave = o.current ? ` row-weave" style="--bar:${bar(walk)}s` : "";
-  return `<g class="row${conf === 128 ? " row-slack" : ""}${weave}"><title>${esc(tip)}</title>${picks}${shade}${edge}</g>`;
+  const shade = k % 2 ? `<rect class="shade" x="${t.x0}" y="${n1(y0)}" width="${x1 - t.x0}" height="${n1(h)}" fill="#000" opacity="0.08"/>` : "";
+  const now = o.current ? ` row-weave" style="--bar:${bar(walk)}s` : "";
+  return `<g class="row${conf === 128 ? " row-slack" : ""}${now}"><title>${esc(tip)}</title><g class="plies">${picks}</g><g class="weave">${weave}</g>${band}${shade}${edge}</g>`;
 }
 
 /* The open warp above the fell: the plain ends, heddles and the beater. */
@@ -454,18 +478,18 @@ function openWarp(t, lay, walk, cur, skip, parked) {
   let lines = "";
   xs.forEach((x) => {
     if (skip.has(x)) return;
-    lines += `<path d="M${x} ${TOP} V${n1(lay.fell)}" stroke="${LINEN}" stroke-opacity="0.5" stroke-width="1"/>`;
+    lines += `M${x} ${TOP} V${n1(lay.fell)} `;
   });
   const eyes = xs.map((x) => `<rect x="${x - 1.3}" y="${hy - 3}" width="2.6" height="6" fill="none" stroke="#c9b48a" stroke-width="0.7"/>`).join("");
-  const heddle = `<path d="M${t.x0 - 2} ${hy - 4} H${t.x1 + 2} M${t.x0 - 2} ${hy + 4} H${t.x1 + 2}" stroke="#6e4628" stroke-width="2"/>` + eyes;
+  const heddle = `<path d="M${t.x0 - 2} ${hy - 4} H${t.x1 + 2} M${t.x0 - 2} ${hy + 4} H${t.x1 + 2}" stroke="#6e4628" stroke-width="2"/><g class="eyes">${eyes}</g>`;
   const by = n1(lay.fell - 7);
   let dents = "";
   for (let x = t.x0; x <= t.x1; x += 4) dents += `M${x} ${by - 3} V${by + 3} `;
   const beater = `<g class="beater${parked ? " parked" : ""}" style="--bar:${bar(walk)}s;--n:${walk.rows[cur].bars || 6}">` +
-    `<path d="${dents}" stroke="#c9b48a" stroke-width="0.6" opacity="0.8"/>` +
+    `<path class="dents" d="${dents}" stroke="#c9b48a" stroke-width="0.6" opacity="0.8"/>` +
     `<rect x="${t.x0 - 4}" y="${by - 5}" width="${t.x1 - t.x0 + 8}" height="2.6" rx="1" fill="${WOOD}" stroke="${INK}" stroke-width="0.6"/>` +
     `<rect x="${t.x0 - 4}" y="${by + 3}" width="${t.x1 - t.x0 + 8}" height="2.6" rx="1" fill="${WOOD}" stroke="${INK}" stroke-width="0.6"/></g>`;
-  return lines + heddle + beater;
+  return `<path class="warps" d="${lines}" stroke="${LINEN}" stroke-opacity="0.5" stroke-width="1"/>` + heddle + beater;
 }
 
 function shuttle(t, lay, walk, cur, lane, o = {}) {
@@ -882,7 +906,7 @@ function loom(c) {
   if (!m.ring) {
     for (let k = 0; k < cur; k++) {
       const shared = walk.rows[k].cites.find((x) => row.cites.includes(x));
-      if (shared) ticks += `<rect x="${CX0 - 4}" y="${n1(lay.top(k) + 0.6)}" width="3.2" height="${n1(Math.max(2, lay.rh - 2.4))}" fill="${colourOf(walk, shared)}"><title>${esc(`step ${k + 1} is spun from the same yarn`)}</title></rect>`;
+      if (shared) ticks += `<rect class="ytick" x="${CX0 - 4}" y="${n1(lay.top(k) + 0.6)}" width="3.2" height="${n1(Math.max(2, lay.rh - 2.4))}" fill="${colourOf(walk, shared)}"><title>${esc(`step ${k + 1} is spun from the same yarn`)}</title></rect>`;
     }
   }
 
@@ -949,12 +973,12 @@ function loom(c) {
     const h = n1((cur + 1) * lay.rh);
     const cid = uid("rc");
     const seam = `<path d="M${CX0} ${n1(lay.fell)} H${CX1}" stroke="${DYE}" stroke-width="1.4" stroke-dasharray="5 3"><title>next@ from the last step to the first: the seam that makes the ring</title></path>`;
-    const turn = cloth + marks + edges + seam;
+    const turn = cloth + `<g class="past">${marks}</g>` + edges + seam;
     body = [`<defs><clipPath id="${cid}"><rect x="100" y="${n1(lay.fell - 1)}" width="${W - 100}" height="${n1(BASE - lay.fell + 1)}"/></clipPath></defs>` +
       `<g clip-path="url(#${cid})"><g class="ring-turn" style="--h:${h}px;--dur:${n1((cur + 1) * b)}s">${turn}<g transform="translate(0 ${-h})">${turn}</g></g></g>`,
       threads, shuttles];
   } else {
-    body = [cloth, ticks, marks, edges, threads, contra, motifs, shuttles];
+    body = [cloth, ticks, `<g class="past">${marks}</g>`, edges, threads, contra, motifs, shuttles];
   }
 
   // The reader's feeling, and where its eye rests.
@@ -982,7 +1006,9 @@ function loom(c) {
 
   return {
     set: wall(),
-    cls: ["loom", split ? "loom-split" : "", m.ring ? "loom-ring" : ""].filter(Boolean),
+    // Past the Lindenbaum walk the cloth carries a lot of history: a narrow
+    // stage shows less of it (stage.css).
+    cls: ["loom", split ? "loom-split" : "", m.ring ? "loom-ring" : "", cur >= 11 ? "loom-dense" : ""].filter(Boolean),
     back: [creel(walk, cur, lay), open],
     body,
     over: [lanes, over],
