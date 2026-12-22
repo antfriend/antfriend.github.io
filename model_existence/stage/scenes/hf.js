@@ -76,12 +76,12 @@ export const hollowFord = {
     }),
     LAT0LON2: () => ({
       set: FORD,
-      body: [mara(40, 268, { act: "walk", move: [400, 0], dur: 16, s: 0.9 })],
+      body: [mara(40, 268, { act: "walk", move: [400, 0], dur: 16, s: 0.9, cls: "feel-curious" })],
     }),
     LAT0LON3: () => ({
       set: STREET,
       body: [
-        mara(60, 290, { act: "walk", move: [470, 0], dur: 18, s: 1 }),
+        mara(60, 290, { act: "walk", move: [470, 0], dur: 18, s: 1, cls: "feel-content" }),
         hand(95, 106, "209", { anchor: "middle", size: 18, serif: true, write: true, delay: 1.5 }),
         hand(260, 104, "210", { anchor: "middle", size: 18, serif: true, write: true, delay: 5.5 }),
         hand(417, 108, "211", { anchor: "middle", size: 18, serif: true, write: true, delay: 9.5 }),
@@ -91,8 +91,8 @@ export const hollowFord = {
     LAT0LON4: () => ({
       set: MILL,
       body: [
-        tobiah(372, 270, { cls: "arm-hammer", act: "nod" }),
-        mara(150, 284, { enter: "l", cls: "look-up" }),
+        tobiah(372, 270, { cls: "arm-hammer feel-content", act: "nod" }),
+        mara(150, 284, { enter: "l", cls: "look-up feel-doubtful" }),
       ],
       over: [thought(176, 150, `<text y="7" text-anchor="middle" font-family="Georgia, serif" font-size="20" font-weight="700" fill="${INK}">?</text>`, { r: 22, delay: 2 })],
     }),
@@ -110,16 +110,16 @@ export const hollowFord = {
     LAT0LON6: () => ({
       set: HALL,
       body: [
-        put("hf/elder", 280, 266, { s: 0.95, color: "#6a5a7a", shadow: 16, act: "sway", flip: true }),
-        put("hf/elder", 350, 268, { s: 1, color: "#4f6a6a", shadow: 16, act: "sway", phase: 0.7, flip: true }),
-        put("hf/elder", 420, 266, { s: 0.95, color: "#7a5a4a", shadow: 16, act: "sway", phase: 1.4, flip: true }),
-        mara(160, 286, { enter: "l" }),
+        put("hf/elder", 280, 266, { s: 0.95, cls: "feel-resolved", color: "#6a5a7a", shadow: 16, act: "sway", flip: true }),
+        put("hf/elder", 350, 268, { s: 1, cls: "feel-resolved", color: "#4f6a6a", shadow: 16, act: "sway", phase: 0.7, flip: true }),
+        put("hf/elder", 420, 266, { s: 0.95, cls: "feel-resolved", color: "#7a5a4a", shadow: 16, act: "sway", phase: 1.4, flip: true }),
+        mara(160, 286, { enter: "l", cls: "feel-afraid" }),
       ],
     }),
     LAT0LON7: () => ({
       set: MILL,
       body: [
-        tobiah(380, 270, { cls: "no-tool", flip: true }),
+        tobiah(380, 270, { cls: "no-tool feel-content", flip: true }),
         mara(200, 286, { cls: "look-up" }),
       ],
       over: [thought(226, 150, `<text y="7" text-anchor="middle" font-family="Georgia, serif" font-size="22" font-weight="700" fill="${INK}">?</text>`, { r: 22 })],
@@ -141,20 +141,20 @@ export const hollowFord = {
     }),
     LAT1LON2: () => ({
       set: MILL, cls: "still-wheel", mood: "dusk",
-      body: [mara(220, 286, { flip: false })],
+      body: [mara(220, 286, { flip: false, cls: "feel-sad" })],
       over: [sparkles(452, 222, 4, 70, "#e8dcc0")],
     }),
     LAT1LON3: () => ({
       set: STREET, mood: "dawn",
       body: [
-        mara(300, 292),
+        mara(300, 292, { cls: "feel-surprised" }),
         floodWater(256, { rise: 36 }),
       ],
     }),
     LAT1LON4: () => ({
       set: MILL, cls: "still-wheel", mood: "dusk",
       body: [
-        mara(200, 286, { cls: "arm-point no-book" }),
+        mara(200, 286, { cls: "arm-point no-book feel-wonder" }),
         put("hf/scrap", 300, 290, { s: 1, enter: "fade", delay: 1 }),
       ],
       over: [glow(300, 276, 40, "#fff1c4", { strength: 0.6 }), sparkles(300, 270, 4, 26)],
@@ -162,7 +162,7 @@ export const hollowFord = {
     LAT1LON5: () => ({
       set: FORD, mood: "dusk",
       body: [
-        mara(520, 268, { act: "walk", move: [-440, 0], dur: 18, s: 0.9, flip: true }),
+        mara(520, 268, { act: "walk", move: [-440, 0], dur: 18, s: 0.9, flip: true, cls: "feel-happy" }),
         group(glow(0, 0, 16, "#fff1c4", { strength: 0.8 }) + put("hf/scrap", 0, 8, { s: 0.45 }), 520, 196, { move: [-440, 0], dur: 18 }),
       ],
     }),
@@ -202,16 +202,16 @@ export const hollowFord = {
     LAT2LON4: () => ({
       set: MILL,
       body: [
-        tobiah(370, 270, { cls: "no-tool", flip: true }),
-        mara(190, 286, { enter: "l" }),
+        tobiah(370, 270, { cls: "no-tool feel-content", flip: true }),
+        mara(190, 286, { enter: "l", cls: "feel-wonder" }),
       ],
       over: [bubble(360, 150, "Someone has to stand outside the sum.", { left: true, size: 12 })],
     }),
     LAT2LON5: () => ({
       set: MILL,
       body: [
-        tobiah(360, 270, { cls: "no-tool arm-give", flip: true }),
-        mara(210, 286, { cls: "no-book" }),
+        tobiah(360, 270, { cls: "no-tool arm-give feel-happy", flip: true }),
+        mara(210, 286, { cls: "no-book feel-happy" }),
         put("hf/pen", 334, 222, { s: 0.7, rot: -30, move: [-104, 14], dur: 2.6, moveDelay: 2.2 }),
       ],
       over: [sparkles(240, 230, 3, 18)],
@@ -221,8 +221,8 @@ export const hollowFord = {
     LAT3LON1: () => ({
       set: MILL,
       body: [
-        mara(232, 286, { cls: "arm-give" }),
-        tobiah(352, 270, { cls: "no-tool", flip: true }),
+        mara(232, 286, { cls: "arm-give feel-content" }),
+        tobiah(352, 270, { cls: "no-tool feel-wonder", flip: true }),
         put("hf/pen", 334, 224, { s: 0.6, rot: -20, enter: "fade", delay: 2.6 }),
       ],
     }),
@@ -259,7 +259,7 @@ export const hollowFord = {
     }),
     LAT3LON5: () => ({
       set: VALLEY, mood: "dawn",
-      body: [mara(150, 282, { s: 0.95, enter: "l", cls: "no-book" })],
+      body: [mara(150, 282, { s: 0.95, enter: "l", cls: "no-book feel-wonder" })],
       over: [sparkles(300, 240, 5, 70)],
     }),
 
@@ -268,7 +268,7 @@ export const hollowFord = {
       set: VALLEY,
       body: [
         put("hf/register_open", 492, 246, { s: 0.42 }),
-        mara(440, 272, { s: 0.95, cls: "arm-write no-book" }),
+        mara(440, 272, { s: 0.95, cls: "arm-write no-book feel-content" }),
         ...(c.has("pen") ? [put("hf/pen", 470, 236, { s: 0.42, rot: 40 })] : []),
         ...(c.has("scrap") ? [put("hf/scrap", 520, 248, { s: 0.4 })] : []),
       ],
@@ -282,8 +282,8 @@ export const hollowFord = {
         put("hf/scrap", 474, 240, { s: 0.38, rot: -10 }),
         put("hf/pen", 506, 238, { s: 0.38, rot: 50 }),
         put("hf/margin", 520, 244, { s: 0.3 }),
-        mara(560, 270, { s: 0.95, flip: true, cls: "no-book" }),
-        put("hf/boy", 120, 300, { s: 0.95, shadow: 12, act: "walk", move: [230, -26], dur: 12, moveDelay: 0.6 }),
+        mara(560, 270, { s: 0.95, flip: true, cls: "no-book feel-happy" }),
+        put("hf/boy", 120, 300, { s: 0.95, shadow: 12, act: "walk", cls: "feel-curious", move: [230, -26], dur: 12, moveDelay: 0.6 }),
       ],
       over: [sparkles(492, 220, 3, 24)],
     }),
