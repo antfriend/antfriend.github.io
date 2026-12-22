@@ -8,6 +8,7 @@
 <g transform="translate(0 4) rotate(11 -12 -78)">
 <path d="M-12 -78 C-18 -64 -19 -52 -17 -42" fill="none" stroke="#2b2019" stroke-width="9.5"/>
 <path d="M-12 -78 C-18 -64 -19 -52 -17 -42" fill="none" stroke="#24395a" stroke-width="6.5"/>
+<circle cx="-17" cy="-40" r="3.6" fill="#a97450" stroke-width="1.4"/>
 </g>
 <path d="M-14 -82 C-19 -58 -24 -34 -27 -12 L27 -12 C22 -34 19 -58 14 -82 Q0 -88 -14 -82Z" fill="#2f4a6e"/>
 <path d="M2 -84 L4 -13" fill="none" stroke-width="1.2"/>

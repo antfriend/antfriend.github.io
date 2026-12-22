@@ -6,6 +6,7 @@
 <g transform="translate(0 4) rotate(11 -12 -76)">
 <path d="M-12 -76 C-18 -62 -19 -52 -17 -42" fill="none" stroke="#2b2019" stroke-width="9.5"/>
 <path d="M-12 -76 C-18 -62 -19 -52 -17 -42" fill="none" stroke="#56677e" stroke-width="6.5"/>
+<circle cx="-17" cy="-40" r="3.6" fill="#a97450" stroke-width="1.4"/>
 </g>
 <path d="M-13 -76 C-19 -52 -25 -28 -27 -6 L27 -6 C25 -28 19 -52 13 -76 Q0 -82 -13 -76Z" fill="#8a8a9a"/>
 <path d="M-24 -18 Q0 -12 24 -18" fill="none" stroke="#6a6a7a" stroke-width="1.4"/>
