@@ -408,57 +408,75 @@
 
 /* ------------------------------------------------------ lids and feelings
    Each eyeball has an upper and a lower lid in its wearer's skin, resting
-   outside the eye until used. Every eye blinks, now and then twice. A
-   feeling on an actor (cls "feel-…") sets its lids, pupils and gaze
-   together. A feeling's resting lids and pupils are plain transforms, so it
-   still shows when motion is reduced. Offsets are for an eye of radius
-   10.5: the upper lid closes at 24px. */
+   outside the eye until used. A blink closes with both: the upper lid comes
+   down to just past the middle and the lower lid comes up to meet it, so
+   neither lid's far edge ever enters the eye and no white shows above or
+   below a closed eye. Every eye blinks, now and then twice. Each way of
+   blinking is a pair of keyframes on one clock, lid-… for the upper lid and
+   low-… for the lower, and a rule that sets one lid's sets the other's.
+   A feeling on an actor (cls "feel-…") sets its lids, pupils and gaze
+   together; the lower lid's resting lift is --low. A feeling's resting lids
+   and pupils are plain transforms, so it still shows when motion is
+   reduced. Offsets are for an eye of radius 10.5: the upper lid closes at
+   16px (its top edge then at -14) and the lower at -15px (its bottom edge
+   then at 15); the upper lid never goes past 19.5px, nor the lower past
+   -19.5px. */
 .stage .p-lid, .stage .p-lid-low {
+  animation-duration: 6.2s;
   animation-iteration-count: infinite;
   animation-timing-function: ease-in-out;
   animation-delay: var(--eye, 0s);
 }
-.stage .p-lid { animation-name: lid-blink; animation-duration: 6.2s; }
-.stage .eye-quick .p-lid { animation-duration: 4.6s; }
-.stage .eye-slow .p-lid, .stage .look-up .p-lid { animation-name: lid-slow; animation-duration: 7.5s; }
+.stage .p-lid { animation-name: lid-blink; }
+.stage .p-lid-low { transform: translateY(var(--low, 0px)); animation-name: low-blink; }
+.stage .eye-quick :is(.p-lid, .p-lid-low) { animation-duration: 4.6s; }
+.stage :is(.eye-slow, .look-up) .p-lid { animation-name: lid-slow; animation-duration: 7.5s; }
+.stage :is(.eye-slow, .look-up) .p-lid-low { animation-name: low-slow; animation-duration: 7.5s; }
 .stage .mood-storm .p-lid { animation-name: lid-flutter; animation-duration: 4s; }
+.stage .mood-storm .p-lid-low { animation-name: low-flutter; animation-duration: 4s; }
 
 /* Surprised: eyes wide, pupils flared, a startled double blink. */
 .stage .feel-surprised .p-look { animation-name: eye-stare; animation-duration: 2.6s; animation-timing-function: ease-in-out; }
 .stage .feel-surprised .p-pupil { transform: scale(1.45); animation-name: pupil-flare; animation-duration: 2.6s; animation-timing-function: ease-in-out; }
 .stage .feel-surprised .p-lid { animation-name: lid-startle; animation-duration: 5s; }
+.stage .feel-surprised .p-lid-low { animation-name: low-startle; animation-duration: 5s; }
 /* Afraid: pupils blown wide, fluttering blinks, a darting gaze. */
 .stage .feel-afraid .p-look { animation-name: eye-nervous; animation-duration: 3.4s; }
 .stage .feel-afraid .p-pupil { transform: scale(1.6); animation-name: pupil-fear; animation-duration: 1.3s; animation-timing-function: ease-in-out; }
 .stage .feel-afraid .p-lid { animation-name: lid-flutter; animation-duration: 4s; }
+.stage .feel-afraid .p-lid-low { animation-name: low-flutter; animation-duration: 4s; }
 /* Happy: the lower lid lifts in a smile; warm, open pupils. */
-.stage .feel-happy .p-lid-low { transform: translateY(-8px); animation-name: lid-smile; animation-duration: 3.2s; }
+.stage .feel-happy .p-lid-low { --low: -8px; }
 .stage .feel-happy .p-pupil { transform: scale(1.25); animation-name: pupil-warm; animation-duration: 4s; animation-timing-function: ease-in-out; }
 /* Content: soft lids, slow blinks. */
 .stage .feel-content .p-lid { transform: translateY(3px); animation-name: lid-soft; animation-duration: 7.5s; }
-.stage .feel-content .p-lid-low { transform: translateY(-4px); }
+.stage .feel-content .p-lid-low { --low: -4px; animation-name: low-slow; animation-duration: 7.5s; }
 .stage .feel-content .p-pupil { transform: scale(1.2); animation-name: pupil-warm; animation-duration: 5s; animation-timing-function: ease-in-out; }
 /* Wonder: pupils wide and breathing, slow long blinks. */
 .stage .feel-wonder .p-pupil { transform: scale(1.6); animation-name: pupil-awe; animation-duration: 5s; animation-timing-function: ease-in-out; }
 .stage .feel-wonder .p-lid { animation-name: lid-slow; animation-duration: 7s; }
+.stage .feel-wonder .p-lid-low { animation-name: low-slow; animation-duration: 7s; }
 /* Curious: the pupils flare at each glance; quicker blinks. */
 .stage .feel-curious .p-pupil { animation-name: pupil-curious; }
-.stage .feel-curious .p-lid { animation-duration: 4.4s; }
+.stage .feel-curious :is(.p-lid, .p-lid-low) { animation-duration: 4.4s; }
 /* Sad: drooping lids, the gaze down and away, slow heavy blinks. */
 .stage .feel-sad .p-lid { transform: translateY(10px); animation-name: lid-droop; animation-duration: 6.5s; }
+.stage .feel-sad .p-lid-low { animation-name: low-droop; animation-duration: 6.5s; }
 .stage .feel-sad .p-look { animation-name: eye-sad; animation-duration: 11s; animation-timing-function: ease-in-out; }
 .stage .feel-sad .p-pupil { animation-name: none; }
 /* Weary: heavy lids that sag and catch, blinks that linger. */
 .stage .feel-weary .p-lid { transform: translateY(13px); animation-name: lid-heavy; animation-duration: 8s; }
+.stage .feel-weary .p-lid-low { animation-name: low-heavy; animation-duration: 8s; }
 .stage .feel-weary .p-look { animation-name: eye-sad; animation-duration: 14s; animation-timing-function: ease-in-out; }
 .stage .feel-weary .p-pupil { animation-name: none; }
 /* Doubtful: narrowed lids, pinpoint pupils, side-eye. */
 .stage .feel-doubtful .p-lid { transform: translateY(8px); animation-name: lid-narrow; animation-duration: 5.5s; }
-.stage .feel-doubtful .p-lid-low { transform: translateY(-7px); }
+.stage .feel-doubtful .p-lid-low { --low: -7px; animation-name: low-narrow; animation-duration: 5.5s; }
 .stage .feel-doubtful .p-pupil { transform: scale(0.72); animation-name: pupil-small; animation-duration: 3s; animation-timing-function: ease-in-out; }
 .stage .feel-doubtful .p-look { animation-name: eye-side; animation-duration: 7s; }
 /* Resolved: lids a little lowered and steady, pupils narrowed, rare blinks. */
 .stage .feel-resolved .p-lid { transform: translateY(6px); animation-name: lid-focus; animation-duration: 9s; }
+.stage .feel-resolved .p-lid-low { animation-name: low-focus; animation-duration: 9s; }
 .stage .feel-resolved .p-pupil { transform: scale(0.85); animation-name: none; }
 .stage .feel-resolved .p-look { animation-name: eye-fix; }
 /* A feeling keeps the gaze its moment needs: a doubter who is thinking
@@ -466,66 +484,115 @@
 .stage .look-up.feel-doubtful .p-look { animation-name: eye-up; animation-duration: 9s; }
 .stage .arm-wave.feel-sad .p-look, .stage .arm-hold.feel-sad .p-look { animation-name: eye-fix; }
 
+/* The upper lid's keyframes and, under each, the lower lid's on the same
+   beats. The lower lid rests at --low and rises to -15px. */
 @keyframes lid-blink {
   0%, 34% { transform: translateY(0); }
-  35.5% { transform: translateY(24px); }
+  35.5% { transform: translateY(16px); }
   37.5%, 80% { transform: translateY(0); }
-  81.5% { transform: translateY(24px); }
+  81.5% { transform: translateY(16px); }
   83% { transform: translateY(3px); }
-  84.5% { transform: translateY(24px); }
+  84.5% { transform: translateY(16px); }
   86.5%, 100% { transform: translateY(0); }
+}
+@keyframes low-blink {
+  0%, 34% { transform: translateY(var(--low, 0px)); }
+  35.5% { transform: translateY(-15px); }
+  37.5%, 80% { transform: translateY(var(--low, 0px)); }
+  81.5% { transform: translateY(-15px); }
+  83% { transform: translateY(calc(var(--low, 0px) - 2px)); }
+  84.5% { transform: translateY(-15px); }
+  86.5%, 100% { transform: translateY(var(--low, 0px)); }
 }
 @keyframes lid-slow {
   0%, 52% { transform: translateY(0); }
-  58%, 62% { transform: translateY(24px); }
+  58%, 62% { transform: translateY(16px); }
   69%, 100% { transform: translateY(0); }
 }
 @keyframes lid-soft {
   0%, 52% { transform: translateY(3px); }
-  58%, 62% { transform: translateY(24px); }
+  58%, 62% { transform: translateY(16px); }
   69%, 100% { transform: translateY(3px); }
+}
+@keyframes low-slow {
+  0%, 52% { transform: translateY(var(--low, 0px)); }
+  58%, 62% { transform: translateY(-15px); }
+  69%, 100% { transform: translateY(var(--low, 0px)); }
 }
 @keyframes lid-startle {
   0%, 58% { transform: translateY(0); }
-  59.5% { transform: translateY(24px); }
+  59.5% { transform: translateY(16px); }
   61% { transform: translateY(0); }
-  62.5% { transform: translateY(24px); }
+  62.5% { transform: translateY(16px); }
   64.5%, 100% { transform: translateY(0); }
+}
+@keyframes low-startle {
+  0%, 58% { transform: translateY(var(--low, 0px)); }
+  59.5% { transform: translateY(-15px); }
+  61% { transform: translateY(var(--low, 0px)); }
+  62.5% { transform: translateY(-15px); }
+  64.5%, 100% { transform: translateY(var(--low, 0px)); }
 }
 @keyframes lid-flutter {
   0%, 18% { transform: translateY(0); }
-  20% { transform: translateY(24px); }
+  20% { transform: translateY(16px); }
   22.5%, 48% { transform: translateY(0); }
-  50% { transform: translateY(24px); }
+  50% { transform: translateY(16px); }
   52.5%, 60% { transform: translateY(0); }
-  62% { transform: translateY(24px); }
+  62% { transform: translateY(16px); }
   64.5%, 100% { transform: translateY(0); }
+}
+@keyframes low-flutter {
+  0%, 18% { transform: translateY(var(--low, 0px)); }
+  20% { transform: translateY(-15px); }
+  22.5%, 48% { transform: translateY(var(--low, 0px)); }
+  50% { transform: translateY(-15px); }
+  52.5%, 60% { transform: translateY(var(--low, 0px)); }
+  62% { transform: translateY(-15px); }
+  64.5%, 100% { transform: translateY(var(--low, 0px)); }
 }
 @keyframes lid-droop {
   0%, 40% { transform: translateY(10px); }
-  46%, 52% { transform: translateY(24px); }
+  46%, 52% { transform: translateY(16px); }
   60%, 100% { transform: translateY(10px); }
 }
+@keyframes low-droop {
+  0%, 40% { transform: translateY(var(--low, 0px)); }
+  46%, 52% { transform: translateY(-15px); }
+  60%, 100% { transform: translateY(var(--low, 0px)); }
+}
+/* The weary lid sags on its own, then the blink lingers. */
 @keyframes lid-heavy {
   0%, 26% { transform: translateY(13px); }
-  32% { transform: translateY(18px); }
+  32% { transform: translateY(15px); }
   36%, 62% { transform: translateY(13px); }
-  70%, 82% { transform: translateY(24px); }
+  70%, 82% { transform: translateY(16px); }
   90%, 100% { transform: translateY(13px); }
+}
+@keyframes low-heavy {
+  0%, 62% { transform: translateY(var(--low, 0px)); }
+  70%, 82% { transform: translateY(-15px); }
+  90%, 100% { transform: translateY(var(--low, 0px)); }
 }
 @keyframes lid-narrow {
   0%, 70% { transform: translateY(8px); }
-  72% { transform: translateY(24px); }
+  72% { transform: translateY(16px); }
   74.5%, 100% { transform: translateY(8px); }
+}
+@keyframes low-narrow {
+  0%, 70% { transform: translateY(var(--low, 0px)); }
+  72% { transform: translateY(-15px); }
+  74.5%, 100% { transform: translateY(var(--low, 0px)); }
 }
 @keyframes lid-focus {
   0%, 86% { transform: translateY(6px); }
-  87.5% { transform: translateY(24px); }
+  87.5% { transform: translateY(16px); }
   89.5%, 100% { transform: translateY(6px); }
 }
-@keyframes lid-smile {
-  0%, 100% { transform: translateY(-8px); }
-  50% { transform: translateY(-9.5px); }
+@keyframes low-focus {
+  0%, 86% { transform: translateY(var(--low, 0px)); }
+  87.5% { transform: translateY(-15px); }
+  89.5%, 100% { transform: translateY(var(--low, 0px)); }
 }
 @keyframes pupil-flare { 0%, 100% { transform: scale(1.4); } 50% { transform: scale(1.55); } }
 @keyframes pupil-fear { 0%, 100% { transform: scale(1.55); } 50% { transform: scale(1.7); } }
