@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 180 640 140" width="640" height="140">
+<title>The census counter (drawn in stage coordinates, so an actor can stand behind it)</title>
+<defs><linearGradient id="front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a36"/><stop offset="1" stop-color="#5c3920"/></linearGradient></defs>
+<g stroke="#2b2019" stroke-width="1.6">
+<rect x="160" y="232" width="440" height="72" fill="url(#front)"/>
+<g fill="none" stroke-width="1.3" opacity="0.85"><rect x="176" y="244" width="124" height="48" rx="2"/><rect x="318" y="244" width="124" height="48" rx="2"/><rect x="460" y="244" width="124" height="48" rx="2"/></g>
+<rect x="150" y="222" width="460" height="10" rx="2" fill="#a06d45"/>
+</g>
+</svg>

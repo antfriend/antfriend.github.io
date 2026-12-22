@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -38 60 42" width="60" height="42">
+<title>A register, shut: green cloth boards, a cracked spine</title>
+<g stroke="#2b2019" stroke-width="1.6" stroke-linejoin="round">
+<path d="M-26 0 L-22 -30 H26 L22 0Z" fill="#f4ecd6"/>
+<path d="M-28 -2 L-24 -34 H24 L20 -2Z" fill="#3f6b4f"/>
+<path d="M-20 -28 H18 M-21 -8 H17" fill="none" stroke="#c9a24a" stroke-width="1.2"/>
+<rect x="-10" y="-23" width="18" height="10" fill="#efe2c0" stroke-width="1.1"/>
+</g>
+</svg>

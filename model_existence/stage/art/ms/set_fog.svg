@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320">
+<title>East of every longitude: white on every side</title>
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c6cc"/><stop offset="0.6" stop-color="#dfe6e7"/><stop offset="1" stop-color="#eef1ef"/></linearGradient>
+</defs>
+<rect width="640" height="320" fill="url(#sky)"/>
+<circle cx="200" cy="110" r="60" fill="#ffffff" opacity="0.35"/>
+<rect y="200" width="640" height="120" fill="#a9bac2"/>
+<path d="M0 200 H640" stroke="#7d8f98" stroke-opacity="0.5"/>
+</svg>

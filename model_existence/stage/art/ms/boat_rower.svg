@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-76 -96 152 116" width="152" height="116" color="#2f4a6e">
+<title>The small boat under oars: the rower's coat takes the colour it is given</title>
+<g stroke="#2b2019" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-10 -72 C-15 -64 -13 -54 -16 -46" fill="none" stroke="#2b2019" stroke-width="6.5"/>
+<path d="M-10 -72 C-15 -64 -13 -54 -16 -46" fill="none" stroke="#3a2418" stroke-width="3.8"/>
+<path d="M-14 -56 C-16 -46 -16 -36 -15 -24 L13 -24 C14 -36 12 -46 9 -56 Q-2 -61 -14 -56Z" fill="currentColor"/>
+<path d="M-11 -59 Q-2 -54 8 -59 L9 -53 Q-2 -48 -12 -53Z" fill="#d9a441"/>
+<circle cx="-2" cy="-70" r="9.5" fill="#e2b48c"/>
+<path d="M-11 -69 C-12 -81 2 -84 8 -74 C3 -77 -3 -76 -5 -70Z" fill="#3a2418"/>
+<circle cx="3.5" cy="-70" r="1.3" fill="#2b2019" stroke="none"/>
+<path d="M1 -64.5 q2 1 3.5 0" fill="none" stroke-width="1"/>
+<path d="M4 -52 C14 -46 18 -40 20 -34" fill="none" stroke="#2b2019" stroke-width="7.5"/>
+<path d="M4 -52 C14 -46 18 -40 20 -34" fill="none" stroke="currentColor" stroke-width="5"/>
+<circle cx="21" cy="-33" r="3.2" fill="#e2b48c" stroke-width="1.3"/>
+<path d="M-66 -28 Q-60 -4 -34 2 H36 Q60 -2 70 -30 L58 -26 H-56Z" fill="#b5473a"/>
+<path d="M-62 -19 Q0 -13 64 -21" fill="none" stroke="#f3ead6" stroke-width="4"/>
+<path d="M-66 -28 L-56 -26 H58 L70 -30" fill="none" stroke="#6b4429" stroke-width="3.2"/>
+<g class="p-oar">
+<path d="M22 -34 L22 12" fill="none" stroke="#2b2019" stroke-width="5"/>
+<path d="M22 -34 L22 12" fill="none" stroke="#c9a06a" stroke-width="2.6"/>
+<path d="M17 6 q5 -4 10 0 v12 q-5 4 -10 0z" fill="#c9a06a"/>
+</g>
+</g>
+</svg>

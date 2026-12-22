@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -112 60 116" width="60" height="116" color="#7a8a5a">
+<title>A villager in the hall (the smock takes the colour it is given)</title>
+<g stroke="#2b2019" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-10 -36 L-11 -8 h8 l1 -28z M2 -36 l1 28 h8 l-1 -28z" fill="#5a4a3a"/>
+<path d="M-13 -8 h10 v8 h-12z M3 -8 h10 q3 4 3 8 h-13z" fill="#3a2a1e"/>
+<path d="M-14 -78 Q0 -84 14 -78 L20 -32 Q0 -26 -20 -32Z" fill="currentColor"/>
+<path d="M-12 -74 C-18 -60 -18 -50 -16 -40" fill="none" stroke="#2b2019" stroke-width="8"/>
+<path d="M-12 -74 C-18 -60 -18 -50 -16 -40" fill="none" stroke="currentColor" stroke-width="5.2"/>
+<circle cx="1" cy="-90" r="10" fill="#d9a27a"/>
+<path d="M-10 -92 Q-8 -106 2 -104 Q12 -104 12 -94 Q4 -98 -10 -92Z" fill="#6b4429"/>
+<circle cx="6" cy="-90" r="1.3" fill="#2b2019" stroke="none"/>
+<path d="M4 -84.5 q2 1 3.5 0" fill="none" stroke-width="1"/>
+<g class="p-arm">
+<path d="M6 -74 C11 -64 13 -54 14 -44" fill="none" stroke="#2b2019" stroke-width="8"/>
+<path d="M6 -74 C11 -64 13 -54 14 -44" fill="none" stroke="currentColor" stroke-width="5.2"/>
+<circle cx="14.5" cy="-42.5" r="3.3" fill="#d9a27a" stroke-width="1.3"/>
+</g>
+</g>
+</svg>

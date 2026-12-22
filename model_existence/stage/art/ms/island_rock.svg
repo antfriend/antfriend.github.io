@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -76 140 80" width="140" height="80">
+<title>Thornwick: a rock with gulls on it, written yesterday</title>
+<g stroke="#2b2019" stroke-width="1.8" stroke-linejoin="round">
+<path d="M-64 2 L-46 -26 L-30 -34 L-18 -58 L-2 -66 L10 -52 L22 -56 L36 -34 L50 -26 L64 2Z" fill="#8b8680"/>
+<path d="M-18 -58 L-6 -40 L-2 -66 M22 -56 L16 -36 L36 -34" fill="none" stroke="#5e5a54" stroke-width="1.4"/>
+<path d="M-4 -64 q2 10 -2 18 M24 -54 q-2 8 2 14 M-30 -33 q3 8 0 14" fill="none" stroke="#f3f1ea" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M-40 -18 q6 -8 10 0 M30 -22 q6 -6 10 2" fill="none" stroke="#5c7a3a" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M-6 -66 q6 -6 12 0" fill="#c9a06a" stroke-width="1.2"/>
+</g>
+<g fill="#f8f8f4" stroke="#2b2019" stroke-width="1"><ellipse cx="-14" cy="-60" rx="5" ry="3"/><ellipse cx="16" cy="-56" rx="4.5" ry="2.8"/><ellipse cx="40" cy="-30" rx="4" ry="2.5"/></g>
+<g fill="#2b2019"><circle cx="-10.5" cy="-61" r="0.9"/><circle cx="19" cy="-57" r="0.9"/><circle cx="42.5" cy="-31" r="0.8"/></g>
+</svg>

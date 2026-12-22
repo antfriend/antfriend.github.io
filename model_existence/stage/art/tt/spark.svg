@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -24 48 48" width="48" height="48">
+<title>The spark: one tucked away, just in case</title>
+<defs><radialGradient id="g"><stop offset="0" stop-color="#fff4c8" stop-opacity="0.9"/><stop offset="1" stop-color="#ffd45c" stop-opacity="0"/></radialGradient></defs>
+<circle class="p-glow" r="22" fill="url(#g)"/>
+<path d="M0 -18 Q3 -3 18 0 Q3 3 0 18 Q-3 3 -18 0 Q-3 -3 0 -18Z" fill="#ffe08a" stroke="#2b2019" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M0 -8 Q1.4 -1.4 8 0 Q1.4 1.4 0 8 Q-1.4 1.4 -8 0 Q-1.4 -1.4 0 -8Z" fill="#fffbe8"/>
+</svg>

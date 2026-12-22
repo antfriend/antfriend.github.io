@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-22 -46 44 50" width="44" height="50">
+<title>The thread: a spool of plain grey, the same at both ends</title>
+<g stroke="#2b2019" stroke-width="1.7" stroke-linejoin="round">
+<path d="M-16 -4 h32 v4 h-32z M-16 -42 h32 v4 h-32z" fill="#a06d45"/>
+<rect x="-12" y="-38" width="24" height="34" fill="#b8bcc2"/>
+<g fill="none" stroke="#8f959e" stroke-width="1.1"><path d="M-12 -32 l24 -3 M-12 -26 l24 -3 M-12 -20 l24 -3 M-12 -14 l24 -3 M-12 -8 l24 -3"/></g>
+<path d="M12 -20 C24 -18 26 -4 18 2" fill="none" stroke="#b8bcc2" stroke-width="2"/>
+<path d="M-6 -36 V-8" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+</g>
+</svg>

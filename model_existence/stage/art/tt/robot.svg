@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -70 48 74" width="48" height="74" color="#c9b4f0">
+<title>A robot of the fleet (its body takes the colour it is given)</title>
+<g stroke="#2b2019" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<g class="p-wheels"><circle cx="0" cy="-9" r="9" fill="#4a5a66"/><path d="M0 -17 V-1 M-8 -9 H8" fill="none" stroke="#9aa6b2" stroke-width="1.5"/></g>
+<rect x="-17" y="-40" width="34" height="26" rx="8" fill="currentColor"/>
+<path d="M0 -58 V-66" fill="none" stroke-width="2"/>
+<circle cx="0" cy="-67" r="3" fill="#ffd45c"/>
+<rect x="-14" y="-60" width="28" height="22" rx="9" fill="currentColor"/>
+<rect x="-9" y="-55" width="18" height="11" rx="4" fill="#1a2433" stroke-width="1.3"/>
+<g class="p-eye"><circle cx="-4" cy="-49.5" r="2" fill="#ffffff" stroke="none"/><circle cx="4" cy="-49.5" r="2" fill="#ffffff" stroke="none"/></g>
+</g>
+</svg>

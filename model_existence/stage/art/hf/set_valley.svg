@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320">
+<title>A valley downstream: green slopes, a river with no ford yet, and no register</title>
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcdcea"/><stop offset="1" stop-color="#fbeed4"/></linearGradient>
+</defs>
+<rect width="640" height="320" fill="url(#sky)"/>
+<circle cx="120" cy="96" r="22" fill="#fff1c4" stroke="#2b2019" stroke-width="1.2" stroke-opacity="0.35"/>
+<path d="M-10 170 Q90 96 200 130 Q300 84 420 120 Q540 80 650 128 V260 H-10Z" fill="#a8c486" stroke="#2b2019" stroke-width="1.3" stroke-opacity="0.5"/>
+<path d="M-10 210 Q140 160 300 190 Q460 150 650 196 V270 H-10Z" fill="#8cb06a" stroke="#2b2019" stroke-width="1.3" stroke-opacity="0.5"/>
+<g stroke="#2b2019" stroke-width="1.4"><path d="M470 150 v22" fill="none"/><circle cx="470" cy="140" r="16" fill="#5f8a44"/><path d="M520 140 v20" fill="none"/><circle cx="520" cy="132" r="12" fill="#6f9a4e"/><path d="M90 170 v18" fill="none"/><circle cx="90" cy="160" r="13" fill="#5f8a44"/></g>
+<path d="M360 196 Q300 220 330 240 Q360 262 250 280 Q160 296 140 330 H230 Q240 306 320 292 Q420 272 380 244 Q360 224 384 196Z" fill="#79acc8" stroke="#2b2019" stroke-width="1.5"/>
+<g class="p-ripple"><path d="M330 262 q8 -3 16 0 M270 288 q8 -3 16 0 M190 306 q8 -3 16 0" fill="none" stroke="#e2f0f8" stroke-width="1.8" stroke-linecap="round"/></g>
+<path d="M-10 270 Q100 262 200 272 L230 330 H-10Z" fill="#7da35c" stroke="#2b2019" stroke-width="1.4"/>
+<path d="M330 330 Q420 268 650 266 V330Z" fill="#7da35c" stroke="#2b2019" stroke-width="1.4"/>
+<path d="M470 262 h44 v-18 q-22 -8 -44 0z" fill="#8a6a44" stroke="#2b2019" stroke-width="1.5"/>
+<ellipse cx="492" cy="244" rx="22" ry="5" fill="#c9a86e" stroke="#2b2019" stroke-width="1.5"/>
+<path d="M484 244 q8 -3 16 0 M480 244 q12 -5 24 0" fill="none" stroke="#8a6a44" stroke-width="0.9"/>
+</svg>

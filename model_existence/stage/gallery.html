@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The toy theatre: every scene — Toot Toot Engineering</title>
+  <link rel="icon" type="image/svg+xml" href="../toot-toot-eye.svg" />
+  <link rel="stylesheet" href="stage.css" />
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; padding: 18px 22px 40px; background: #050a0e; color: #dbe9ee; font: 15px/1.5 "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+    h1 { font: italic 24px/1.3 Georgia, serif; margin: 0 0 4px; }
+    p.lede { margin: 0 0 14px; color: #8ea6ae; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 16px; align-items: center; }
+    nav a { color: #7cc7ff; text-decoration: none; }
+    nav a[aria-current="page"] { color: #ffe9a8; text-decoration: underline; }
+    nav label { color: #8ea6ae; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 18px 20px; }
+    figure { margin: 0; }
+    figcaption { font: 600 12px/1.4 ui-monospace, Consolas, monospace; letter-spacing: 0.06em; color: #7cc7ff; text-transform: uppercase; }
+    figcaption span { color: #8ea6ae; text-transform: none; letter-spacing: 0; font-weight: 400; }
+    .stage { width: 100%; }
+  </style>
+</head>
+<body>
+  <h1>The toy theatre: every scene</h1>
+  <p class="lede">Each step of the four loop stories is a scene. <a href="../index.html" style="color:#7cc7ff">Back to the walk</a>.</p>
+  <nav id="nav"></nav>
+  <div class="grid" id="grid"></div>
+  <script type="module">
+    import { SCENES } from "./scenes.js";
+    import { stageFor, prefetchBook } from "./stage.js";
+    import { BOOKS } from "../books.js";
+    import { parseTtdb } from "../ttdb_core.js";
+
+    const params = new URLSearchParams(location.search);
+    const book = SCENES[params.get("book")] ? params.get("book") : Object.keys(SCENES)[0];
+    const held = new Set((params.get("held") || "").split(",").filter(Boolean));
+
+    const nav = document.getElementById("nav");
+    Object.keys(SCENES).forEach((slug) => {
+      const a = document.createElement("a");
+      a.href = `?book=${slug}`;
+      a.textContent = BOOKS[slug] ? BOOKS[slug].title : slug;
+      if (slug === book) a.setAttribute("aria-current", "page");
+      nav.appendChild(a);
+    });
+    const tokens = SCENES[book].tokens;
+    [["none", ""], ...tokens.map((t) => [t, t]), ["all", tokens.join(",")]].forEach(([label, value]) => {
+      const a = document.createElement("a");
+      a.href = `?book=${book}&held=${value}`;
+      a.textContent = "holding " + label;
+      if ((params.get("held") || "") === value) a.setAttribute("aria-current", "page");
+      nav.appendChild(a);
+    });
+
+    // Step titles from the story's own store.
+    const titles = {};
+    try {
+      const b = BOOKS[book];
+      const text = await (await fetch("../" + b.dir + b.narrative)).text();
+      parseTtdb(text, b.narrativeStem).records.forEach((r) => { titles[r.id] = r.title; });
+    } catch (e) { /* titles are a nicety */ }
+
+    await prefetchBook(book);
+    const grid = document.getElementById("grid");
+    const only = params.get("only");
+    if (only && !only.includes(",")) grid.style.gridTemplateColumns = "1fr";
+    Object.keys(SCENES[book].steps).filter((id) => !only || only.split(",").includes(id)).forEach((id) => {
+      const fig = document.createElement("figure");
+      const cap = document.createElement("figcaption");
+      cap.innerHTML = `${id} <span>${titles[id] || ""}</span>`;
+      fig.appendChild(cap);
+      fig.appendChild(stageFor(book, id, held));
+      grid.appendChild(fig);
+    });
+  </script>
+</body>
+</html>

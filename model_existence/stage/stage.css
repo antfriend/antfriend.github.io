@@ -1,0 +1,310 @@
+/* model_existence/stage/stage.css — the toy theatre's motion.
+
+   Movement layers (kit.js `group`), outermost first: .move (a crossing),
+   .enter (from a wing, a trap or the flies), .act (a looping action on the
+   cut-out's rod). Parts inside a piece of art carry .p-* classes. Every
+   transform pivots on the piece's own box (transform-box: fill-box), so
+   the art never needs to know where on stage it stands. */
+
+.stage {
+  position: relative;
+  width: min(100%, calc(46vh * 2));
+  aspect-ratio: 2 / 1;
+  margin: 8px 0 14px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #10181c;
+  box-shadow: 0 0 0 1px rgba(255, 233, 168, 0.16), 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+
+.stage svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stage.is-loading svg { opacity: 0; }
+.stage svg { animation: stage-in 520ms ease both; }
+@keyframes stage-in { from { opacity: 0; } }
+
+/* Only the animated layers pivot on their own box: they never carry a
+   transform attribute, and a placed or flipped piece keeps SVG's origin. */
+.stage :is(.enter, .move, .act, .wave, .fog, .twinkle, .flap, .ring-out, .spark, .pulse, .rise, .ripple, .belief, [class*="p-"]) { transform-box: fill-box; }
+
+/* ------------------------------------------------------------ entrances */
+
+.stage .enter { animation: 1.2s cubic-bezier(0.22, 0.8, 0.26, 1) both; }
+.stage .enter-l { animation-name: enter-l; }
+.stage .enter-r { animation-name: enter-r; }
+.stage .enter-up { animation-name: enter-up; animation-duration: 1.6s; }
+.stage .enter-down { animation-name: enter-down; animation-duration: 1.5s; }
+.stage .enter-fade { animation-name: enter-fade; animation-duration: 1.8s; }
+.stage .enter-pop { animation-name: enter-pop; animation-duration: 0.5s; transform-origin: 50% 100%; animation-timing-function: cubic-bezier(0.3, 1.5, 0.5, 1); }
+
+@keyframes enter-l { from { transform: translateX(-460px); } }
+@keyframes enter-r { from { transform: translateX(460px); } }
+@keyframes enter-up { from { transform: translateY(170px); } }
+@keyframes enter-down { from { transform: translateY(-300px); } }
+@keyframes enter-fade { from { opacity: 0; } }
+@keyframes enter-pop { from { transform: scale(0); opacity: 0; } }
+
+.stage .move { animation: move linear both; }
+@keyframes move { to { transform: translate(var(--dx), var(--dy)); } }
+
+/* -------------------------------------------------------------- actions */
+
+.stage .act { transform-origin: 50% 100%; animation: 3.4s ease-in-out infinite; }
+.stage .act-sway { animation-name: sway; }
+.stage .act-walk { animation-name: walk; animation-duration: 0.62s; }
+.stage .act-bounce { animation-name: bounce; animation-duration: 0.72s; }
+.stage .act-hop { animation-name: hop; animation-duration: 1.4s; }
+.stage .act-float { animation-name: float; animation-duration: 3s; }
+.stage .act-rock { animation-name: rock; animation-duration: 3.9s; }
+.stage .act-bob { animation-name: bob; animation-duration: 2.6s; }
+.stage .act-roll { animation-name: roll; animation-duration: 1.6s; }
+.stage .act-shiver { animation-name: shiver; animation-duration: 0.28s; animation-timing-function: linear; }
+.stage .act-nod { animation-name: nod; animation-duration: 2.2s; }
+.stage .act-spin { animation-name: spin; animation-duration: 6s; animation-timing-function: linear; transform-origin: 50% 50%; }
+.stage .act-pulse { animation-name: pulse; animation-duration: 2.4s; transform-origin: 50% 50%; }
+.stage .act-glide { animation-name: glide; animation-duration: 2.8s; }
+.stage .act-blur { animation-name: blur; animation-duration: 2.3s; transform-origin: 50% 100%; }
+.stage .act-wobble { animation-name: wobble; animation-duration: 1.1s; }
+.stage .act-still { animation: none; }
+
+@keyframes sway { 0%, 100% { transform: rotate(-1.3deg); } 50% { transform: rotate(1.3deg); } }
+@keyframes walk { 0%, 100% { transform: translateY(0) rotate(-2.4deg); } 50% { transform: translateY(-4px) rotate(2.4deg); } }
+@keyframes bounce { 0%, 100% { transform: translateY(0) scale(1, 1); } 15% { transform: translateY(0) scale(1.06, 0.92); } 50% { transform: translateY(-10px) scale(0.97, 1.04); } }
+@keyframes hop { 0%, 60%, 100% { transform: translateY(0); } 72% { transform: translateY(-14px); } 84% { transform: translateY(0); } 90% { transform: translateY(-5px); } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes rock { 0%, 100% { transform: translateY(0) rotate(-4deg); } 25% { transform: translateY(-4px) rotate(0deg); } 50% { transform: translateY(0) rotate(4deg); } 75% { transform: translateY(3px) rotate(0deg); } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes roll { 0%, 100% { transform: translateX(-5px) rotate(-2deg); } 50% { transform: translateX(5px) rotate(2deg); } }
+@keyframes shiver { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-1.2px); } 75% { transform: translateX(1.2px); } }
+@keyframes nod { 0%, 100% { transform: rotate(0deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-1deg); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+@keyframes glide { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes blur { 0%, 100% { transform: translateX(0) scale(1, 1); opacity: 1; } 30% { transform: translateX(-4px) scale(1.04, 0.95); opacity: 0.55; } 60% { transform: translateX(3px) scale(0.97, 1.05); opacity: 0.8; } }
+@keyframes wobble { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+
+/* ---------------------------------------------------------- the sea */
+
+/* Each wave flat tips on a pivot under its middle and slides a little,
+   against the rows beside it: the stagehands' sea. */
+.stage .wave { transform-origin: 50% 100%; animation: 4s ease-in-out infinite; }
+.stage .wave-a { animation-name: wave-a; }
+.stage .wave-b { animation-name: wave-b; }
+.stage .wave.is-rough { animation-name: wave-rough; }
+@keyframes wave-a {
+  0%, 100% { transform: translateX(-11px) rotate(-1.7deg); }
+  25% { transform: translateX(0) translateY(-3px) rotate(0deg); }
+  50% { transform: translateX(11px) rotate(1.7deg); }
+  75% { transform: translateX(0) translateY(2px) rotate(0deg); }
+}
+@keyframes wave-b {
+  0%, 100% { transform: translateX(11px) rotate(1.5deg); }
+  25% { transform: translateX(0) translateY(2px) rotate(0deg); }
+  50% { transform: translateX(-11px) rotate(-1.5deg); }
+  75% { transform: translateX(0) translateY(-3px) rotate(0deg); }
+}
+@keyframes wave-rough {
+  0%, 100% { transform: translateX(-16px) rotate(-3deg); }
+  50% { transform: translateX(16px) rotate(3deg); }
+}
+
+.stage .glint { animation: glint 3.2s ease-in-out infinite; }
+@keyframes glint { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.9; } }
+
+.stage .fog { animation: 16s ease-in-out infinite; }
+.stage .fog-a { animation-name: fog-a; }
+.stage .fog-b { animation-name: fog-b; }
+@keyframes fog-a { 0%, 100% { transform: translateX(-36px); } 50% { transform: translateX(36px); } }
+@keyframes fog-b { 0%, 100% { transform: translateX(30px); } 50% { transform: translateX(-30px); } }
+
+/* ------------------------------------------------------------ weather */
+
+.stage .rain { animation: rain 0.45s linear infinite; }
+@keyframes rain { from { transform: translateY(0); } to { transform: translateY(60px); } }
+
+.stage .snow { animation: snow 7s linear infinite; }
+.stage .petals { animation-duration: 10s; }
+@keyframes snow { from { transform: translateY(0); } to { transform: translateY(80px); } }
+.stage .snow-sway { animation: snow-sway 4s ease-in-out infinite; }
+@keyframes snow-sway { 0%, 100% { transform: translateX(-6px); } 50% { transform: translateX(6px); } }
+
+.stage .flash { opacity: 0; animation: flash 6.5s linear infinite; }
+.stage .bolt { opacity: 0; animation: flash 6.5s linear infinite; }
+@keyframes flash { 0%, 61%, 63.5%, 65%, 100% { opacity: 0; } 62% { opacity: 0.6; } 64.2% { opacity: 0.4; } }
+
+/* A day piece (the sun) comes down at night and in the storm. */
+.stage .mood-night .p-day, .stage .mood-storm .p-day { display: none; }
+
+.stage .twinkle { animation: twinkle 2.6s ease-in-out infinite; transform-origin: 50% 50%; }
+@keyframes twinkle { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+
+.stage .flap { animation: flap 0.5s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes flap { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(-0.35); } }
+
+/* ------------------------------------------------- sound, light, ink */
+
+.stage .ring-out { opacity: 0; animation: ring-out 1.8s ease-out infinite; transform-origin: 0% 50%; }
+@keyframes ring-out {
+  0% { opacity: 0; transform: translateX(0) scale(0.5); }
+  15% { opacity: 0.95; }
+  100% { opacity: 0; transform: translateX(var(--rx, 60px)) scale(1.9); }
+}
+
+.stage .spark { transform-origin: 50% 50%; animation: spark 1.9s ease-in-out infinite; }
+@keyframes spark { 0%, 100% { transform: scale(0.35) rotate(0deg); opacity: 0.25; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
+
+.stage .pulse { transform-origin: 50% 50%; animation: glow-pulse 2.8s ease-in-out infinite; }
+@keyframes glow-pulse { 0%, 100% { transform: scale(0.92); opacity: 0.8; } 50% { transform: scale(1.08); opacity: 1; } }
+.stage .pulse-soft { animation: pulse-soft 2.2s ease-in-out infinite; }
+@keyframes pulse-soft { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+
+.stage .footlight { animation: footlight 3.6s ease-in-out infinite; }
+@keyframes footlight { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+
+.stage .ink-in { opacity: 0; animation: ink-in 1.6s ease-out 0.8s both; }
+@keyframes ink-in { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+.stage .wet { animation: wet 1.7s ease-in-out infinite; }
+@keyframes wet { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+.stage .draw-in { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw-in 1.1s ease-in-out 1.2s both; }
+@keyframes draw-in { to { stroke-dashoffset: 0; } }
+
+.stage .fade-out { animation: fade-out 2.4s ease-in 1.4s both; }
+@keyframes fade-out { to { opacity: 0; } }
+.stage .fade-in { animation: enter-fade 2s ease-out 1.2s both; }
+.stage .blink-in { animation: blink-in 3s steps(1) infinite; }
+@keyframes blink-in { 0%, 100% { opacity: 1; } 50% { opacity: 0.15; } }
+
+/* Numerals rising off a compass that will not stop counting. */
+.stage .num-rise { opacity: 0; animation: num-rise 5.5s ease-out infinite; transform-box: fill-box; }
+@keyframes num-rise { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-46px); } }
+
+/* Ink scraped off the page, falling toward the vial. */
+.stage .flake { opacity: 0; animation: flake 2.6s ease-in infinite; transform-box: fill-box; }
+@keyframes flake { 0% { opacity: 0; transform: translate(0, 0); } 10% { opacity: 1; } 100% { opacity: 0; transform: translate(70px, 70px) rotate(120deg); } }
+
+/* A sentence the atlas has made untrue will not hold still. */
+.stage .wobble-text { animation: shiver 0.24s linear infinite; transform-box: fill-box; }
+
+/* The register read backward: a page turning over, again and again. */
+.stage .page-turn { transform-box: fill-box; transform-origin: 0% 50%; animation: page-turn 3.2s ease-in-out infinite; }
+@keyframes page-turn { 0%, 15% { transform: scaleX(1); opacity: 1; } 55% { transform: scaleX(-1); opacity: 1; } 70%, 100% { transform: scaleX(-1); opacity: 0; } }
+.stage .flutter { transform-box: fill-box; transform-origin: 0% 50%; animation: flutter 2.7s ease-in-out infinite; }
+@keyframes flutter { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.9); } }
+
+/* Numbers running down toward one, like water toward a drain. */
+.stage .drain { opacity: 0; transform-box: fill-box; animation: drain 6s ease-in infinite; }
+@keyframes drain { 0% { opacity: 0; transform: translateY(0); } 12% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(170px) scale(0.5); } }
+
+/* A walking numeral's legs. */
+.stage .leg-a, .stage .leg-b { transform-box: fill-box; transform-origin: 50% 0%; animation: leg 0.42s ease-in-out infinite alternate; }
+.stage .leg-b { animation-direction: alternate-reverse; }
+@keyframes leg { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+
+/* An actor with empty hands. */
+.stage .no-page .p-page, .stage .no-book .p-book, .stage .no-tool .p-tool { display: none; }
+
+/* A belief gone dark in the storm, one by one. */
+.stage .belief.is-dark { animation: go-dark 1.2s ease-in both; }
+@keyframes go-dark { to { opacity: 0.18; filter: grayscale(1); } }
+
+/* ------------------------------------------------------ the weaving */
+
+.stage .is-weaving .cloth-row { animation: weave-in 0.9s ease-out both; }
+@keyframes weave-in { from { opacity: 0; } }
+.stage .turn-bloom { animation: turn 5s steps(1) infinite; }
+.stage .turn-bare { animation: turn 5s steps(1) -2.5s infinite; }
+@keyframes turn { 0% { opacity: 1; } 50% { opacity: 0; } }
+
+/* Flood water rises a hand's width over the step. */
+.stage .rise { animation: rise 9s ease-out 0.6s both; }
+@keyframes rise { from { transform: translateY(var(--rise)); } }
+.stage .ripple { animation: ripple 2.8s ease-in-out infinite; }
+@keyframes ripple { 0%, 100% { transform: translateX(-8px); } 50% { transform: translateX(8px); } }
+
+/* ---------------------------------------------------- parts inside art */
+
+.stage .p-wheel, .stage .p-gear, .stage .p-sun, .stage .p-needle { transform-origin: 50% 50%; animation: spin 9s linear infinite; }
+.stage .p-gear.rev { animation-direction: reverse; }
+.stage .p-wheel { animation-duration: 6s; }
+.stage .p-sun { animation-duration: 40s; }
+.stage .p-needle { animation: needle 4s ease-in-out infinite; }
+@keyframes needle { 0%, 100% { transform: rotate(-20deg); } 30% { transform: rotate(35deg); } 60% { transform: rotate(-60deg); } }
+.stage .spin-needle .p-needle { animation: spin 1.4s linear infinite; }
+.stage .still-wheel .p-wheel { animation: none; }
+
+.stage .p-flame { transform-origin: 50% 100%; animation: flame 0.9s ease-in-out infinite alternate; }
+@keyframes flame { from { transform: scale(0.92, 1.06) rotate(-3deg); } to { transform: scale(1.06, 0.92) rotate(3deg); } }
+
+.stage .p-bell { transform-origin: 50% 0%; animation: bell 1.5s ease-in-out infinite; }
+@keyframes bell { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(16deg); } }
+.stage .still-bell .p-bell { animation: none; }
+
+.stage .p-beam { transform-origin: 0% 50%; animation: beam 5.5s ease-in-out infinite; }
+@keyframes beam { 0%, 100% { transform: scaleX(1); opacity: 0.85; } 45% { transform: scaleX(0.04); opacity: 0.25; } 50% { transform: scaleX(-1); opacity: 0.6; } 95% { transform: scaleX(-0.04); opacity: 0.25; } }
+
+.stage .p-glow { transform-origin: 50% 50%; animation: glow-pulse 2.6s ease-in-out infinite; }
+.stage .p-antenna { animation: antenna 1.6s steps(1) infinite; }
+@keyframes antenna { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.stage .p-eye { transform-origin: 50% 50%; animation: blink 4.2s ease-in-out infinite; }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+.stage .p-wheels { transform-origin: 50% 50%; animation: spin 1.2s linear infinite; }
+.stage .act-sway .p-wheels, .stage .act-float .p-wheels, .stage .act-still .p-wheels { animation: none; }
+.stage .p-cloud { animation: cloud 22s ease-in-out infinite; }
+.stage .p-cloud.slow { animation-duration: 34s; }
+@keyframes cloud { 0%, 100% { transform: translateX(-26px); } 50% { transform: translateX(26px); } }
+.stage .p-ripple { animation: ripple 3s ease-in-out infinite; }
+.stage .p-shuttle { animation: shuttle 2.4s ease-in-out infinite; }
+@keyframes shuttle { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(var(--run, 120px)); } }
+.stage .p-oar { transform-origin: 50% 0%; animation: oar 1.9s ease-in-out infinite; }
+@keyframes oar { 0%, 100% { transform: rotate(-22deg); } 50% { transform: rotate(18deg); } }
+.stage .act-still .p-oar, .stage .oars-still .p-oar { animation: none; }
+.stage .p-hum { animation: pulse-soft 1.4s ease-in-out infinite; }
+.stage .p-smoke { transform-origin: 50% 100%; animation: smoke 4s ease-out infinite; }
+@keyframes smoke { from { transform: translateY(0) scale(0.6); opacity: 0.7; } to { transform: translateY(-26px) scale(1.4); opacity: 0; } }
+.stage .p-tail { transform-origin: 0% 50%; animation: wobble 1.2s ease-in-out infinite; }
+
+/* Arms: the shoulder is the top left of each arm's box. */
+.stage .p-arm { transform-origin: 0% 0%; }
+.stage .act-write .p-arm, .stage .arm-write .p-arm { animation: arm-write 0.8s ease-in-out infinite; }
+.stage .arm-call .p-arm { transform: rotate(-112deg); animation: arm-call 1.8s ease-in-out infinite; }
+.stage .arm-point .p-arm { transform: rotate(-70deg); }
+.stage .arm-hammer .p-arm { animation: arm-hammer 0.7s cubic-bezier(0.5, 0, 0.6, 1) infinite; }
+.stage .arm-give .p-arm { animation: arm-give 4s ease-in-out 0.8s both; }
+.stage .arm-hold .p-arm { transform: rotate(-38deg); }
+.stage .arm-wave .p-arm { animation: arm-wave 0.9s ease-in-out infinite; }
+@keyframes arm-write { 0%, 100% { transform: rotate(-26deg); } 50% { transform: rotate(-34deg); } }
+@keyframes arm-call { 0%, 100% { transform: rotate(-112deg); } 50% { transform: rotate(-122deg); } }
+@keyframes arm-hammer { 0%, 100% { transform: rotate(-70deg); } 55% { transform: rotate(-5deg); } }
+@keyframes arm-give { 0% { transform: rotate(0deg); } 40%, 100% { transform: rotate(-58deg); } }
+@keyframes arm-wave { 0%, 100% { transform: rotate(-140deg); } 50% { transform: rotate(-110deg); } }
+
+/* Seasons and blossom on the orchard trees. */
+.stage .is-bare .p-blossom, .stage .is-bloom .p-snowcap, .stage .is-bare .p-leaf { display: none; }
+.stage .p-snowcap { display: none; }
+.stage .is-winter .p-snowcap { display: inline; }
+.stage .is-winter .p-blossom { display: none; }
+.stage .p-turn-a, .stage .turning .p-blossom { animation: turn 5s steps(1) infinite; }
+
+/* Two tapestries joined into a ring of cloth, turning. */
+.stage .ring-turn { animation: ring-turn 14s linear infinite; }
+@keyframes ring-turn { to { stroke-dashoffset: -100; } }
+.stage .p-turn-b { animation: turn 5s steps(1) -2.5s infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stage *, .stage svg { animation: none !important; transition: none !important; }
+  .stage .flash, .stage .bolt, .stage .ring-out { opacity: 0 !important; }
+  .stage .ink-in { opacity: 1; clip-path: none; }
+  .stage .draw-in { stroke-dashoffset: 0; }
+  .stage .fade-out { opacity: 0.25; }
+  .stage .turn-bare, .stage .p-turn-b { opacity: 0; }
+}
+
+/* On a phone the stage gives the narration a little more room. */
+@media (max-width: 640px) {
+  .stage { margin: 6px 0 10px; border-radius: 8px; width: min(100%, calc(34vh * 2)); }
+}

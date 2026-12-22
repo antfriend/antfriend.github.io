@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -64 40 68" width="40" height="68">
+<title>A candle in a brass stick</title>
+<defs>
+<radialGradient id="halo"><stop offset="0" stop-color="#fff1c4" stop-opacity="0.8"/><stop offset="1" stop-color="#ffd86a" stop-opacity="0"/></radialGradient>
+</defs>
+<circle class="p-glow" cx="0" cy="-48" r="24" fill="url(#halo)"/>
+<g stroke="#2b2019" stroke-width="1.6" stroke-linejoin="round">
+<path d="M-16 0 q0 -6 16 -6 q16 0 16 6z" fill="#c9a24a"/>
+<path d="M-3 -6 h6 l2 -6 h-10z" fill="#c9a24a"/>
+<rect x="-5" y="-38" width="10" height="26" rx="1.5" fill="#f6efd8"/>
+<path d="M-5 -36 q3 4 0 8" fill="none" stroke="#e6dcc0" stroke-width="2"/>
+<path d="M0 -38 v-4" fill="none" stroke-width="1.2"/>
+<path class="p-flame" d="M0 -56 q-6 8 -4 12 q4 4 8 0 q2 -4 -4 -12z" fill="#ffcc4a" stroke="#e08a2a" stroke-width="1"/>
+</g>
+</svg>

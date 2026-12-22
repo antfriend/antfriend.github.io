@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320">
+<title>The atlas, open: two vellum pages ruled in latitude and longitude</title>
+<defs>
+<linearGradient id="gutter" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="0.5" stop-color="#5a3a1c" stop-opacity="0.35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="640" height="320" fill="#3e2a1c"/>
+<path d="M26 54 Q170 34 320 48 Q470 34 614 54 L614 304 Q470 292 320 302 Q170 292 26 304Z" fill="#5c3a22" stroke="#2b2019" stroke-width="2"/>
+<path d="M36 50 Q178 34 318 46 L318 298 Q178 288 36 298Z" fill="#efe2bf" stroke="#2b2019" stroke-width="1.6"/>
+<path d="M322 46 Q462 34 604 50 L604 298 Q462 288 322 298Z" fill="#efe2bf" stroke="#2b2019" stroke-width="1.6"/>
+<rect x="290" y="40" width="60" height="262" fill="url(#gutter)"/>
+<g stroke="#b89a6a" stroke-width="0.9" opacity="0.6" fill="none">
+<path d="M36 100 Q178 88 318 98 M36 150 Q178 140 318 150 M36 200 Q178 192 318 200 M36 250 Q178 242 318 250"/>
+<path d="M322 98 Q462 88 604 100 M322 150 Q462 140 604 150 M322 200 Q462 192 604 200 M322 250 Q462 242 604 250"/>
+<path d="M110 44 V294 M180 40 V292 M250 42 V292 M392 42 V292 M462 40 V292 M532 44 V294"/>
+</g>
+<g stroke="#a8553a" stroke-width="1.2" opacity="0.75"><path d="M68 46 V296 M354 44 V296"/></g>
+<g transform="translate(244 250)" stroke="#6b4429" stroke-width="1" fill="#d9c398">
+<circle r="22" fill="none" opacity="0.7"/>
+<path d="M0 -24 L5 -5 L24 0 L5 5 L0 24 L-5 5 L-24 0 L-5 -5Z" fill="#c9a86e"/>
+<path d="M0 -24 L5 -5 L0 0Z M24 0 L5 5 L0 0Z M0 24 L-5 5 L0 0Z M-24 0 L-5 -5 L0 0Z" fill="#8a5a36" stroke="none"/>
+<text y="-28" text-anchor="middle" font-family="Georgia, serif" font-size="9" fill="#6b4429" stroke="none">N</text>
+</g>
+<g font-family="Georgia, serif" font-size="8" fill="#8a6a44"><text x="40" y="98">10°</text><text x="40" y="148">20°</text><text x="40" y="198">30°</text><text x="104" y="306">1</text><text x="174" y="304">2</text><text x="244" y="304">3</text><text x="386" y="304">7</text><text x="456" y="302">8</text><text x="526" y="304">9</text></g>
+</svg>

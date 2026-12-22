@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320">
+<title>The census office in Hollow Ford: plaster, ledgers on the shelf, the hills through the window</title>
+<rect width="640" height="320" fill="#d8c39b"/>
+<g stroke="#c4ad84" stroke-width="1" opacity="0.7"><path d="M40 40 q40 6 80 0 M300 70 q30 4 60 0 M560 220 q20 3 40 0 M90 190 q30 4 50 0"/></g>
+<rect x="-10" y="198" width="660" height="70" fill="#8a5a36"/>
+<path d="M-10 198 H650" stroke="#2b2019" stroke-width="2"/>
+<g fill="none" stroke="#6b4429" stroke-width="1.5"><rect x="20" y="208" width="110" height="48" rx="2"/><rect x="146" y="208" width="110" height="48" rx="2"/><rect x="272" y="208" width="110" height="48" rx="2"/><rect x="398" y="208" width="110" height="48" rx="2"/><rect x="524" y="208" width="110" height="48" rx="2"/></g>
+<rect x="-10" y="266" width="660" height="60" fill="#5a3a24"/>
+<path d="M-10 266 H650" stroke="#2b2019" stroke-width="2"/>
+<g stroke="#4a2e1a" stroke-width="1.2"><path d="M-10 286 H650 M-10 306 H650 M80 266 V286 M260 286 V306 M420 266 V286 M560 286 V306"/></g>
+<rect x="404" y="50" width="164" height="128" fill="#6b4529" stroke="#2b2019" stroke-width="1.6"/>
+<rect x="414" y="60" width="144" height="108" fill="#bcd6d8"/>
+<path d="M414 140 Q450 112 490 126 Q530 108 558 124 V168 H414Z" fill="#8aa86a"/>
+<path d="M414 154 Q470 140 558 150 V168 H414Z" fill="#6f8f52"/>
+<g fill="#f3ead6" stroke="#2b2019" stroke-width="0.8"><path d="M470 128 h10 v-8 l-5 -5 l-5 5z"/><path d="M496 132 h8 v-7 l-4 -4 l-4 4z"/></g>
+<path d="M486 60 V168 M414 114 H558" stroke="#6b4529" stroke-width="5"/>
+<rect x="398" y="176" width="176" height="7" fill="#7a4b2b" stroke="#2b2019" stroke-width="1.4"/>
+<rect x="52" y="104" width="290" height="8" fill="#7a4b2b" stroke="#2b2019" stroke-width="1.5"/>
+<g stroke="#2b2019" stroke-width="1.2">
+<rect x="62" y="66" width="16" height="38" fill="#3f6b4f"/><rect x="80" y="70" width="14" height="34" fill="#7a3a2a"/><rect x="96" y="64" width="18" height="40" fill="#3f6b4f"/><rect x="116" y="72" width="12" height="32" fill="#5a4a7a"/>
+<rect x="130" y="66" width="16" height="38" fill="#3f6b4f"/><rect x="148" y="74" width="14" height="30" fill="#8a6a3a"/>
+<rect x="168" y="78" width="40" height="12" fill="#c9973f" transform="rotate(-6 188 84)"/><rect x="166" y="90" width="44" height="14" fill="#3f6b4f"/>
+<rect x="222" y="68" width="16" height="36" fill="#7a3a2a"/><rect x="240" y="66" width="16" height="38" fill="#3f6b4f"/><rect x="258" y="72" width="12" height="32" fill="#3f6b4f"/>
+</g>
+<g fill="#e8d8a8" opacity="0.9"><rect x="65" y="74" width="10" height="3"/><rect x="99" y="72" width="12" height="3"/><rect x="133" y="74" width="10" height="3"/><rect x="243" y="74" width="10" height="3"/></g>
+<rect x="290" y="128" width="78" height="58" fill="#f3ead6" stroke="#2b2019" stroke-width="1.4" transform="rotate(2 329 157)"/>
+<circle cx="329" cy="132" r="3" fill="#b5473a"/>
+<g font-family="Georgia, serif" fill="#3b2a1c" text-anchor="middle"><text x="330" y="150" font-size="10" font-weight="700" letter-spacing="1">CENSUS</text><text x="330" y="164" font-size="7.5">of Hollow Ford</text><text x="330" y="177" font-size="7">by the bell</text></g>
+</svg>

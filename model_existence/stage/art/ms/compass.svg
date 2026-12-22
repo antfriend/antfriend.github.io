@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-28 -28 56 56" width="56" height="56">
+<title>Isel's compass, counting past the last numeral</title>
+<g stroke="#2b2019" stroke-width="1.6">
+<circle r="25" fill="#c9a24a"/>
+<circle r="20" fill="#f6eedb"/>
+<g stroke="#8a6a44" stroke-width="1"><path d="M0 -20 v5 M0 20 v-5 M-20 0 h5 M20 0 h-5 M14 -14 l-3 3 M-14 14 l3 -3 M14 14 l-3 -3 M-14 -14 l3 3"/></g>
+<text y="-10" text-anchor="middle" font-family="Georgia, serif" font-size="7" fill="#6b4429" stroke="none">N</text>
+<g class="p-needle"><path d="M0 -16 L4 0 L0 16 L-4 0Z" fill="#b5473a" stroke-width="1"/><path d="M0 16 L4 0 L-4 0Z" fill="#2f4a6e" stroke-width="1"/></g>
+<circle r="2" fill="#2b2019"/>
+</g>
+</svg>

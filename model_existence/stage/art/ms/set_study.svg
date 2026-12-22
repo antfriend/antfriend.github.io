@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320">
+<title>Isel's study: the window on the harbour, the chart shelf, the desk</title>
+<defs>
+<linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36507a"/><stop offset="0.62" stop-color="#d99a78"/><stop offset="0.63" stop-color="#4f7393"/><stop offset="1" stop-color="#2f4d68"/></linearGradient>
+<linearGradient id="desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a4228"/><stop offset="1" stop-color="#3e2616"/></linearGradient>
+</defs>
+<rect width="640" height="320" fill="#4b3527"/>
+<g stroke="#3a281d" stroke-width="2"><path d="M80 0 V240 M200 0 V240 M320 0 V240 M600 0 V240"/></g>
+<g stroke="#5e4433" stroke-width="1.2" opacity="0.7"><path d="M84 0 V240 M204 0 V240 M324 0 V240 M604 0 V240"/></g>
+<rect x="372" y="46" width="196" height="160" fill="#2e2018"/>
+<rect x="382" y="56" width="176" height="140" fill="url(#glass)"/>
+<circle cx="508" cy="92" r="11" fill="#f6efd2"/>
+<path d="M382 145 q20 -4 40 0 t40 0 t40 0 t40 0 t36 0" stroke="#e6c3a0" stroke-width="1.4" fill="none" opacity="0.7"/>
+<path d="M392 160 h22 M450 170 h30 M510 156 h26" stroke="#e7d2bc" stroke-width="1.4" stroke-linecap="round" opacity="0.6"/>
+<path d="M470 56 V196 M382 126 H558" stroke="#2e2018" stroke-width="6"/>
+<path d="M360 40 q14 80 0 176 h22 q-10 -90 0 -176z" fill="#2f4a6e" stroke="#2b2019" stroke-width="1.5"/>
+<path d="M580 40 q-14 80 0 176 h-22 q10 -90 0 -176z" fill="#2f4a6e" stroke="#2b2019" stroke-width="1.5"/>
+<rect x="352" y="34" width="236" height="8" rx="4" fill="#8a5a36" stroke="#2b2019" stroke-width="1.5"/>
+<rect x="56" y="96" width="250" height="8" fill="#7a4b2b" stroke="#2b2019" stroke-width="1.5"/>
+<g stroke="#2b2019" stroke-width="1.3">
+<rect x="66" y="70" width="70" height="14" rx="7" fill="#efe2bf" transform="rotate(-8 101 77)"/>
+<rect x="70" y="82" width="64" height="14" rx="7" fill="#e4d2a6"/>
+<ellipse cx="134" cy="89" rx="3" ry="7" fill="#c9b07e"/>
+<rect x="146" y="74" width="54" height="22" fill="#3f6b4f"/><rect x="150" y="70" width="10" height="26" fill="#8a4a3a"/><rect x="162" y="72" width="8" height="24" fill="#c9973f"/>
+<circle cx="246" cy="76" r="16" fill="#7cb0c8"/><path d="M234 70 q8 -4 12 4 t12 -2 M236 84 q8 2 14 -4" fill="none" stroke="#5a8a4a" stroke-width="2"/>
+<path d="M246 92 v4 M236 96 h20" fill="none"/>
+</g>
+<rect x="76" y="124" width="150" height="96" fill="#d9c398" stroke="#2b2019" stroke-width="5"/>
+<rect x="84" y="132" width="134" height="80" fill="#efe2bf"/>
+<g stroke="#b89a6a" stroke-width="0.8" opacity="0.7"><path d="M84 152 H218 M84 172 H218 M84 192 H218 M114 132 V212 M146 132 V212 M178 132 V212"/></g>
+<path d="M98 162 q10 -10 22 -2 q6 8 -6 12 q-14 2 -16 -10z M150 186 q12 -8 20 0 q2 8 -10 8z M184 146 q8 -6 14 0 q0 6 -10 6z" fill="#b5a173" stroke="#6b4429" stroke-width="1"/>
+<rect x="-10" y="248" width="660" height="80" fill="#33241a"/>
+<path d="M-10 248 H650" stroke="#2b2019" stroke-width="2"/>
+<g stroke="#241911" stroke-width="1.2" opacity="0.8"><path d="M-10 266 H650 M-10 288 H650 M60 248 V266 M210 266 V288 M380 248 V266 M520 266 V288 M120 288 V320 M450 288 V320"/></g>
+<rect x="166" y="232" width="12" height="70" fill="#4a2e1a" stroke="#2b2019" stroke-width="1.5"/>
+<rect x="532" y="232" width="12" height="70" fill="#4a2e1a" stroke="#2b2019" stroke-width="1.5"/>
+<rect x="156" y="232" width="398" height="22" fill="url(#desk)" stroke="#2b2019" stroke-width="1.5"/>
+<rect x="300" y="236" width="110" height="14" rx="2" fill="none" stroke="#2b2019" stroke-width="1.3" opacity="0.8"/>
+<circle cx="355" cy="243" r="3" fill="#c9a24a"/>
+<rect x="146" y="222" width="418" height="10" rx="2" fill="#8a5a36" stroke="#2b2019" stroke-width="1.5"/>
+</svg>

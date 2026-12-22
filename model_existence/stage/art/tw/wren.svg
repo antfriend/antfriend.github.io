@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -122 80 126" width="80" height="126">
+<title>Wren, the elder sister: she begins at the bottom of things. A rose shawl, a shuttle in hand.</title>
+<g stroke="#2b2019" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-10 -8 h8 v8 h-11z M3 -8 h8 q3 4 3 8 h-11z" fill="#3a2a1e"/>
+<path d="M-13 -78 C-20 -54 -26 -30 -28 -6 L28 -6 C26 -30 20 -54 13 -78 Q0 -84 -13 -78Z" fill="#7a5a3a"/>
+<path d="M-24 -18 Q0 -12 24 -18" fill="none" stroke="#5c4228" stroke-width="1.4"/>
+<path d="M-14 -46 Q0 -40 14 -46 L18 -22 Q0 -16 -18 -22Z" fill="#efe2c0"/>
+<path d="M-12 -78 C-18 -64 -19 -54 -17 -44" fill="none" stroke="#2b2019" stroke-width="9.5"/>
+<path d="M-12 -78 C-18 -64 -19 -54 -17 -44" fill="none" stroke="#a8505f" stroke-width="6.5"/>
+<path d="M-16 -82 Q0 -88 16 -82 L20 -60 Q8 -52 0 -64 Q-8 -52 -20 -60Z" fill="#c96a7a"/>
+<path d="M-6 -64 l-4 12 M6 -64 l4 12" fill="none" stroke="#a8505f" stroke-width="1.6"/>
+<circle cx="1" cy="-94" r="11" fill="#e8b894"/>
+<path d="M-10 -93 C-12 -108 6 -110 12 -98 C6 -102 0 -101 -3 -95 C-6 -93 -8 -91 -10 -93Z" fill="#3a2418"/>
+<circle cx="-7" cy="-104" r="6.5" fill="#3a2418"/>
+<circle cx="6.8" cy="-94" r="1.4" fill="#2b2019" stroke="none"/>
+<path d="M11.5 -92.5 q2.2 2 0 3.2" fill="none" stroke-width="1.2"/>
+<path d="M5 -88 q2 1 4 0" fill="none" stroke-width="1"/>
+<circle cx="4" cy="-90.5" r="2" fill="#e08a8a" stroke="none" opacity="0.55"/>
+<g class="p-arm">
+<path d="M6 -78 C12 -68 15 -58 16 -48" fill="none" stroke="#2b2019" stroke-width="9.5"/>
+<path d="M6 -78 C12 -68 15 -58 16 -48" fill="none" stroke="#c96a7a" stroke-width="6.5"/>
+<circle cx="16.5" cy="-46" r="3.6" fill="#e8b894" stroke-width="1.4"/>
+<path class="p-page" d="M10 -40 q10 -6 22 0 q-10 6 -22 0z" fill="#a06d45" stroke-width="1.3"/>
+</g>
+</g>
+</svg>

@@ -27,6 +27,7 @@ import {
 } from "./books.js";
 import { cardSvg, badgeSvg, BOOK_ACCENT } from "./cards.js";
 import { buildAwards, earnedIds, unlocksFor, progressFor, nextLocked, EVENT_AWARDS } from "./awards.js";
+import { stageFor, sceneKey, hasStage, prefetchBook } from "./stage/stage.js";
 
 /* ------------------------------------------------------------ constants */
 
@@ -451,6 +452,7 @@ function setBook(slug) {
     els.title.parentElement.style.setProperty("--book-accent", BOOK_ACCENT[slug] || "");
   }
   document.title = `${book().title} — Toot Toot Engineering`;
+  prefetchBook(slug);
   syncSongSource();
   syncFocusButton();
 }
@@ -909,9 +911,20 @@ function slugLine(step, store, rec) {
   return `${inside ? "INT." : "EXT."} ${scope.toUpperCase()} — ${rec.title.toUpperCase()}`;
 }
 
+/* The toy-theatre stage for a story's step. A slide re-drawn on the same
+   step, holding the same tokens, keeps the stage it has, so its actors do
+   not make their entrances twice. */
+function stageForStep(step, old) {
+  if (!hasStage(state.book)) return null;
+  const key = sceneKey(state.book, step.id, state.held);
+  if (old && old.dataset.scene === key) return old;
+  return stageFor(state.book, step.id, state.held);
+}
+
 function fillSlide(slideEl, key) {
   const { stem, id } = splitKey(key);
   const store = storeFor(stem);
+  const oldStage = slideEl.querySelector(".stage");
   slideEl.replaceChildren();
   slideEl.dataset.key = key;
   const step = currentStep();
@@ -924,6 +937,8 @@ function fillSlide(slideEl, key) {
     const tag = el("p", "step-tag", `Step ${state.stepIndex + 1} · ${step.title}`);
     if (state.focusOn && rec) tag.appendChild(el("span", "slug", slugLine(step, store, rec)));
     narration.appendChild(tag);
+    const stage = stageForStep(step, oldStage);
+    if (stage) narration.appendChild(stage);
     const text = narrationFor(state.model, step, state.held);
     if (state.focusOn) {
       narration.appendChild(renderLines(text));

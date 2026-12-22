@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-28 -28 56 56" width="56" height="56">
+<title>The knot: tied from two ends, the end of Wren's last thread in Lark's first</title>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-24 8 C-10 8 -8 -14 4 -12 C16 -10 12 10 0 10 C-12 10 -10 -8 6 -8 C14 -8 18 -2 24 -2" stroke="#2b2019" stroke-width="7"/>
+<path d="M-24 8 C-10 8 -8 -14 4 -12 C16 -10 12 10 0 10" stroke="#c96a7a" stroke-width="4"/>
+<path d="M0 10 C-12 10 -10 -8 6 -8 C14 -8 18 -2 24 -2" stroke="#6a7f9a" stroke-width="4"/>
+<circle cx="2" cy="0" r="5" fill="#b8bcc2" stroke="#2b2019" stroke-width="1.6"/>
+</g>
+</svg>

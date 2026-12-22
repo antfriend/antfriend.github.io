@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320">
+<title>The road out of the village: north one way, south the other</title>
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6d6e4"/><stop offset="1" stop-color="#f3ead2"/></linearGradient>
+</defs>
+<rect width="640" height="320" fill="url(#sky)"/>
+<g class="p-cloud slow"><path d="M380 70 q6 -16 26 -12 q12 -16 32 -6 q22 -2 22 14 q14 4 4 14 H384 q-14 -4 -4 -10z" fill="#fbfdff" stroke="#2b2019" stroke-width="1.4" stroke-opacity="0.4"/></g>
+<path d="M-10 178 Q120 130 260 150 Q400 120 520 146 Q590 136 650 150 V270 H-10Z" fill="#a8bf86" stroke="#2b2019" stroke-width="1.3" stroke-opacity="0.5"/>
+<path d="M-10 214 Q160 190 320 204 Q480 186 650 206 V330 H-10Z" fill="#8cab68" stroke="#2b2019" stroke-width="1.3" stroke-opacity="0.6"/>
+<path d="M-10 262 Q160 246 320 250 Q480 246 650 260 V300 Q480 288 320 290 Q160 288 -10 304Z" fill="#cdb894" stroke="#2b2019" stroke-width="1.5"/>
+<path d="M-10 282 Q160 268 320 270 Q480 268 650 280" fill="none" stroke="#b8a27c" stroke-width="2" stroke-dasharray="10 12"/>
+<g stroke="#2b2019" stroke-width="1.6" stroke-linejoin="round">
+<path d="M318 254 V170" fill="none" stroke="#2b2019" stroke-width="7"/>
+<path d="M318 254 V170" fill="none" stroke="#8a5a36" stroke-width="4.5"/>
+<path d="M322 176 H392 L406 188 L392 200 H322Z" fill="#efe2c0"/>
+<path d="M314 206 H244 L230 218 L244 230 H314Z" fill="#efe2c0"/>
+</g>
+<g font-family="Georgia, serif" font-size="12" font-weight="700" fill="#3b2a1c" letter-spacing="1.2"><text x="332" y="193">NORTH</text><text x="246" y="223">SOUTH</text></g>
+<g stroke="#5c7a3a" stroke-width="2" stroke-linecap="round"><path d="M40 312 v-12 M46 312 v-16 M600 310 v-12 M606 310 v-17"/></g>
+</svg>

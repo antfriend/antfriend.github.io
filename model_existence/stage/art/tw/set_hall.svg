@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320">
+<title>The village hall: a long room with one wall kept bare for a tapestry</title>
+<rect width="640" height="320" fill="#d9c6a0"/>
+<path d="M-10 0 H650 V30 H-10Z" fill="#6b4429"/>
+<g stroke="#2b2019" stroke-width="1.6"><rect x="-10" y="26" width="660" height="12" fill="#7a4b2b"/><rect x="40" y="38" width="14" height="224" fill="#7a4b2b"/><rect x="586" y="38" width="14" height="224" fill="#7a4b2b"/><path d="M54 38 L100 80 M586 38 L540 80" fill="none" stroke="#7a4b2b" stroke-width="10"/></g>
+<rect x="190" y="44" width="260" height="198" fill="#e8d8b4" stroke="#a88a5a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<g fill="#5a3a24" stroke="#2b2019" stroke-width="1"><circle cx="220" cy="54" r="3.5"/><circle cx="320" cy="52" r="3.5"/><circle cx="420" cy="54" r="3.5"/></g>
+<g stroke="#2b2019" stroke-width="1.4"><path d="M120 60 v26" fill="none"/><path d="M110 86 h20 l-4 16 h-12z" fill="#f0d68a"/><path d="M520 60 v26" fill="none"/><path d="M510 86 h20 l-4 16 h-12z" fill="#f0d68a"/></g>
+<rect x="-10" y="262" width="660" height="66" fill="#8a6440"/>
+<path d="M-10 262 H650" stroke="#2b2019" stroke-width="2"/>
+<g stroke="#6b4429" stroke-width="1.2"><path d="M-10 282 H650 M-10 304 H650 M90 262 V282 M250 282 V304 M410 262 V282 M560 282 V304"/></g>
+<g stroke="#2b2019" stroke-width="1.5"><rect x="60" y="236" width="110" height="8" rx="2" fill="#a06d45"/><path d="M70 244 v18 M160 244 v18" fill="none" stroke-width="3"/><rect x="470" y="236" width="110" height="8" rx="2" fill="#a06d45"/><path d="M480 244 v18 M570 244 v18" fill="none" stroke-width="3"/></g>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -90 60 94" width="60" height="94">
+<title>A boy coming over the new ford, asking for work at the mill</title>
+<g stroke="#2b2019" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-12 -62 L18 -84" fill="none" stroke="#2b2019" stroke-width="4"/>
+<path d="M-12 -62 L18 -84" fill="none" stroke="#8a6a44" stroke-width="2"/>
+<path d="M12 -88 q10 -4 14 4 q2 10 -8 10 q-10 0 -6 -14z" fill="#c9b48a"/>
+<path d="M-8 -30 L-9 -12 h7 l1 -18z M1 -30 l1 18 h7 l-1 -18z" fill="#5a4a3a"/>
+<path d="M-11 -12 h9 v11 h-11 q-1 -6 2 -11z M2 -12 h9 q3 6 3 11 h-12z" fill="#3a2a1e"/>
+<path d="M-10 -56 Q0 -61 10 -56 L12 -28 Q0 -25 -12 -28Z" fill="#b5833a"/>
+<path d="M-9 -54 C-14 -46 -15 -38 -14 -32" fill="none" stroke="#2b2019" stroke-width="7.5"/>
+<path d="M-9 -54 C-14 -46 -15 -38 -14 -32" fill="none" stroke="#9a6e2e" stroke-width="5"/>
+<circle cx="1" cy="-67" r="9" fill="#efc29e"/>
+<path d="M-9 -68 Q-8 -80 2 -79 Q12 -78 11 -70 Q4 -74 -9 -68Z" fill="#3f6b4f"/>
+<path d="M6 -71 l9 0" fill="none" stroke="#3f6b4f" stroke-width="3"/>
+<circle cx="5.5" cy="-67" r="1.25" fill="#2b2019" stroke="none"/>
+<path d="M3 -62 q2 1.5 4 0" fill="none" stroke-width="1"/>
+<path d="M6 -54 C10 -60 4 -64 -6 -63" fill="none" stroke="#2b2019" stroke-width="7.5"/>
+<path d="M6 -54 C10 -60 4 -64 -6 -63" fill="none" stroke="#b5833a" stroke-width="5"/>
+</g>
+</svg>

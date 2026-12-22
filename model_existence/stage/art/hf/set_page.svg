@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320">
+<title>The register of Hollow Ford, open: numbered lines, and a margin down the edge of every page</title>
+<defs>
+<linearGradient id="gutter" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="0.5" stop-color="#5a3a1c" stop-opacity="0.3"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="640" height="320" fill="#4a3324"/>
+<path d="M22 48 Q170 30 320 44 Q470 30 618 48 L618 306 Q470 294 320 304 Q170 294 22 306Z" fill="#3f6b4f" stroke="#2b2019" stroke-width="2"/>
+<path d="M34 46 Q178 32 318 42 L318 298 Q178 288 34 298Z" fill="#f4ecd6" stroke="#2b2019" stroke-width="1.5"/>
+<path d="M322 42 Q462 32 606 46 L606 298 Q462 288 322 298Z" fill="#f4ecd6" stroke="#2b2019" stroke-width="1.5"/>
+<rect x="292" y="38" width="56" height="264" fill="url(#gutter)"/>
+<g stroke="#9cb4c8" stroke-width="0.9" opacity="0.8" fill="none">
+<path d="M34 80 Q178 70 318 78 M34 106 Q178 96 318 104 M34 132 Q178 122 318 130 M34 158 Q178 148 318 156 M34 184 Q178 176 318 182 M34 210 Q178 202 318 208 M34 236 Q178 228 318 234 M34 262 Q178 254 318 260"/>
+<path d="M322 78 Q462 70 606 80 M322 104 Q462 96 606 106 M322 130 Q462 122 606 132 M322 156 Q462 148 606 158 M322 182 Q462 176 606 184 M322 208 Q462 202 606 210 M322 234 Q462 228 606 236 M322 260 Q462 254 606 262"/>
+</g>
+<g stroke="#b5473a" stroke-width="1.3" opacity="0.8"><path d="M84 44 V296 M372 42 V296"/><path d="M122 42 V296 M410 42 V296" stroke-width="0.8" opacity="0.6"/></g>
+</svg>

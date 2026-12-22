@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320">
+<title>Inside Tootle: circuits, gears, and room for beliefs</title>
+<defs>
+<radialGradient id="bg" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#2f3f6a"/><stop offset="1" stop-color="#151b34"/></radialGradient>
+</defs>
+<rect width="640" height="320" fill="url(#bg)"/>
+<g fill="none" stroke="#8fe6d2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.28">
+<path d="M-10 60 H90 L120 90 H200 M-10 250 H70 L100 220 H180 M650 70 H560 L530 100 H450 M650 240 H570 L540 270 H440 M220 -10 V40 L250 70 M420 -10 V30 L390 60 M200 330 V290 L230 262 M450 330 V290 L420 262"/>
+</g>
+<g fill="#8fe6d2" opacity="0.45"><circle cx="200" cy="90" r="4"/><circle cx="180" cy="220" r="4"/><circle cx="450" cy="100" r="4"/><circle cx="440" cy="270" r="4"/><circle cx="250" cy="70" r="4"/><circle cx="390" cy="60" r="4"/><circle cx="230" cy="262" r="4"/><circle cx="420" cy="262" r="4"/></g>
+<g class="p-gear"><path d="M74 128 l6 -2 l2 -8 l8 0 l2 8 l6 2 l6 -5 l6 6 l-5 6 l2 6 l8 2 l0 8 l-8 2 l-2 6 l5 6 l-6 6 l-6 -5 l-6 2 l-2 8 l-8 0 l-2 -8 l-6 -2 l-6 5 l-6 -6 l5 -6 l-2 -6 l-8 -2 l0 -8 l8 -2 l2 -6 l-5 -6 l6 -6z" fill="#3c5a7a" stroke="#8fe6d2" stroke-width="1.6" stroke-opacity="0.6"/><circle cx="86" cy="144" r="7" fill="#151b34" stroke="#8fe6d2" stroke-width="1.4" stroke-opacity="0.6"/></g>
+<g class="p-gear rev"><path d="M546 176 l5 -2 l2 -6 l6 0 l2 6 l5 2 l5 -4 l4 4 l-4 5 l2 5 l6 2 l0 6 l-6 2 l-2 5 l4 5 l-4 4 l-5 -4 l-5 2 l-2 6 l-6 0 l-2 -6 l-5 -2 l-5 4 l-4 -4 l4 -5 l-2 -5 l-6 -2 l0 -6 l6 -2 l2 -5 l-4 -5 l4 -4z" fill="#3c5a7a" stroke="#8fe6d2" stroke-width="1.6" stroke-opacity="0.6"/><circle cx="556" cy="189" r="5.5" fill="#151b34" stroke="#8fe6d2" stroke-width="1.4" stroke-opacity="0.6"/></g>
+<path d="M-10 284 Q320 262 650 284 V330 H-10Z" fill="#1d2748" stroke="#8fe6d2" stroke-opacity="0.35" stroke-width="1.5"/>
+<g stroke="#8fe6d2" stroke-opacity="0.18" stroke-width="1"><path d="M80 284 L40 330 M200 278 L180 330 M320 276 V330 M440 278 L460 330 M560 284 L600 330 M-10 300 Q320 282 650 300"/></g>
+</svg>

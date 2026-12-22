@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -50 28 54" width="28" height="54">
+<title>The vial: a glass of scraped ink, an island that was taken back</title>
+<g stroke="#2b2019" stroke-width="1.7" stroke-linejoin="round">
+<path d="M-5 -46 h10 v6 h-10z" fill="#a8774a"/>
+<path d="M-6 -40 h12 v4 q6 4 6 12 v20 q0 8 -12 8 q-12 0 -12 -8 v-20 q0 -8 6 -12z" fill="#d8eef2" fill-opacity="0.55"/>
+<path d="M-11 -12 Q0 -16 11 -12 V-4 q0 8 -11 8 q-11 0 -11 -8z" fill="#2b2a44" stroke="none"/>
+<g fill="#2b2a44" stroke="none"><path d="M-6 -20 l3 -2 l1 3z M3 -24 l3 1 l-2 3z M-1 -17 l2 -1 l0 2z"/></g>
+<path d="M-8 -30 v18" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
+<path d="M-6 -40 h12 v4 q6 4 6 12 v20 q0 8 -12 8 q-12 0 -12 -8 v-20 q0 -8 6 -12z" fill="none"/>
+</g>
+</svg>

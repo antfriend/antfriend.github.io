@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -96 160 100" width="160" height="100">
+<title>Gullscar: cliffs, and a cove nobody has named yet</title>
+<g stroke="#2b2019" stroke-width="1.8" stroke-linejoin="round">
+<path d="M-76 2 L-70 -60 Q-60 -86 -36 -88 L-10 -84 L-4 -40 Q2 -24 14 -24 Q24 -24 26 -44 L30 -80 Q50 -90 66 -70 L76 2Z" fill="#a88a6a"/>
+<path d="M-70 -60 Q-60 -86 -36 -88 L-10 -84 Q-30 -80 -40 -76 Q-60 -72 -70 -60Z M30 -80 Q50 -90 66 -70 Q50 -76 30 -74Z" fill="#6f9a4a"/>
+<path d="M-56 -60 V-8 M-34 -70 V-10 M44 -62 V-6 M58 -50 V-6" fill="none" stroke="#7a5f44" stroke-width="1.4"/>
+<path d="M-4 -40 Q2 -24 14 -24 Q24 -24 26 -44 L28 2 H-6Z" fill="#6c5640" opacity="0.6" stroke="none"/>
+</g>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -60 60 64" width="60" height="64">
+<title>The light: the keeper's lamp, a name that travels lighter than a coordinate</title>
+<defs>
+<radialGradient id="halo"><stop offset="0" stop-color="#fff3c0" stop-opacity="0.95"/><stop offset="0.45" stop-color="#ffd86a" stop-opacity="0.4"/><stop offset="1" stop-color="#ffd86a" stop-opacity="0"/></radialGradient>
+</defs>
+<circle class="p-glow" cx="0" cy="-26" r="28" fill="url(#halo)"/>
+<g stroke="#2b2019" stroke-width="1.7" stroke-linejoin="round">
+<path d="M-6 -50 q6 -8 12 0" fill="none" stroke-width="2.2"/>
+<path d="M-12 -46 h24 l-4 6 h-16z" fill="#3a3a3a"/>
+<rect x="-10" y="-40" width="20" height="26" rx="3" fill="#ffe9a0"/>
+<path d="M0 -36 q-6 8 0 16 q6 -8 0 -16z" fill="#ff9a3a" stroke="none"/>
+<path d="M-3.5 -40 V-14 M3.5 -40 V-14" fill="none" stroke-width="1"/>
+<path d="M-13 -14 h26 v6 h-26z M-9 -8 h18 l2 8 h-22z" fill="#3a3a3a"/>
+</g>
+</svg>

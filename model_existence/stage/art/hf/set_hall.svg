@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320">
+<title>The elders' hall: a long room with a bell above it</title>
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9cfe0"/><stop offset="1" stop-color="#f1ecd6"/></linearGradient>
+</defs>
+<rect width="640" height="320" fill="url(#sky)"/>
+<path d="M-10 180 Q140 150 300 166 Q460 140 650 172 V270 H-10Z" fill="#9db77a"/>
+<g stroke="#2b2019" stroke-width="1.7" stroke-linejoin="round">
+<rect x="306" y="56" width="48" height="56" fill="#7a4b2b"/>
+<path d="M298 60 L330 30 L362 60Z" fill="#5b6a78"/>
+<rect x="316" y="66" width="28" height="40" fill="#3a2a1e"/>
+<path d="M120 262 V150 H540 V262Z" fill="#a06d45"/>
+<g fill="none" stroke="#7a4b2b" stroke-width="1.3"><path d="M120 172 H540 M120 196 H540 M120 220 H540 M120 244 H540"/></g>
+<path d="M100 154 L170 104 H490 L560 154Z" fill="#7a5a3a"/>
+<path d="M120 112 H540" fill="none" stroke="#5c4228" stroke-width="1.3"/>
+<rect x="288" y="182" width="84" height="80" fill="#5c3920"/>
+<path d="M330 182 V262" fill="none" stroke-width="1.4"/>
+<circle cx="322" cy="224" r="2.5" fill="#c9a24a"/><circle cx="338" cy="224" r="2.5" fill="#c9a24a"/>
+<rect x="152" y="176" width="40" height="36" fill="#f0d68a"/><rect x="216" y="176" width="40" height="36" fill="#f0d68a"/><rect x="404" y="176" width="40" height="36" fill="#f0d68a"/><rect x="468" y="176" width="40" height="36" fill="#f0d68a"/>
+<path d="M172 176 v36 M236 176 v36 M424 176 v36 M488 176 v36" fill="none" stroke-width="1.1"/>
+<path d="M276 262 h108 v6 h-108z M268 268 h124 v6 h-124z" fill="#9b958a"/>
+</g>
+<g class="p-bell">
+<path d="M330 68 v6" stroke="#2b2019" stroke-width="2"/>
+<path d="M318 100 q0 -26 12 -26 q12 0 12 26 l4 4 h-32z" fill="#c9a24a" stroke="#2b2019" stroke-width="1.6"/>
+<circle cx="330" cy="106" r="3" fill="#8a6a2a" stroke="#2b2019" stroke-width="1"/>
+</g>
+<rect x="-10" y="262" width="660" height="70" fill="#8aa86a"/>
+<path d="M-10 262 H650" stroke="#2b2019" stroke-width="1.5"/>
+<path d="M280 274 Q300 300 270 330 M380 274 Q360 300 390 330" fill="none" stroke="#c9b48a" stroke-width="6" opacity="0.6"/>
+</svg>

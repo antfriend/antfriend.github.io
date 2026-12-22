@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -12 80 24" width="80" height="24">
+<title>A tapestry, rolled up for the road</title>
+<g stroke="#2b2019" stroke-width="1.6" stroke-linejoin="round">
+<rect x="-34" y="-8" width="64" height="16" rx="3" fill="#d9c7a1"/>
+<g fill="none" stroke-width="0" ><rect x="-34" y="-8" width="12" height="16" fill="#b8bcc2"/><rect x="-10" y="-8" width="12" height="16" fill="#c9dcab"/><rect x="14" y="-8" width="12" height="16" fill="#6c95b5"/></g>
+<rect x="-34" y="-8" width="64" height="16" rx="3" fill="none"/>
+<ellipse cx="32" cy="0" rx="5" ry="8" fill="#eadbbd"/>
+<path d="M32 -3 a3 3 0 1 1 -1 4" fill="none" stroke-width="1.1"/>
+<path d="M-20 -8 V8 M8 -8 V8" fill="none" stroke="#8a5a36" stroke-width="2.4"/>
+</g>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-26 -60 52 64" width="52" height="64">
+<title>The margin: a column down the edge of every page, full of names, none numbered</title>
+<defs><linearGradient id="col" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe9a8" stop-opacity="0.8"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0.15"/></linearGradient></defs>
+<g stroke="#2b2019" stroke-width="1.6" stroke-linejoin="round">
+<path d="M-20 -56 H20 V0 H-20Z" fill="#f4ecd6"/>
+<rect x="-20" y="-56" width="14" height="56" fill="url(#col)" stroke="none"/>
+<path d="M-6 -56 V0" fill="none" stroke="#b5473a" stroke-width="1.2"/>
+<g fill="none" stroke="#9cb4c8" stroke-width="0.8"><path d="M-6 -44 H20 M-6 -32 H20 M-6 -20 H20 M-6 -8 H20"/></g>
+<g fill="none" stroke-width="1.1" stroke-linecap="round"><path d="M-18 -48 q2 -2 4 0 t4 0 M-18 -38 q3 -2 5 0 t3 -1 M-18 -28 q2 -2 4 0 t5 0 M-18 -18 q3 -2 4 0 t4 0 M-18 -8 q2 -2 5 0 t3 0" stroke="#5a3a6a"/></g>
+<g fill="none" stroke="#8a7458" stroke-width="1" stroke-linecap="round"><path d="M-2 -48 h4 M6 -48 q4 -2 8 0 M-2 -36 h4 M6 -36 q4 -2 9 0 M-2 -24 h4 M6 -24 q4 -2 7 0"/></g>
+</g>
+</svg>

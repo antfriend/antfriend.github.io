@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-34 -92 68 96" width="68" height="96">
+<title>Bolt: square, steady, and fond of puzzles</title>
+<g stroke="#2b2019" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<rect x="-28" y="-18" width="56" height="18" rx="9" fill="#4a5a66"/>
+<g class="p-wheels"><circle cx="-17" cy="-9" r="5" fill="#9aa6b2" stroke-width="1.4"/><path d="M-17 -13 V-5" fill="none" stroke-width="1.2"/></g>
+<g class="p-wheels"><circle cx="0" cy="-9" r="5" fill="#9aa6b2" stroke-width="1.4"/><path d="M0 -13 V-5" fill="none" stroke-width="1.2"/></g>
+<g class="p-wheels"><circle cx="17" cy="-9" r="5" fill="#9aa6b2" stroke-width="1.4"/><path d="M17 -13 V-5" fill="none" stroke-width="1.2"/></g>
+<rect x="-24" y="-48" width="48" height="32" rx="3" fill="#8fa9c9"/>
+<path d="M-24 -32 H24" fill="none" stroke-width="1.2" opacity="0.6"/>
+<g fill="#5f7a9a" stroke="none"><circle cx="-18" cy="-42" r="1.8"/><circle cx="18" cy="-42" r="1.8"/><circle cx="-18" cy="-22" r="1.8"/><circle cx="18" cy="-22" r="1.8"/></g>
+<rect x="-20" y="-80" width="40" height="30" rx="3" fill="#a9bfd9"/>
+<rect x="-15" y="-74" width="30" height="16" rx="2" fill="#1a2433" stroke-width="1.4"/>
+<g class="p-eye"><rect x="-10" y="-70" width="6" height="6" fill="#ffd45c" stroke="none"/><rect x="4" y="-70" width="6" height="6" fill="#ffd45c" stroke="none"/></g>
+<path d="M-6 -61 h12" fill="none" stroke="#ffd45c" stroke-width="1.6"/>
+<path d="M-6 -88 h12 l3 4 l-3 4 h-12 l-3 -4z" fill="#c9a24a" stroke-width="1.5"/>
+<circle cx="0" cy="-84" r="2" fill="#8a6a2a" stroke="none"/>
+<path d="M0 -80 V-80" fill="none"/>
+<rect x="-31" y="-44" width="7" height="20" rx="2" fill="#8fa9c9" stroke-width="1.6"/>
+<g class="p-arm"><rect x="24" y="-44" width="7" height="20" rx="2" fill="#8fa9c9" stroke-width="1.6"/></g>
+</g>
+</svg>

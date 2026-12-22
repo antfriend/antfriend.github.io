@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-26 -50 52 54" width="52" height="54">
+<title>The name: a tag at the very edge of memory, where numbers don't go</title>
+<g stroke="#2b2019" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+<path d="M0 -48 C-8 -40 -6 -34 -2 -30" fill="none" stroke="#c9a24a" stroke-width="2"/>
+<path d="M-20 -30 H14 L22 -18 L14 -6 H-20Z" fill="#f6efd8"/>
+<circle cx="10" cy="-18" r="2.6" fill="#10181c" stroke-width="1.2"/>
+<path d="M-15 -17 q3 -6 6 0 t5 0 q2 -5 4 -1" fill="none" stroke="#5a3a8a" stroke-width="1.8"/>
+<path d="M-15 -10 h14" fill="none" stroke="#c9a24a" stroke-width="1"/>
+</g>
+</svg>

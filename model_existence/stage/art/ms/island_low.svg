@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-94 -60 188 64" width="188" height="64">
+<title>Saltmere: a low island of salt pans and herons</title>
+<g stroke="#2b2019" stroke-width="1.8" stroke-linejoin="round">
+<path d="M-90 2 Q-70 -20 -30 -22 Q10 -28 50 -20 Q80 -16 90 2Z" fill="#d9c79a"/>
+<path d="M-62 -12 h26 v-5 h-26z M-28 -15 h30 v-5 h-30z M10 -14 h24 v-5 h-24z" fill="#f6f3ea" stroke-width="1.2"/>
+<path d="M-80 -6 q6 -10 12 -2 M60 -12 q6 -8 12 0" fill="none" stroke="#7a8a4a" stroke-width="2" stroke-linecap="round"/>
+<path d="M52 -22 V-38 M56 -22 V-36" fill="none" stroke-width="1.4"/>
+<path d="M50 -38 q2 -10 10 -8 q4 2 4 -8 q2 -4 6 -2 l8 -1 l-8 4 q-2 10 -8 14z" fill="#c8ced6" stroke-width="1.4"/>
+</g>
+</svg>

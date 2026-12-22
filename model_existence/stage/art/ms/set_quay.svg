@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320">
+<title>The harbour: sky, the town on the headland, and the sea to the east</title>
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc6dc"/><stop offset="0.75" stop-color="#ecf1e6"/><stop offset="1" stop-color="#f4e6c6"/></linearGradient>
+</defs>
+<rect width="640" height="320" fill="url(#sky)"/>
+<g class="p-cloud slow"><path d="M380 84 q6 -16 26 -12 q12 -16 32 -6 q22 -2 22 14 q14 4 4 14 H384 q-14 -4 -4 -10z" fill="#fbfdff" stroke="#2b2019" stroke-width="1.4" stroke-opacity="0.4"/></g>
+<g class="p-cloud"><path d="M160 64 q4 -14 22 -12 q10 -14 28 -6 q18 -2 20 12 q12 4 4 12 H164 q-12 -3 -4 -6z" fill="#fbfdff" stroke="#2b2019" stroke-width="1.4" stroke-opacity="0.4"/></g>
+<path d="M-10 200 C40 170 120 150 200 160 C250 166 290 184 320 200Z" fill="#8aa37a" stroke="#2b2019" stroke-width="1.4" stroke-opacity="0.6"/>
+<g stroke="#2b2019" stroke-width="1.2" stroke-linejoin="round">
+<path d="M40 176 h26 v-20 l-13 -10 l-13 10z" fill="#e8dcc0"/><path d="M40 156 l13 -10 l13 10" fill="#8a4a3a"/>
+<path d="M72 172 h22 v-24 l-11 -9 l-11 9z" fill="#f1e8d2"/><path d="M72 148 l11 -9 l11 9" fill="#5b6a78"/>
+<path d="M100 170 h30 v-18 l-15 -10 l-15 10z" fill="#e2d2b0"/><path d="M100 152 l15 -10 l15 10" fill="#8a4a3a"/>
+<path d="M140 168 h12 v-36 l-6 -16 l-6 16z" fill="#efe6d0"/>
+<path d="M158 168 h26 v-16 l-13 -9 l-13 9z" fill="#ead9b6"/><path d="M158 152 l13 -9 l13 9" fill="#5b6a78"/>
+</g>
+<g fill="#2b2019" opacity="0.7"><rect x="49" y="162" width="5" height="6"/><rect x="80" y="156" width="5" height="6"/><rect x="112" y="158" width="5" height="6"/><rect x="167" y="158" width="5" height="6"/></g>
+<rect y="198" width="640" height="122" fill="#6ea8c6"/>
+<path d="M0 198 H640" stroke="#2b2019" stroke-opacity="0.35" stroke-width="1.2"/>
+<g stroke="#eaf6fa" stroke-width="1.4" stroke-linecap="round" opacity="0.7"><path d="M360 206 h30 M470 212 h22 M560 206 h28 M420 218 h24"/></g>
+</svg>

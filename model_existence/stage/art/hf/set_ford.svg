@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320">
+<title>The ford: flat stones under fast water, and Hollow Ford across the river</title>
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9cfe0"/><stop offset="1" stop-color="#f1ecd6"/></linearGradient>
+</defs>
+<rect width="640" height="320" fill="url(#sky)"/>
+<g class="p-cloud slow"><path d="M120 70 q6 -16 26 -12 q12 -16 32 -6 q22 -2 22 14 q14 4 4 14 H124 q-14 -4 -4 -10z" fill="#fbfdff" stroke="#2b2019" stroke-width="1.4" stroke-opacity="0.4"/></g>
+<path d="M-10 190 Q80 140 180 160 Q280 130 380 156 Q480 128 650 168 V260 H-10Z" fill="#9db77a" stroke="#2b2019" stroke-width="1.4" stroke-opacity="0.5"/>
+<path d="M-10 214 Q120 186 260 200 Q420 180 650 206 V260 H-10Z" fill="#7f9f5c"/>
+<g stroke="#2b2019" stroke-width="1.2" stroke-linejoin="round">
+<path d="M380 190 h22 v-16 l-11 -9 l-11 9z" fill="#efe4c8"/><path d="M380 174 l11 -9 l11 9" fill="#8a4a3a"/>
+<path d="M408 188 h18 v-18 l-9 -8 l-9 8z" fill="#e6d6b2"/><path d="M408 170 l9 -8 l9 8" fill="#5b6a78"/>
+<path d="M432 190 h26 v-14 l-13 -9 l-13 9z" fill="#efe4c8"/><path d="M432 176 l13 -9 l13 9" fill="#8a4a3a"/>
+<rect x="470" y="160" width="26" height="30" fill="#c8bca4"/><path d="M466 160 l17 -14 l17 14z" fill="#5b6a78"/>
+<circle cx="502" cy="180" r="10" fill="none" stroke="#6b4429" stroke-width="2"/>
+<path d="M352 190 h20 v-26 l-10 -12 l-10 12z" fill="#efe4c8"/><path d="M362 146 v-8" fill="none"/>
+</g>
+<path d="M-10 246 Q160 238 320 244 Q480 250 650 242 V290 Q480 296 320 288 Q160 282 -10 290Z" fill="#6f9fbf" stroke="#2b2019" stroke-width="1.5"/>
+<g class="p-ripple"><path d="M20 258 q10 -4 20 0 t20 0 M140 270 q10 -4 20 0 t20 0 M300 256 q10 -4 20 0 t20 0 M430 274 q10 -4 20 0 t20 0 M560 260 q10 -4 20 0 t20 0" fill="none" stroke="#e2f0f8" stroke-width="1.8" stroke-linecap="round"/></g>
+<path d="M-10 290 Q160 282 320 288 Q480 296 650 290 V330 H-10Z" fill="#8aa86a" stroke="#2b2019" stroke-width="1.5"/>
+<path d="M-10 300 Q200 294 400 304 Q520 308 650 302" fill="none" stroke="#c9b48a" stroke-width="7" stroke-linecap="round" opacity="0.7"/>
+<g fill="#9b958a" stroke="#2b2019" stroke-width="1.5">
+<ellipse cx="60" cy="268" rx="26" ry="7"/><ellipse cx="140" cy="268" rx="24" ry="7"/><ellipse cx="220" cy="268" rx="26" ry="7"/><ellipse cx="300" cy="268" rx="25" ry="7"/><ellipse cx="380" cy="268" rx="26" ry="7"/><ellipse cx="460" cy="268" rx="24" ry="7"/><ellipse cx="540" cy="268" rx="26" ry="7"/>
+</g>
+<g fill="none" stroke="#e2f0f8" stroke-width="1.4" stroke-linecap="round" opacity="0.9"><path d="M86 266 l8 2 M166 266 l8 2 M246 266 l8 2 M326 266 l8 2 M406 266 l8 2 M486 266 l8 2"/></g>
+<g stroke="#5c7a3a" stroke-width="2" stroke-linecap="round"><path d="M30 290 v-14 M36 290 v-18 M42 290 v-12 M600 290 v-16 M606 290 v-20 M612 290 v-13"/></g>
+</svg>

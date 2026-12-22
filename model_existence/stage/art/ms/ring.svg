@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-34 -34 68 68" width="68" height="68">
+<title>The ring: the first page and the missing last page, meant to touch. The sea is a ring.</title>
+<g stroke="#2b2019" stroke-width="1.7">
+<path d="M28 0 A28 28 0 1 0 -28 0 A28 28 0 1 0 28 0Z M15 0 A15 15 0 1 1 -15 0 A15 15 0 1 1 15 0Z" fill="#efe2bf" fill-rule="evenodd"/>
+<circle r="21.5" fill="none" stroke="#7cb0c8" stroke-width="7"/>
+<path d="M0 -28 V-15" fill="none" stroke="#a8553a" stroke-width="1.4" stroke-dasharray="2 2"/>
+<g fill="#c9b07e" stroke="#6b4429" stroke-width="0.9"><ellipse cx="20" cy="-8" rx="3.4" ry="2.2"/><ellipse cx="-14" cy="16" rx="3" ry="2"/><ellipse cx="-19" cy="-11" rx="2.6" ry="1.8"/><ellipse cx="8" cy="20" rx="2.6" ry="1.7"/></g>
+<g fill="none" stroke="#e6f4fa" stroke-width="1" stroke-linecap="round"><path d="M14 14 q2 -2 4 0 M-6 -21 q2 -2 4 0 M-22 4 q2 -2 4 0"/></g>
+<circle r="28" fill="none"/>
+<circle r="15" fill="none"/>
+</g>
+</svg>

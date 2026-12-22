@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320">
+<title>The sisters' cottage: timber walls, the orchard through the window, room for a loom</title>
+<rect width="640" height="320" fill="#b98a5e"/>
+<g stroke="#8a5f3a" stroke-width="1.4" opacity="0.8"><path d="M-10 52 H650 M-10 104 H650 M-10 156 H650 M-10 208 H650"/></g>
+<g stroke="#2b2019" stroke-width="2"><path d="M80 0 V260 M560 0 V260"/></g>
+<rect x="72" y="0" width="16" height="262" fill="#6b4429" stroke="#2b2019" stroke-width="1.5"/>
+<rect x="552" y="0" width="16" height="262" fill="#6b4429" stroke="#2b2019" stroke-width="1.5"/>
+<rect x="-10" y="26" width="660" height="14" fill="#6b4429" stroke="#2b2019" stroke-width="1.5"/>
+<rect x="430" y="70" width="104" height="96" fill="#5c3920" stroke="#2b2019" stroke-width="1.6"/>
+<rect x="438" y="78" width="88" height="80" fill="#cfe6f0"/>
+<path d="M438 132 Q470 116 500 126 Q516 118 526 124 V158 H438Z" fill="#9db77a"/>
+<g stroke="#2b2019" stroke-width="1"><path d="M462 140 v-12" fill="none"/><circle cx="462" cy="124" r="8" fill="#f4c6d2"/><path d="M500 142 v-10" fill="none"/><circle cx="500" cy="128" r="7" fill="#f4c6d2"/></g>
+<path d="M482 78 V158 M438 118 H526" stroke="#5c3920" stroke-width="4"/>
+<path d="M426 66 q12 50 0 104 h12 q-6 -52 0 -104z M538 66 q-12 50 0 104 h-12 q6 -52 0 -104z" fill="#c96a7a" stroke="#2b2019" stroke-width="1.3"/>
+<rect x="100" y="90" width="70" height="8" fill="#6b4429" stroke="#2b2019" stroke-width="1.3"/>
+<g stroke="#2b2019" stroke-width="1.2"><rect x="106" y="72" width="14" height="18" rx="3" fill="#b8bcc2"/><rect x="124" y="74" width="14" height="16" rx="3" fill="#6c95b5"/><rect x="142" y="72" width="14" height="18" rx="3" fill="#c96a7a"/></g>
+<g fill="none" stroke="#2b2019" stroke-width="0.8" opacity="0.6"><path d="M106 78 h14 M106 84 h14 M124 80 h14 M124 85 h14 M142 78 h14 M142 84 h14"/></g>
+<rect x="-10" y="258" width="660" height="70" fill="#7a5236"/>
+<path d="M-10 258 H650" stroke="#2b2019" stroke-width="2"/>
+<g stroke="#5c3920" stroke-width="1.2"><path d="M-10 278 H650 M-10 300 H650 M60 258 V278 M200 278 V300 M340 258 V278 M480 278 V300 M600 258 V278 M130 300 V320 M420 300 V320"/></g>
+<ellipse cx="320" cy="292" rx="150" ry="16" fill="#a8553a" opacity="0.55"/>
+<ellipse cx="320" cy="292" rx="130" ry="11" fill="none" stroke="#e0b06a" stroke-width="1.5" opacity="0.6"/>
+</svg>

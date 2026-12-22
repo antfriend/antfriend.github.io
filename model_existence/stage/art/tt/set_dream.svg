@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320">
+<title>The dream corner: where the dream keeps saved copies of everything, just in case</title>
+<defs>
+<radialGradient id="bg" cx="40%" cy="40%" r="80%"><stop offset="0" stop-color="#3a2f66"/><stop offset="1" stop-color="#15112a"/></radialGradient>
+</defs>
+<rect width="640" height="320" fill="url(#bg)"/>
+<g transform="translate(130 80)"><circle r="34" fill="#fff6d8" opacity="0.1"/><circle r="20" fill="#f6efd2"/><circle cx="9" cy="-5" r="18" fill="#2d2552"/></g>
+<g fill="#fff6d8"><circle cx="220" cy="50" r="1.6"/><circle cx="300" cy="90" r="1.2"/><circle cx="80" cy="160" r="1.4"/><circle cx="260" cy="150" r="1.1"/><circle cx="350" cy="40" r="1.5"/></g>
+<g stroke="#2b2019" stroke-width="1.8" stroke-linejoin="round">
+<rect x="390" y="70" width="220" height="214" rx="6" fill="#5a3f7a"/>
+<g fill="#7a5a9a"><rect x="404" y="84" width="92" height="56" rx="4"/><rect x="504" y="84" width="92" height="56" rx="4"/><rect x="404" y="148" width="92" height="56" rx="4"/><rect x="504" y="148" width="92" height="56" rx="4"/><rect x="404" y="212" width="92" height="56" rx="4"/><rect x="504" y="212" width="92" height="56" rx="4"/></g>
+<g fill="#c9a24a" stroke-width="1.2"><rect x="438" y="108" width="24" height="7" rx="3.5"/><rect x="538" y="108" width="24" height="7" rx="3.5"/><rect x="438" y="172" width="24" height="7" rx="3.5"/><rect x="538" y="172" width="24" height="7" rx="3.5"/><rect x="438" y="236" width="24" height="7" rx="3.5"/><rect x="538" y="236" width="24" height="7" rx="3.5"/></g>
+</g>
+<g font-family="ui-monospace, Consolas, monospace" font-size="8" fill="#e8dcff" opacity="0.7" text-anchor="middle"><text x="450" y="132">sun 250</text><text x="550" y="132">pip 240</text><text x="450" y="196">rain 230</text><text x="450" y="260">copy</text><text x="550" y="260">copy</text></g>
+<path d="M-10 284 Q320 266 650 284 V330 H-10Z" fill="#221a40" stroke="#8a7ac8" stroke-opacity="0.4" stroke-width="1.5"/>
+</svg>

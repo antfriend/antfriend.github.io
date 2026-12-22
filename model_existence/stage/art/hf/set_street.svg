@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320">
+<title>The street in Hollow Ford: house by house, door by door</title>
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9cfe0"/><stop offset="1" stop-color="#f1ecd6"/></linearGradient>
+</defs>
+<rect width="640" height="320" fill="url(#sky)"/>
+<path d="M-10 150 Q140 110 300 132 Q460 104 650 140 V260 H-10Z" fill="#9db77a"/>
+<g stroke="#2b2019" stroke-width="1.6" stroke-linejoin="round">
+<path d="M30 252 V150 L95 112 L160 150 V252Z" fill="#efe4c8"/><path d="M22 154 L95 108 L168 154 L160 158 L95 118 L30 158Z" fill="#8a4a3a"/>
+<rect x="80" y="200" width="30" height="52" fill="#6b4429"/><circle cx="104" cy="228" r="2" fill="#c9a24a"/>
+<rect x="44" y="172" width="24" height="22" fill="#cfe2ea"/><rect x="122" y="172" width="24" height="22" fill="#cfe2ea"/>
+<path d="M190 252 V140 H330 V252Z" fill="#e2d2ae"/><path d="M182 144 L200 112 H320 L338 144Z" fill="#5b6a78"/>
+<rect x="245" y="196" width="30" height="56" fill="#3f6b4f"/><circle cx="269" cy="226" r="2" fill="#c9a24a"/>
+<rect x="204" y="160" width="26" height="24" fill="#cfe2ea"/><rect x="290" y="160" width="26" height="24" fill="#cfe2ea"/>
+<path d="M352 252 V156 L417 120 L482 156 V252Z" fill="#f3ead6"/><path d="M344 160 L417 114 L490 160 L482 164 L417 124 L352 164Z" fill="#7a5a3a"/>
+<rect x="402" y="204" width="30" height="48" fill="#7a3a2a"/><circle cx="426" cy="230" r="2" fill="#c9a24a"/>
+<rect x="366" y="178" width="24" height="20" fill="#cfe2ea"/><rect x="444" y="178" width="24" height="20" fill="#cfe2ea"/>
+<path d="M504 252 V146 H630 V252Z" fill="#e8dcc0"/><path d="M496 150 L512 118 H622 L640 150Z" fill="#8a4a3a"/>
+<rect x="552" y="200" width="30" height="52" fill="#5a4a7a"/><circle cx="576" cy="228" r="2" fill="#c9a24a"/>
+<rect x="516" y="166" width="24" height="22" fill="#cfe2ea"/><rect x="594" y="166" width="24" height="22" fill="#cfe2ea"/>
+<rect x="290" y="96" width="12" height="20" fill="#9b8a7a"/>
+</g>
+<g class="p-smoke"><circle cx="296" cy="88" r="6" fill="#e8e8e4" opacity="0.8"/></g>
+<g fill="none" stroke="#2b2019" stroke-width="1" opacity="0.6"><path d="M56 172 V194 M44 183 H68 M134 172 V194 M122 183 H146 M217 160 V184 M303 160 V184 M378 178 V198 M456 178 V198 M528 166 V188 M606 166 V188"/></g>
+<rect x="-10" y="252" width="660" height="80" fill="#b7aa92"/>
+<path d="M-10 252 H650" stroke="#2b2019" stroke-width="1.6"/>
+<g fill="none" stroke="#8f8370" stroke-width="1.2"><path d="M-10 272 H650 M-10 294 H650 M20 252 v20 M70 272 v22 M120 252 v20 M170 272 v22 M220 252 v20 M270 272 v22 M320 252 v20 M370 272 v22 M420 252 v20 M470 272 v22 M520 252 v20 M570 272 v22 M620 252 v20"/></g>
+</svg>
