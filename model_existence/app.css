@@ -955,6 +955,30 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 #satchel .tokens { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: var(--gold); }
 #satchel .tokens:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
 
+/* Each token is its stage item, on a parchment disc so the drawing's dark
+   ink still reads against the satchel. */
+#satchel .tokens { align-items: center; }
+#satchel .token.item {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 1px 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fbf3df, #e8d6b0);
+  box-shadow: 0 0 0 1px rgba(217, 180, 106, 0.55), inset 0 -1px 2px rgba(80, 50, 20, 0.25);
+}
+#satchel .token.item img { display: block; width: 19px; height: 19px; }
+#satchel .token.is-new { animation: satchel-pop 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+@keyframes satchel-pop {
+  from { transform: scale(0.2) translateY(-10px); opacity: 0; }
+  60% { opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #satchel .token.is-new { animation: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .award *, .award, .award::backdrop, .card-node svg { animation: none !important; }
   .award-art .b-ring { stroke-dashoffset: 0; }

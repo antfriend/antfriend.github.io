@@ -56,6 +56,7 @@ export const BOOKS = {
     narrativeStem: "hf_story",
     stores: { hf_register: "hf_register_ttdb.md", hf_town: "hf_town_ttdb.md", hf_valley: "hf_valley_ttdb.md" },
     glyphs: { scrap: "✂", pen: "✒", margin: "❘" },
+    items: { scrap: "hf/scrap", pen: "hf/pen", margin: "hf/margin" },
     slots: [
       { badge: "E", book: "essay" },
       { badge: "S", stems: ["hf_story"] },
@@ -72,6 +73,7 @@ export const BOOKS = {
     narrativeStem: "tt_story",
     stores: { tt_fleet: "tt_fleet_ttdb.md", tt_mind: "tt_mind_ttdb.md", tt_storm: "tt_storm_ttdb.md" },
     glyphs: { spark: "✦", lantern: "✺", name: "✎" },
+    items: { spark: "tt/spark", lantern: "tt/lantern", name: "tt/name" },
     slots: [
       { badge: "E", book: "essay" },
       { badge: "S", stems: ["tt_story"] },
@@ -89,6 +91,7 @@ export const BOOKS = {
     narrativeStem: "ms_story",
     stores: { ms_atlas: "ms_atlas_ttdb.md", ms_sea: "ms_sea_ttdb.md", ms_fog: "ms_fog_ttdb.md" },
     glyphs: { vial: "⚱", light: "☼", ring: "◯" },
+    items: { vial: "ms/vial", light: "ms/light", ring: "ms/ring" },
     slots: [
       { badge: "E", book: "essay" },
       { badge: "S", stems: ["ms_story"] },
@@ -105,6 +108,7 @@ export const BOOKS = {
     narrativeStem: "tw_story",
     stores: { tw_hem: "tw_hem_ttdb.md", tw_collar: "tw_collar_ttdb.md", tw_village: "tw_village_ttdb.md" },
     glyphs: { thread: "〰", knot: "∞", loom: "▥" },
+    items: { thread: "tw/thread", knot: "tw/knot", loom: "tw/loom_item" },
     twins: { a: "tw_hem", b: "tw_collar" },
     slots: [
       { badge: "E", book: "essay" },

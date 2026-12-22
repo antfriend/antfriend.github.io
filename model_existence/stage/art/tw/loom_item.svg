@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-27 -55 54 59" width="54" height="59">
+<title>The loom: small and upright, left threaded for whoever comes next</title>
+<g stroke="#2b2019" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+<rect x="-15" y="-44" width="30" height="34" fill="#4a3226"/>
+<g fill="none" stroke="#efe4cc" stroke-width="1.6"><path d="M-10 -44 V-24 M-5 -44 V-24 M0 -44 V-24 M5 -44 V-24 M10 -44 V-24"/></g>
+<g stroke="none"><rect x="-15" y="-24" width="30" height="5" fill="#c96a7a"/><rect x="-15" y="-19" width="30" height="5" fill="#b8bcc2"/><rect x="-15" y="-14" width="30" height="4" fill="#6c95b5"/></g>
+<path d="M-15 -24 H15" fill="none" stroke="#2b2019" stroke-width="1"/>
+<path d="M-12 -34 q8 -4.5 16 0 q-8 4.5 -16 0z" fill="#a06d45" stroke-width="1.4"/>
+<path d="M4 -34 h9" fill="none" stroke="#b8bcc2" stroke-width="1.6"/>
+<rect x="-21" y="-51" width="6" height="51" rx="2" fill="#8a5a36"/>
+<rect x="15" y="-51" width="6" height="51" rx="2" fill="#8a5a36"/>
+<rect x="-25" y="-52" width="50" height="8" rx="3" fill="#a06d45"/>
+<rect x="-25" y="-11" width="50" height="7" rx="3" fill="#a06d45"/>
+<path d="M-26 0 h14 M12 0 h14" fill="none" stroke-width="3.2"/>
+</g>
+</svg>

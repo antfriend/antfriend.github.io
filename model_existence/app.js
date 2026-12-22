@@ -2704,15 +2704,42 @@ function pick(key) {
 
 /* ------------------------------------------------------------- satchel */
 
-/* Under the counter: the glyphs of the tokens gained in this story, a star
-   once all three are held, and small notes. Reset clears the tokens. */
+/* Under the counter: the tokens gained in this story, each drawn as its
+   stage item on a small parchment disc (the glyph if the drawing fails), a
+   star once all three are held, and small notes. Reset clears the tokens. */
+let satchelSeen = null; // { book, tokens }: what the satchel last showed
+
+function satchelToken(t, glyph, item) {
+  const g = el("span", "token");
+  g.title = t;
+  if (!item) {
+    g.textContent = glyph || "•";
+    return g;
+  }
+  g.classList.add("item");
+  const img = el("img");
+  img.alt = "";
+  img.decoding = "async";
+  img.src = new URL(`./stage/art/${item}.svg`, import.meta.url).href;
+  img.addEventListener("error", () => {
+    g.classList.remove("item");
+    g.textContent = glyph || "•";
+  }, { once: true });
+  g.appendChild(img);
+  return g;
+}
+
 function syncSatchel() {
   const box = els.satchel;
   if (!box) return;
   box.replaceChildren();
   const glyphs = book().glyphs || {};
+  const items = book().items || {};
   const model = state.model;
   const tokens = model ? model.tokens.filter((t) => state.held.has(t)) : [];
+  // A token gained since the satchel last showed this story pops in.
+  const before = satchelSeen && satchelSeen.book === state.book ? satchelSeen.tokens : null;
+  satchelSeen = { book: state.book, tokens: new Set(tokens) };
   if (state.rejoin) {
     box.appendChild(el("span", "note", "Off the story · press ▶ to rejoin"));
   } else if (state.book !== "essay") {
@@ -2722,8 +2749,8 @@ function syncSatchel() {
     bag.setAttribute("aria-label", (tokens.length ? `Satchel: ${tokens.join(", ")}` : "Satchel: empty") + ". Open your awards.");
     bag.addEventListener("click", openShelf);
     tokens.forEach((t) => {
-      const g = el("span", "token", glyphs[t] || "•");
-      g.title = t;
+      const g = satchelToken(t, glyphs[t], items[t]);
+      if (before && !before.has(t)) g.classList.add("is-new");
       bag.appendChild(g);
     });
     if (model && requirementMet(model, "all", state.held)) {
