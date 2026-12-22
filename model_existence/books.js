@@ -56,7 +56,7 @@ export const BOOKS = {
     narrativeStem: "hf_story",
     stores: { hf_register: "hf_register_ttdb.md", hf_town: "hf_town_ttdb.md", hf_valley: "hf_valley_ttdb.md" },
     glyphs: { scrap: "✂", pen: "✒", margin: "❘" },
-    items: { scrap: "hf/scrap", pen: "hf/pen", margin: "hf/margin" },
+    items: { scrap: "hf/scrap_item", pen: "hf/pen", margin: "hf/margin" },
     slots: [
       { badge: "E", book: "essay" },
       { badge: "S", stems: ["hf_story"] },
