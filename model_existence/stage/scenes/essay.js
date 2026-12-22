@@ -468,13 +468,13 @@ function weaveRow(walk, k, t, lay, o = {}) {
     weave += `<path d="${ticks}" stroke="${LINEN}" stroke-width="${o.bits ? 3 : 2.2}" stroke-opacity="${o.bits ? 0.75 : 0.5}"/>`;
   });
   // On a narrow stage an older row is drawn as one band, its yarns blended.
-  const band = `<rect class="band" x="${t.x0}" y="${n1(y0)}" width="${x1 - t.x0}" height="${n1(h)}" fill="${blend(cols)}"${conf === 128 ? ` opacity="0.7"` : ""}/>`;
+  const band = `<rect class="band" x="${t.x0}" y="${n1(y0)}" width="${x1 - t.x0}" height="${n1(h)}" fill="${blend(cols)}"${conf === 128 ? ` opacity="0.85"` : ""}/>`;
   const cites = row.cites.map((key) => (walk.articles.find((a) => a.key === key) || { title: key }).title).join(" · ");
   const tip = `Step ${row.i + 1} · ${row.title}${r ? ` — ${r.title}` : ""}${conf !== null ? ` · conf ${conf}` : ""}\nyarn: ${cites}`;
   const edge = conf === 255
     ? `<path d="M${t.x0} ${n1(y0 + 0.4)} H${x1}" stroke="#fff" stroke-opacity="0.6" stroke-width="0.9"/>`
     : conf === 128
-      ? `<rect x="${t.x0}" y="${n1(y0)}" width="${x1 - t.x0}" height="${n1(h)}" fill="#8a8a80" opacity="0.3"/>`
+      ? `<rect class="slack" x="${t.x0}" y="${n1(y0)}" width="${x1 - t.x0}" height="${n1(h)}" fill="#8a8a80" opacity="0.3"/>`
       : "";
   const shade = k % 2 ? `<rect class="shade" x="${t.x0}" y="${n1(y0)}" width="${x1 - t.x0}" height="${n1(h)}" fill="#000" opacity="0.08"/>` : "";
   const now = o.current ? ` row-weave" style="--bar:${bar(walk)}s` : "";

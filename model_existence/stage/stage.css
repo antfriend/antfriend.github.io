@@ -615,11 +615,13 @@
    blended as they look from afar, and the earlier parts' knots, the older
    stitches, tassels and exhibit badges, the same-yarn ticks, the heddle
    eyes and the beater's dents are left out. This step's row, its edges,
-   the part's threads and the step's motif stay. */
+   the part's threads and the step's motif stay. A slack band's grey wash
+   is thinner there, so the slack rows stay grey without going dull. */
 @container stage (max-width: 460px) {
   .stage .loom-dense :is(.past, .ytick, .eyes, .dents, .stitch:not(.stitch-in), .tassel:not(.stitch-in), .selvedge:not(.stitch-in), .badge:not(.stitch-in)) { display: none; }
   .stage .loom-dense .row:not(.row-weave) :is(.plies, .weave, .shade) { display: none; }
   .stage .loom-dense .row:not(.row-weave) .band { display: inline; }
+  .stage .loom-dense .row:not(.row-weave) .slack { opacity: 0.2; }
   .stage .loom-dense .warps { stroke-opacity: 0.3; }
 }
 
