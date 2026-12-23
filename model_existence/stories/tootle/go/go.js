@@ -21,13 +21,15 @@ import {
 
 /* ------------------------------------------------------------ constants */
 
-const SONG = "../../../../sounds/hello_you_why.MP3"; // this site's own file
-const BPM = 136;
-const OFFSET = 0.511;          // first downbeat, s
+const SONG = "../../../../sounds/chip.MP3"; // this site's own file, Tootle's song
+const BPM = 150.057;           // measured across the whole song: it never drifts
+const OFFSET = 0.8;            // first downbeat, s (the first note is a sixteenth later)
 const BEATS_PER_BAR = 4;
-const BARS = 157;
-const BEAT = 60 / BPM;         // 0.441 s
+const BARS = 99;               // the loop: whole bars from the first downbeat, past the last note
+const BEAT = 60 / BPM;         // 0.400 s
 const BAR = BEAT * BEATS_PER_BAR;
+const LOOP_START = OFFSET;
+const LOOP_END = OFFSET + BARS * BAR; // 159.14 s: the tail rings out, then the beat runs on through the seam
 const SURE_MS = 80;
 const KIND_OF_MS = 160;
 const RING_DEG = 8;            // the focus ring's angular radius
@@ -187,7 +189,7 @@ function poolEntry(key) {
    tap timing is judged against what the child hears, not
    performance.now(). Until the song has decoded, the same clock keeps the
    beat silently. */
-const audio = { ctx: null, gain: null, buffer: null, source: null, start: 0, length: OFFSET + BARS * BAR + 1 };
+const audio = { ctx: null, gain: null, buffer: null, source: null, start: 0 };
 
 function startAudio() {
   if (audio.ctx) { audio.ctx.resume(); return; }
@@ -203,7 +205,6 @@ function startAudio() {
     .then((b) => new Promise((ok, no) => audio.ctx.decodeAudioData(b, ok, no)))
     .then((buffer) => {
       audio.buffer = buffer;
-      audio.length = buffer.duration;
       playFrom(songPos());
     })
     .catch(() => { /* no song: the silent clock keeps the beat */ });
@@ -212,22 +213,33 @@ function startAudio() {
 function playFrom(pos) {
   if (!audio.ctx) return;
   if (audio.source) { try { audio.source.stop(); } catch (e) { /* stopped */ } audio.source.disconnect(); }
-  const p = ((pos % audio.length) + audio.length) % audio.length;
+  const p = loopPos(pos);
   audio.start = audio.ctx.currentTime - p;
   if (!audio.buffer) return;
   const src = audio.ctx.createBufferSource();
   src.buffer = audio.buffer;
   src.loop = true;
+  src.loopStart = LOOP_START;
+  src.loopEnd = LOOP_END;
   src.connect(audio.gain);
   src.start(0, p);
   audio.source = src;
 }
 
+/* Where t seconds of playing from the top have got to in the song: the
+   first pass runs from the top (its lead-in is under a bar), and after
+   that the song loops on whole bars, so the beat never skips. A moment
+   just before the top maps to just before the loop's end, on the same
+   beat. */
+function loopPos(t) {
+  if (t >= LOOP_END) return LOOP_START + ((t - LOOP_START) % (LOOP_END - LOOP_START));
+  return t < 0 ? LOOP_END + t : t;
+}
+
 /* Song position in seconds, on the audio clock. */
 function songPos(ctxTime) {
   if (!audio.ctx) return 0;
-  const t = (ctxTime === undefined ? audio.ctx.currentTime : ctxTime) - audio.start;
-  return ((t % audio.length) + audio.length) % audio.length;
+  return loopPos((ctxTime === undefined ? audio.ctx.currentTime : ctxTime) - audio.start);
 }
 
 function seekBar(bar) { playFrom(OFFSET + bar * BAR); }
@@ -627,8 +639,7 @@ function updateStorm() {
     return;
   }
   // It always passes within 16 bars, even when the song loops during it.
-  const songBars = audio.length / BAR;
-  const elapsed = (currentBar() - s.startBar + songBars) % songBars;
+  const elapsed = (currentBar() - s.startBar + BARS) % BARS;
   if (elapsed >= 16) endStorm("Storms always pass.");
 }
 
