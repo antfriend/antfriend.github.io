@@ -40,7 +40,7 @@ def loop_s(slug):
     return f"  loop_s: [{a}, {b}]"
 
 
-SONG = ["  song: ../../../sounds/hello_you_why.MP3", "  loop_s: [0, 275]", "  offset_s: 0.511"]
+SONG = ["  song: ../../../sounds/hello_you_why.MP3", "  loop_s: [0.45, 274.1]"]  # no steady beat: no pulse
 SONGS = {
     "mapmaker": ["  song: ../../../sounds/shanty.MP3", loop_s("mapmaker")],
     "hollow-ford": ["  song: ../../../sounds/folk.MP3", loop_s("hollow-ford"), "  offset_s: 1.503", "  song_bpm: 112.044"],

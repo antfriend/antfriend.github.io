@@ -37,8 +37,6 @@ display:
 score:
   song: ../sounds/hello_you_why.MP3
   loop_s: [0.45, 274.1]
-  offset_s: 0.511
-  song_bpm: 136
   bpm: 137.694
   beats_per_bar: 4
   bars: 157
