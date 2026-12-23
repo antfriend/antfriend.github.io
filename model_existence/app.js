@@ -432,10 +432,9 @@ function saveHeld() {
   storage(tokenKey(state.book), JSON.stringify(tokens));
 }
 
-/* A locked book opens with its award. A `?story=` address opens it anyway,
-   so a reader who reloads, or follows a link, lands where it points. */
+/* A locked book opens with its award and nothing else: not a link, not a
+   reload. */
 function isOpen(slug) {
-  if (params.get("story") === slug) return true;
   return bookOpen(slug, new Set(Object.keys(state.awarded || {})));
 }
 
@@ -2655,7 +2654,7 @@ function rejoin() {
    asked for). The record panel uses the store-change slide. */
 function switchBook(slug, opts = {}) {
   if (!BOOKS[slug] || !state.models.get(slug)) return;
-  if (!isOpen(slug)) { openShelf(); return; }
+  if (!isOpen(slug)) { showLock(); return; }
   const land = (transition) => {
     setBook(slug);
     state.rejoin = opts.rejoin || null;
@@ -3036,7 +3035,7 @@ function bindGlobeDrag() {
 
 function pressSlot(hit) {
   // A locked book: the shelf says which award opens it.
-  if (hit.kind === "book" && hit.locked) { openShelf(); return; }
+  if (hit.kind === "book" && hit.locked) { showLock(); return; }
   if (hit.kind === "book") { switchBook(hit.book); return; }
   if (hit.kind === "href") { location.href = hit.href; return; }
   const stem = hit.kind === "twin" ? hit.stem : slots()[hit.slot].stems[0];
@@ -3685,8 +3684,10 @@ function openShelf() {
   const box = el("div", "shelf-box");
   const head = el("div", "shelf-head");
   head.appendChild(el("h2", "", "Your awards"));
-  const earned = state.awards.filter((a) => state.awarded[a.id]).length;
-  head.appendChild(el("p", "shelf-count", `${earned} of ${state.awards.length}`));
+  // A locked book's awards stay off the shelf, and out of its count.
+  const shown = state.awards.filter((a) => !BOOKS[a.book] || isOpen(a.book));
+  const earned = shown.filter((a) => state.awarded[a.id]).length;
+  head.appendChild(el("p", "shelf-count", `${earned} of ${shown.length}`));
   const x = el("button", "shelf-close", "×");
   x.type = "button";
   x.setAttribute("aria-label", "Close");
@@ -3708,6 +3709,11 @@ function openShelf() {
         label.appendChild(el("p", "shelf-cards", `Cards ${all.filter((k) => met.has(k)).length} / ${all.length}`));
       }
     }
+    // An award that opens a book still locked says so, without its name.
+    BONUS_SLUGS.filter((b) => !isOpen(b) && list.some((a) => a.id === BOOKS[b].locked)).forEach((b) => {
+      const key = list.find((a) => a.id === BOOKS[b].locked);
+      label.appendChild(el("p", "shelf-cards shelf-opens", `A fifth story opens with “${key.title}”`));
+    });
     row.appendChild(label);
     const items = el("div", "shelf-items");
     list.forEach((a) => {
@@ -3747,6 +3753,13 @@ function openShelf() {
   dlg.appendChild(box);
   if (!dlg.open) dlg.showModal();
   x.focus();
+}
+
+/* The shelf, at the line that says which award opens a locked book. */
+function showLock() {
+  openShelf();
+  const line = els.shelf && els.shelf.querySelector(".shelf-opens");
+  if (line) line.closest(".shelf-row").scrollIntoView({ block: "center" });
 }
 
 /* Heard Through: one Focus-mode listen from bar 0 to the last bar, with no
@@ -3877,7 +3890,7 @@ async function boot() {
   if (DEV) devOverlay(fits);
 
   const asked = params.get("story");
-  const slug = asked && state.models.has(asked) ? asked : "essay";
+  let slug = asked && state.models.has(asked) ? asked : "essay";
   if (!state.models.has(slug)) {
     const narrative = storeFor(BOOKS.essay.narrativeStem);
     els.record.replaceChildren(el("p", "muted", `The walk did not load: ${narrative && narrative.error ? narrative.error : "no steps"}.`));
@@ -3886,14 +3899,19 @@ async function boot() {
   }
   state.awards = buildAwards(state.models);
   backfillAwards();
+  // A link to a locked book lands on the essay's first step, and the shelf
+  // says what opens it.
+  const refused = !isOpen(slug);
+  if (refused) slug = "essay";
   // After the awards: a locked book is listed once its award is held.
   fillBookPicker();
   bindAwards();
   setBook(slug);
   state.activeStem = currentStep().stem;
   bindInput();
-  goToStep(stepFromHash() ?? 0, { instant: true });
+  goToStep(refused ? 0 : stepFromHash() ?? 0, { instant: true });
   requestAnimationFrame(frame);
+  if (refused) showLock();
 }
 
 // For the acceptance checks and anyone curious in the console.
