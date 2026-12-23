@@ -1,4 +1,5 @@
-# Writes the four loop stories: model_existence/stories/<story>/*.md.
+# Writes the loop stories: model_existence/stories/<story>/*.md. Four, and
+# the blueprint (ADDENDUM 3), locked until the reader has read all four epilogues.
 # Run from anywhere: python model_existence/tools/gen_stories.py
 #
 # Each story is a narrative store (story_ttdb.md) whose records are steps,
@@ -48,9 +49,26 @@ SONGS = {
     "weavers": ["  song: ../../../sounds/weave.MP3", loop_s("weavers"), "  offset_s: 3.267", "  song_bpm: 150.008"],
 }
 
-# The story's clock, in beats a minute: 136, or fitted to the song.
+# The blueprint has no song of its own. Its scenes play the other books'
+# songs: a step's `song:` names one of these cues, and the steps after it on
+# the path keep it until another step names one. Each cue starts from its
+# loop's start when its scene begins, and carries its own pulse. The essay's
+# song is also the score's own, for any reader that knows no cues.
+CUES = {
+    "essay": "{ song: ../../../sounds/hello_you_why.MP3, loop_s: [0.45, 274.1] }",
+    "folk": f"{{ song: ../../../sounds/folk.MP3, loop_s: [{FIT['hollow-ford'][0]}, {FIT['hollow-ford'][1]}], offset_s: 1.503, song_bpm: 112.044 }}",
+    "chip": f"{{ song: ../../../sounds/chip.MP3, loop_s: [{FIT['tootle'][0]}, {FIT['tootle'][1]}], offset_s: 0.8, song_bpm: 150.057 }}",
+    "shanty": f"{{ song: ../../../sounds/shanty.MP3, loop_s: [{FIT['mapmaker'][0]}, {FIT['mapmaker'][1]}] }}",
+    "weave": f"{{ song: ../../../sounds/weave.MP3, loop_s: [{FIT['weavers'][0]}, {FIT['weavers'][1]}], offset_s: 3.267, song_bpm: 150.008 }}",
+}
+SONGS["blueprint"] = SONG + ["  cues:"] + [f"    {name}: {cue}" for name, cue in CUES.items()]
+
+# The story's clock, in beats a minute: 136, or fitted to the song. The
+# blueprint plays five songs, so it fits none: at 125 its 157 bars take
+# 301.4 s, and no cue runs past the end of its own loop on any path.
 BPM = 136
 BPMS = {slug: round(157 * 4 * 60 / (b - a), 3) for slug, (a, b) in FIT.items()}
+BPMS["blueprint"] = 125
 
 # The shared bar plan (BUILD section 7). Every path is 157 bars.
 TRUNK_BARS = [13, 12, 12, 12, 12, 8]
@@ -111,7 +129,8 @@ def rec_text(rid, edges, title, body, ew=None, header=None):
     h = header or f"@{rid} | created:{T} | updated:{T} | relates:" + ",".join(edges)
     out = [h]
     if ew is not None:
-        out += ["[ew]", f"conf:{ew}", "rev:0", "sal:1", f"touched:{T}", "[/ew]"]
+        conf, sal = ew if isinstance(ew, tuple) else (ew, 1)
+        out += ["[ew]", f"conf:{conf}", "rev:0", f"sal:{sal}", f"touched:{T}", "[/ew]"]
     out += ["", f"## {title}", "", body.strip()]
     return "\n".join(out)
 
@@ -147,6 +166,8 @@ def scene_store(story_dir, s):
 
 def step_block(st):
     lines = ["```me-step", f"store: {st['store']}", f"record: {st['record']}", f"bars: {st['bars']}"]
+    if st.get("song"):
+        lines.append(f"song: {st['song']}")
     for key in ("frame", "frame_a", "frame_b"):
         if st.get(key):
             lines.append(f"{key}: {flow_list(st[key])}")
@@ -762,7 +783,239 @@ TW["stores"] = [
          ]),
 ]
 
-STORIES = [HF, TT, MS, TW]
+# ================================================= ADDENDUM 3: the blueprint
+
+# The fifth story, locked until the grand award (all four epilogues read).
+# The reader is the thirteenth record, written and dated, with no address;
+# the three branches are the three ways a record finds its place in the RFCs
+# this collection is built on: assigned (TTDB-RFC-0004), recovered from its
+# neighbours (TTN-RFC-0010, -0011) and dreamed (TTDB-RFC-0007, -0008,
+# -0009). Each lane plays the song of the book it echoes: the essay's on the
+# trunk, folk where the register is, chip with the band, the shanty out in
+# the voids and weave for the other telling.
+BP = dict(
+    slug="blueprint", dir="blueprint", prefix="bp", title="The Blueprint Under the Map",
+    audience="all ages", pacing="survey", persp="you, the thirteenth record, with no address yet",
+    tokens={"a": "peg", "b": "fork", "w": "moth"},
+)
+BP["trunk"] = [
+    st("No address", "bp_globe", "LAT90LON1",
+       "Every story here is a store, and every store is a globe. Every record on a globe has an address. Your satchel holds twelve tokens, and each of them has a place. You don't.",
+       wide=True, song="essay",
+       variants=[
+           (["peg"], "append", "Last time, you took the next free square."),
+           (["fork"], "append", "Last time, the band found you a place."),
+           (["moth"], "append", "Last time, you dreamed one."),
+           ("all", "replace", "You have a name, a place, and a belief about where you are. They are three different things, and you can tell them apart."),
+       ]),
+    st("The first line", "bp_spec", "LAT10LON1",
+       "A record starts with one line: where it is, when it was made, when it last changed, and what it points at. You have the middle two. The first is blank, and the last is empty."),
+    st("The cursor", "bp_spec", "LAT10LON2",
+       "The Cursor came by. It points at one thing at a time and remembers the last thing it pointed at. It pointed at you and summed you up in nine words or fewer: *new, unplaced, unrelated, half sure of everything.*",
+       frame=["LAT10LON1", "LAT10LON2"]),
+    st("One shape, four stories", "bp_globe", "LAT60LON1",
+       "The Cursor showed you the grid. Latitude is the lane, and longitude is the order. Every story here walks lane 0 to a choice and splits into lanes 1, 2 and 3. Each one comes home on lane 9.",
+       frame=["LAT60LON1", "LAT60LON2", "LAT60LON3", "LAT90LON1"], wide=True),
+    st("Four small numbers", "bp_spec", "LAT10LON5",
+       "Every record carries four small numbers: how sure, how often changed, how often asked, how lately touched. What is asked most and understood least glows hottest, and the Cursor goes there first.",
+       frame=["LAT10LON5", "LAT10LON11", "LAT20LON11"]),
+    st("The turning", "bp_globe", "LAT70LON2",
+       "The globe turned, and you noticed. You didn't notice where it was or where it went, only the turning. That was your first percept, and it came as a pair: before, then after.",
+       frame=["LAT70LON1", "LAT70LON2"]),
+]
+BP["choice"] = st("Where do you go?", "bp_globe", "LAT0LON1",
+                  "Where do you go? Take the next free square, ask the neighbours where you are, or sleep on it.",
+                  frame=["LAT0LON1", "LAT60LON1"],
+                  choice={"default": "b", "options": [
+                      {"key": "a", "label": "Take the next free square", "to": "LAT1LON1"},
+                      {"key": "b", "label": "Ask the neighbours", "to": "LAT2LON1"},
+                      {"key": "w", "label": "Sleep on it", "to": "LAT3LON1", "requires": "any"}]})
+BP["branches"] = {
+    "a": [
+        st("Taken", "bp_globe", "LAT0LON1",
+           "You asked for the first square. It was taken: the register of Hollow Ford got there first.", song="folk"),
+        st("One up, one along", "bp_globe", "LAT30LON4",
+           "So you stepped one up and one along. Taken. One up, one along. Taken. On the third step the square was empty, and you stood in it.",
+           frame=["LAT0LON1", "LAT10LON2", "LAT20LON3", "LAT30LON4"]),
+        st("Never moved", "bp_spec", "LAT10LON4",
+           "An address is never moved and never given to anyone else. When you change your mind, you don't rub anything out. You write a new record and point it back.",
+           frame=["LAT10LON3", "LAT10LON4"]),
+        st("A name and a place", "bp_spec", "LAT10LON10",
+           "The Cursor stamped you with eight letters made from what you are. That is your name. The square is where you stand. Copy you to another globe and the name goes with you, but the square might not.",
+           frame=["LAT10LON4", "LAT10LON10"]),
+        st("A peg in the grid", "bp_globe", "LAT30LON4",
+           "You were the thirteenth record, one step north-east of the twelfth, and nothing pointed at you yet. That was enough to be found.",
+           wide=True),
+    ],
+    "b": [
+        st("The band", "bp_fleet", "LAT10LON1",
+           "Past the edge of the stores, a band of small devices kept time. Nobody sent them the click. They shared a tempo and looked up at the conductor once or twice a minute.",
+           frame=["LAT10LON1", "LAT10LON2", "LAT10LON3", "LAT10LON4", "LAT10LON5"], wide=True, song="chip"),
+        st("What do you hear?", "bp_fleet", "LAT10LON3",
+           "Each one told you what it heard: wind from the west, a bell at noon, a beep from a small robot. You had heard some of the same things. The more you shared with one, the closer you must be.",
+           frame=["LAT10LON2", "LAT10LON3", "LAT10LON4", "LAT10LON5"]),
+        st("Springs", "bp_fleet", "LAT30LON1",
+           "So you let go. Every shared thing pulled like a spring, and every stranger pushed. The band settled into a shape, but the shape had no north.",
+           frame=["LAT10LON2", "LAT10LON3", "LAT10LON4", "LAT10LON5", "LAT30LON1"]),
+        st("One anchor", "bp_fleet", "LAT10LON1",
+           "Then the conductor said where it was, just once. The whole shape turned and locked, and there you were, in a place nobody had given you.",
+           frame=["LAT10LON1", "LAT30LON1"]),
+        st("In time, in place", "bp_fleet", "LAT30LON1",
+           "You kept the tempo with the others after that, a beat behind and then not behind at all. The fork in your satchel still hums on the beat.",
+           wide=True),
+    ],
+    "w": [
+        st("Replay", "bp_spec", "LAT10LON7",
+           "You slept. In the dream you walked the globe a hundred times, twenty steps each time, leaning toward what mattered. The paths you kept repeating wore into a shape.",
+           frame=["LAT10LON5", "LAT10LON7"], song="shanty"),
+        st("Into the gap", "bp_globe", "LAT80LON1",
+           "Then the dream walked off the edges, into squares nobody had written, and guessed what was there. It marked every guess: *projected*.",
+           frame=["LAT80LON1", "LAT80LON2"]),
+        st("The other telling", "bp_spec", "LAT10LON9",
+           "A second voice told the same night differently. It didn't add more of what you knew. It moved where your not-knowing was.",
+           song="weave"),
+        st("Four mornings", "bp_spec", "LAT10LON8",
+           "You woke a little changed, four mornings running, one change at a time, each one checked before the next. Nothing you had been was thrown away. It was folded into the back of the book.",
+           frame=["LAT10LON7", "LAT10LON8"]),
+        st("Eclosion", "bp_globe", "LAT80LON1",
+           "On the last morning you stood in the gap the dream had guessed: a belief about a place, marked *sure enough*. A moth climbed out of the margin and flew there with you.",
+           wide=True),
+    ],
+}
+BP["loop"] = st("Written down", "bp_spec", "LAT30LON2",
+                "By morning it was all written down: one file, plain words, small enough for a five-dollar chip to read twice. The first pass finds the places, and the second reads what is there. Then the first record of the day arrived, and asked where it should go.",
+                frame=["LAT30LON2", "LAT50LON1"], echo_step=23,
+                variants=[(["peg"], "append", "You pointed it one step north-east."),
+                          (["fork"], "append", "You counted it in."),
+                          (["moth"], "append", "You had dreamed it would.")])
+BP["epilogue"] = st("The blueprint", "bp_globe", "LAT90LON1",
+                    "A peg, a fork and a moth. One gave you a place, one found it, and one dreamed it. Under the map of every story here is the same small grid, and now you know its three ways in. The loop is still open: someone is always arriving without an address.",
+                    frame=["LAT30LON4", "LAT80LON1", "LAT90LON1"], wide=True)
+
+
+def rfc(rid, title, body, conf, sal=1, edges=()):
+    """One record of the spec shelf, linking to its RFC in the reader."""
+    link = f"[{rid}](../RFCs/index.html?rfc={rid})"
+    return (SPEC_AT[rid], title, f"{body}\n\n{link}", list(edges), (conf, sal))
+
+
+# lat 10 the record, 20 the wire, 30 the device, 40 the page, 50 the grammar;
+# lon is the RFC's number. conf follows each RFC's own status: stable or
+# implemented high, draft middling, proposed low, experimental lowest.
+SPEC_AT = {
+    **{f"TTDB-RFC-{n:04d}": f"LAT10LON{n}" for n in range(1, 12)},
+    **{f"TTN-RFC-{n:04d}": f"LAT20LON{n}" for n in (5, 6, 10, 11)},
+    **{f"A32-RFC-{n:04d}": f"LAT30LON{n}" for n in (2, 3)},
+    "TTCP-RFC-0002": "LAT40LON2",
+    "TTG-RFC-0001": "LAT50LON1",
+}
+
+BP["stores"] = [
+    dict(stem="bp_globe", db_id="bp-globe-001", name="The blueprint globe", scope="the grid under every story here",
+         persp="the Cursor, pointing at one thing at a time",
+         mapping="lat 0-30 = the first square and the stair north-east of it, lat 60 = the lanes, lat 70 = the turning, lat 80 = the gaps, lat 90 = the shape; lon = order",
+         intro="The grid every story here is drawn on, and the squares a new record tries.",
+         records=[
+             ("LAT0LON1", "the first square", "Taken. The register of Hollow Ford stands here, and has since its first page.",
+              ["echo@db:hf-register-001#LAT0LON1"]),
+             ("LAT10LON2", "one up, one along", "Taken. A lantern belief glows here, 128 of 255 sure.",
+              ["stepped_from@LAT0LON1", "echo@db:tt-mind-001#LAT50LON1"]),
+             ("LAT20LON3", "one up, one along, again", "Taken. A grandmother's atlas lies open here, its last page torn out.",
+              ["stepped_from@LAT10LON2", "echo@db:ms-atlas-001#LAT0LON1"]),
+             ("LAT30LON4", "your square", "Empty until you stood in it: three steps north-east of the first square. Nothing points here yet.",
+              ["stepped_from@LAT20LON3"]),
+             ("LAT60LON1", "lane 0", "The trunk. Every story walks it to a choice on the seventh step.", ["next@LAT60LON2"]),
+             ("LAT60LON2", "lanes 1, 2 and 3", "The branches. Each one ends on its fifth step with a token.", ["next@LAT60LON3"]),
+             ("LAT60LON3", "lane 9", "Home: the loop, or for a reader holding all three tokens, the epilogue. Its next step is the first.",
+              ["next@LAT60LON1"]),
+             ("LAT70LON1", "the globe, before", "Facing you, at rest, the prime meridian toward you.", ["then@LAT70LON2"]),
+             ("LAT70LON2", "the globe, after", "Turned. What you perceived is the edge from the last record to this one."),
+             ("LAT80LON1", "a gap", "No record had ever been written here. This one is the dream's guess, marked *projected*.", [], (96, 8)),
+             ("LAT80LON2", "the edge of the written squares", "Past here, nobody has written anything yet."),
+             ("LAT90LON1", "the shape under every story", "Lane 0 to a choice, three lanes out, lane 9 home. Five stories, one shape.",
+              ["echo@db:hf-story-001#LAT0LON7", "echo@db:tt-story-001#LAT0LON7",
+               "echo@db:ms-story-001#LAT0LON7", "echo@db:tw-story-001#LAT0LON7"]),
+         ]),
+    dict(stem="bp_spec", db_id="bp-spec-001", name="The spec shelf", scope="the RFCs this collection is built on",
+         persp="the RFCs, one record each, in plain words",
+         mapping="lat 10 = the record (TTDB), 20 = the wire (TTN), 30 = the device (A32), 40 = the page (TTCP), 50 = the grammar (TTG); lon = RFC number",
+         intro="One record for each RFC the blueprint walks through. Each links to the RFC itself.",
+         records=[
+             rfc("TTDB-RFC-0001", "The first line",
+                 "A store is a Markdown file: a title, an mmpdb block, a cursor block, then records between rules. Each record opens with one line: `@LATxLONy | created | updated | relates:`.", 230),
+             rfc("TTDB-RFC-0002", "The cursor",
+                 "What is selected, the first one first, with a short preview of each. Questions and answers come in short tokens, small enough for a chip.", 230,
+                 edges=["builds_on@LAT10LON1"]),
+             rfc("TTDB-RFC-0003", "Edges point one way",
+                 "`type@TARGET`, from this record to that one, and no reverse implied. A symmetric type is written on both records.", 230,
+                 edges=["builds_on@LAT10LON1"]),
+             rfc("TTDB-RFC-0004", "One up, one along",
+                 "An address is worked out, never handed out. On a collision, `southeast_step` raises lat and lon together until the square is free, which on this globe is a step north-east. An address never moves: a revision is a new record with `revises@`.", 230,
+                 edges=["builds_on@LAT10LON1"]),
+             rfc("TTDB-RFC-0005", "Four small numbers",
+                 "`[ew]`: conf, rev, sal, touched. EPS = sal × (255 − conf) / 255, asked a lot and understood a little.", 220,
+                 edges=["builds_on@LAT10LON1"]),
+             rfc("TTDB-RFC-0006", "The datum is the change",
+                 "A percept is a pair, before and after, and the edge between them is what was perceived.", 160,
+                 edges=["builds_on@LAT10LON3"]),
+             rfc("TTDB-RFC-0007", "Replay and projection",
+                 "While idle, a store dreams. A hundred walks of twenty steps, weighted by salience, find what keeps recurring, and those clusters become Locus Points: `@BELIEF:` records. Then walks step off into the gaps and guess, each guess marked `projection_flag`.", 150,
+                 edges=["builds_on@LAT10LON5"]),
+             rfc("TTDB-RFC-0008", "Instars",
+                 "A change of life stage, seeded by a story. `@IMAGO:seed` holds the blueprint and `@META:state` the checkpoint. One instar at a time, each one checked; the old loop is archived, never deleted.", 150,
+                 edges=["builds_on@LAT10LON7"]),
+             rfc("TTDB-RFC-0009", "The counter-story",
+                 "An account from a truly different point of view changes the shape of what a store doesn't know. One that agrees only changes how much.", 110,
+                 edges=["builds_on@LAT10LON8"]),
+             rfc("TTDB-RFC-0010", "A name and a place",
+                 "Identity is `sid:` and eight hex digits, a hash of the record. The coordinate is only the address.", 200,
+                 edges=["refines@LAT10LON4"]),
+             rfc("TTDB-RFC-0011", "Noticed, not believed",
+                 "Precision decides what gets noticed. Attention and feeling move what is noticed, never what is believed.", 110,
+                 edges=["builds_on@LAT10LON5"]),
+             rfc("TTN-RFC-0005", "Trust gravity",
+                 "Trust is local. A node with more trusted edges pulls its events farther across the mesh.", 200),
+             rfc("TTN-RFC-0006", "The frame",
+                 "A LoRa frame opens with `0xA5` and closes with `0x5A`, each the other with every bit flipped, and a CRC-16 just before the close.", 220),
+             rfc("TTN-RFC-0010", "Share the tempo",
+                 "The beat is worked out, not sent. Nodes share a tempo and glance at the conductor to trim their drift, once or twice a minute. The wire carries the chart, never the click.", 220),
+             rfc("TTN-RFC-0011", "Where you are, from what you hear",
+                 "If two nodes perceive the same things, they are probably near each other. Springs turn the overlap into a shape, and one anchor fixes it to the globe. Experimental: the first field test came back partly negative.", 70, 200,
+                 edges=["builds_on@LAT10LON6", "builds_on@LAT20LON10"]),
+             rfc("A32-RFC-0002", "Read twice",
+                 "On a five-dollar chip the parser reads the file twice: once at boot, to index every record in twelve bytes, then again to stream a record when it is asked for.", 230,
+                 edges=["builds_on@LAT10LON1"]),
+             rfc("A32-RFC-0003", "Sense, reason, act",
+                 "Turn a reading into a coordinate, find the nearest record on the grid, and follow its edges.", 230,
+                 edges=["builds_on@LAT30LON2"]),
+             rfc("TTCP-RFC-0002", "The globe",
+                 "`x = cos(lat)·sin(lon)`, `y = sin(lat)`, `z = cos(lat)·cos(lon)`. North is up, and the prime meridian faces you at rest.", 160),
+             rfc("TTG-RFC-0001", "The file is the grammar",
+                 "Every rule, word list and reply lives in the store. The program that reads it holds no word of any language.", 230),
+         ]),
+    dict(stem="bp_fleet", db_id="bp-fleet-001", name="The band", scope="a band of small devices keeping time",
+         persp="you, listening",
+         mapping="lat 10 = the conductor and four nodes, lat 20 = the frame, lat 30 = your place; lon = boot order",
+         intro="Small devices past the edge of the stores, keeping one tempo. Each says what it hears.",
+         records=[
+             ("LAT10LON1", "the conductor", "First up, so it conducts. It knows where it is, and says so once, when asked.",
+              ["trusted_by@LAT10LON2", "trusted_by@LAT10LON3", "trusted_by@LAT10LON4", "trusted_by@LAT10LON5"]),
+             ("LAT10LON2", "a node from the ford", "Hears: water over stones, the mill wheel, a bell at noon.",
+              ["seen_near@LAT10LON3", "seen_near@LAT10LON5"]),
+             ("LAT10LON3", "a node from the field", "Hears: a beep from a small robot, wind from the west, a bell at noon.",
+              ["seen_near@LAT10LON2", "seen_near@LAT10LON4", "seen_near@LAT10LON5"]),
+             ("LAT10LON4", "a node from the sea", "Hears: gulls, wind from the west, a foghorn.",
+              ["seen_near@LAT10LON3", "seen_near@LAT10LON5"]),
+             ("LAT10LON5", "a node from the loom", "Hears: a shuttle going back and forth, the mill wheel, wind from the west.",
+              ["seen_near@LAT10LON2", "seen_near@LAT10LON3", "seen_near@LAT10LON4"]),
+             ("LAT20LON1", "0xA5", "Start of frame: `1010 0101`. Every toot on the wire opens with it.", ["complement_of@LAT20LON2"]),
+             ("LAT20LON2", "0x5A", "End of frame: `0101 1010`, the start with every bit flipped.", ["complement_of@LAT20LON1"]),
+             ("LAT30LON1", "your place", "Where the springs settled, nearest the node from the field, turned and fixed by one anchor. Found, not given.",
+              ["seen_near@LAT10LON3", "fixed_by@LAT10LON1"]),
+         ]),
+]
+
+STORIES = [HF, TT, MS, TW, BP]
 
 # ========================================== Tootle Go: the belief deck (C.5)
 

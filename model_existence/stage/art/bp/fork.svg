@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -24 48 48" width="48" height="48">
+<title>The tuning fork: it still hums on the beat</title>
+<g class="p-hum" fill="none" stroke="#9fd4ff" stroke-width="1.6" stroke-linecap="round">
+<path d="M-13 -15 q-4 5 0 10 M13 -15 q4 5 0 10 M-18 -18 q-6 8 0 16 M18 -18 q6 8 0 16"/>
+</g>
+<path d="M-6 -21 V-2 Q-6 5 0 5 Q6 5 6 -2 V-21" fill="none" stroke="#2b2019" stroke-width="5" stroke-linecap="round"/>
+<path d="M-6 -21 V-2 Q-6 5 0 5 Q6 5 6 -2 V-21" fill="none" stroke="#d7dde3" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M0 5 V20" stroke="#2b2019" stroke-width="5.6" stroke-linecap="round"/>
+<path d="M0 5 V20" stroke="#aab4bd" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M-6.6 -19 V-3" stroke="#fff" stroke-width="0.9" stroke-opacity="0.85"/>
+</svg>

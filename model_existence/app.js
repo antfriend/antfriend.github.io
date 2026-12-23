@@ -22,11 +22,11 @@ import {
   drawGraticule as drawGraticuleWith, drawSphere as drawSphereWith, drawArc as drawArcWith,
 } from "./ttdb_core.js";
 import {
-  BOOKS, STORY_SLUGS, storePaths, bookOfStem, buildBook, pathFor, optionsOf, requirementMet,
+  BOOKS, STORY_SLUGS, BONUS_SLUGS, storePaths, bookOfStem, buildBook, pathFor, optionsOf, requirementMet,
   scoreFit, narrationFor, shotsFor,
 } from "./books.js";
 import { cardSvg, badgeSvg, BOOK_ACCENT } from "./cards.js";
-import { buildAwards, earnedIds, unlocksFor, progressFor, nextLocked, EVENT_AWARDS } from "./awards.js";
+import { buildAwards, earnedIds, unlocksFor, progressFor, nextLocked, bookOpen, EVENT_AWARDS } from "./awards.js";
 import { stageFor, sceneKey, hasStage, prefetchBook } from "./stage/stage.js";
 import { walkOf } from "./stage/walk.js";
 
@@ -413,18 +413,30 @@ function titleIn(store, id) {
 
 function tokenKey(slug) { return "me-tokens:" + slug; }
 
+/* The essay's step 24 reads the epilogues as if they were tokens: one for
+   all four stories', and one for the blueprint's. They are never saved. */
+const PSEUDO_TOKENS = ["epilogues", ...BONUS_SLUGS];
+
 function loadHeld(slug) {
   const held = new Set(readJson(tokenKey(slug), []).map(String));
   if (slug === "essay") {
     const seen = readJson("me-epilogues", []);
     if (STORY_SLUGS.every((s) => seen.includes(s))) held.add("epilogues");
+    BONUS_SLUGS.forEach((s) => { if (seen.includes(s)) held.add(s); });
   }
   return held;
 }
 
 function saveHeld() {
-  const tokens = Array.from(state.held).filter((t) => t !== "epilogues");
+  const tokens = Array.from(state.held).filter((t) => !PSEUDO_TOKENS.includes(t));
   storage(tokenKey(state.book), JSON.stringify(tokens));
+}
+
+/* A locked book opens with its award. A `?story=` address opens it anyway,
+   so a reader who reloads, or follows a link, lands where it points. */
+function isOpen(slug) {
+  if (params.get("story") === slug) return true;
+  return bookOpen(slug, new Set(Object.keys(state.awarded || {})));
 }
 
 /* The reader's path for this pass, recomputed whenever a pick or a token
@@ -500,12 +512,18 @@ function onEnterStep(step) {
     if (!seen.includes(state.book)) {
       seen.push(state.book);
       storage("me-epilogues", JSON.stringify(seen));
-      // The fourth epilogue: the grand award, and the essay's new line.
+      // The fourth epilogue: the grand award, the essay's new line, and
+      // the book that award opens.
       const fresh = recordAwards();
       const essay = state.models.get("essay");
-      const rows = fresh.some((a) => a.tier === "grand") && essay
-        ? unlocksFor(essay, new Set(), new Set(["epilogues"])).map((r) => Object.assign({ book: "essay" }, r))
-        : [];
+      const rows = [];
+      if (fresh.some((a) => a.tier === "grand")) {
+        if (essay) unlocksFor(essay, new Set(), new Set(["epilogues"])).forEach((r) => rows.push(Object.assign({ book: "essay" }, r)));
+        BONUS_SLUGS.filter((slug) => BOOKS[slug].locked === "site:grand" && state.models.has(slug)).forEach((slug) => {
+          rows.push({ kind: "book", book: slug, stepId: state.models.get(slug).first, text: `A fifth story is open: “${BOOKS[slug].title}”` });
+        });
+        fillBookPicker();
+      }
       queueAwards(fresh, rows);
     }
   }
@@ -1310,7 +1328,7 @@ function appendInline(parent, text) {
           if (story[3]) a.dataset.gotoStep = story[3];
         }
         // Off-site sources open beside the walk, not in place of it.
-        if (/^https?:/i.test(href)) {
+        if (/^https?:/i.test(href) || /(^|\/)RFCs\//.test(href)) {
           a.target = "_blank";
           a.rel = "noopener noreferrer";
         }
@@ -1397,6 +1415,7 @@ function buildDbSideGlobes(cx, mainRadius) {
     let missing = false;
     if (slot.stems) { const st = storeFor(slot.stems[0]); missing = !st || !st.ok; }
     if (slot.book) missing = !state.models.get(slot.book);
+    const locked = Boolean(slot.book) && !missing && !isOpen(slot.book);
     globes.push({
       slot: e.slot,
       stem: slot.stems ? slot.stems[0] : null,
@@ -1411,6 +1430,7 @@ function buildDbSideGlobes(cx, mainRadius) {
       badge: slot.badge,
       kind: slot.book ? "book" : slot.href ? "href" : "store",
       missing,
+      locked,
     });
   }));
   return { globes, twin };
@@ -1443,6 +1463,36 @@ function drawDbSideGlobes(sideGlobes) {
       ctx.textBaseline = "middle";
       ctx.fillText(entry.badge, x, y - radius * 0.22);
       ctx.fillText("missing", x, y + radius * 0.25);
+      ctx.restore();
+      return;
+    }
+    if (entry.locked) {
+      // A book not open yet: a dim, hatched ring with a keyhole, and the
+      // badge it will wear.
+      ctx.save();
+      ctx.globalAlpha = state.sideFade * depthFade;
+      ctx.setLineDash([3, 4]);
+      ctx.strokeStyle = "rgba(160, 176, 184, 0.7)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(160, 176, 184, 0.55)";
+      ctx.beginPath();
+      ctx.arc(x, y - radius * 0.08, radius * 0.13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(x - radius * 0.07, y - radius * 0.02);
+      ctx.lineTo(x + radius * 0.07, y - radius * 0.02);
+      ctx.lineTo(x + radius * 0.11, y + radius * 0.26);
+      ctx.lineTo(x - radius * 0.11, y + radius * 0.26);
+      ctx.closePath();
+      ctx.fill();
+      ctx.font = `600 ${Math.max(7, Math.floor(radius * 0.26))}px Trebuchet MS`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(entry.badge, x, y - radius * 0.52);
       ctx.restore();
       return;
     }
@@ -2166,7 +2216,9 @@ function bindDivider() {
 
 /* ============================================================ focus mode */
 
-const song = { audio: null, playing: false, src: "", restart: false };
+// `cue` is the song loaded now (a score's own, or one of its cues); `next`,
+// one waiting for the old to fade; `rise`, the fade-in after a change.
+const song = { audio: null, playing: false, src: "", restart: false, cue: null, next: null, rise: 1 };
 const clock = { origin: performance.now() }; // performance.now() at the story's bar 0
 
 function score() { return state.model && state.model.score; }
@@ -2190,8 +2242,9 @@ function seekBar(bar) {
    song's own: `song_bpm` where the story's clock runs at another pace. */
 function songBeat() {
   const s = score();
-  if (!song.playing || s.offset_s === undefined) return 1;
-  const beats = (song.audio.currentTime - Number(s.offset_s)) * Number(s.song_bpm || s.bpm) / 60;
+  const c = song.cue;
+  if (!song.playing || !c || c.offset_s === undefined) return 1;
+  const beats = (song.audio.currentTime - Number(c.offset_s)) * Number(c.song_bpm || s.bpm) / 60;
   return ((beats % 1) + 1) % 1;
 }
 
@@ -2437,6 +2490,7 @@ function goToStep(index, opts = {}) {
   // At the choice, the pick is open again, however the reader got there.
   if (step.choice) { state.choiceKey = null; state.storyChose = false; recomputePath(); }
   onEnterStep(step);
+  syncCue();
   const entry = currentEntry();
   enterStepAction(step, entry);
   state.shots = state.model && state.model.score ? shotsFor(state.model, step) : [];
@@ -2601,6 +2655,7 @@ function rejoin() {
    asked for). The record panel uses the store-change slide. */
 function switchBook(slug, opts = {}) {
   if (!BOOKS[slug] || !state.models.get(slug)) return;
+  if (!isOpen(slug)) { openShelf(); return; }
   const land = (transition) => {
     setBook(slug);
     state.rejoin = opts.rejoin || null;
@@ -2980,6 +3035,8 @@ function bindGlobeDrag() {
 }
 
 function pressSlot(hit) {
+  // A locked book: the shelf says which award opens it.
+  if (hit.kind === "book" && hit.locked) { openShelf(); return; }
   if (hit.kind === "book") { switchBook(hit.book); return; }
   if (hit.kind === "href") { location.href = hit.href; return; }
   const stem = hit.kind === "twin" ? hit.stem : slots()[hit.slot].stems[0];
@@ -3012,19 +3069,36 @@ function nearestToFocus() {
 
 const FIRST_EVENTS = ["pointerdown", "keydown"];
 
-/* The book's song, resolved against its narrative store's own path. */
-function songUrl() {
+/* The song this step plays. A score may name cues (the blueprint's are the
+   other books' songs) and a step its cue (me-step `song:`); the steps after
+   it on the path keep that song until another step names one. Otherwise,
+   the score's own song. A cue carries what a score does: song, loop_s,
+   offset_s, song_bpm. */
+function currentCue() {
   const s = score();
-  const b = book();
-  if (!s || !s.song) return new URL(SONG_PATH, location.href).href;
-  return new URL(String(s.song), new URL(b.dir + b.narrative, location.href)).href;
+  if (!s) return null;
+  const cues = s.cues && typeof s.cues === "object" ? s.cues : null;
+  if (cues) {
+    for (let i = Math.min(state.stepIndex, state.steps.length - 1); i >= 0; i -= 1) {
+      const name = state.steps[i].step.song;
+      if (name && cues[name]) return cues[name];
+    }
+  }
+  return s;
 }
 
-/* The part of the song that loops, in seconds: the score's `loop_s` leaves
-   out the silence at the ends of the file. */
-function songLoop() {
-  const s = score();
-  const l = s && Array.isArray(s.loop_s) ? s.loop_s.map(Number) : [];
+/* A song's address, resolved against its narrative store's own path. */
+function songUrl(cue = currentCue()) {
+  const b = book();
+  if (!cue || !cue.song) return new URL(SONG_PATH, location.href).href;
+  return new URL(String(cue.song), new URL(b.dir + b.narrative, location.href)).href;
+}
+
+/* The part of the song that loops, in seconds: `loop_s` leaves out the
+   silence at the ends of the file. It is the loaded song's, so a song
+   fading out keeps its own loop while the next one waits. */
+function songLoop(cue = song.cue || currentCue()) {
+  const l = cue && Array.isArray(cue.loop_s) ? cue.loop_s.map(Number) : [];
   return { from: l[0] || 0, to: l[1] || Infinity };
 }
 
@@ -3037,25 +3111,51 @@ function songFitsStory() {
   return Boolean(s) && Number.isFinite(l.to) && Math.abs(l.to - l.from - Number(s.bars) * barSeconds()) < 0.25;
 }
 
-function cueSong() {
+function cueSong(rise) {
   song.restart = false;
-  song.audio.volume = 1;
+  song.audio.volume = rise ? 0 : 1;
+  song.rise = rise ? 0 : 1;
   try { song.audio.currentTime = songLoop().from; } catch (e) { /* not seekable yet */ }
 }
 
+/* Load a song and start it from its loop's top; `rise` fades it in. */
+function loadCue(cue, rise) {
+  const url = songUrl(cue);
+  song.cue = cue;
+  song.next = null;
+  if (song.src !== url) {
+    song.audio.src = url;
+    song.src = url;
+  }
+  cueSong(rise);
+  if (song.playing) playSong();
+}
+
+/* A new book: its song, straight away. */
 function syncSongSource() {
-  const url = songUrl();
-  if (!song.audio || song.src === url) return;
-  const playing = song.playing;
-  song.audio.src = url;
-  song.src = url;
-  cueSong();
-  if (playing) playSong();
+  if (!song.audio) return;
+  const cue = currentCue();
+  song.next = null;
+  if (song.src === songUrl(cue)) { song.cue = cue; return; }
+  loadCue(cue, false);
+}
+
+/* A new step: when it plays another song, the old one fades out and the
+   new one comes in from its loop's top. A step that keeps the song keeps
+   it playing. */
+function syncCue() {
+  if (!song.audio) return;
+  const cue = currentCue();
+  if (songUrl(cue) === song.src) { song.next = null; song.cue = cue; return; }
+  if (!song.playing) { loadCue(cue, false); return; }
+  song.restart = false;
+  song.next = cue;
 }
 
 function playSong() {
   if (!song.audio) {
-    song.src = songUrl();
+    song.cue = currentCue();
+    song.src = songUrl(song.cue);
     song.audio = new Audio(song.src);
     song.audio.loop = true;
     song.audio.preload = "auto";
@@ -3080,7 +3180,8 @@ function playSong() {
 
 /* The song meets the story in two places only: it starts from its top when
    a story starts, and fades out as one ends (a song that fits its story
-   ends by itself). In between it just loops. */
+   ends by itself). In between it just loops, unless a step names another
+   song (the blueprint's cues, syncCue). */
 function restartSong() {
   if (!song.audio || song.audio.currentTime < songLoop().from + 1) return;
   if (song.playing) song.restart = true; // tickSong fades, then cues
@@ -3090,15 +3191,20 @@ function restartSong() {
 function tickSong(dt) {
   const a = song.audio;
   if (!a) return;
-  if (song.restart) {
+  if (song.next || song.restart) {
     const v = a.volume - dt / SONG_CUT_MS;
     if (v > 0.02 && song.playing) a.volume = v;
+    else if (song.next) loadCue(song.next, true);
     else cueSong();
     return;
   }
   const entry = currentEntry();
   const ending = state.focusOn && entry && state.stepIndex === state.steps.length - 1 && !songFitsStory();
-  const volume = ending ? clamp((entry.end - state.bar) * barSeconds() / SONG_FADE_S, 0, 1) : 1;
+  let volume = ending ? clamp((entry.end - state.bar) * barSeconds() / SONG_FADE_S, 0, 1) : 1;
+  if (song.rise < 1) {
+    song.rise = Math.min(1, song.rise + dt / SONG_CUT_MS);
+    volume = Math.min(volume, song.rise);
+  }
   if (a.volume !== volume) a.volume = volume;
 }
 
@@ -3301,7 +3407,7 @@ function placeCards() {
 function awardById(id) { return state.awards.find((a) => a.id === id) || null; }
 
 function tokensOf(slug) {
-  if (slug === state.book) return new Set([...state.held].filter((t) => t !== "epilogues"));
+  if (slug === state.book) return new Set([...state.held].filter((t) => !PSEUDO_TOKENS.includes(t)));
   return new Set(readJson(tokenKey(slug), []).map(String));
 }
 
@@ -3446,10 +3552,10 @@ function showSplash(data) {
       const list = el("ul", "unlock-list");
       rows.forEach((row) => {
         const li = el("li", `unlock is-${row.kind}`);
-        li.appendChild(el("span", "unlock-icon", { choice: "⑂", epilogue: "★", variants: "✎", cards: "▯" }[row.kind] || "•"));
+        li.appendChild(el("span", "unlock-icon", { choice: "⑂", epilogue: "★", variants: "✎", cards: "▯", book: "❖" }[row.kind] || "•"));
         li.appendChild(el("span", "unlock-text", row.text));
         if (row.stepId && row.kind !== "cards") {
-          const go = el("button", "pill", row.kind === "epilogue" || row.kind === "variants" ? "Read it" : "Go there");
+          const go = el("button", "pill", row.kind === "epilogue" || row.kind === "variants" ? "Read it" : row.kind === "book" ? "Open it" : "Go there");
           go.type = "button";
           go.addEventListener("click", () => { closeSplash(); goToAwardStep(row.book || data.book || state.book, row.stepId); });
           li.appendChild(go);
@@ -3588,7 +3694,7 @@ function openShelf() {
   head.appendChild(x);
   box.appendChild(head);
 
-  const rows = [...STORY_SLUGS, "essay", "site"];
+  const rows = [...STORY_SLUGS, ...BONUS_SLUGS.filter(isOpen), "essay", "site"];
   rows.forEach((slug) => {
     const list = state.awards.filter((a) => a.book === slug);
     if (!list.length) return;
@@ -3722,12 +3828,15 @@ function fillBookPicker() {
   const picker = els.title;
   if (!picker) return;
   picker.replaceChildren();
-  ["essay", ...STORY_SLUGS].filter((slug) => state.models.has(slug)).forEach((slug) => {
+  ["essay", ...STORY_SLUGS, ...BONUS_SLUGS].filter((slug) => state.models.has(slug) && isOpen(slug)).forEach((slug) => {
     const option = document.createElement("option");
     option.value = slug;
     option.textContent = BOOKS[slug].title;
     picker.appendChild(option);
   });
+  if (state.book) picker.value = state.book;
+  if (picker.dataset.bound) return;
+  picker.dataset.bound = "1";
   picker.addEventListener("change", () => {
     const slug = picker.value;
     if (slug === state.book) return;
@@ -3775,9 +3884,10 @@ async function boot() {
     syncButton();
     return;
   }
-  fillBookPicker();
   state.awards = buildAwards(state.models);
   backfillAwards();
+  // After the awards: a locked book is listed once its award is held.
+  fillBookPicker();
   bindAwards();
   setBook(slug);
   state.activeStem = currentStep().stem;

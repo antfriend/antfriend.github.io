@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-22 -34 44 52" width="44" height="52">
+<title>A chrysalis: four mornings of change, each one checked before the next</title>
+<path d="M-18 -30 H18" stroke="#6b4f2a" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M0 -30 V-24" stroke="#2b2019" stroke-width="1.4"/>
+<g class="p-case-l" stroke="#2b2019" stroke-width="1.6" stroke-linejoin="round">
+<path d="M0 -24 C-11 -18 -12 2 0 15 Z" fill="#b8c99a"/>
+<path d="M-4 -14 q-3 8 0 18" fill="none" stroke="#86a06a" stroke-width="1.1"/>
+</g>
+<g class="p-case-r" stroke="#2b2019" stroke-width="1.6" stroke-linejoin="round">
+<path d="M0 -24 C11 -18 12 2 0 15 Z" fill="#cbd9ae"/>
+<path d="M4 -14 q3 8 0 18" fill="none" stroke="#86a06a" stroke-width="1.1"/>
+</g>
+</svg>

@@ -21,6 +21,11 @@ const ESSAY_STORES = {
 
 export const STORY_SLUGS = ["hollow-ford", "tootle", "mapmaker", "weavers"];
 
+/* Stories past the four (ADDENDUM 3). Each opens with the award its book's
+   `locked` names, and none counts toward the grand award, which is what
+   opens the blueprint: counting it would lock it behind itself. */
+export const BONUS_SLUGS = ["blueprint"];
+
 /* Paths are relative to model_existence/. A slot is a place in the orbit:
    `stems` are stores (two stems make a twin pair), `book` leads to another
    book, and `href` leaves the page. */
@@ -46,6 +51,7 @@ export const BOOKS = {
       { badge: "T", book: "tootle" },
       { badge: "M", book: "mapmaker" },
       { badge: "W", book: "weavers" },
+      { badge: "B", book: "blueprint" },
     ],
   },
   "hollow-ford": {
@@ -115,6 +121,27 @@ export const BOOKS = {
       { badge: "S", stems: ["tw_story"] },
       { badge: "L", stems: ["tw_hem", "tw_collar"], labels: { tw_hem: "from the hem", tw_collar: "from the collar" } },
       { badge: "V", stems: ["tw_village"] },
+    ],
+  },
+  blueprint: {
+    slug: "blueprint",
+    title: "The Blueprint Under the Map",
+    dir: "stories/blueprint/",
+    narrative: "story_ttdb.md",
+    narrativeStem: "bp_story",
+    stores: { bp_globe: "bp_globe_ttdb.md", bp_spec: "bp_spec_ttdb.md", bp_fleet: "bp_fleet_ttdb.md" },
+    glyphs: { peg: "⊹", fork: "♩", moth: "☾" },
+    items: { peg: "bp/peg", fork: "bp/fork", moth: "bp/moth" },
+    // Closed until the reader holds this award: the grand award, for
+    // reading all four stories' epilogues.
+    locked: "site:grand",
+    slots: [
+      { badge: "E", book: "essay" },
+      { badge: "S", stems: ["bp_story"] },
+      { badge: "G", stems: ["bp_globe"] },
+      { badge: "R", stems: ["bp_spec"] },
+      { badge: "F", stems: ["bp_fleet"] },
+      { badge: "↗", href: "../RFCs/index.html", label: "The RFCs" },
     ],
   },
 };
@@ -198,6 +225,7 @@ function makeStep(book, rec, store) {
     loop: s.loop === true,
     requires: s.requires ? String(s.requires) : "",
     slug: s.slug ? String(s.slug) : "",
+    song: s.song ? String(s.song) : "",
     next: rec.edges.filter((e) => e.type === "next" && e.kind === "local").map((e) => e.target),
   };
 }
@@ -357,6 +385,8 @@ export const PACING = {
   shuttle: {
     8: shuttle(2), 12: shuttle(3), 16: shuttle(4),
   },
+  // The blueprint: the whole globe, the record, then the globe on its frame.
+  survey: { 8: [g(4, { wide: true }), r(4)], 12: [g(4, { wide: true }), r(4), g(4)], 16: [g(4, { wide: true }), r(8), g(4)] },
   exhibit: {
     6: [r(3, { reveal: "lines" }), g(3)],
     7: [g(7)],

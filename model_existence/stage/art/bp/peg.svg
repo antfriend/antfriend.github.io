@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -24 48 48" width="48" height="48">
+<title>The peg: brass, for a square in the grid that is yours</title>
+<g transform="rotate(16)" stroke="#2b2019" stroke-width="1.7" stroke-linejoin="round">
+<path d="M-4 -8 H4 V12 L0 20 L-4 12Z" fill="#c9a24a"/>
+<path d="M-1.4 -6 V13" stroke="#f2d98c" stroke-width="1.4" stroke-linecap="round"/>
+<ellipse cx="0" cy="-10" rx="11" ry="5.4" fill="#b8913f"/>
+<ellipse cx="0" cy="-12.6" rx="11" ry="5.4" fill="#f2d98c"/>
+<text x="0" y="-10.4" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="6.4" font-weight="700" fill="#6b4f16" stroke="none">13</text>
+</g>
+</svg>

@@ -462,5 +462,10 @@ when: [epilogues]
 mode: append
 text: "Four stories, every way each one could go. The loop is still open."
 ```
+```me-variant
+when: [epilogues, blueprint]
+mode: append
+text: "Four stories, every way each one could go, and a fifth that was yours. The loop is still open."
+```
 
 ---

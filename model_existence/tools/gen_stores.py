@@ -101,6 +101,10 @@ CARDS = {
     "tw_village": {"LAT10LON2": ("character", "✿", "WOVE BLOSSOM"),
                    "LAT10LON3": ("character", "❅", "WOVE BARE BRANCHES"),
                    "LAT20LON1": ("artefact", "▥", "THEIR MOTHER'S")},
+    "bp_spec": {"LAT10LON2": ("character", "☞", "ONE THING AT A TIME")},
+    "bp_globe": {"LAT30LON4": ("place", "⊹", "WHERE YOU STAND"),
+                 "LAT80LON1": ("idea", "☾", "THE DREAM'S GUESS")},
+    "bp_fleet": {"LAT10LON1": ("character", "♩", "FIRST UP, SO IT CONDUCTS")},
 }
 
 
@@ -217,6 +221,8 @@ STORY_LINKS = ("Four stories walk the same loop: [The Census of Hollow Ford](?st
                "[The Mapmaker of the Unfinished Sea](?story=mapmaker) · [The Two Weavers](?story=weavers)")
 # Shown once a reader has reached the epilogue of all four stories.
 EPILOGUES_SEEN = "Four stories, every way each one could go. The loop is still open."
+# Shown once the blueprint's epilogue has been reached as well.
+BLUEPRINT_SEEN = "Four stories, every way each one could go, and a fifth that was yours. The loop is still open."
 
 recs = []
 n = len(STEPS)
@@ -238,6 +244,9 @@ for i, (title, st, rec, action, args, narration) in enumerate(STEPS, start=1):
         extra = f"{STORY_LINKS}\n\n"
         variant = "\n\n" + "\n".join(["```me-variant", "when: [epilogues]", "mode: append",
                                          f'text: "{EPILOGUES_SEEN}"', "```"])
+        # And once the blueprint's epilogue is read too (ADDENDUM 3).
+        variant += "\n" + "\n".join(["```me-variant", "when: [epilogues, blueprint]", "mode: append",
+                                     f'text: "{BLUEPRINT_SEEN}"', "```"])
     body = f"## {title}\n\n{narration}\n\n{extra}{cite_line(i)}\n\n" + "\n".join(block) + variant
     recs.append(record(f"LAT0LON{i}", [f"next@LAT0LON{nxt}"], body=body))
 

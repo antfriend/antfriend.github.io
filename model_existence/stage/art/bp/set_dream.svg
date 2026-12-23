@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320">
+<title>The dream: the grid running out into squares nobody has written</title>
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#160f3a"/><stop offset="1" stop-color="#2c2163"/></linearGradient>
+<pattern id="cells" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0 H0 V32" fill="none" stroke="#d8ccff" stroke-width="1"/></pattern>
+<radialGradient id="fade" cx="0.5" cy="0.55" r="0.55"><stop offset="0" stop-color="#fff" stop-opacity="0.34"/><stop offset="0.7" stop-color="#fff" stop-opacity="0.1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<mask id="m"><rect width="640" height="320" fill="url(#fade)"/></mask>
+</defs>
+<rect width="640" height="320" fill="url(#sky)"/>
+<rect width="640" height="320" fill="url(#cells)" mask="url(#m)"/>
+<g fill="none" stroke="#d8ccff" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="3 4">
+<rect x="64" y="64" width="32" height="32"/><rect x="544" y="96" width="32" height="32"/><rect x="32" y="192" width="32" height="32"/><rect x="576" y="192" width="32" height="32"/>
+</g>
+<g transform="translate(548 62)"><circle r="15" fill="#f3ecff" opacity="0.85"/><circle cx="6" cy="-4" r="13" fill="#221a52"/></g>
+<g fill="#f3ecff"><circle class="twinkle" cx="120" cy="40" r="1.1"/><circle class="twinkle" cx="300" cy="30" r="1" style="animation-delay:-1.4s"/><circle class="twinkle" cx="440" cy="50" r="1.2" style="animation-delay:-0.7s"/></g>
+<path d="M-10 262 Q160 248 320 258 Q480 246 650 256 V330 H-10Z" fill="#1a1347"/>
+<path d="M-10 262 Q160 248 320 258 Q480 246 650 256" fill="none" stroke="#d8ccff" stroke-opacity="0.25" stroke-width="1.2"/>
+</svg>

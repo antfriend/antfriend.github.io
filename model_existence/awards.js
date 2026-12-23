@@ -7,7 +7,7 @@
    the grand award. Three site-wide awards are granted by events in the
    app: Once Around, Heard Through and Across the Map. */
 
-import { BOOKS, STORY_SLUGS, pathFor, optionsOf, narrationFor, requirementMet } from "./books.js";
+import { BOOKS, STORY_SLUGS, BONUS_SLUGS, pathFor, optionsOf, narrationFor, requirementMet } from "./books.js";
 import { BOOK_ACCENT } from "./cards.js";
 
 const MEDAL_TITLES = {
@@ -15,7 +15,14 @@ const MEDAL_TITLES = {
   tootle: "Three Small Stars",
   mapmaker: "The Unfinished Sea",
   weavers: "Both Ways at Once",
+  blueprint: "Drawn to Spec",
 };
+
+/* A book is open unless it names an award the reader doesn't hold yet. */
+export function bookOpen(slug, ids) {
+  const book = BOOKS[slug];
+  return Boolean(book) && (!book.locked || ids.has(book.locked));
+}
 
 export const EVENT_AWARDS = {
   onceAround: "essay:once-around",
@@ -46,7 +53,7 @@ function choiceFacts(model) {
 /* The full list of awards, in shelf order. */
 export function buildAwards(models) {
   const out = [];
-  STORY_SLUGS.forEach((slug) => {
+  [...STORY_SLUGS, ...BONUS_SLUGS].forEach((slug) => {
     const model = models.get(slug);
     if (!model) return;
     const book = BOOKS[slug];
@@ -107,7 +114,7 @@ export function earnedIds(awards, ctx) {
   awards.forEach((a) => {
     if (a.tier === "badge" && a.token && ctx.tokens(a.book).has(a.token)) ids.add(a.id);
   });
-  STORY_SLUGS.forEach((slug) => {
+  [...STORY_SLUGS, ...BONUS_SLUGS].forEach((slug) => {
     const model = ctx.models.get(slug);
     if (model && requirementMet(model, "all", ctx.tokens(slug))) ids.add(`${slug}:medal`);
   });
@@ -166,7 +173,9 @@ export function progressFor(award, awards, ids, ctx) {
     if (left <= 0) return "";
     return `${held} of ${model.tokens.length} endings: ${left === 1 ? "one more opens" : `${left} more open`} the epilogue`;
   }
-  if (award.tier === "medal" && award.book !== "essay") {
+  // The four stories' medals count toward the grand award; the blueprint's
+  // comes after it.
+  if (award.tier === "medal" && STORY_SLUGS.includes(award.book)) {
     const medals = STORY_SLUGS.filter((s) => ids.has(`${s}:medal`)).length;
     const left = STORY_SLUGS.length - medals;
     if (left <= 0) return "";
@@ -175,8 +184,10 @@ export function progressFor(award, awards, ids, ctx) {
   return "";
 }
 
-/* The next award on the same shelf row that is still locked. */
+/* The next award on the same shelf row that is still locked, never one in
+   a book the reader can't open yet. */
 export function nextLocked(award, awards, ids) {
-  const row = awards.filter((a) => a.book === award.book && !ids.has(a.id));
-  return row[0] || awards.find((a) => !ids.has(a.id)) || null;
+  const open = (a) => !ids.has(a.id) && (!BOOKS[a.book] || bookOpen(a.book, ids));
+  const row = awards.filter((a) => a.book === award.book && open(a));
+  return row[0] || awards.find(open) || null;
 }

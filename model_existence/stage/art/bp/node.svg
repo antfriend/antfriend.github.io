@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -50 48 52" width="48" height="52">
+<title>A node: a small device that keeps the tempo and says what it hears. Its body takes the colour it is given.</title>
+<circle class="p-led" cx="10" cy="-21" r="8" fill="#ff8a7a" fill-opacity="0.32"/>
+<g stroke="#2b2019" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M6 -30 L10 -43" fill="none"/>
+<circle cx="10.5" cy="-45" r="2.6" fill="currentColor"/>
+<path d="M-10 -8 v5 M10 -8 v5" fill="none" stroke-width="2.4"/>
+<rect x="-15" y="-31" width="30" height="24" rx="5" fill="currentColor"/>
+<rect x="-11" y="-26.5" width="15" height="10.5" rx="2" fill="#0d1f2e"/>
+<circle cx="10" cy="-21" r="3.2" fill="#3a1410"/>
+</g>
+<path d="M-9.5 -21 l2.5 -2.6 2.5 4.2 2.5 -3.2 2.5 2.2" fill="none" stroke="#8fe6d2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle class="p-led" cx="10" cy="-21" r="3" fill="#ff6b5b"/>
+<g fill="#2b2019"><ellipse cx="-10" cy="-1.5" rx="4.2" ry="1.8"/><ellipse cx="10" cy="-1.5" rx="4.2" ry="1.8"/></g>
+<path d="M-12.5 -28.5 h6" stroke="#fff" stroke-opacity="0.45" stroke-width="1.4" stroke-linecap="round"/>
+</svg>

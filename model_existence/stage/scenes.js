@@ -15,6 +15,7 @@ import { tootle_ } from "./scenes/tt.js";
 import { mapmaker } from "./scenes/ms.js";
 import { weavers } from "./scenes/tw.js";
 import { essay } from "./scenes/essay.js";
+import { blueprint } from "./scenes/bp.js";
 
 export const SCENES = {
   "hollow-ford": hollowFord,
@@ -22,4 +23,5 @@ export const SCENES = {
   mapmaker,
   weavers,
   essay,
+  blueprint,
 };
