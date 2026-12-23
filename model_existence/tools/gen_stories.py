@@ -16,12 +16,15 @@ from gen_stores import mmpdb, cursor, T, apply_cards  # noqa: E402  (gen_stores 
 
 # Each story's song, by slug. It loops under the story on its own time.
 # `loop_s` is the part that loops, leaving out the silence at the file's ends;
-# `offset_s` is the first downbeat, for a song at the score's own bpm.
+# `offset_s` is the first downbeat, for a song at the score's own bpm, or at
+# `song_bpm` when the story's clock runs at another pace than its song; the
+# globe pulses on that beat in focus mode. Chip's beat (150.057, first
+# downbeat 0.80 s) is the one Tootle Go judges taps against.
 SONG = ["  song: ../../../sounds/hello_you_why.MP3", "  loop_s: [0, 275]", "  offset_s: 0.511"]
 SONGS = {
     "mapmaker": ["  song: ../../../sounds/shanty.MP3", "  loop_s: [2, 218.5]"],
     "hollow-ford": ["  song: ../../../sounds/folk.MP3", "  loop_s: [1, 217.5]"],
-    "tootle": ["  song: ../../../sounds/chip.MP3", "  loop_s: [0.9, 158]"],
+    "tootle": ["  song: ../../../sounds/chip.MP3", "  loop_s: [0.9, 158]", "  offset_s: 0.8", "  song_bpm: 150.057"],
 }
 
 # The story's clock, in beats a minute. A story whose bpm is in BPMS plays

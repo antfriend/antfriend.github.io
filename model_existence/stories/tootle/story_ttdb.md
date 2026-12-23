@@ -39,6 +39,8 @@ display:
 score:
   song: ../../../sounds/chip.MP3
   loop_s: [0.9, 158]
+  offset_s: 0.8
+  song_bpm: 150.057
   bpm: 239.847
   beats_per_bar: 4
   bars: 157

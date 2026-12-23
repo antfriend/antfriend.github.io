@@ -2186,11 +2186,12 @@ function seekBar(bar) {
 }
 
 /* Where the song is in its beat, 0 to 1, for the pulse on the globe. A song
-   whose first downbeat isn't in the score has no pulse. */
+   whose first downbeat isn't in the score has no pulse. The beat is the
+   song's own: `song_bpm` where the story's clock runs at another pace. */
 function songBeat() {
   const s = score();
   if (!song.playing || s.offset_s === undefined) return 1;
-  const beats = (song.audio.currentTime - Number(s.offset_s)) * Number(s.bpm) / 60;
+  const beats = (song.audio.currentTime - Number(s.offset_s)) * Number(s.song_bpm || s.bpm) / 60;
   return ((beats % 1) + 1) % 1;
 }
 
