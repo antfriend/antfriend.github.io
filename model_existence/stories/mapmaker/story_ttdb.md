@@ -38,8 +38,8 @@ display:
   lat_scale: 9
 score:
   song: ../../../sounds/shanty.MP3
-  loop_s: [2, 218.5]
-  bpm: 136
+  loop_s: [2.2, 218.6]
+  bpm: 174.122
   beats_per_bar: 4
   bars: 157
   sections: { act1: [0, 77], choice: [69, 77], act2: [77, 137], return: [137, 149], loop: [149, 157] }
