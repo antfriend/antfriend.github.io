@@ -192,15 +192,21 @@ STEPS = [
 ]
 
 # The essay's score (loop_stories_ADDENDUM_1.md, section A). The bars pace
-# the steps in focus mode; the song loops underneath on its own time.
+# the steps in focus mode. Like the four stories (gen_stories.py, FIT), the
+# essay is fitted to its song: the loop runs from the first note to the
+# last, and the bars are paced so all 157 last exactly that long, so a pass
+# ends as the song does. The globe keeps its pulse at the old 136 from
+# 0.511 s; the song itself keeps no steady beat.
 STEP_BARS = [13, 6, 7, 7, 6, 6, 7, 6, 6, 6, 7] + [6] * 12 + [8]
 assert len(STEP_BARS) == len(STEPS) and sum(STEP_BARS) == 157
+LOOP = (0.45, 274.1)
 SCORE = [
     "score:",
     "  song: ../sounds/hello_you_why.MP3",
-    "  loop_s: [0, 275]",
+    f"  loop_s: [{LOOP[0]}, {LOOP[1]}]",
     "  offset_s: 0.511",
-    "  bpm: 136",
+    "  song_bpm: 136",
+    f"  bpm: {round(157 * 4 * 60 / (LOOP[1] - LOOP[0]), 3)}",
     "  beats_per_bar: 4",
     "  bars: 157",
     "  sections: { act1: [0, 77], act2: [77, 137], return: [137, 149], loop: [149, 157] }",
