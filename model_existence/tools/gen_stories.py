@@ -20,20 +20,33 @@ from gen_stores import mmpdb, cursor, T, apply_cards  # noqa: E402  (gen_stores 
 # `song_bpm` when the story's clock runs at another pace than its song; the
 # globe pulses on that beat in focus mode. Chip's beat (150.057, first
 # downbeat 0.80 s) is the one Tootle Go judges taps against.
+#
+# A story in FIT is fitted to its song: its loop runs from the first note to
+# where the music has gone (weave fades out by itself), and the story plays
+# at the pace that makes its 157 bars last exactly that long, so a pass ends
+# as the song does. Tootle's 157 bars take 157.1 s, the Weavers' 374.75 s.
+FIT = {
+    "tootle": (0.9, 158),
+    "weavers": (3.25, 378),
+}
+
+
+def loop_s(slug):
+    a, b = FIT[slug]
+    return f"  loop_s: [{a}, {b}]"
+
+
 SONG = ["  song: ../../../sounds/hello_you_why.MP3", "  loop_s: [0, 275]", "  offset_s: 0.511"]
 SONGS = {
     "mapmaker": ["  song: ../../../sounds/shanty.MP3", "  loop_s: [2, 218.5]"],
     "hollow-ford": ["  song: ../../../sounds/folk.MP3", "  loop_s: [1, 217.5]"],
-    "tootle": ["  song: ../../../sounds/chip.MP3", "  loop_s: [0.9, 158]", "  offset_s: 0.8", "  song_bpm: 150.057"],
+    "tootle": ["  song: ../../../sounds/chip.MP3", loop_s("tootle"), "  offset_s: 0.8", "  song_bpm: 150.057"],
+    "weavers": ["  song: ../../../sounds/weave.MP3", loop_s("weavers"), "  offset_s: 3.267", "  song_bpm: 150.008"],
 }
 
-# The story's clock, in beats a minute. A story whose bpm is in BPMS plays
-# at the pace that makes its 157 bars last exactly as long as its song's
-# loop, so a pass ends as the song does: Tootle's 157 bars in 157.1 s.
+# The story's clock, in beats a minute: 136, or fitted to the song.
 BPM = 136
-BPMS = {
-    "tootle": round(157 * 4 * 60 / (158 - 0.9), 3),
-}
+BPMS = {slug: round(157 * 4 * 60 / (b - a), 3) for slug, (a, b) in FIT.items()}
 
 # The shared bar plan (BUILD section 7). Every path is 157 bars.
 TRUNK_BARS = [13, 12, 12, 12, 12, 8]

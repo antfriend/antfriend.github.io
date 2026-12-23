@@ -37,10 +37,11 @@ display:
   lon_offset: -60
   lat_scale: 9
 score:
-  song: ../../../sounds/hello_you_why.MP3
-  loop_s: [0, 275]
-  offset_s: 0.511
-  bpm: 136
+  song: ../../../sounds/weave.MP3
+  loop_s: [3.25, 378]
+  offset_s: 3.267
+  song_bpm: 150.008
+  bpm: 100.547
   beats_per_bar: 4
   bars: 157
   sections: { act1: [0, 77], choice: [69, 77], act2: [77, 137], return: [137, 149], loop: [149, 157] }
