@@ -56,9 +56,12 @@ const ZOOM_MIN = 0.7;
 const ZOOM_MAX = 24;
 const ZOOM_DETAIL = 1.6;    // past this, side globes fade and every record is labelled
 // Focus mode frames its records with the world around them: no shot zooms
-// past FOCUS_ZOOM_MAX, about ±36° of globe, a whole region of the store.
-// It stays past ZOOM_DETAIL, so every record is still labelled.
-const FOCUS_ZOOM_MAX = 2;
+// past FOCUS_ZOOM_MAX, which leaves most of the globe's near face in the
+// pane. Its close shots still read as close: in focus mode the detail look
+// (framed records haloed, every record labelled, side globes faded) starts
+// at FOCUS_DETAIL, so a wide shot at zoom 1 keeps its side globes.
+const FOCUS_ZOOM_MAX = 1.35;
+const FOCUS_DETAIL = 1.2;
 
 // The song loops from the reader's first press: browsers allow sound only
 // after an interaction, and the walk is driven by presses anyway.
@@ -1623,7 +1626,7 @@ function finishTwinSwap() {
 /* ------------------------------------------------------------- drawing */
 
 function drawGraticule(cx, cy, radius, rot) {
-  drawGraticuleWith(ctx, cx, cy, radius, rot || currentRot(), state.zoom > ZOOM_DETAIL ? 0.05 : 0.10);
+  drawGraticuleWith(ctx, cx, cy, radius, rot || currentRot(), inDetail() ? 0.05 : 0.10);
 }
 
 function drawArc(g, a, b, style) {
@@ -1720,7 +1723,7 @@ function drawStoreGlobe(stem, cx, cy, radius, opts = {}) {
 
   // Nodes, sized and faded by how squarely they face the focus point.
   const selected = opts.main ? state.selectedId : null;
-  const framed = opts.main && state.camera && state.camera.stem === stem && state.zoom > ZOOM_DETAIL ? new Set(state.camera.ids || []) : null;
+  const framed = opts.main && state.camera && state.camera.stem === stem && inDetail() ? new Set(state.camera.ids || []) : null;
   const nodes = store.records.map((rec) => {
     const [lat, lon] = displayCoords(store, rec.id);
     const p = projectPoint(lat, lon, rot);
@@ -1728,7 +1731,7 @@ function drawStoreGlobe(stem, cx, cy, radius, opts = {}) {
   }).sort((a, b) => a.p[2] - b.p[2]);
 
   const pulse = opts.main && state.focusOn && !reduceMotion() ? Math.pow(1 - state.beat, 3) * 3 : 0;
-  const detail = opts.main && state.zoom > ZOOM_DETAIL;
+  const detail = opts.main && inDetail();
   const labels = [];
   nodes.forEach(({ rec, p, x, y }) => {
     const f = Math.max(0, facing(p));
@@ -2045,6 +2048,11 @@ function aimTarget() {
   state.targetLon = o.lon;
 }
 
+/* Past this zoom the globe is in detail: see ZOOM_DETAIL and FOCUS_DETAIL. */
+function inDetail() {
+  return state.zoom > (state.focusOn ? FOCUS_DETAIL : ZOOM_DETAIL);
+}
+
 /* The zoom the camera asks for: a number, the fit of its records, or 1.
    In focus mode it stands back (FOCUS_ZOOM_MAX). */
 function desiredZoom() {
@@ -2077,7 +2085,7 @@ function frame(now) {
     state.zoom = Math.exp(lerp(Math.log(state.zoom), Math.log(state.zoomTarget), k));
     if (Math.abs(state.zoom - state.zoomTarget) < 0.002) state.zoom = state.zoomTarget;
   }
-  const fadeTo = state.zoom > ZOOM_DETAIL ? 0 : 1;
+  const fadeTo = inDetail() ? 0 : 1;
   state.sideFade = reduceMotion() ? fadeTo : clamp(state.sideFade + Math.sign(fadeTo - state.sideFade) * (dt / 300), 0, 1);
 
   aimTarget();
@@ -3375,7 +3383,7 @@ function placeCards() {
   const seen = new Set();
   const base = baseGeometry().radius;
   const width = clamp(base * 0.2, 30, 64);
-  const zoomBoost = state.zoom > ZOOM_DETAIL ? 1.35 : 1;
+  const zoomBoost = inDetail() ? 1.35 : 1;
   state.cardFrame.forEach((entry) => {
     const node = cardNode(entry);
     seen.add(node.dataset.key);
