@@ -26,15 +26,17 @@ from gen_stores import mmpdb, cursor, T, apply_cards  # noqa: E402  (gen_stores 
 # where the music has gone (weaver fades out by itself), and the story plays
 # at the pace that makes its 157 bars last exactly that long, so a pass ends
 # as the song does. Every story is fitted: Hollow Ford's 157 bars take
-# 216.6 s, Tootle's 157.1 s, the Mapmaker's 216.4 s, the Weavers' 377.65 s.
+# 216.6 s, Tootle's 157.1 s, the Mapmaker's 218.55 s, the Weavers' 377.65 s.
 # Weaver is weave with an intro in what was weave's opening silence: from its
 # first downbeat at 3.267 s on, the two line up note for note, so it keeps
 # weave's beat, and its loop starts at the intro, 0.35 s.
-# The shanty keeps no steady beat, so the Mapmaker's globe has no pulse.
+# Shantier, the Mapmaker's song, keeps no steady beat (as shanty, the song
+# it replaced, kept none), so the Mapmaker's globe has no pulse. Its loop runs
+# from its first note at 0.70 s to where its fade meets the noise floor.
 FIT = {
     "hollow-ford": (1.375, 218),
     "tootle": (0.9, 158),
-    "mapmaker": (2.2, 218.6),
+    "mapmaker": (0.65, 219.2),
     "weavers": (0.35, 378),
 }
 
@@ -46,7 +48,7 @@ def loop_s(slug):
 
 SONG = ["  song: ../../../sounds/hello_you_why.MP3", "  loop_s: [0.45, 274.1]"]  # no steady beat: no pulse
 SONGS = {
-    "mapmaker": ["  song: ../../../sounds/shanty.MP3", loop_s("mapmaker")],
+    "mapmaker": ["  song: ../../../sounds/shantier.MP3", loop_s("mapmaker")],
     "hollow-ford": ["  song: ../../../sounds/folk.MP3", loop_s("hollow-ford"), "  offset_s: 1.503", "  song_bpm: 112.044"],
     "tootle": ["  song: ../../../sounds/chip.MP3", loop_s("tootle"), "  offset_s: 0.8", "  song_bpm: 150.057"],
     "weavers": ["  song: ../../../sounds/weaver.MP3", loop_s("weavers"), "  offset_s: 3.267", "  song_bpm: 150.008"],
@@ -61,7 +63,7 @@ CUES = {
     "essay": "{ song: ../../../sounds/hello_you_why.MP3, loop_s: [0.45, 274.1] }",
     "folk": f"{{ song: ../../../sounds/folk.MP3, loop_s: [{FIT['hollow-ford'][0]}, {FIT['hollow-ford'][1]}], offset_s: 1.503, song_bpm: 112.044 }}",
     "chip": f"{{ song: ../../../sounds/chip.MP3, loop_s: [{FIT['tootle'][0]}, {FIT['tootle'][1]}], offset_s: 0.8, song_bpm: 150.057 }}",
-    "shanty": f"{{ song: ../../../sounds/shanty.MP3, loop_s: [{FIT['mapmaker'][0]}, {FIT['mapmaker'][1]}] }}",
+    "shantier": f"{{ song: ../../../sounds/shantier.MP3, loop_s: [{FIT['mapmaker'][0]}, {FIT['mapmaker'][1]}] }}",
     "weaver": f"{{ song: ../../../sounds/weaver.MP3, loop_s: [{FIT['weavers'][0]}, {FIT['weavers'][1]}], offset_s: 3.267, song_bpm: 150.008 }}",
 }
 SONGS["blueprint"] = SONG + ["  cues:"] + [f"    {name}: {cue}" for name, cue in CUES.items()]
@@ -794,8 +796,8 @@ TW["stores"] = [
 # this collection is built on: assigned (TTDB-RFC-0004), recovered from its
 # neighbours (TTN-RFC-0010, -0011) and dreamed (TTDB-RFC-0007, -0008,
 # -0009). Each lane plays the song of the book it echoes: the essay's on the
-# trunk, folk where the register is, chip with the band, the shanty out in
-# the voids and weave for the other telling.
+# trunk, folk where the register is, chip with the band, the shantier out in
+# the voids and weaver for the other telling.
 BP = dict(
     slug="blueprint", dir="blueprint", prefix="bp", title="The Blueprint Under the Map",
     audience="all ages", pacing="survey", persp="you, the thirteenth record, with no address yet",
@@ -870,7 +872,7 @@ BP["branches"] = {
     "w": [
         st("Replay", "bp_spec", "LAT10LON7",
            "You slept. In the dream you walked the globe a hundred times, twenty steps each time, leaning toward what mattered. The paths you kept repeating wore into a shape.",
-           frame=["LAT10LON5", "LAT10LON7"], song="shanty"),
+           frame=["LAT10LON5", "LAT10LON7"], song="shantier"),
         st("Into the gap", "bp_globe", "LAT80LON1",
            "Then the dream walked off the edges, into squares nobody had written, and guessed what was there. It marked every guess: *projected*.",
            frame=["LAT80LON1", "LAT80LON2"]),

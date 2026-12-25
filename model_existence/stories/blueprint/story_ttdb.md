@@ -43,7 +43,7 @@ score:
     essay: { song: ../../../sounds/hello_you_why.MP3, loop_s: [0.45, 274.1] }
     folk: { song: ../../../sounds/folk.MP3, loop_s: [1.375, 218], offset_s: 1.503, song_bpm: 112.044 }
     chip: { song: ../../../sounds/chip.MP3, loop_s: [0.9, 158], offset_s: 0.8, song_bpm: 150.057 }
-    shanty: { song: ../../../sounds/shanty.MP3, loop_s: [2.2, 218.6] }
+    shantier: { song: ../../../sounds/shantier.MP3, loop_s: [0.65, 219.2] }
     weaver: { song: ../../../sounds/weaver.MP3, loop_s: [0.35, 378], offset_s: 3.267, song_bpm: 150.008 }
   bpm: 125
   beats_per_bar: 4
@@ -365,7 +365,7 @@ You slept. In the dream you walked the globe a hundred times, twenty steps each 
 store: bp_spec
 record: LAT10LON7
 bars: 16
-song: shanty
+song: shantier
 frame: [LAT10LON5, LAT10LON7]
 ```
 
