@@ -55,12 +55,10 @@ const SPLIT_SNAPS = [0.25, 1 / 3, 0.75];
 const ZOOM_MIN = 0.7;
 const ZOOM_MAX = 24;
 const ZOOM_DETAIL = 1.6;    // past this, side globes fade and every record is labelled
-// Focus mode frames its records with the world around them: every shot asks
-// for half the zoom it names or fits, never past FOCUS_ZOOM_MAX (about ±17°
-// of globe, a neighbour or two each way), and never below 2 for a frame
-// that was already close, so a close shot stays past ZOOM_DETAIL.
-const FOCUS_ROOM = 0.5;
-const FOCUS_ZOOM_MAX = 4;
+// Focus mode frames its records with the world around them: no shot zooms
+// past FOCUS_ZOOM_MAX, about ±36° of globe, a whole region of the store.
+// It stays past ZOOM_DETAIL, so every record is still labelled.
+const FOCUS_ZOOM_MAX = 2;
 
 // The song loops from the reader's first press: browsers allow sound only
 // after an interaction, and the walk is driven by presses anyway.
@@ -2048,7 +2046,7 @@ function aimTarget() {
 }
 
 /* The zoom the camera asks for: a number, the fit of its records, or 1.
-   In focus mode it stands back (FOCUS_ROOM). */
+   In focus mode it stands back (FOCUS_ZOOM_MAX). */
 function desiredZoom() {
   if (state.readerZoom) return state.zoomTarget;
   const cam = state.camera;
@@ -2056,11 +2054,7 @@ function desiredZoom() {
   if (cam.wide) return 1;
   const fit = typeof cam.zoom === "number" ? null : frameRecords(cam.stem, cam.ids);
   const z = typeof cam.zoom === "number" ? clamp(cam.zoom, ZOOM_MIN, ZOOM_MAX) : fit ? fit.zoom : 1;
-  return state.focusOn ? roomier(z) : z;
-}
-
-function roomier(z) {
-  return Math.min(z, FOCUS_ZOOM_MAX, Math.max(2, z * FOCUS_ROOM));
+  return state.focusOn ? Math.min(z, FOCUS_ZOOM_MAX) : z;
 }
 
 let lastFrame = performance.now();
