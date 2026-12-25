@@ -411,6 +411,7 @@ footer{margin-top:26px;font-size:.8rem;color:var(--dim);border-top:1px solid var
 
 const DB = "personal_grimoire_ttdb.md";
 const LS_KEY = "personal_grimoire:store:v1";
+const MUSIC_KEY = "personal_grimoire:music";
 /* `?store=` opens one of the example stores beside the seed, and nothing else: a file named in the
  * examples folder, no other path, no other host. An example is read fresh from its file each time and
  * never saved, so the owner's own copy is left as it was.                                           */
@@ -5780,25 +5781,41 @@ function boot(){
   });
   const stopper = $("scenestop");
   if (stopper) stopper.addEventListener("click", sceneStop);
-  // the song is company, not content: silent until asked for, loaded on the first press,
-  // and looped from its first note to where it has faded (data-loop, in seconds)
+  // the song is company, not content: silent until asked for, loaded when first wanted,
+  // and looped from its first note to where it has faded (data-loop, in seconds).
+  // On or off is remembered between visits, apart from the store, so a reset keeps it
   const music = $("music");
   if (music){
-    let song = null;
+    let song = null, waiting = false, wanted = false;
     const [from = 0, to = Infinity] = (music.dataset.loop || "").split(/\s+/).filter(Boolean).map(Number);
     const show = on => music.setAttribute("aria-pressed", String(on));
-    music.addEventListener("click", () => {
+    const remember = on => { try { localStorage.setItem(MUSIC_KEY, on ? "1" : "0"); } catch (err){ /* private mode: not remembered */ } };
+    // a browser will not start sound on a page nobody has touched yet: a song remembered as on
+    // shows as on, and the first touch anywhere else on the page starts it
+    const wake = e => { if (e && music.contains(e.target)) return; unarm(); if (wanted) start(); };
+    const arm = () => { if (waiting) return; waiting = true; for (const t of ["pointerdown", "keydown"]) document.addEventListener(t, wake, true); };
+    const unarm = () => { waiting = false; for (const t of ["pointerdown", "keydown"]) document.removeEventListener(t, wake, true); };
+    const start = () => {
       if (!song){
         song = new Audio(music.dataset.song);
         song.preload = "auto";
         song.addEventListener("loadedmetadata", () => { if (song.currentTime < from) song.currentTime = from; });
         song.addEventListener("timeupdate", () => { if (song.currentTime >= to) song.currentTime = from; });
         song.addEventListener("ended", () => { song.currentTime = from; song.play().catch(() => show(false)); });
-        song.addEventListener("error", () => show(false));
+        song.addEventListener("error", () => { unarm(); show(false); });
       }
-      if (song.paused){ show(true); song.play().catch(() => show(false)); }
-      else { song.pause(); show(false); }
+      show(true);
+      song.play().catch(err => { if (err && err.name === "NotAllowedError") arm(); else show(false); });
+    };
+    const stop = () => { unarm(); if (song) song.pause(); show(false); };
+    try { wanted = localStorage.getItem(MUSIC_KEY) === "1"; } catch (err){ wanted = false; }
+    music.addEventListener("click", () => {
+      // on but still waiting for a touch: this press is the touch
+      if (wanted && waiting){ unarm(); start(); return; }
+      wanted = !wanted; remember(wanted);
+      if (wanted) start(); else stop();
     });
+    if (wanted) start();
   }
   wireSphere();
   window.addEventListener("resize", draw);

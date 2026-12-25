@@ -46,7 +46,10 @@ store** gives you the whole file back, corpus included; **Open store…** loads 
 **Reset to seed** throws your copy away; **Start empty** keeps the grammar and deletes every
 episode and term, which is how you make the corpus your own. **♪ music** plays
 `../sounds/weaver.MP3` on a loop, from this site; it is silent until pressed, and pressing it again
-stops it. Where the page is served without that folder, the button simply stays off.
+stops it. The page remembers whether it was on for your next visit. Browsers do not start sound
+on a page nobody has touched, so when music was left on the button shows as on and the song starts
+at your first click or key press. Where the page is served without that folder, the button simply
+stays off.
 
 ---
 
