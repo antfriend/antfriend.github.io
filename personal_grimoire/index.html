@@ -72,6 +72,7 @@ a:hover{text-shadow:0 0 6px rgb(var(--glow) / .6)}
 code{font:12px var(--mono);background:var(--bg);border:1px solid var(--line);padding:0 4px;border-radius:2px}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:12px 0 14px;font-size:.8rem;color:var(--dim)}
 .bar b{color:var(--ink);font-weight:600}
+#music[aria-pressed=true]{color:var(--bg);background:var(--accent);border-color:var(--accent)}
 button,.pill{font:inherit;font-size:.78rem;letter-spacing:.03em;color:var(--ink);background:var(--panel);border:1px solid var(--line);
   border-radius:2px;padding:4px 11px;cursor:pointer;text-shadow:inherit}
 button:hover,.pill:hover{border-color:var(--accent);color:var(--accent);box-shadow:0 0 8px rgb(var(--glow) / .25)}
@@ -324,6 +325,8 @@ footer{margin-top:26px;font-size:.8rem;color:var(--dim);border-top:1px solid var
   <button type="button" id="scenestop" hidden title="Stop the walk here; it starts again from its first step">■ stop</button>
   <button type="button" id="rereads" hidden data-label="↻ {n} read differently now" data-confirm="Take the grammar's new reading of {n} sentences you have not amended? They are taken in order, each read again after the ones before it, so a later sentence may come to read differently and be taken too. Each becomes an amendment that names the grammar it came from."
     data-done="Took the grammar's reading of {n} sentences." title="The grammar and your words now read some sentences differently from when they were written">↻</button>
+  <button type="button" id="music" aria-pressed="false" data-song="../sounds/weaver.MP3" data-loop="0.35 378"
+    title="Play music on a loop while you work. Press again to stop it">♪ music</button>
 </div>
 
 <div class="grid">
@@ -5777,6 +5780,26 @@ function boot(){
   });
   const stopper = $("scenestop");
   if (stopper) stopper.addEventListener("click", sceneStop);
+  // the song is company, not content: silent until asked for, loaded on the first press,
+  // and looped from its first note to where it has faded (data-loop, in seconds)
+  const music = $("music");
+  if (music){
+    let song = null;
+    const [from = 0, to = Infinity] = (music.dataset.loop || "").split(/\s+/).filter(Boolean).map(Number);
+    const show = on => music.setAttribute("aria-pressed", String(on));
+    music.addEventListener("click", () => {
+      if (!song){
+        song = new Audio(music.dataset.song);
+        song.preload = "auto";
+        song.addEventListener("loadedmetadata", () => { if (song.currentTime < from) song.currentTime = from; });
+        song.addEventListener("timeupdate", () => { if (song.currentTime >= to) song.currentTime = from; });
+        song.addEventListener("ended", () => { song.currentTime = from; song.play().catch(() => show(false)); });
+        song.addEventListener("error", () => show(false));
+      }
+      if (song.paused){ show(true); song.play().catch(() => show(false)); }
+      else { song.pause(); show(false); }
+    });
+  }
   wireSphere();
   window.addEventListener("resize", draw);
 

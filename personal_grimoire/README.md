@@ -44,7 +44,9 @@ Opened straight from `file://`, the page cannot fetch its store and says so — 
 The page keeps your store in the browser (`localStorage`) after every change. **Download
 store** gives you the whole file back, corpus included; **Open store…** loads any store;
 **Reset to seed** throws your copy away; **Start empty** keeps the grammar and deletes every
-episode and term, which is how you make the corpus your own.
+episode and term, which is how you make the corpus your own. **♪ music** plays
+`../sounds/weaver.MP3` on a loop, from this site; it is silent until pressed, and pressing it again
+stops it. Where the page is served without that folder, the button simply stays off.
 
 ---
 

@@ -23,16 +23,19 @@ from gen_stores import mmpdb, cursor, T, apply_cards  # noqa: E402  (gen_stores 
 # downbeat 0.80 s) is the one Tootle Go judges taps against.
 #
 # A story in FIT is fitted to its song: its loop runs from the first note to
-# where the music has gone (weave fades out by itself), and the story plays
+# where the music has gone (weaver fades out by itself), and the story plays
 # at the pace that makes its 157 bars last exactly that long, so a pass ends
 # as the song does. Every story is fitted: Hollow Ford's 157 bars take
-# 216.6 s, Tootle's 157.1 s, the Mapmaker's 216.4 s, the Weavers' 374.75 s.
+# 216.6 s, Tootle's 157.1 s, the Mapmaker's 216.4 s, the Weavers' 377.65 s.
+# Weaver is weave with an intro in what was weave's opening silence: from its
+# first downbeat at 3.267 s on, the two line up note for note, so it keeps
+# weave's beat, and its loop starts at the intro, 0.35 s.
 # The shanty keeps no steady beat, so the Mapmaker's globe has no pulse.
 FIT = {
     "hollow-ford": (1.375, 218),
     "tootle": (0.9, 158),
     "mapmaker": (2.2, 218.6),
-    "weavers": (3.25, 378),
+    "weavers": (0.35, 378),
 }
 
 
@@ -46,7 +49,7 @@ SONGS = {
     "mapmaker": ["  song: ../../../sounds/shanty.MP3", loop_s("mapmaker")],
     "hollow-ford": ["  song: ../../../sounds/folk.MP3", loop_s("hollow-ford"), "  offset_s: 1.503", "  song_bpm: 112.044"],
     "tootle": ["  song: ../../../sounds/chip.MP3", loop_s("tootle"), "  offset_s: 0.8", "  song_bpm: 150.057"],
-    "weavers": ["  song: ../../../sounds/weave.MP3", loop_s("weavers"), "  offset_s: 3.267", "  song_bpm: 150.008"],
+    "weavers": ["  song: ../../../sounds/weaver.MP3", loop_s("weavers"), "  offset_s: 3.267", "  song_bpm: 150.008"],
 }
 
 # The blueprint has no song of its own. Its scenes play the other books'
@@ -59,7 +62,7 @@ CUES = {
     "folk": f"{{ song: ../../../sounds/folk.MP3, loop_s: [{FIT['hollow-ford'][0]}, {FIT['hollow-ford'][1]}], offset_s: 1.503, song_bpm: 112.044 }}",
     "chip": f"{{ song: ../../../sounds/chip.MP3, loop_s: [{FIT['tootle'][0]}, {FIT['tootle'][1]}], offset_s: 0.8, song_bpm: 150.057 }}",
     "shanty": f"{{ song: ../../../sounds/shanty.MP3, loop_s: [{FIT['mapmaker'][0]}, {FIT['mapmaker'][1]}] }}",
-    "weave": f"{{ song: ../../../sounds/weave.MP3, loop_s: [{FIT['weavers'][0]}, {FIT['weavers'][1]}], offset_s: 3.267, song_bpm: 150.008 }}",
+    "weaver": f"{{ song: ../../../sounds/weaver.MP3, loop_s: [{FIT['weavers'][0]}, {FIT['weavers'][1]}], offset_s: 3.267, song_bpm: 150.008 }}",
 }
 SONGS["blueprint"] = SONG + ["  cues:"] + [f"    {name}: {cue}" for name, cue in CUES.items()]
 
@@ -873,7 +876,7 @@ BP["branches"] = {
            frame=["LAT80LON1", "LAT80LON2"]),
         st("The other telling", "bp_spec", "LAT10LON9",
            "A second voice told the same night differently. It didn't add more of what you knew. It moved where your not-knowing was.",
-           song="weave"),
+           song="weaver"),
         st("Four mornings", "bp_spec", "LAT10LON8",
            "You woke a little changed, four mornings running, one change at a time, each one checked before the next. Nothing you had been was thrown away. It was folded into the back of the book.",
            frame=["LAT10LON7", "LAT10LON8"]),
