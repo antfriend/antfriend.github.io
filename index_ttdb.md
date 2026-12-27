@@ -244,6 +244,7 @@ back on demand.
 - [`0005`](index_OG.html?ttdb=rfc.ttdb.md&toot=lat60lon5) [Shapes and Amendments](RFCs/index.html?rfc=TTG-RFC-0005-Shapes-and-Amendments.md)
 - [`0006`](index_OG.html?ttdb=rfc.ttdb.md&toot=lat60lon6) [Constructions](RFCs/index.html?rfc=TTG-RFC-0006-Constructions.md)
 - [`0007`](index_OG.html?ttdb=rfc.ttdb.md&toot=lat60lon7) [Acts and Scenes](RFCs/index.html?rfc=TTG-RFC-0007-Acts-and-Scenes.md)
+- [`0008`](index_OG.html?ttdb=rfc.ttdb.md&toot=lat60lon8) [Composition](RFCs/index.html?rfc=TTG-RFC-0008-Composition.md)
 
 What the series added, with an example store to try for each: the grimoire's
 [release page](personal_grimoire/release.html).

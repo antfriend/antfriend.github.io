@@ -1358,7 +1358,7 @@ ref: them | answer
 @LAT-89LON0 | created:1798329600 | updated:1798329600 | relates:refines@LAT-20LON0,refines@LAT-88LON0
 
 **Grammar — forms (English)**
-src: TTG-RFC-0008 §3 (draft)
+src: RFCs/TTG-RFC-0008-Composition.md §3
 
 The way back. [Morphology](lat-20lon0) runs from a form to its lemma; this holds what running it
 in reverse does not give, so a fact can be worded as a sentence. `self` is the speaker as read
