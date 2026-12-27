@@ -5304,6 +5304,7 @@ function scenePause(){
   fm1Hush();
   if (P.audio) try { P.audio.pause(); } catch (err){ /* gone */ }
   P.paused = { key:selectedKey };
+  drawAll();
   refreshScene();
 }
 function sceneResume(){
@@ -5460,10 +5461,41 @@ function planStart(rec){
   playing = { plan, rec, run:runStart(S, plan), i:-1, timer:0, waiting:false, audio:null, wrote:false, due:0 };
   if (plan.audio){
     const P = playing;
-    try { P.audio = new Audio(plan.audio); P.audio.loop = true; P.audio.onerror = () => { P.audio = null; }; } catch (err){ P.audio = null; /* no audio */ }
-    if (P.audio){ if (company) company.rest(); audioPlay(P); }
+    try { P.audio = new Audio(plan.audio); P.audio.loop = true; P.audio.onerror = () => { P.audio = null; }; P.audio.onplaying = P.audio.onwaiting = drawAll; } catch (err){ P.audio = null; /* no audio */ }
+    if (P.audio){
+      if (company) company.rest();
+      audioPlay(P);
+    }
   }
   planAt(0);
+  // it is there to be watched, once the steps are listed and the page has its height
+  const view = plan.audio && $("panel");
+  if (view && view.scrollIntoView) view.scrollIntoView({ block:"nearest" });
+}
+/* A drawing in the record a step shows is held to the scene's audio. An animated SVG that reads
+   two CSS properties, --at (how far in to begin, as a negative time) and --play, is shown from
+   where the recording is in its step, and stands still while the recording does. It stays an
+   image, so nothing in it can run; a drawing that reads neither is only drawn again.      */
+const drawings = new Map();
+async function drawAt(img){
+  const P = playing, a = P && P.audio, slide = selectedKey && pan.slides.get(selectedKey);
+  if (!a || P.due == null || !slide || !slide.el.contains(img) || (P.paused && P.paused.key !== selectedKey)) return;
+  const src = img.dataset.drawn || img.getAttribute("src") || "";
+  if (!/\.svg$/i.test(src) || /^[a-z]+:|^\/\//i.test(src)) return;
+  try {
+    if (!drawings.has(src)) drawings.set(src, fetch(src).then(r => { if (!r.ok) throw r; return r.text(); }));
+    const text = await drawings.get(src);
+    if (playing !== P || P.audio !== a || !img.isConnected) return;
+    const s = Math.max(0, a.currentTime - (P.due - P.hold) / 1000), on = !P.paused && a.readyState > 2;
+    const url = URL.createObjectURL(new Blob([text.replace(/<\/svg>\s*$/, `<style>:root{--at:-${s.toFixed(3)}s;--play:${on ? "running" : "paused"}}</style></svg>`)], { type:"image/svg+xml" }));
+    // the first time, the record is turned to its picture; after that it is the reader's to scroll
+    if (!img.dataset.drawn && !P.paused && img.getBoundingClientRect) slide.el.scrollTop += img.getBoundingClientRect().top - slide.el.getBoundingClientRect().top - 8;
+    img.dataset.drawn = src; img.src = url;
+  } catch (err){ drawings.delete(src); /* it stays as it was drawn */ }
+}
+function drawAll(){
+  const slide = selectedKey && pan.slides.get(selectedKey);
+  if (slide && slide.el.querySelectorAll) for (const img of slide.el.querySelectorAll("img")) drawAt(img);
 }
 // a scene whose audio cannot play goes on without it, on its steps' own times
 function audioPlay(P){
@@ -6477,6 +6509,11 @@ function boot(){
     company = { rest(){ unarm(); if (song) song.pause(); }, back(){ if (wanted) start(); } };
     if (wanted) start();
   }
+  const view = $("panel");
+  if (view) view.addEventListener("load", e => {
+    const img = e.target, src = img && img.getAttribute ? img.getAttribute("src") || "" : "";
+    if (src.startsWith("blob:")) URL.revokeObjectURL(src); else if (src) drawAt(img);
+  }, true);
   wireSphere();
   window.addEventListener("resize", draw);
 

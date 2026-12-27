@@ -407,7 +407,15 @@ step: verse1 | do: select | target: @LAT44LON60 | hold_ms: 21819
 
 Steps that hold are timed by the recording itself: the walk waits while it loads, pausing the walk pauses
 it, and resuming goes on from the same note. The bar's **♪ music** rests meanwhile. If the
-recording cannot play, the steps keep their own times. The songs so far are LOUNGE, 4:22, and
+recording cannot play, the steps keep their own times.
+
+A record can also be acted. SHANTY's twelve parts each turn to a shot of a small anime, animated SVGs that
+[tools/shanty_stage.mjs](tools/shanty_stage.mjs) draws into `stage/shanty/` from the song's own notes. While a
+scene plays, the page keeps a drawing in the record it shows to the recording: an SVG whose animations
+use `animation-delay:var(--at,0s)` and `animation-play-state:var(--play,running)` starts from where the song
+is, and stops when it is paused. Drawings stay images, so nothing inside one can run.
+
+ The songs so far are LOUNGE, 4:22, and
 SHANTY, 3:53, and the score each was made from is a record beside it. The records are written in
 [tools/songs_records.md](tools/songs_records.md), and `node tools/examples.mjs` builds the store from them.
 

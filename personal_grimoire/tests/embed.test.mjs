@@ -271,6 +271,29 @@ section("a scene keeps to its own audio (examples/songs_ttdb.md)");
   }
 }
 
+section("a drawing keeps to the scene's audio (stage/shanty/)");
+{
+  const h = host([]), at = expr => vm.runInContext(expr, h.ctx), made = [], asked = [];
+  const tick = () => new Promise(r => setTimeout(r, 5));
+  h.g.fetch = async src => { asked.push(src); return { ok:true, text:async () => "<svg><g/></svg>" }; };
+  h.g.Blob = class { constructor(parts){ this.text = parts.join(""); } };
+  h.g.URL = { createObjectURL:b => { made.push(b.text); return "blob:" + made.length; }, revokeObjectURL(){} };
+  const img = src => ({ dataset:{}, isConnected:true, src, getAttribute(){ return this.src; } });
+  h.g.shownImg = img("stage/shanty/08-gale.svg");
+  at("selectedKey = 'k'; pan.slides.set('k', { x:0, y:0, el:{ style:{}, remove(){}, contains:() => true, querySelectorAll:() => [shownImg] } }); playing = { plan:{}, due:30000, hold:20000, audio:{ currentTime:12.5, readyState:4 } }");
+  at("drawAll()"); await tick();
+  ok(made.length === 1 && made[0].endsWith("<style>:root{--at:-2.500s;--play:running}</style></svg>") && h.g.shownImg.src === "blob:1", "a drawing is shown from where the song is in its step", made[0]);
+  at("playing.paused = { key:'k' }; playing.audio.currentTime = 13; drawAll()"); await tick();
+  ok(made[1].includes("--at:-3.000s;--play:paused") && asked.length === 1, "paused, it stands still there, and is not fetched again", made[1]);
+  at("selectedKey = 'other'; pan.slides.set('other', pan.slides.get('k')); drawAll(); selectedKey = 'k'; playing.paused = null"); await tick();
+  ok(made.length === 2, "a record opened while the walk is paused is left alone");
+  for (const src of ["https://example.org/a.svg", "//example.org/a.svg", "Grimoire-card.jpg"]){ h.g.other = img(src); at("drawAt(other)"); }
+  await tick();
+  ok(made.length === 2 && asked.length === 1, "only a drawing of the site's own is fetched");
+  at("playing = null; drawAll()"); await tick();
+  ok(made.length === 2, "and with nothing playing, a drawing keeps its own time");
+}
+
 section("an FM-1 says the answers (examples/fm1_ttdb.md)");
 {
   // a synthesizer played here: what it is sent, in order; `ports` are the outputs the browser would list

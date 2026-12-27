@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { SHOTS, drawShot } from "../tools/shanty_stage.mjs";
 import { EXAMPLES, build, check, NOW, STEP } from "../tools/examples.mjs";
 
 const PG = await loadEngine();
@@ -1957,6 +1958,18 @@ section("the example stores and the release page (examples/, release.html)");
       const waits = score ? [...score[1].matchAll(/^wait (\d+)/gm)].reduce((a, m) => a + +m[1], 0) : 0, holds = p.calls.reduce((a, c) => a + c.hold, 0);
       ok(waits > 0 && Math.abs(waits - holds) < 500, "and its parts last as long as its score", waits + " and " + holds + " ms");
     }
+  }
+  // the drawings: each in the site, as its script draws it, with nothing in it that runs, and as long as its step
+  {
+    const S = PG.openStore(read("examples/songs_ttdb.md").replace(/\r\n?/g, "\n")), recs = PG.records(S.st);
+    const used = [...read("examples/songs_ttdb.md").matchAll(/\]\((stage\/[^)]+\.svg)\)/g)].map(m => m[1]);
+    ok(used.length === SHOTS.length && SHOTS.every(s => used.includes("stage/shanty/" + s.file + ".svg")), "every drawing is shown by a record", used.length);
+    const drawn = SHOTS.map(s => [s, read("stage/shanty/" + s.file + ".svg").replace(/\r\n?/g, "\n")]);
+    ok(drawn.every(([s, t]) => t === drawShot(s)), "each is what tools/shanty_stage.mjs draws");
+    ok(drawn.every(([, t]) => !/<script|\son\w+=|href=|<foreignObject|NaN|undefined/.test(t)), "none holds a script, a link or a bad number");
+    const song = PG.scenesOf(S.st).find(r => r.title === "SHANTY"), p = PG.planOf(S, song, { select:"view" });
+    const off = p.calls.filter((c, i) => { const s = SHOTS.find(x => x.file.startsWith(String(i + 1).padStart(2, "0"))); return Math.abs(s.D * 1000 - c.hold) > 30; });
+    ok(!off.length, "and each shot of SHANTY lasts as long as the part it acts", off.map(c => c.step + " " + c.hold).join(", "));
   }
   // ?store= opens a file in the examples folder and nothing else
   ok(PG.examplePath("examples/clauses_ttdb.md") === "examples/clauses_ttdb.md", "?store= takes an example by its path");
