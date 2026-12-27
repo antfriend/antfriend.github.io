@@ -108,7 +108,9 @@ button.primary:hover{color:var(--bg);box-shadow:0 0 18px rgb(var(--glow) / .55)}
 .g.composed .facts{margin:2px 0 4px;font-size:1rem;line-height:1.5}
 .g.composed sup{font-size:.62rem;color:var(--dim);margin-left:2px}
 .g.composed .qt{font-size:.8rem}
-.grounds .more{font-size:.8rem;color:var(--dim);padding-left:13px}
+.grounds .overflow{font-size:.8rem;color:var(--dim);padding-left:13px}
+.grounds .overflow button{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;text-decoration:underline dotted;text-underline-offset:3px}
+.grounds .overflow button:hover,.grounds .overflow button:focus-visible{color:var(--accent)}
 .g.composed .qt i{font-size:.72rem;font-style:normal;color:var(--dim);margin-right:5px}
 .g.by::before{content:none}  /* the nested ground keeps its label, not a second sigil */
 .g.inference{border-left:3px dashed var(--warn)}
@@ -1277,7 +1279,7 @@ function loadGrammar(st, lang){
     bareEnding:[], bareFinite:null, stanceNoun:new Set(), motion:new Set(), objectMark:new Set(),
     intransitive:new Set(), adverbEnding:[], adverbGuard:new Set(), selfEnding:[], selfForm:new Set(), pluralVerbEnding:"",
     roles:{}, vectors:new Map(), inherits:[], phrases:[],
-    proVerb:new Set(), proVerbObject:new Set(), whThing:new Set(), whPlace:new Map(), whPlacePrep:new Map(), questionOrder:"", whReason:new Set(), about:new Set(), describeMax:NaN,
+    proVerb:new Set(), proVerbObject:new Set(), whThing:new Set(), whPlace:new Map(), whPlacePrep:new Map(), questionOrder:"", whReason:new Set(), about:new Set(), rest:new Set(), describeMax:NaN,
     say:{}, units:{}, num:{}, sphere:{}, maxReply:NaN, loaded:[], ruleLines:[], rules:[], ruleErrors:[],
     constructionLines:[], constructions:[], constructionErrors:[], actLines:[], refLines:[], forms:null
   };
@@ -1384,6 +1386,7 @@ function loadGrammar(st, lang){
       for (const line of many(b, "wh_place")){ const c = cols(line); for (const w of words(c[0])){ G.whPlace.set(w, c[1]); G.whPlacePrep.set(w, c[2] || c[1]); } }
       for (const w of words(b.wh_reason)) G.whReason.add(w);
       for (const w of words(b.about)) G.about.add(w);
+      for (const w of words(b.rest)) G.rest.add(w);
       G.describeMax = +b.describe_max_words;
     } else if (b.kind === "responses"){
       for (const k of Object.keys(b)){
@@ -4044,6 +4047,17 @@ function subjectAfterVerb(S, after, ctx){
   if (!head || !!head.changed !== v.w.endsWith(G.pluralVerbEnding)) return null;
   return slotQuery(S, rest.slice(0, np.end + 1).concat([v, synth(SLOT)]), ctx);
 }
+/* What a describe reply left out: a rest word straight before an about word, with nothing of the owner's
+ * before it (tell me more about Pixel, what else about Pixel). A rest word anywhere else is a word
+ * like any other: tell me about rest asks about rest.                       */
+function restQuestion(S, toks, lexical){
+  const G = S.G, i = lexical.findIndex(t => G.rest.has(t.w)), next = lexical[i + 1];
+  if (i < 0 || !next || !G.about.has(next.w) || !lexical.slice(0, i).every(t => G.about.has(t.w) || G.whThing.has(t.w) || !isContent(t))) return null;
+  const after = toks.slice(toks.indexOf(next) + 1);
+  const terms = nounPhrases(S, after, 0, after.length).filter(np => np.pron !== "self")
+    .map(np => headOf(S, np, { last:null })).filter(Boolean).map(h => h.lemma);
+  return terms.length ? { intent:"portrait", terms, rest:true, purchase:purchaseOf(S, lexical.filter((t, k) => k !== i)) } : null;
+}
 function interpret(S, text){
   const G = S.G;
   const all = tokenize(S, text);
@@ -4056,6 +4070,8 @@ function interpret(S, text){
   const first = lexical[0];
   if (!first) return { ...base, intent:"search" };
   const ctx = { last:null };
+  const left = restQuestion(S, toks, lexical);
+  if (left) return { ...base, ...left };
   const after = toks.slice(toks.indexOf(first) + 1);
   if (G.whReason.has(first.w)){
     const q = yesNo(S, after, ctx);
@@ -4157,6 +4173,8 @@ function answerIn(S, text, now, source, shapes, by){
   const cap = a => a.slice(0, N.answer_max_items);
   // a portrait's lists: the limit counts what is settled, and never drops what the owner has said both ways
   const capSettled = a => { let n = 0; return a.filter(g => g.kind === "conflict" || n++ < N.answer_max_items); };
+  // and what that leaves out, for a question that asks for the rest
+  const pastCap = a => { const shown = new Set(capSettled(a)); return a.filter(g => !shown.has(g)); };
   if (it.intent === "perceive"){
     const ep = perceive(S, text, source || null, false, now, shapes, by);
     if (!ep) return reply;
@@ -4212,16 +4230,18 @@ function answerIn(S, text, now, source, shapes, by){
     for (const lemma of it.terms){
       const pt = portrait(S, lemma);
       if (!pt.thing && !pt.vector) continue;
-      const composed = composedReply(S, pt, capSettled);
+      const composed = composedReply(S, pt, it.rest ? pastCap : capSettled, it.rest), lists = ["direct", "inferred", "incoming", "uses"];
       if (composed) pt.composed = composed;
-      const empty = !pt.direct.length && !pt.inferred.length && !pt.incoming.length && !pt.uses.length && !pt.withs.length;
-      pt.head = say(G, empty ? "describe_empty" : "describe_head", { term:lemma });
-      for (const key of ["direct", "inferred", "incoming", "uses"])
-        pt[key] = capSettled(pt[key]).map(g => quoted(S, g));
+      const empty = !lists.some(k => pt[k].length) && !pt.withs.length;
+      for (const key of lists)
+        pt[key] = (it.rest ? pastCap : capSettled)(pt[key]).map(g => quoted(S, g));
+      if (it.rest) pt.withs = [];   // named in the reply this one goes on from
+      const none = it.rest && !(composed ? composed.said.length || lists.some(k => composed[k].length) : lists.some(k => pt[k].length));
+      pt.head = say(G, empty ? "describe_empty" : none ? "describe_rest_none" : it.rest ? "describe_rest" : "describe_head", { term:lemma });
       reply.portraits.push(pt);
       reply.records.push((pt.thing || pt.vector).chunk.rec.id);
       // and how fast what you say of it changes: the slow-verb meter, beside the grounds
-      const pc = paceText(S, lemma);
+      const pc = it.rest ? "" : paceText(S, lemma);
       if (pc && !reply.notes.includes(pc)) reply.notes.push(pc);
     }
     if (!reply.portraits.length) verdictOf(G, reply, "unknown");
@@ -4684,17 +4704,18 @@ function composeOf(S, lemma, max = S.G.num.compose_max_sentences, p = portrait(S
 /* What a portrait shows where its grammar has forms and both marks (§7): the facts
  * worded, each with its grounds' quotes; every contested belief naming the thing;
  * and, in the form replies have without forms, each ground that could not be worded.
- * `more` counts the facts that could be, past compose_max_sentences. Null leaves
- * the reply as it is.                                                        */
-function composedReply(S, pt, cap){
+ * The number `composed.more` is of facts that could be, past compose_max_sentences. Null leaves
+ * the reply as it is. Asked for the rest, it holds only what that reply left out. */
+function composedReply(S, pt, cap, beyond){
   if (!S.G.forms || S.G.say.label_composed == null || S.G.say.label_composed_inferred == null) return null;
-  const r = composeOf(S, pt.lemma, undefined, pt), paths = new Set(r.left.filter(f => f.why !== "max").map(f => f.path));
+  const r = composeOf(S, pt.lemma, beyond ? Infinity : undefined, pt), paths = new Set(r.left.filter(f => f.why !== "max").map(f => f.path));
   const from = f => ({ ...f, quotes:f.path.filter(e => !e.derived).map(e => quotesFor(S, e, e.pol).pop()).filter(Boolean) });
   // a retired fact is never planned, and keeps its form; a contested one is shown once, below
   const rest = key => cap(pt[key].filter(g => g.kind === "superseded" || paths.has(g.path))).map(g => quoted(S, g));
-  return { said:r.said.map(f => { const g = pt.direct.find(g => g.path === f.path); return from(g && g.exception ? { ...f, exception:g.exception } : f); }),
+  const facts = beyond ? r.said.slice(S.G.num.compose_max_sentences) : r.said;
+  return { said:facts.map(f => { const g = pt.direct.find(g => g.path === f.path); return from(g && g.exception ? { ...f, exception:g.exception } : f); }),
     more:r.left.filter(f => f.why === "max").length,
-    contested:r.contested.map(c => S.trips.get(c.s + "|" + c.v + "|" + c.o)).map(e => quoted(S, { kind:"conflict", pol:e.pol, path:[e], conf:e.conf })),
+    contested:(beyond ? [] : r.contested).map(c => S.trips.get(c.s + "|" + c.v + "|" + c.o)).map(e => quoted(S, { kind:"conflict", pol:e.pol, path:[e], conf:e.conf })),
     direct:rest("direct"), inferred:rest("inferred"), incoming:rest("incoming"),
     uses:cap(pt.uses.filter(g => g.kind !== "conflict" || !r.contested.some(c => S.trips.get(c.s + "|" + c.v + "|" + c.o) === g.path[0]))).map(g => quoted(S, g)) };
 }
@@ -4702,6 +4723,11 @@ function composedReply(S, pt, cap){
 const composedGroups = c => [["label_composed", c.said.filter(f => f.kind === "direct")], ["label_composed_inferred", c.said.filter(f => f.kind !== "direct")]].filter(([, fs]) => fs.length);
 // how many facts could be worded and were past the limit, where the store has a phrase for it
 const moreText = (S, c) => c.more && S.G.say.composed_more != null ? say(S.G, "composed_more", { facts:unit(S.G, "ground", c.more), max:S.G.num.compose_max_sentences }) : "";
+// the question that asks for what a reply left out, if the store words one that its own grammar reads so
+function restAsk(S, term){
+  const q = S.G.say.ask_rest != null ? say(S.G, "ask_rest", { term }) : "", it = q && pickGrammar(S, q) === S.G ? interpret(S, q) : null;
+  return it && it.rest && it.terms.includes(term) ? q : "";
+}
 // the sayings some facts rest on, each once
 function quotesOnce(fs){
   const m = new Map();
@@ -4831,6 +4857,8 @@ function groundHtml(g){
   const by = g.by ? `<div class="g ${g.by.kind} by"><span class="lab">${esc(say(G, "superseded_by"))}</span>${groundBody(g.by)}</div>` : "";
   return `<li class="g ${g.kind}">${lead}${groundBody(g)}${by}${exc}</li>`;
 }
+// how many facts were left out, as a button that asks for them
+const leftHtml = (text, q) => `<li class="overflow">${q ? `<button type="button" data-send="${esc(q)}">${esc(text)}</button>` : esc(text)}</li>`;
 // composed sentences under their mark, each numbered to the sayings beneath that it rests on
 function composedHtml(label, fs){
   const G = S.G, qs = quotesOnce(fs), at = q => qs.findIndex(x => x.ep === q.ep && x.n === q.n) + 1;
@@ -4862,7 +4890,7 @@ function replyHtmlIn(r){
     // the grounds worded where they could be, and the rest as they are (TTG-RFC-0008 §7)
     const c = pt.composed, by = c || pt;
     const gs = (c ? composedGroups(c).map(([label, fs]) => composedHtml(label, fs)) : [])
-      .concat(c && moreText(S, c) ? `<li class="more">${esc(moreText(S, c))}</li>` : [])
+      .concat(c && moreText(S, c) ? leftHtml(moreText(S, c), restAsk(S, pt.lemma)) : [])
       .concat([...(c ? c.contested : []), ...by.direct, ...by.inferred, ...by.uses].map(groundHtml));
     if (gs.length) parts.push(`<ul class="grounds">${gs.join("")}</ul>`);
     if (by.incoming.length) parts.push(`<div class="purchase">${esc(say(G, "points_here", { term:pt.lemma }))}</div>` +
@@ -6357,6 +6385,8 @@ function boot(){
       if (playing && playing.paused) sceneResume(); else if (playing) sceneStop(); else if (rec) sceneStart(rec);
       return;
     }
+    const ask = e.target.closest("[data-send]");
+    if (ask && S){ e.preventDefault(); send(ask.dataset.send); return; }
     const a = e.target.closest("[data-key]");
     if (!a || !S || a.tagName === "CANVAS") return;
     e.preventDefault(); scenePause(); select(a.dataset.key, true);

@@ -1813,7 +1813,7 @@ section("the file IS the grammar");
   const head = line => String(line).split("|")[0].trim().split(/\s+/);
   const vocab = new Set(Gs.flatMap(G => [...G.classes.keys(), ...G.whole.keys(), ...G.nounIrr.keys(), ...G.nounIrr.values(),
     ...G.verbIrr.keys(), ...G.verbIrr.values(), ...G.seed, ...G.stanceNoun, ...G.vectors.keys(), ...G.phrases.flatMap(p => p[0]),
-    ...G.whThing, ...G.whPlace.keys(), ...G.about, ...[...G.vectors.values()].map(v => v.label),
+    ...G.whThing, ...G.whPlace.keys(), ...G.about, ...G.rest, ...[...G.vectors.values()].map(v => v.label),
     ...G.actLines.flatMap(head), ...G.refLines.flatMap(head),
     ...(G.forms ? [...[...G.forms.form].flatMap(([k, f]) => [k, ...Object.values(f)]), ...G.forms.article.map(a => a[0]), ...Object.values(G.forms.self)] : [])]).filter(w => w.length >= 2 && !SCHEMA.has(w)));
   const leaks = [...vocab].filter(w => new RegExp("[\"'`]" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[\"'`]").test(code));

@@ -161,6 +161,31 @@ section("the reply to Tell me about... (§7)");
   ok("§7.5", fed.trips.size === 1 && !JSON.stringify([...fed.said]).includes("fur"), "a ttdb-composed fence is skipped when a file is fed");
 }
 
+section("asking for the rest");
+{
+  const S = PG.openStore(STORE), re = (S, q) => { const r = PG.answer(S, q, t += 60); return { r, text:PG.replyText(S, r) }; };
+  const qs = ["Tell me more about Pixel.", "What else about Pixel?", "Tell me the rest about Pixel.", "More about Pixel."].map(q => re(S, q).text);
+  ok("rest", qs[0].startsWith("What else your words hold about pixel.\n  [composed, inferred, not said] Pixel is an animal.\n") && qs.every(x => x === qs[0]), "gives only the fact left out, however it is asked", qs.join("\n--\n"));
+  ok("rest", !/No purchase|left out|mentioned/.test(qs[0]), "and nothing already said");
+  ok("rest", re(S, "Tell me more about penguins.").text.startsWith("Nothing was left out about penguin."), "where nothing was left out, it says so");
+  ok("rest", re(S, "Tell me more about zebras.").r.verdict === PG.say(S.G, "unknown"), "a thing not in the store is unknown, as ever");
+  // the two replies together say every fact once, whatever the limit
+  for (const n of [1, 3, 6]){
+    const L = PG.openStore(STORE.replace(/^compose_max_sentences: .*$/m, "compose_max_sentences: " + n)), of = q => re(L, q).r.portraits[0].composed.said.map(f => f.print);
+    const a = of("Tell me about Pixel."), b = of("Tell me more about Pixel."), all = PG.composeOf(L, "pixel", Infinity).said.map(f => f.print);
+    ok("rest", a.length === n && a.concat(b).join() === all.join(), "with a limit of " + n + ", the reply and the rest are all " + all.length + ", each once");
+  }
+  // quoted lists too, with no forms: what a limit cut, and not the contested one already shown
+  const Q = tell(PG.openStore(STORE.replace(FORMS, "")), ..."tea milk cheese fish music rain snow bread".split(" ").map(x => "Zoe likes " + x + "."), "Zoe likes coffee.", "Zoe does not like coffee.");
+  const first = re(Q, "Tell me about Zoe.").text, then = re(Q, "Tell me more about Zoe.").text;
+  ok("rest", first.includes("rain") && !first.includes("snow") && then.includes("snow") && then.includes("bread") && !/rain|coffee/.test(then), "a list cut short goes on where it stopped", first + "\n--\n" + then);
+  // rest words are words like any other elsewhere
+  const W = tell(empty(), "Rest is good.", "Pixel is a cat.");
+  ok("rest", re(W, "Tell me about rest.").r.portraits[0].lemma === "rest" && PG.interpret(W, "I know more about Pixel.").intent === "perceive", "asking about rest, and saying what I know, are read as before");
+  const none = PG.openStore(STORE.replace(/^rest: .*\n/m, ""));
+  ok("rest", re(none, "Tell me more about Pixel.").text.includes("Pixel is a cat."), "a store with no rest words reads the question as it did");
+}
+
 section("the corpus runner (tools/compose.mjs)");
 {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pg-compose-")), text = path.join(dir, "text.txt");

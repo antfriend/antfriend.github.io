@@ -173,6 +173,18 @@ section("a walk keeps its steps in view, and a hand pauses it (TTG-RFC-0007 §6.
   g.sceneStop();
 }
 
+section("the count of facts left out asks for them");
+{
+  const { g, dom } = host([]);
+  const html = el => (el.innerHTML || "") + (el.children || []).map(html).join(""), log = () => html(dom.el("log"));
+  g.send("Tell me about Pixel.");
+  const q = (/data-send="([^"]+)"/.exec(log()) || [])[1];
+  ok(q === "Tell me more about pixel." && log().includes("1 fact left out, past the first 6.</button>"), "the line is a button carrying the store's question", q);
+  const from = log().length;
+  g.send(q);
+  ok(log().slice(from).includes("Pixel is an animal.") && !log().slice(from).includes("data-send"), "and asking it gives the rest, with nothing further to ask for", log().slice(from).slice(0, 400));
+}
+
 section("a run ends on a card, and asks about the words it would write (TTG-RFC-0007 §6.2, §6.3)");
 {
   const { g, dom, ctx } = host([]);
