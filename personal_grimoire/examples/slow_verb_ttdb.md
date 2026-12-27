@@ -588,7 +588,11 @@ page's, because a walk needs a clock and the engine never reads one.
 (TTG-RFC-0007 §3): each key a capability the host makes, its parameters and its class, `view`,
 `query`, `write` or `device`. `actuatorsOf(S, host?)` reads it as `{ list, errors }`, where `host`
 is the host's own registry, `{ key: class }`: its class wins where it is higher, and a key it
-lacks is missing, which blocks a call and is shown. `actsOf(S, lang?)` gives a language's acts and
+lacks is missing, which blocks a call and is shown. The page also makes one of class `device`,
+`fm1`, which this store does not declare and the FM-1 example store does: an FM-1 synthesizer
+running the Verbalizer says a step's `text` over Web MIDI. `fm1Of(S)` reads that store's `ttdb-fm1` block, the
+ports to look for, the instrument's words by number and what to say when it cannot speak, as
+`{ ports, list, pitch, ms, absent, lacks }`, or `null`. `actsOf(S, lang?)` gives a language's acts and
 refs from its `acts` grammar record, longest first; `actOf(S, text, lang?)` reads one sentence as
 an act, at its head and before the chain — `{ lang, actuator, args, targets, missing, error }` —
 or `null`. `planOf(S, rec, host?)` compiles a scene into `{ calls, errors, cls, hash, stale, pin,
@@ -2849,6 +2853,10 @@ that logs keeps the sayings that grounded each slide and the episode it was play
 drift between two playings names the words that moved it. What is least settled is reading acts
 at all: only the head of a sentence, only the words a grammar lists. *Could you show me Pixel?*
 is a question, and *Let's look at Pixel* a saying, until a construction can name an act.
+
+An act can now leave the page. The FM-1 example store declares an actuator of class `device`, and a
+synthesizer says each verdict aloud. The first claim holds there too: which words the
+instrument has is that store's to say, and the runtime knows only how to send a number.
 
 ---
 

@@ -207,6 +207,88 @@ section("a run ends on a card, and asks about the words it would write (TTG-RFC-
      "a Spanish scene's card is in Spanish", card.slice(0, 240));
 }
 
+section("an FM-1 says the answers (examples/fm1_ttdb.md)");
+{
+  // a synthesizer played here: what it is sent, in order; `ports` are the outputs the browser would list
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const html = el => (el.innerHTML || "") + (el.children || []).map(html).join("");
+  const stage = ports => {
+    const sent = [], h = host([]), at = expr => vm.runInContext(expr, h.ctx);
+    let asks = 0;
+    const outs = new Map(ports.map((name, i) => [String(i), { name, state:"connected", send:m => sent.push([name, ...m]) }]));
+    if (ports.length || ports.none === undefined) h.g.navigator = { requestMIDIAccess: async () => { asks++; return { outputs:outs }; } };
+    if (ports.none) delete h.g.navigator;
+    h.g.load(read("examples/fm1_ttdb.md"), "example");
+    at("globalThis.__q = []; confirm = m => { __q.push(m); return true; }");
+    // the scene, its waits cut short so the suite does not sit through them
+    const play = () => h.g.sceneStart(at("recOf(" + JSON.stringify(h.g.idKey(96, 0)) + ")"));
+    return { ...h, at, sent, outs, play, asks:() => asks, log:() => html(h.dom.el("log")) };
+  };
+  // the words said, read back from the controller as the firmware reads it: ten places of the knob a word
+  const heard = s => s.sent.filter(m => m[1] === 0xB0 && m[2] === 102).map(m => Math.floor((m[3] * 2 + (m[3] >> 6)) / 10));
+
+  {
+    const s = stage(["Other synth", "USB-Midi"]);
+    ok(s.asks() === 0, "opening the store asks for no MIDI");
+    s.play();
+    const q = s.at("__q");
+    ok(q.length === 1 && q[0].includes("“hello you”") && q[0].includes("“oh why you”") && !q[0].includes("{"), "before it speaks the page asks, quoting what would be said", q[0]);
+    await wait(60);
+    ok(s.asks() === 1 && s.sent.every(m => m[0] === "USB-Midi") && s.sent.length === 3 && s.sent[0].slice(1).join() === "176,118,0" && s.sent[2].slice(1).join() === "144,48,100",
+       "then the FM-1's port alone is put on Words, given a word and a note", JSON.stringify(s.sent));
+    await wait(1000);
+    ok(heard(s).join() === "15,4", "hello, then you", heard(s).join());
+    s.g.scenePause();
+    const last = s.sent[s.sent.length - 1];
+    ok(last[1] === 0x80 || s.sent.filter(m => m[1] === 0x90).length === s.sent.filter(m => m[1] === 0x80).length, "a pause leaves no note held", JSON.stringify(last));
+    s.g.sceneStop();
+    // every word in the list lands on its own number
+    const all = s.at("[...fm1Of(S).list.values()].map(n => [n, 5 * n + 2])");
+    ok(all.length === 24 && all.every(([n, v]) => Math.floor((v * 2 + (v >> 6)) / 10) === n), "all 24 words reach their own place on the knob");
+    // each verdict's branch, walked by the engine
+    const said = () => { const r = s.at("playPlan(S, planOf(S, scenesOf(S.st)[0], HOST), 1799000000, \"device\")"); return r.steps.map(x => x.step).filter(x => x.includes("_")).join(" "); };
+    ok(said() === "bird_y peng_n ost_y cof_o", "the answers said are yes, no, an inferred yes, and neither", said());
+    s.g.send("Ostriches do not fly.");
+    ok(said() === "bird_y peng_n ost_n cof_o", "told that ostriches do not fly, it says no", said());
+    ok(s.at("planOf(S, scenesOf(S.st)[0], HOST).errors.length") === 0 && s.at("planOf(S, scenesOf(S.st)[0], HOST).cls") === "device", "the scene plans cleanly, as a device's");
+    // a word it does not have
+    s.sent.length = 0;
+    const out = s.at("(() => { const o = { outcome:\"done\", notes:[], args:{ text:\"Hello, <b>penguin</b>\" } }; o.ms = fm1Say(o); return o; })()");
+    ok(out.ms === 0 && out.outcome === "blocked" && out.notes[0].includes("penguin") && !s.sent.length, "a word the FM-1 lacks is named, and nothing is sent", out.notes[0]);
+  }
+  {
+    // no: nothing is asked of the browser and nothing is sent
+    const s = stage(["USB-Midi"]);
+    s.at("confirm = () => false");
+    s.play();
+    await wait(40);
+    ok(!s.at("playing") && s.asks() === 0 && !s.sent.length, "told no, the scene stops, and neither the browser nor the FM-1 is asked for anything");
+  }
+  for (const none of [false, true]){
+    // no FM-1, or a browser with no MIDI
+    const ports = Object.assign([], { none });
+    if (!none) ports.push("Other synth");
+    const s = stage(ports);
+    s.play();
+    await wait(60);
+    ok(s.at("playing.i") === 0 && s.log().includes("Not said: no FM-1 answered.") && !s.sent.length && !s.thrown.length,
+       (none ? "in a browser without MIDI" : "with no FM-1 connected") + " the step says what it lacks and the scene goes on");
+    s.g.sceneStop();
+  }
+  {
+    // paused while the browser is still asking: resuming comes back to the step, which is said once
+    const s = stage(["USB-Midi"]);
+    s.play();
+    s.g.scenePause();
+    await wait(40);
+    ok(!s.sent.length, "paused while the browser asks, nothing is said");
+    s.g.sceneResume();
+    await wait(60);
+    ok(heard(s).join() === "15", "resumed, the step is said, once", heard(s).join());
+    s.g.sceneStop();
+  }
+}
+
 section("every id is accounted for");
 {
   ok(BOOT_ONLY.length > 0, "some ids only boot() reaches", BOOT_ONLY.map(i => "#" + i).join(" "));

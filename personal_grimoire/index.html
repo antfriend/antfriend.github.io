@@ -517,6 +517,7 @@ function parseRecord(raw){
   r.include = fence(rest, "ttdb-include");
   r.actuators = fence(rest, "ttdb-actuators");
   r.run = fence(rest, "ttdb-run");
+  r.fm1 = fence(rest, "ttdb-fm1");
   r.body = rest.replace(new RegExp(FENCE + "ttdb-[a-z]+\\n[\\s\\S]*?" + FENCE, "g"), "").trim();
   return r;
 }
@@ -677,6 +678,16 @@ function actuatorsOf(S, host){
     if (classRank(host[a.key]) > classRank(a.cls)){ errors.push({ line:a.key, reason:"class" }); a.cls = host[a.key]; }
   }
   return { list, errors };
+}
+/* What the store says of the instrument its fm1 actuator speaks through: the ports
+   to look for, its words by number, and what to say when it cannot speak. null when
+   the store has no ttdb-fm1 block. The page sends the MIDI; no word of it is here. */
+function fm1Of(S){
+  const rec = records(S.st).find(r => r.fm1 != null);
+  if (!rec) return null;
+  const b = parseBlock(rec.fm1), list = new Map(), one = k => String(many(b, k)[0] || "");
+  for (const c of many(b, "word").map(cols)) if (c[0] && /^\d+$/.test(c[1] || "") && +c[1] < 24) list.set(c[0].toLowerCase(), +c[1]);
+  return { ports:many(b, "port"), list, pitch:+one("note") || 48, ms:+one("ms") || 800, absent:one("absent"), lacks:one("unknown") };
 }
 const CLASS_KEY = "class";
 /* A language's acts and refs, longest words first so the longest act wins, a
@@ -4250,7 +4261,7 @@ const PG = { parseStore, serializeStore, parseRecord, parseBlock, openStore, loa
   portrait, searchSaid, interpret, answer, trajectoryOf, TRAJ, paceOf, paceText, PACE, replyText, ingestFile, startEmpty, markAsked, records, epsOf, say, SLOT,
   pickGrammar, withGrammar, shapeOf, shapeText, readingsOf, amend, amendReply, reread, takeRereads,
   epsTop, sceneOf, scenesOf, placeTerm, examplePath,
-  actuatorsOf, actsOf, actOf, planOf, rejectText, outcomeText, consentText, endOf, driftText, saidAlready, nextCall, runStart, actCall, runNote, playPlan, writeRun, runsOf, driftOf, pinScene };
+  actuatorsOf, fm1Of, actsOf, actOf, planOf, rejectText, outcomeText, consentText, endOf, driftText, saidAlready, nextCall, runStart, actCall, runNote, playPlan, writeRun, runsOf, driftOf, pinScene };
 
 /* ====================================================================== *
  * The page. Everything below touches the DOM; everything above does not,
@@ -4687,7 +4698,7 @@ function recordHtml(rec){
       }).join("") + `</ol>`;
   } else {
     body = `<div class="body">${md(rec.body)}</div>` +
-      [rec.grammar, rec.sphere, rec.special, rec.amend, rec.actuators, rec.run].filter(x => x != null).map(x => `<pre>${esc(x)}</pre>`).join("") +
+      [rec.grammar, rec.sphere, rec.special, rec.amend, rec.actuators, rec.fm1, rec.run].filter(x => x != null).map(x => `<pre>${esc(x)}</pre>`).join("") +
       sceneHtml(rec) + (rec.include != null ? shownHtml(rec) : "");
   }
   const edges = rec.edges.length ? `<div class="edges"><b>relates</b>` + rec.edges.map(e => {
@@ -4764,6 +4775,7 @@ function stepsHtml(rec, stop){
 let playing = null;
 function sceneStop(){
   if (!playing) return;
+  fm1Hush();
   if (playing.plan) return planEnd("hand");
   clearTimeout(playing.timer);
   playing = null;
@@ -4777,6 +4789,7 @@ function scenePause(){
   const P = playing;
   if (!P || P.paused) return;
   clearTimeout(P.timer);
+  fm1Hush();
   P.paused = { key:selectedKey };
   refreshScene();
 }
@@ -4808,7 +4821,59 @@ function sceneStart(rec){
  * or waits for the reader's next; a write asks first, once a run; any hand on
  * the globe, any other record chosen and any question asked pauses the run, and
  * a scene that keeps a log writes down what it showed, however it ended.     */
-const HOST = { select:"view", highlight:"view", hold:"view", play:"view", ask:"query", reread:"query", tell:"write" };
+const HOST = { select:"view", highlight:"view", hold:"view", play:"view", ask:"query", reread:"query", tell:"write", fm1:"device" };
+/* ---------- the FM-1 speaks ------------------------------------------------- *
+ * An FM-1 running the Verbalizer says its built-in words over Web MIDI: its Words
+ * page (controller 118), a place on its word knob (102), and a note. Which words it
+ * has, and which port it is, the store says (fm1Of). The browser asks before a page
+ * may use MIDI, so the port is asked for only once a run has reached a step that
+ * speaks and the owner has agreed to it.                                       */
+const FM1 = { key:"fm1", access:null, asking:null, asked:false, timers:[], held:null };
+function fm1Ask(){
+  const nav = typeof navigator === "undefined" ? null : navigator;
+  if (!FM1.asking) FM1.asking = Promise.resolve()
+    .then(() => nav && nav.requestMIDIAccess ? nav.requestMIDIAccess() : null)
+    .catch(() => null).then(a => { FM1.access = a; FM1.asked = true; });
+  return FM1.asking;
+}
+// a refusal or a missing instrument is asked about again by the next run
+function fm1Forget(){ if (!FM1.access){ FM1.asking = null; FM1.asked = false; } }
+function fm1Port(F){
+  const outs = FM1.access ? [...FM1.access.outputs.values()].filter(o => o.state !== "disconnected") : [];
+  for (const p of F.ports){ const o = outs.find(x => String(x.name).toLowerCase().includes(p.toLowerCase())); if (o) return o; }
+  return null;
+}
+function fm1Hush(){
+  FM1.timers.forEach(clearTimeout);
+  FM1.timers = [];
+  const h = FM1.held;
+  FM1.held = null;
+  if (h) try { h.out.send([0x80, h.pitch, 0]); } catch (err){ /* unplugged */ }
+}
+/* Says a call's words one after another. Returns how long that takes, or 0 with a
+   note on the call saying why nothing was said, its outcome blocked.          */
+function fm1Say(out){
+  const F = fm1Of(S), a = out.args;
+  const fail = t => { out.outcome = "blocked"; out.notes.push(t || say(S.G, "act_blocked", { actuator:FM1.key })); return 0; };
+  if (!F) return fail("");
+  const said = words(String(a.text || "").toLowerCase().replace(/[.,;:!?¡¿"“”]/g, " ")), lacks = said.filter(w => !F.list.has(w));
+  if (!said.length || lacks.length) return fail(F.lacks.replace("{words}", lacks.join(", ")));
+  const port = fm1Port(F);
+  if (!port) return fail(F.absent);
+  const ms = clamp(a.ms || F.ms, 100, 10000), pitch = clamp(a.note || F.pitch, 20, 83);
+  fm1Hush();
+  const one = w => {
+    // the knob runs 0-255 with ten places a word, and a controller moves it two at a time
+    port.send([0xB0, 118, 0]);
+    port.send([0xB0, 102, 5 * F.list.get(w) + 2]);
+    port.send([0x90, pitch, 100]);
+    FM1.held = { out:port, pitch };
+    FM1.timers.push(setTimeout(() => { if (FM1.held){ FM1.held = null; try { port.send([0x80, pitch, 0]); } catch (err){ /* unplugged */ } } }, ms * 0.8));
+  };
+  try { one(said[0]); } catch (err){ fm1Hush(); return fail(F.absent); }
+  said.slice(1).forEach((w, k) => FM1.timers.push(setTimeout(() => { try { one(w); } catch (err){ fm1Hush(); } }, ms * (k + 1))));
+  return ms * said.length;
+}
 function hostCall(c, out){
   const t = Object.values(out.args)[0];
   if (c.actuator === "select" && t != null){
@@ -4844,6 +4909,7 @@ function planStart(rec){
   if (plan.errors.length) appendTurn(rec.title, plan.errors.map(e => rejectHtml(e, rec, G)).join(""));
   if (!plan.calls.length) return;
   if (plan.stale) appendTurn(rec.title, `<div class="note">${esc(say(G, "scene_stale", { hash:plan.pin, steps:plan.calls.filter(c => c.said).map(c => c.step).join(", ") }))}</div>`);
+  fm1Forget();
   playing = { plan, rec, run:runStart(S, plan), i:-1, timer:0, waiting:false, audio:null, wrote:false };
   if (plan.audio){ try { playing.audio = new Audio(plan.audio); playing.audio.loop = true; playing.audio.play().catch(() => {}); } catch (err){ /* no audio */ } }
   planAt(0);
@@ -4861,7 +4927,19 @@ function planAt(i){
     if (!confirm(consentText(S, plan, c.cls))) return planEnd("refused");
     P.run.consent = c.cls;
   }
+  // the browser is asked for the instrument once, and the step waits for its answer; a run
+  // paused or moved on meanwhile comes back to the step itself
+  if (c.actuator === FM1.key && !blocked(c) && !FM1.asked){
+    P.ahead = i; P.hold = 0;
+    const turn = P.turn = (P.turn || 0) + 1;
+    P.run.visits.set(i, v - 1);
+    refreshScene();
+    fm1Ask().then(() => { if (playing === P && !P.paused && P.turn === turn && P.i === i) planAt(i); });
+    return;
+  }
+  P.turn = (P.turn || 0) + 1;
   const out = actCall(S, plan, P.run, i, unixNow());
+  const spoken = out.host && c.actuator === FM1.key ? fm1Say(out) : 0;
   runNote(P.run, out);
   if (out.host) hostCall(c, out);
   showCall(c, out);
@@ -4872,7 +4950,7 @@ function planAt(i){
   refreshScene();
   // a browser hears no fleet's pulse, so a beat is held as its step's own time; where it goes and
   // how long it holds are kept, so a paused run can hold the step again
-  P.hold = c.actuator === "hold" && +out.args.ms > 0 ? +out.args.ms : c.hold;
+  P.hold = c.actuator === "hold" && +out.args.ms > 0 ? +out.args.ms : Math.max(c.hold, spoken);
   P.ahead = next;
   if (!P.paused) P.timer = setTimeout(() => { if (playing === P) planAt(next); }, P.hold);
 }
@@ -5652,6 +5730,7 @@ function doActs(r){
                  log:false, rev:0, hash:"", grammar:"" };
   for (const c of plan.calls) if (HOST[c.actuator] == null) c.missing = c.actuator;
   const run = runStart(S, plan);
+  fm1Forget();
   plan.calls.forEach((c, i) => {
     if (needsConsent(S, c, run)){
       if (!confirm(consentText(S, { ...plan, calls:[c] }, c.cls))) return;
@@ -5659,6 +5738,8 @@ function doActs(r){
     }
     const out = actCall(S, plan, run, i, unixNow());
     if (out.host) hostCall(c, out);
+    // an act typed in the composer speaks as soon as the browser gives it the instrument
+    if (out.host && c.actuator === FM1.key) return fm1Ask().then(() => { fm1Say(out); showCall(c, out); });
     showCall(c, out);
   });
   after();

@@ -1,9 +1,11 @@
 # Personal Grimoire
 
 
-> **What's new:** [the scenes store](index.html?store=examples/scenes_ttdb.md) opens on a walk that plays five scenes, one after another: slides answered from your words each time they are shown, a review that flies through your doubts, a write that asks first, a Spanish scene, and a scene pinned to an older grammar ([how it works](release.html#scenes)).
+> **What's new:** [the grimoire answers aloud](index.html?store=examples/fm1_ttdb.md): a scene asks questions of your words, and an FM-1 synthesizer running [the Verbalizer](https://antfriend.github.io/verbalizer/) says each answer ([how it works](#an-fm-1-can-say-the-answers)).
 >
-> [The release page](release.html) shows what came of the seven phases, the constructions series and the slow-verb meter, each with an example store to try in the page: [constructions](index.html?store=examples/constructions_ttdb.md), [part of a clause](index.html?store=examples/clauses_ttdb.md), [two languages](index.html?store=examples/dos_lenguas_ttdb.md), [belief trajectories](index.html?store=examples/trajectories_ttdb.md), [the slow verb](index.html?store=examples/slow_verb_ttdb.md) and [scenes](index.html?store=examples/scenes_ttdb.md).
+> [The scenes store](index.html?store=examples/scenes_ttdb.md) opens on a walk that plays five scenes, one after another: slides answered from your words each time they are shown, a review that flies through your doubts, a write that asks first, a Spanish scene, and a scene pinned to an older grammar ([how it works](release.html#scenes)).
+>
+> [The release page](release.html) shows what came of the seven phases, the constructions series and the slow-verb meter, each with an example store to try in the page: [constructions](index.html?store=examples/constructions_ttdb.md), [part of a clause](index.html?store=examples/clauses_ttdb.md), [two languages](index.html?store=examples/dos_lenguas_ttdb.md), [belief trajectories](index.html?store=examples/trajectories_ttdb.md), [the slow verb](index.html?store=examples/slow_verb_ttdb.md), [scenes](index.html?store=examples/scenes_ttdb.md) and [answers aloud](index.html?store=examples/fm1_ttdb.md).
 
 <img src="Grimoire-card.jpg" alt="A tooled leather grimoire with a brass clasp and an eye set in its cover." width="360">
 
@@ -174,7 +176,7 @@ The rules every change so far has kept, and the checks that hold them:
    exactly as it did; a new key's default is the old behaviour.
 3. **Episodes are never rewritten.** Old episodes get a new reading only through a re-reading
    the owner takes (`node tools/reread.mjs` reports nothing for the seed).
-4. **Byte-stable round trip**, for the seed store and every example store (the six are linked at
+4. **Byte-stable round trip**, for the seed store and every example store (the seven are linked at
    the top of this page), which `node tools/examples.mjs` rebuilds from the seed's grammar
    (`--check` says if one is stale).
 5. **Published results hold.** bAbI tasks 1 and 15 keep their outcome hashes in every
@@ -387,6 +389,27 @@ its stops from your doubts, a write that asks first and records which scene told
 scene that rejects an English line, and a scene pinned to an older grammar. Its records are
 written in [tools/scenes_records.md](tools/scenes_records.md), and `node tools/examples.mjs`
 builds the store from them.
+
+### An FM-1 can say the answers
+
+An M-VAVE FM-1 running [the Verbalizer](https://antfriend.github.io/verbalizer/), 1.5 or later,
+knows 24 words. [The FM-1 store](index.html?store=examples/fm1_ttdb.md) has a scene that asks four
+questions of your words, branches on each verdict, and has the FM-1 say *yes*, *no* or *oh, why*:
+
+```
+step: penguin | ask: Can penguins fly?   | on_affirm: peng_y
+step: peng_n  | do: fm1 | text: no no    | next: ostrich
+```
+
+Connect the FM-1 by USB, close any page that updates its firmware, and play the scene in Chrome,
+Edge or Firefox. The page asks before it makes the FM-1 speak, because `fm1` is an actuator of
+class `device`, and the browser asks whether the page may use MIDI. With no FM-1 there, each step says
+what it lacks and the scene goes on.
+
+The seed store does not declare `fm1`. To use it in your own store, copy the record *The words the
+FM-1 knows* from [tools/fm1_records.md](tools/fm1_records.md): it holds the actuator's line, the
+instrument's words by number, and the MIDI ports to look for. The FM-1 is put on its Words page
+and its WORD knob is turned; nothing saved on it changes. It can say only those 24 words.
 
 ---
 
@@ -658,7 +681,8 @@ an act is found only at the head of a sentence and only in the words a grammar l
 you show me Pixel?* is a question and *Let's look at Pixel* a saying, until a construction can name
 an act. Scenes from other stores, and a fleet that turns its slides on the beat, are specified and
 not yet played: this page treats every scene in its store as its own, and holds a beat as a step's
-own time.
+own time. An FM-1 says only its 24 built-in words; saying any text would need letters turned to
+sounds here and a new message in its firmware.
 
 **Beside them, the slow verb** — [`@LAT98LON10`](lat98lon10), a prototype. How fast what you say
 of a term changes, per episode, is a measurement the store can already make: a triple turning

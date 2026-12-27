@@ -134,6 +134,25 @@ export const EXAMPLES = [
       { q: "¿Es Pixel un animal?", verdict: "affirm_inferred" },
     ],
   },
+  {
+    // a scene whose answers an FM-1 says aloud: a device actuator the store itself declares
+    file: "fm1_ttdb.md",
+    title: "Answers aloud",
+    records: "tools/fm1_records.md",
+    select: "@LAT96LON0",
+    sayings: [
+      "Birds are animals. Birds can fly.",
+      "A penguin is a bird. Penguins do not fly.",
+      "An ostrich is a bird.",
+      "I like coffee.", "I do not like coffee.",
+    ],
+    ask: [
+      { q: "Can birds fly?", verdict: "affirm" },
+      { q: "Can penguins fly?", verdict: "deny" },
+      { q: "Can an ostrich fly?", verdict: "affirm_inferred" },
+      { q: "Do I like coffee?", verdict: "contest" },
+    ],
+  },
 ];
 
 /* The example's store text, built from the seed's text by the engine itself. */
