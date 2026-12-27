@@ -1,7 +1,7 @@
 # Personal Grimoire
 
 
-> **What's new:** [a globe of Verbalizer songs](index.html?store=examples/songs_ttdb.md): the first is LOUNGE at full length, and playing it turns the globe to each part as it is sung ([how it works](#a-scene-can-be-a-song)).
+> **What's new:** [a globe of Verbalizer songs](index.html?store=examples/songs_ttdb.md): LOUNGE and SHANTY at full length, and playing one turns the globe to each part as it is sung ([how it works](#a-scene-can-be-a-song)).
 >
 > [The grimoire answers aloud](index.html?store=examples/fm1_ttdb.md): a scene asks questions of your words, and an FM-1 synthesizer running [the Verbalizer](https://antfriend.github.io/verbalizer/) says each answer, or with the Verbalizer 1.7 reads it out in full ([how it works](#an-fm-1-can-say-the-answers)).
 >
@@ -407,8 +407,8 @@ step: verse1 | do: select | target: @LAT44LON60 | hold_ms: 21819
 
 Steps that hold are timed by the recording itself: the walk waits while it loads, pausing the walk pauses
 it, and resuming goes on from the same note. The bar's **♪ music** rests meanwhile. If the
-recording cannot play, the steps keep their own times. The first song is LOUNGE at full length, 4:22, and
-the score it was made from is a record beside it. The records are written in
+recording cannot play, the steps keep their own times. The songs so far are LOUNGE, 4:22, and
+SHANTY, 3:53, and the score each was made from is a record beside it. The records are written in
 [tools/songs_records.md](tools/songs_records.md), and `node tools/examples.mjs` builds the store from them.
 
 ### An FM-1 can say the answers

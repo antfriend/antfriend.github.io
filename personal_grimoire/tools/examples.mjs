@@ -164,11 +164,15 @@ export const EXAMPLES = [
       "The Verbalizer sings Lounge.",
       "Moon is a verse. Velvet is a bridge.",
       "Lounge has a verse. Lounge has a bridge.",
+      "Shanty is a song.",
+      "The Verbalizer sings Shanty.",
+      "Shanty has a chorus. Shanty has a storm.",
     ],
     ask: [
       { q: "Is Lounge a song?", verdict: "affirm" },
       { q: "Who sings Lounge?", terms: "verbalizer" },
       { q: "Is Velvet a bridge?", verdict: "affirm" },
+      { q: "What does the Verbalizer sing?", terms: "lounge shanty" },
     ],
   },
 ];

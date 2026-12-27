@@ -1953,7 +1953,7 @@ section("the example stores and the release page (examples/, release.html)");
       ok(!p.errors.length && p.cls === "view" && p.calls.length > 1 && p.calls.every(c => c.caption && recs.some(r => r.id === c.args.target)),
          rec.title + " plans cleanly, and every part turns to a record of its own", JSON.stringify(p.errors));
       ok(fs.existsSync(path.join(root, p.audio)), "its recording is in the site", p.audio);
-      const score = recs.map(r => /```verbalizer-score\n([\s\S]*?)\n```/.exec(r.chunk ? r.chunk.text : r.body || "")).find(Boolean);
+      const score = S.st.chunks.filter(c => c.text.includes("refines" + rec.id + "\n") || c.text.includes("refines" + rec.id + " ")).map(c => /```verbalizer-score\n([\s\S]*?)\n```/.exec(c.text)).find(Boolean);
       const waits = score ? [...score[1].matchAll(/^wait (\d+)/gm)].reduce((a, m) => a + +m[1], 0) : 0, holds = p.calls.reduce((a, c) => a + c.hold, 0);
       ok(waits > 0 && Math.abs(waits - holds) < 500, "and its parts last as long as its score", waits + " and " + holds + " ms");
     }
