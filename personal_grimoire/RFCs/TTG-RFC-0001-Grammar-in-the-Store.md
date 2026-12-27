@@ -1,6 +1,6 @@
 # TTG-RFC-0001: Grammar in the Store
 
-**Version:** 1.23
+**Version:** 1.24
 **Status:** Stable — implemented in the personal_grimoire reference runtime
 **RFC Number:** 0001
 **Project:** toot-toot-engineering
@@ -148,7 +148,8 @@ one (TTG-RFC-0004 §3).
 place vector, and the preposition that asks for it where that is not the vector's own name —
 Spanish `dónde | in | en`), `wh_reason`,
 `about` (words that request a description), `rest` (words that, straight before an `about` word, request
-what a description left out; absent, there are none), `describe_max_words` (integer). The shapes these
+what a description left out; absent, there are none; a second column, `rest: <words> | <prepositions>`,
+names prepositions that may stand where the `about` word would, as in Spanish `más demás resto | de`), `describe_max_words` (integer). The shapes these
 words fill are defined in TTG-RFC-0003 §4.
 
 ---
@@ -341,5 +342,6 @@ scalar (`min_stem`, `question_mark`, `describe_max_words`) is the last record's.
 | 2026-12-27 | 1.21: `label_composed` and `label_composed_inferred` among the reply keys in §8, and §9's `forms` composes only where both are declared (TTG-RFC-0008 0.7 §7). No other change. Implemented by the personal_grimoire reference runtime (antfriend.github.io `713e94b`). |
 | 2026-12-27 | 1.22: `composed_more` among the reply keys in §8, and the unit `ground` it counts in (TTG-RFC-0008 0.9 §4). No other change. Implemented by the personal_grimoire reference runtime (antfriend.github.io `df5c5c3`). |
 | 2026-12-27 | 1.23: `rest` among the question words in §7; `ask_rest`, `describe_rest` and `describe_rest_none` among the reply keys in §8 (TTG-RFC-0003 1.21 §4). A grammar that declares no `rest` reads every question as before. Implemented by the personal_grimoire reference runtime (antfriend.github.io `0cbccb2`). |
+| 2026-12-27 | 1.24: the second column of `rest` in §7 (TTG-RFC-0003 1.22 §4). Without it nothing changes. Implemented by the personal_grimoire reference runtime (antfriend.github.io `711bee1`). |
 
 *License: CC0*

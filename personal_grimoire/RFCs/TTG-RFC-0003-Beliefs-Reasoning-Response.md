@@ -1,6 +1,6 @@
 # TTG-RFC-0003: Beliefs, Vector Reasoning and Grounded Response
 
-**Version:** 1.21
+**Version:** 1.22
 **Status:** Stable — implemented in the personal_grimoire reference runtime
 **RFC Number:** 0003
 **Project:** toot-toot-engineering
@@ -250,7 +250,9 @@ by kind:
 **Asking for the rest.** An input whose first `rest` word stands straight before an `about` word, with only
 `wh_thing` words, `about` words and function words before it, is a describe question about what follows the
 `about` word, and asks for what the describe reply leaves out: *Tell me more about Pixel*, *What else about
-Pixel?* It is tried before the rows above. A `rest` word anywhere else is a word like any other. The reply
+Pixel?* Where the grammar's `rest` line names prepositions (TTG-RFC-0001 §7), one of them may stand
+where that `about` word would: *Cuéntame más de Pixel*, *¿Qué más de Pixel?* A language that names none reads
+*Tell me more in the morning* as it did. The question is tried before the rows above. A `rest` word anywhere else is a word like any other. The reply
 has the head `describe_rest` and holds every ground that `answer_max_items` or `compose_max_sentences`
 keeps out of the describe reply, and no other, with no limit of its own; contested beliefs, comentions and
 the pace are not repeated. Where nothing was left out the head is `describe_rest_none`. The question names
@@ -374,6 +376,7 @@ modifiers (TTG-RFC-0005 §3), `modifier_max_words 2`, and, for constructions
 | 2026-12-27 | 1.19: §3, the reference runtime now includes contested beliefs pointing at x in every describe reply, composed or not; the limit that remains. Implemented by the personal_grimoire reference runtime (antfriend.github.io `50290de`). |
 | 2026-12-27 | 1.20: §3, the limit on a describe reply's lists does not count or drop contested beliefs, which closes the gap 1.19 named. Implemented by the personal_grimoire reference runtime (antfriend.github.io `d452c47`). |
 | 2026-12-27 | 1.21: §4, **asking for the rest** of a describe reply. Implemented by the personal_grimoire reference runtime (antfriend.github.io `0cbccb2`). |
+| 2026-12-27 | 1.22: §4, a preposition the grammar names may stand for the `about` word when asking for the rest, as Spanish needs. Implemented by the personal_grimoire reference runtime (antfriend.github.io `711bee1`). |
 
 ---
 
