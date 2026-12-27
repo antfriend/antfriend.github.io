@@ -3789,8 +3789,10 @@ function portrait(S, lemma){
       inferred.push({ kind:"inference", pol:e.pol, path, via:anc.lemma, conf:chainConf(S, path) });
     }
   }
-  const incoming = (S.incoming.get(lemma) || []).filter(e => e.decided && !retired(S, e))
-    .map(e => ({ kind:"direct", pol:e.pol, path:[e], conf:e.conf }));
+  // what points here, the contested first so that no cap drops them (TTG-RFC-0003 §3)
+  const incoming = (S.incoming.get(lemma) || []).filter(e => (e.decided || e.pol === "?") && !retired(S, e))
+    .map(e => ({ kind:e.pol === "?" ? "conflict" : "direct", pol:e.pol, path:[e], conf:e.conf }))
+    .sort((a, z) => (z.kind === "conflict") - (a.kind === "conflict"));
   const uses = vt ? (S.byVector.get(lemma) || []).map(e => ({ kind:e.pol === "?" ? "conflict" : "direct", pol:e.pol, path:[e], conf:e.conf })) : [];
   const withs = [...(S.comentions.get(lemma) || new Map())].sort((a, b) => b[1] - a[1]).slice(0, N.answer_max_items);
   return { lemma, thing:t || null, vector:vt || null, direct, inferred, incoming, uses, withs };
@@ -4210,8 +4212,7 @@ function answerIn(S, text, now, source, shapes, by){
       if (!pt.thing && !pt.vector) continue;
       const composed = composedReply(S, pt, cap);
       if (composed) pt.composed = composed;
-      const empty = !pt.direct.length && !pt.inferred.length && !pt.incoming.length && !pt.uses.length && !pt.withs.length &&
-                    !(composed && composed.contested.length);
+      const empty = !pt.direct.length && !pt.inferred.length && !pt.incoming.length && !pt.uses.length && !pt.withs.length;
       pt.head = say(G, empty ? "describe_empty" : "describe_head", { term:lemma });
       for (const key of ["direct", "inferred", "incoming", "uses"])
         pt[key] = cap(pt[key]).map(g => quoted(S, g));
@@ -4658,7 +4659,7 @@ function planFacts(S, lemma, p){
   // one rule step from a planned fact about the same two things adds nothing: sleeps in the sun, is in the sun
   const echo = f => f.path.length === 2 && f.path[1].derived && direct.some(d => d.o === f.o && d.s === f.path[0].s && d.v === f.path[0].v);
   const inferred = p.inferred.map(fact).filter(f => !echo(f)).sort((a, z) => late(a) - late(z) || z.conf - a.conf);
-  return direct.concat(p.incoming.map(fact), inferred);
+  return direct.concat(p.incoming.filter(g => g.kind === "direct").map(fact), inferred);
 }
 // every contested belief naming the thing, as subject or object, with a saying from each side (§4)
 function contestedOn(S, lemma){

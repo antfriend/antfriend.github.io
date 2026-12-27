@@ -106,7 +106,13 @@ section("two languages, and none");
   const was = say(bare);
   ok("CP-6", was.includes("[you said] pixel is a cat") && !was.includes("composed"), "and the reply lists its grounds as before", was);
   const c = PG.openStore(STORE.replace(FORMS, "")), a = PG.answer(c, "Tell me about coffee.", T0 + 999);
-  ok("CP-6", !("composed" in a.portraits[0]) && !PG.replyText(c, a).includes("said both"), "a contested belief pointing at the thing left out of it, as before");
+  ok("CP-6", !("composed" in a.portraits[0]) && /\[you have said both\][^\n]*“I like coffee\.”[^\n]*“I do not like coffee\.”/.test(PG.replyText(c, a)), "with both sides of a contested belief that points at the thing", PG.replyText(c, a));
+  const e = PG.openStore(STORE), es2 = PG.answer(e, "Háblame de coffee.", T0 + 999), esText = PG.replyText(e, es2);
+  ok("CP-10", es2.lang === "es" && !("composed" in es2.portraits[0]) && /\[has dicho ambas cosas\][^\n]*“I like coffee\.”[^\n]*“I do not like coffee\.”/.test(esText), "and in Spanish, which has no forms", esText);
+  // more beliefs point at tea than a reply lists: the contested one, said last, is still there
+  const many = tell(PG.openStore(STORE.replace(FORMS, "")), ...["Dana", "Mia", "Leo", "Ana", "Tom", "Eva", "Sam"].map(n => n + " likes tea."), "Zoe likes tea.", "Zoe does not like tea.");
+  const manyText = PG.replyText(many, PG.answer(many, "Tell me about tea.", t += 60));
+  ok("CP-10", manyText.includes("“Zoe likes tea.”") && manyText.includes("“Zoe does not like tea.”"), "and no cap on a list drops it", manyText);
   const unmarked = PG.openStore(STORE.replace(/^label_composed_inferred: .*\n/m, ""));
   ok("§7", say(unmarked) === was, "a store that has forms and lacks a mark composes nothing");
   const S = tell(empty(), "Pixel caza ratones."), es = S.grammars.find(G => G.lang === "es");
