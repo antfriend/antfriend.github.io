@@ -1827,6 +1827,25 @@ section("the file IS the grammar");
   ok(unread.length === 0, "every key in the numbers and sphere blocks is named in index.html", unread.join(", "));
 }
 
+section("a denial that lost a modifier is held (modifier_denied: hold)");
+{
+  const read1 = (s, text = STORE) => { const S = PG.openStore(text); PG.startEmpty(S, T0); const r = PG.answer(S, s, T0 + 60); return { S, r, believed:[...S.trips.values()].map(e => [e.s, e.v, e.o, e.pol].join(" ")).join("; ") }; };
+  const held = ["I don't like bad dogs.", "Pixel is not a black cat.", "Dogs are not wild animals.", "Black cats do not bark.", "No bad dogs bark.", "I never drink green tea.", "Yo no como carne roja."];
+  ok(held.every(s => { const { S, believed } = read1(s); return !believed && S.held.length === 1; }), "what is denied of a narrower thing is kept, not believed", held.filter(s => read1(s).believed).join(" "));
+  const kept = { "I don't like dogs.":"self like dog -", "I like good dogs.":"self like dog +", "I don't like the old bridge.":"self like bridge -", "I don't like my new boss.":"self like boss -", "I don't like bad dogs but I like cats.":"self like cat +" };
+  ok(Object.entries(kept).every(([s, b]) => read1(s).believed === b), "a plain denial, a saying, and one particular thing are believed as before", Object.keys(kept).map(s => read1(s).believed).join(" | "));
+  const { S, r } = read1("I don't like bad dogs.");
+  ok(r.notes.some(n => n.includes("“bad dogs”")), "the reply says which words were narrower", r.notes.join(" "));
+  const q = PG.answer(S, "Do I like dogs?", T0 + 120);
+  ok(q.key === "unknown" && q.notes.some(n => n.includes("I don't like bad dogs.")), "and Do I like dogs? is not No, but names the saying", q.verdict + " " + q.notes.join(" "));
+  const T = PG.openStore(STORE); PG.startEmpty(T, T0);
+  ["I like dogs.", "I like good dogs.", "I don't like bad dogs."].forEach((s, i) => PG.answer(T, s, T0 + 60 * i));
+  ok([...T.trips.values()].every(e => e.pol === "+" && e.conf === 191), "liking good dogs and not bad ones is no contradiction: two sayings for, none against", [...T.trips.values()].map(e => e.pol + e.conf).join());
+  ok(read1("I don't like bad dogs.", STORE.replace(/modifier_denied: hold\n/g, "")).believed === "self like dog -", "a store that does not declare it reads as before");
+  const sub = read1("I don't like bad dogs.", STORE.replace(/modifier: drop\n/g, "modifier: subclass\n"));
+  ok(sub.believed.includes("self like bad_dog -"), "nor does it touch modifier: subclass, which loses nothing", sub.believed);
+}
+
 section("the example stores and the release page (examples/, release.html)");
 {
   // line ends as a checkout may leave them do not matter: both sides read with LF

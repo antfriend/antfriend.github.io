@@ -59,6 +59,15 @@ section("what is said of Pixel");
   ok("modal", prints(m).includes("An ostrich can fly.") && !prints(m).includes("An ostrich flies."), "a modal is carried to what follows", prints(m).join(" "));
 }
 
+section("a noun with one form for one and for several");
+{
+  const S = tell(empty(), "Fish have fins.", "Eagles hunt fish.", "I like fish."), all = prints(S);
+  ok("number", all.includes("Fish have fins.") && !all.includes("Fish has fins.") && all.includes("You like fish."), "fish have, as the owner's verb says", all.join(" "));
+  ok("number", prints(tell(empty(), "Sheep eat grass.")).join() === "Sheep eat grass.", "and sheep eat");
+  const one = prints(tell(empty(), "Milk is white.", "Pixel is a cat.", "Pixel chase mice."));
+  ok("number", one.includes("Milk is white.") && one.includes("Pixel chases mice."), "milk is, and a slip of the owner's does not make Pixel several", one.join(" "));
+}
+
 section("sentences chosen to mislead");
 {
   // what each may honestly compose; anything else says more than it

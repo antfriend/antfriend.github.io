@@ -1265,7 +1265,7 @@ function loadGrammar(st, lang){
                   .sort((a, z) => (a.lang === want) - (z.lang === want));
   const G = {
     lang:want, classes:new Map(), whole:new Map(), contractions:[], sentenceEnd:new Set(), clauseBreak:new Set(),
-    questionMark:"", listSep:"", genericDet:new Set(), marks:{}, headFirst:false, modifier:"", privative:new Set(),
+    questionMark:"", listSep:"", genericDet:new Set(), marks:{}, headFirst:false, modifier:"", modifierDenied:"", privative:new Set(),
     nounIrr:new Map(), nounKeep:new Set(), plural:[], pluralGuard:[], verbIrr:new Map(), verb:[], verbGuard:[],
     doubleKeep:new Set(), stemRestore:[], minStem:NaN, seed:new Set(), stance:new Set(), chain:new Set(), progressive:[], participle:[], pastForm:new Set(), pastEnding:[],
     bareEnding:[], bareFinite:null, stanceNoun:new Set(), motion:new Set(), objectMark:new Set(),
@@ -1306,6 +1306,8 @@ function loadGrammar(st, lang){
       G.questionOrder = String(b.question_order || "").trim();
       // what a phrase's other content words do (TTG-RFC-0005 §3, modifiers): dropped, or a subclass of its head
       G.modifier = String(b.modifier || "").trim();
+      // and what a denial of a phrase that lost some is: held, since bad dogs denied is not dogs denied
+      G.modifierDenied = String(b.modifier_denied || "").trim();
       for (const w of words(b.privative)) G.privative.add(w);
       // a preposition that marks a thing as a verb's object rather than a place (ve a Pixel)
       for (const w of words(b.object_mark)) G.objectMark.add(w);
@@ -1750,7 +1752,7 @@ function isVerbish(S, t){
 function nounPhrases(S, toks, from, to){
   const nps = [];
   let np = null, prep = null, neg = false;
-  const open = i => { const o = { start:i, end:i, words:[], prep, det:false, quant:"-", none:false, pron:null, neg }; prep = null; neg = false; return o; };
+  const open = i => { const o = { start:i, end:i, words:[], prep, det:false, quant:"-", none:false, pron:null, neg, one:false }; prep = null; neg = false; return o; };
   const close = () => { if (np && np.words.length) nps.push(np); np = null; };
   for (let i = from; i < Math.min(to, toks.length); i++){
     const t = toks[i];
@@ -1761,6 +1763,7 @@ function nounPhrases(S, toks, from, to){
       if (np && np.words.length) close();
       if (!np) np = open(i);
       if (has(t, "det") || has(t, "poss")) np.det = true;
+      if ((has(t, "det") && !S.G.genericDet.has(t.w)) || has(t, "poss")) np.one = true;   // the old bridge, my new boss: one thing, whatever words are lost
       if (has(t, "det") && S.G.genericDet.has(t.w)) np.quant = "*";
       if (has(t, "quant_all")) np.quant = "*";
       if (has(t, "quant_some")) np.quant = "~";
@@ -1794,6 +1797,15 @@ function headOf(S, np, ctx){
   }
   return { lemma:n.lemma, form:w.w === SLOT ? null : w.w, changed:n.changed };
 }
+/* A phrase whose modifiers are dropped names something narrower than its term. Denying it does not deny the
+ * term (I don't like bad dogs; Pixel is not a black cat), so where the lexicon says so the denial is held.
+ * The phrase's words, or "" where nothing was lost or it names one particular thing.                     */
+function narrowed(S, np){
+  if (S.G.modifierDenied !== HOLD_DENIED || S.G.modifier === "subclass" || !np || np.one || np.pron || !np.words) return "";
+  const ws = np.words.filter(x => !x.synthetic);
+  return ws.length > 1 ? ws.map(x => x.w).join(" ") : "";
+}
+const HOLD_DENIED = "hold";
 function skipSoft(toks, j){
   while (j < toks.length && (has(toks[j], "neg") || has(toks[j], "adverb"))) j++;
   return j;
@@ -1872,7 +1884,7 @@ const HELD = "?", HELD_NO = "?-", isHeld = p => p.pol === HELD || p.pol === HELD
 // and whether its object, or its lack of one, is the grammar's reading of a relative's gap
 // and whether it was said in the past tense
 // and whether it only names a subclass a phrase made (black_cat is_a cat), which a question never checks
-const RUNS = Symbol(), BY = Symbol(), GAP = Symbol(), PAST = Symbol(), SUB = Symbol(), DISPUTED = Symbol();
+const RUNS = Symbol(), BY = Symbol(), GAP = Symbol(), PAST = Symbol(), SUB = Symbol(), DISPUTED = Symbol(), NARROW = Symbol();
 /* Where the grammar can read a sentence two ways, the two readings are named
  * a and b at the first such place, c and d at the second, and so on; what
  * only one reading says carries its letter, and is held. The owner may say
@@ -2375,7 +2387,7 @@ function readClause(S, T, L, idx, ctx, inherited, hold, pick, holdBy){
     }
     return null;
   };
-  const membersOf = run => run ? run.members.map(m => ({ lemma:m.h.lemma, self:m.h.self, quant:m.np.quant, none:m.np.none, neg:m.np.neg, alt:run.alt })) : [];
+  const membersOf = run => run ? run.members.map(m => ({ lemma:m.h.lemma, self:m.h.self, quant:m.np.quant, none:m.np.none, neg:m.np.neg, alt:run.alt, narrow:narrowed(S, m.np) })) : [];
   // what the owner's words already say of a vector — said or held, for what a verb takes is the words'
   // business, not the world's: that it takes a thing, or that it never does
   const uses = v => (S.usage && S.usage.get(v)) || NOUSE;
@@ -2455,24 +2467,26 @@ function readClause(S, T, L, idx, ctx, inherited, hold, pick, holdBy){
       const vOf = o => P.kind === "cop" ? (isClass(o) ? R.class_of : R.property) : d.vector;
       for (const s of subjects){
         // held keeps its own polarity: I doubt cats don't bark holds a denial. What one reading alone says is held
+        const narrowOf = (s, o) => s.narrow || (o ? narrowed(S, o.np) : "");
         const pol = (o, fr, one) => {
           const alt = !!(o && fr && fr.alt) || r.alt, denied = neg && alt && !s.alt;
           const no = neg || s.none || s.neg || (o && o.np.neg);
-          if (held || one || ((alt || s.alt) && !denied)) return no ? HELD_NO : HELD;
+          if (held || one || ((alt || s.alt) && !denied) || (no && narrowOf(s, o))) return no ? HELD_NO : HELD;
           return no ? "-" : "+";
         };
         // each percept knows the segments it came from, and a held one what holds it — for the holds line
-        const put = (v, o, p, reading, guess) => {
+        const put = (v, o, p, reading, guess, np) => {
           if (!v) return;
           const x = reading ? { s:s.lemma, v, o, pol:p, q:s.quant, reading } : { s:s.lemma, v, o, pol:p, q:s.quant };
           x[RUNS] = [r, a.subj, right];
           if (by && isHeld({ pol:p })) x[BY] = by;
           if (guess) x[GAP] = true;
           if (P.past) x[PAST] = true;
+          if (p === HELD_NO && !held && !reading) x[NARROW] = narrowOf(s, np);
           out.percepts.push(x);
         };
         // a gap the grammar filled, or one no verb took, is the grammar's reading — not one the owner chose
-        if (os.length) for (const o of os) put(vOf(o), o.h.lemma, pol(o, from, !!rd), rd, !!d.guess);
+        if (os.length) for (const o of os) put(vOf(o), o.h.lemma, pol(o, from, !!rd), rd, !!d.guess, o);
         else if (P.kind === "verb" && d.vector) put(d.vector, "-", pol(null, from, !!rd), rd, !!a.gap && !filled && !d.maybe);
         // the other reading, beside it
         for (const x of d.extra) for (const o of x.os) put(vOf(o), o.h.lemma, pol(o, x.from, true), x.reading);
@@ -2579,13 +2593,15 @@ function construe(S, T, L, idx, ctx, hold, holdBy, asking){
       // an atom the construction states as a denial is denied; a clause that denies it again says neither
       // way (didn't push it almost off is not that it went off), so the denial is held, never believed
       const clauseNo = neg || !!(sb && (sb.np.none || sb.np.neg)) || !!(ob && ob.np.neg);
-      const no = clauseNo || denies, held = hold || (clauseNo && denies) || !!contested;
+      const no = clauseNo || denies, narrow = clauseNo && ((sb && narrowed(S, sb.np)) || (ob && narrowed(S, ob.np))) || "";
+      const held = hold || (clauseNo && denies) || !!contested || !!narrow;
       const x = { s:sb ? sb.h.lemma : s, v:isVar(v) ? bnd[v].P.head : v, o:ob ? ob.h.lemma : o,
                   pol:held ? (no ? HELD_NO : HELD) : no ? "-" : "+", q:sb ? sb.np.quant : "-" };
       if (hold && holdBy) x[BY] = holdBy;
       if (past) x[PAST] = true;
       // held because the construction's parents disagree, not because the owner hedged: its own note says so
       if (contested) x[DISPUTED] = true;
+      else if (narrow && !hold) x[NARROW] = narrow;
       out.percepts.push(x);
       if (!out.subjects && sb) out.subjects = [{ lemma:sb.h.lemma, self:sb.h.self, quant:sb.np.quant }];
     }
@@ -4248,8 +4264,10 @@ function writeGrounds(S, reply, w, epId){
   }
   // what was said as a choice or under a stance is named, never grounded as said; what the grammar read
   // two ways is named as the two readings of one saying
-  const plain = w.held.filter(p => !p.reading && !p[DISPUTED]), two = w.held.filter(p => p.reading);
+  const why = p => p[NARROW] && G.say.noted_narrowed != null;
+  const plain = w.held.filter(p => !p.reading && !p[DISPUTED] && !why(p)), small = w.held.filter(why), two = w.held.filter(p => p.reading);
   if (plain.length) reply.notes.push(say(G, "noted_held", { triples:plain.map(p => tripleText(S, p)).join("; ") }));
+  if (small.length) reply.notes.push(say(G, "noted_narrowed", { phrase:[...new Set(small.map(p => p[NARROW]))].join(", "), triples:small.map(p => tripleText(S, p)).join("; ") }));
   if (two.length) reply.notes.push(say(G, "noted_readings", { readings:readingsText(S, two) }));
   for (const c of w.conflicts){
     reply.notes.push(say(G, "contradicts"));
@@ -4505,7 +4523,15 @@ function readsBack(S, f, text, memo){
 }
 // how the owner has written each thing, in the sentences of the language being composed
 function wordingsOf(S){
-  const G = S.G, m = new Map();
+  const G = S.G, m = new Map(), shows = new Map(), forms = [...G.forms.form.values()];
+  // the number a verb gives its subject: have and live say several, has and lives say one
+  const numberOf = w => {
+    if (forms.some(f => f.pl === w && f.sg !== w)) return "pl";
+    if (forms.some(f => f.sg === w && f.pl !== w)) return "sg";
+    if (G.classes.has(w)) return "";
+    const v = verbLemma(S, w).lemma;
+    return !S.vectors.has(v) && !G.seed.has(v) ? "" : v === w ? "pl" : G.forms.oneEnding.some(e => w.endsWith(e)) ? "sg" : "";
+  };
   for (const lines of S.said.values()) for (const text of lines.values()){
     if (pickGrammar(S, text) !== G) continue;
     const ws = text.match(/[\p{L}\p{N}'’-]+/gu) || [];
@@ -4514,8 +4540,11 @@ function wordingsOf(S){
       if (!S.things.has(n.lemma) || G.classes.has(w)) return;
       const prev = i ? ws[i - 1].toLowerCase() : "", pc = G.classes.get(prev);
       pushTo(m, n.lemma, { w, raw, many:n.changed || n.lemma !== w, det:pc && pc.has("det") ? prev : "", inside:i > 0, capital:/^\p{Lu}/u.test(raw) });
+      if (!i && ws[1]) pushTo(shows, n.lemma, numberOf(ws[1].toLowerCase()));
     });
   }
+  // a noun with one form for both is several where the owner's verbs only ever say so: fish have fins
+  for (const [lemma, ns] of shows) if (ns.includes("pl") && !ns.includes("sg")) for (const x of m.get(lemma)) if (x.w === lemma && !x.det) x.many = true;
   return m;
 }
 // the reader's morphology run backwards: a form is proposed by a rule and kept if the reader gives the lemma back
@@ -4559,6 +4588,7 @@ function thingWording(S, C, lemma){
 function kindWording(S, C, lemma, who){
   const c = C.words.get(lemma) || [];
   if (c.length && c.every(x => !x.many && !x.det)) return lemma;
+  if (who === "pl" && c.some(x => x.many && x.w === lemma)) return lemma;
   return who === "pl" ? manyOf(S, lemma) : withArticle(S.G.forms, lemma);
 }
 /* May this fact be composed, and with what modal (§5)? Every link needs a saying

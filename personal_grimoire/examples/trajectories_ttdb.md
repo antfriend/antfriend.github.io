@@ -219,6 +219,7 @@ key left out takes the value in *absent*. The test suite holds this table to the
 | The subjects a bare verb is finite for | `bare_finite` | any | `plural self` | `-` |
 | A word that marks a verb's object | `object_mark` | — | — | `a` |
 | What a phrase's modifiers do | `modifier` | `drop` | `drop` | `drop` |
+| What a denial of a phrase that lost some is | `modifier_denied` | believed | `hold` | `hold` |
 
 ---
 
@@ -285,7 +286,9 @@ percept: <sentence> | <subject> | <vector> | <object or -> | <+, -, ? or ?-> | <
   stance does: *I might like opera* is `self | like | opera | ?`. Set aside — *(maybe) cats
   purr* — it leaves a plain saying.
 - **Modifiers** → a phrase's other content words are dropped (*black cats* is `cat`) while the
-  lexicon says `modifier: drop`, as this store ships. With `modifier: subclass` they make a
+  lexicon says `modifier: drop`, as this store ships. A denial that lost one is held
+  (`modifier_denied: hold`): *I don't like bad dogs* does not say you don't like dogs. *The old
+  bridge* and *my new boss* are one thing each, and are denied as said. With `modifier: subclass` they make a
   subclass of the phrase's head, joined in the phrase's own order: *black cats bite dogs* is
   `black_cat | bite | dog`, `black_cat | is_a | cat` and `black_cat | has_property | black`, so
   black cats inherit what cats do and cats do not inherit what black cats do. A `privative`
@@ -821,6 +824,7 @@ verbish_marks: { }
 aside_marks: ( )
 head: last
 modifier: drop
+modifier_denied: hold
 question_order: subject_verb
 pro_verb: do
 pro_verb_object: to
@@ -1090,6 +1094,7 @@ ingested_loose: Read loosely: {loose} of {sentences}. Answers from those will sa
 read_loosely: Read loosely: in “{text}” ({ep}) I found no place for: {words}.
 noted_loose: I found no place for: {words}. The rest is noted, and marked as read loosely.
 noted_held: Kept, not believed — you said it as a choice or a stance, not as fact: {triples}.
+noted_narrowed: Kept, not believed — you denied it of “{phrase}”, which is narrower than what I would note: {triples}.
 noted_readings: Kept, not believed — I can read that two ways, and hold both until you say which you meant: {readings}.
 reading_pair: either {a}, or {b}
 asked_held: You said it, but not as fact: “{text}” ({ep}).
@@ -1445,6 +1450,7 @@ verbish_marks: { }
 aside_marks: ( )
 head: first
 modifier: drop
+modifier_denied: hold
 question_order: verb_subject
 pro_verb: hacer
 pro_verb_object: a
@@ -1631,6 +1637,7 @@ ingested_loose: Leídas a medias: {loose} de {sentences}. Las respuestas que sal
 read_loosely: Leído a medias: en “{text}” ({ep}) no hallé lugar para: {words}.
 noted_loose: No hallé lugar para: {words}. Lo demás queda anotado, y marcado como leído a medias.
 noted_held: Guardado, no creído — lo dijiste como opción o postura, no como hecho: {triples}.
+noted_narrowed: Guardado, no creído — lo negaste de “{phrase}”, que es más concreto que lo que yo anotaría: {triples}.
 noted_readings: Guardado, no creído — puedo leerlo de dos maneras, y guardo ambas hasta que digas cuál querías decir: {readings}.
 reading_pair: o bien {a}, o bien {b}
 asked_held: Lo dijiste, pero no como hecho: “{text}” ({ep}).
@@ -1865,7 +1872,7 @@ changes, the re-reading names this scene, and pinning it again is how you take t
 ```ttdb-scene
 advance: hand
 log: true
-grammar: 4429e66898f58811
+grammar: 724386efac4d3324
 
 step: pixel   | say: Show Pixel.            | caption: An act: saying “Show Pixel.” turns the globe to Pixel. Nothing is written.
 step: chain   | ask: Is Pixel an animal?   | expect: affirm_inferred | caption: You never said Pixel is an animal, but you said Pixel is a cat, cats are mammals and mammals are animals, so the answer is inferred.
