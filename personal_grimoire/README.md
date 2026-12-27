@@ -212,7 +212,7 @@ store, south of the origin on the prime meridian:
 | [`@LAT-80LON0`](lat-80lon0) | `rules` | what follows from what, beyond the vector flags |
 | [`@LAT-85LON0`](lat-85lon0) | `constructions` | shapes that say what their words do not: *X V Y off Z* |
 | [`@LAT-88LON0`](lat-88lon0) | `acts` | words that do: *show*, *go to*, *light up*, each bound to an actuator |
-| [`@LAT-89LON0`](lat-89lon0) | `forms` | the way back from a lemma to a sentence; no reply uses it yet |
+| [`@LAT-89LON0`](lat-89lon0) | `forms` | the way back from a lemma to a sentence, for *Tell me about…* |
 
 Spanish has the same records on the antimeridian, [`@LAT-10LON180`](lat-10lon180) to
 [`@LAT-60LON180`](lat-60lon180), each marked `lang: es`. It borrows the numbers and the vector
@@ -782,9 +782,12 @@ settles yes against no.
 - **A file is one episode**, however long. One long document cannot outvote two typed remarks.
   That is a claim about what feeding a file in means — *here is something I read* — and it is
   written down at [`@LAT98LON6`](lat98lon6).
-- **Replies quote rather than generate**, and will go on doing so. Articles and agreement are
-  whatever your sentences had; a chain prints as triples. Quoting is the provenance guarantee, and
-  none of the theories of grammar the design was compared with offers anything to replace it.
+- **Replies are grounded in quotes.** A store that declares a `forms` record may also word a ground
+  as a new sentence, marked as composed, checked by reading it back, with the quotes beneath. No
+  language model is used, and nothing composed is ever believed. Only *Tell me about…* does this, and
+  only for plain present facts: whatever it cannot word it prints as a triple with its quote. At most
+  `compose_max_sentences` are said, and facts past that are left out. Delete the record and every
+  reply quotes, as before.
 - **Nounish or verbish is a yes-or-no choice** for each segment, not a graded category. You can
   overrule any reading, which covers the cases grading would.
 - **Every language is read as alternating segments.** Radical Construction Grammar rejects a

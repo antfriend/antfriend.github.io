@@ -90,7 +90,7 @@ Both tasks are saturated by earlier neural models, so 100% is not the finding. T
 
 - An LLM-shaped interface, rebuilt without a language model: input words find purchase, a reply is built, and every clause of it has a source.
 - The four things it can say, shown with *Does Pixel chase mice?* and its chain pixel —is a→ cat ⟹ cat —chase→ mouse, and with *Is Pixel in the sun?* after *Pixel moved to the kitchen.*
-- Why not call it a small language model: it defines no distribution over text and generates nothing. Replies are templates from the store filled with terms, counts and quotes.
+- Why not call it a small language model: it defines no distribution over text. Replies are templates from the store filled with terms, counts and quotes, and grounded in those quotes. A store that declares a `forms` record may also word a ground as a new sentence, marked as composed, checked by reading it back, with the quotes beneath. No language model is used, and nothing composed is ever believed.
 
 *Status: to write. Framing settled in discussion; about one page.*
 
@@ -171,7 +171,7 @@ Both tasks are saturated by earlier neural models, so 100% is not the finding. T
 - bAbI tasks use a handful of sentence templates, and the README asks for no task-specific tricks. The adaptation lines are that, declared: one phrase for task 15, three rules and one adverb for task 1, each naming words the task uses. They were written after reading test stories; the train splits give the same results.
 - Language-independent question rules were added to the interpreter during the first evaluation (stranded preposition; copula before a declared phrase), each with regression tests on non-bAbI sentences.
 - No recency for contradictions: a change of mind reads as a contradiction, by design. `exclusive` is a claim about a relation, not about the owner.
-- A file is one episode however long, replies quote rather than generate, and the browser's `localStorage` bounds the corpus.
+- A file is one episode however long, replies are grounded in quotes (only *Tell me about…* words plain present facts as new, marked sentences), and the browser's `localStorage` bounds the corpus.
 - Time across several devices (TTG-RFC-0004 §4) is specified and not implemented.
 
 *Status: list ready. Honesty here is what makes 100% believable.*

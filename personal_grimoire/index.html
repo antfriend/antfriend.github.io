@@ -104,6 +104,11 @@ button.primary:hover{color:var(--bg);box-shadow:0 0 18px rgb(var(--glow) / .55)}
 .g.inference::before{content:"\2234";color:var(--warn)}
 .g.conflict::before{content:"\21C4";color:var(--warn)}
 .g.superseded::before{content:"\2020";color:var(--dead)}
+.g.composed::before{content:"\270E"}  /* the grimoire's wording, not the owner's: a pen, never a quote mark */
+.g.composed .facts{margin:2px 0 4px;font-size:1rem;line-height:1.5}
+.g.composed sup{font-size:.62rem;color:var(--dim);margin-left:2px}
+.g.composed .qt{font-size:.8rem}
+.g.composed .qt i{font-size:.72rem;font-style:normal;color:var(--dim);margin-right:5px}
 .g.by::before{content:none}  /* the nested ground keeps its label, not a second sigil */
 .g.inference{border-left:3px dashed var(--warn)}
 .g.conflict{border-left:3px double var(--warn)}
@@ -4203,7 +4208,10 @@ function answerIn(S, text, now, source, shapes, by){
     for (const lemma of it.terms){
       const pt = portrait(S, lemma);
       if (!pt.thing && !pt.vector) continue;
-      const empty = !pt.direct.length && !pt.inferred.length && !pt.incoming.length && !pt.uses.length && !pt.withs.length;
+      const composed = composedReply(S, pt, cap);
+      if (composed) pt.composed = composed;
+      const empty = !pt.direct.length && !pt.inferred.length && !pt.incoming.length && !pt.uses.length && !pt.withs.length &&
+                    !(composed && composed.contested.length);
       pt.head = say(G, empty ? "describe_empty" : "describe_head", { term:lemma });
       for (const key of ["direct", "inferred", "incoming", "uses"])
         pt[key] = cap(pt[key]).map(g => quoted(S, g));
@@ -4285,7 +4293,7 @@ const looseSum = (S, ep) => say(S.G, "ingested_loose", { loose:looseCount(S, ep)
 function looseNotes(S, reply){
   const G = S.G, seen = new Set();
   if (!(G.num.loose_min_words > 0)) return;
-  const gs = reply.items.concat(reply.portraits.flatMap(p => [...p.direct, ...p.inferred, ...p.incoming, ...p.uses]));
+  const gs = reply.items.concat(reply.portraits.flatMap(p => { const c = p.composed || p; return [...(c.said || []), ...c.direct, ...c.inferred, ...c.incoming, ...c.uses]; }));
   for (const g of gs) for (const e of g.path || []){
     const src = e.loose && e.sources.filter(x => x.pol === e.pol && x.loose).pop(), k = src && src.ep + "#" + src.n;
     if (!src || seen.has(k) || seen.size >= G.num.answer_max_items) continue;
@@ -4464,7 +4472,11 @@ function replyTextIn(S, reply){
   for (const g of reply.items) out.push("  " + (g.term ? g.term + ": " : "") + groundText(S, g));
   for (const pt of reply.portraits){
     out.push(pt.head);
-    for (const key of ["direct", "inferred", "incoming", "uses"]) for (const g of pt[key]) out.push("  " + groundText(S, g));
+    const c = pt.composed;
+    if (c) for (const [label, fs] of composedGroups(c))
+      out.push("  [" + say(S.G, label) + "] " + fs.map(f => f.print).join(" "), "    " + quotesOnce(fs).map(q => "“" + q.text + "” (" + q.ep + ")").join(" "));
+    if (c) for (const g of c.contested) out.push("  " + groundText(S, g));
+    for (const key of ["direct", "inferred", "incoming", "uses"]) for (const g of (c || pt)[key]) out.push("  " + groundText(S, g));
     if (pt.withs.length) out.push("  " + say(S.G, "mentioned_with") + ": " + pt.withs.map(w => w[0]).join(", "));
   }
   for (const r of reply.search) out.push("  “" + r.text + "” (" + r.ep + ")");
@@ -4487,8 +4499,8 @@ function ingestFile(S, name, text, now){
 /* ---------- composition (TTG-RFC-0008 §3-§6) ----------------------------- *
  * A ground said as a new sentence: plan which facts to say, word each from the
  * grammar's forms, and read it back through this reader, keeping it only if it
- * says exactly the planned fact. Pure: nothing here writes to the store, and no
- * reply uses it yet. Runs in the grammar S.G names, as every reading does.    */
+ * says exactly the planned fact. Pure: nothing here writes to the store. Runs in
+ * the grammar S.G names, as every reading does.                              */
 const CLEAN_CLASSES = ["det", "cop", "aux", "hav", "self", "neg", "conj", "quant_all", "quant_none", "infinitive"];
 const RESIDUE_CLASSES = ["adverb", "hedge", "filler", "poss", "quant_some", "alt", "subord", "relative", "anaphor", "wh"];
 /* What a sentence says beside its percepts (§5): the words none of them accounts
@@ -4639,8 +4651,8 @@ function realise(S, C, f){
 }
 /* What to say of a thing, in order (§4): what the owner said of it, class first;
  * what they said that points at it; what follows, class last, surest first.      */
-function planFacts(S, lemma){
-  const cls = S.G.roles.class_of, p = portrait(S, lemma), late = f => f.v === cls ? 1 : 0;
+function planFacts(S, lemma, p){
+  const cls = S.G.roles.class_of, late = f => f.v === cls ? 1 : 0;
   const fact = g => { const e = g.path[g.path.length - 1]; return { s:g.kind === "inference" ? lemma : e.s, v:e.v, o:e.o, pol:g.pol, kind:g.kind, conf:g.conf, path:g.path }; };
   const direct = p.direct.filter(g => g.kind === "direct").map(fact).sort((a, z) => late(z) - late(a));
   // one rule step from a planned fact about the same two things adds nothing: sleeps in the sun, is in the sun
@@ -4653,10 +4665,10 @@ function contestedOn(S, lemma){
   const es = new Set([...(S.beliefsBy.get(lemma) || []), ...(S.incoming.get(lemma) || [])].filter(e => e.pol === "?"));
   return [...es].map(e => ({ s:e.s, v:e.v, o:e.o, plus:quotesFor(S, e, "+").pop() || null, minus:quotesFor(S, e, "-").pop() || null }));
 }
-function composeOf(S, lemma, max = S.G.num.compose_max_sentences){
+function composeOf(S, lemma, max = S.G.num.compose_max_sentences, p = portrait(S, lemma)){
   if (!S.G.forms) return null;
   const C = { words:wordingsOf(S), memo:new Map() }, said = [], left = [];
-  for (const f of planFacts(S, lemma)){
+  for (const f of planFacts(S, lemma, p)){
     const r = realise(S, C, f);
     if (r.why) left.push({ ...f, why:r.why });
     else if (!readsBack(S, f, r.text, C.memo)) left.push({ ...f, why:"readback", text:r.text });
@@ -4664,6 +4676,31 @@ function composeOf(S, lemma, max = S.G.num.compose_max_sentences){
     else said.push({ ...f, ...r });
   }
   return { said, left, contested:contestedOn(S, lemma) };
+}
+/* What a portrait shows where its grammar has forms and both marks (§7): the facts
+ * worded, each with its grounds' quotes; every contested belief naming the thing;
+ * and, in the form replies have without forms, each ground that could not be worded.
+ * `more` counts the facts that could be, past compose_max_sentences. Null leaves
+ * the reply as it is.                                                        */
+function composedReply(S, pt, cap){
+  if (!S.G.forms || S.G.say.label_composed == null || S.G.say.label_composed_inferred == null) return null;
+  const r = composeOf(S, pt.lemma, undefined, pt), paths = new Set(r.left.filter(f => f.why !== "max").map(f => f.path));
+  const from = f => ({ ...f, quotes:f.path.filter(e => !e.derived).map(e => quotesFor(S, e, e.pol).pop()).filter(Boolean) });
+  // a retired fact is never planned, and keeps its form; a contested one is shown once, below
+  const rest = key => cap(pt[key].filter(g => g.kind === "superseded" || paths.has(g.path))).map(g => quoted(S, g));
+  return { said:r.said.map(f => { const g = pt.direct.find(g => g.path === f.path); return from(g && g.exception ? { ...f, exception:g.exception } : f); }),
+    more:r.left.filter(f => f.why === "max").length,
+    contested:r.contested.map(c => S.trips.get(c.s + "|" + c.v + "|" + c.o)).map(e => quoted(S, { kind:"conflict", pol:e.pol, path:[e], conf:e.conf })),
+    direct:rest("direct"), inferred:rest("inferred"), incoming:rest("incoming"),
+    uses:cap(pt.uses.filter(g => g.kind !== "conflict" || !r.contested.some(c => S.trips.get(c.s + "|" + c.v + "|" + c.o) === g.path[0]))).map(g => quoted(S, g)) };
+}
+// the composed facts under the mark each needs: said outright, or following (§7)
+const composedGroups = c => [["label_composed", c.said.filter(f => f.kind === "direct")], ["label_composed_inferred", c.said.filter(f => f.kind !== "direct")]].filter(([, fs]) => fs.length);
+// the sayings some facts rest on, each once
+function quotesOnce(fs){
+  const m = new Map();
+  for (const f of fs) for (const q of f.quotes) if (!m.has(q.ep + "#" + q.n)) m.set(q.ep + "#" + q.n, q);
+  return [...m.values()];
 }
 
 const PG = { parseStore, serializeStore, parseRecord, parseBlock, openStore, loadGrammar, sentencesOf, tokenize,
@@ -4770,12 +4807,13 @@ function tripleHtml(e, pol){
     (e.o === "-" ? "" : `<span class="arrow">→</span>${chip(e.o, "thing")}`) +
     (e.derived && e.rule ? `<span class="rl">${esc(e.rule)}</span>` : "") + `</span>`;
 }
+function quoteHtml(q, i){
+  const ref = parseId(q.ep);
+  return `<span class="qt">${i ? `<i>${i}</i>` : ""}<q>${esc(q.text)}</q><a href="#" class="ep"${ref ? ` data-key="${ref.key}"` : ""}>${esc(q.ep)} · ${q.n}</a></span>`;
+}
 function groundBody(g){
   const chain = g.path.map(e => tripleHtml(e, singlePol(g))).join(`<span class="arrow"> ⟹ </span>`);
-  const quotes = (g.quotes || []).map(q => {
-    const ref = parseId(q.ep);
-    return `<span class="qt"><q>${esc(q.text)}</q><a href="#" class="ep"${ref ? ` data-key="${ref.key}"` : ""}>${esc(q.ep)} · ${q.n}</a></span>`;
-  }).join("");
+  const quotes = (g.quotes || []).map(q => quoteHtml(q)).join("");
   const conf = isFinite(g.conf) ? ` <span class="cf">conf ${g.conf}</span>` : "";
   return `<span class="lab">${esc(say(S.G, LABEL[g.kind]))}</span>${chain}${conf}${quotes}`;
 }
@@ -4786,6 +4824,15 @@ function groundHtml(g){
   // the fact that retired this one keeps its own kind's look, indented under it
   const by = g.by ? `<div class="g ${g.by.kind} by"><span class="lab">${esc(say(G, "superseded_by"))}</span>${groundBody(g.by)}</div>` : "";
   return `<li class="g ${g.kind}">${lead}${groundBody(g)}${by}${exc}</li>`;
+}
+// composed sentences under their mark, each numbered to the sayings beneath that it rests on
+function composedHtml(label, fs){
+  const G = S.G, qs = quotesOnce(fs), at = q => qs.findIndex(x => x.ep === q.ep && x.n === q.n) + 1;
+  const kind = fs[0].kind;
+  const exc = fs.filter(f => f.exception).map(f => `<div class="note">${esc(say(G, "exception", { term:f.s, via:f.exception.via }))}</div>`).join("");
+  return `<li class="g ${kind} composed"><span class="lab">${esc(say(G, label))}</span><div class="facts">` +
+    fs.map(f => `${esc(f.print)}<sup>${[...new Set(f.quotes.map(at))].join(" ")}</sup>`).join(" ") + `</div>` +
+    qs.map((q, i) => quoteHtml(q, i + 1)).join("") + exc + `</li>`;
 }
 function replyHtml(r){
   return withGrammar(S, grammarOf(S, r.lang), () => replyHtmlIn(r));
@@ -4806,10 +4853,13 @@ function replyHtmlIn(r){
   }
   for (const pt of r.portraits){
     parts.push(`<div class="verdict">${esc(pt.head)}</div>`);
-    const gs = [...pt.direct, ...pt.inferred, ...pt.uses];
-    if (gs.length) parts.push(`<ul class="grounds">${gs.map(groundHtml).join("")}</ul>`);
-    if (pt.incoming.length) parts.push(`<div class="purchase">${esc(say(G, "points_here", { term:pt.lemma }))}</div>` +
-      `<ul class="grounds">${pt.incoming.map(groundHtml).join("")}</ul>`);
+    // the grounds worded where they could be, and the rest as they are (TTG-RFC-0008 §7)
+    const c = pt.composed, by = c || pt;
+    const gs = (c ? composedGroups(c).map(([label, fs]) => composedHtml(label, fs)) : [])
+      .concat([...(c ? c.contested : []), ...by.direct, ...by.inferred, ...by.uses].map(groundHtml));
+    if (gs.length) parts.push(`<ul class="grounds">${gs.join("")}</ul>`);
+    if (by.incoming.length) parts.push(`<div class="purchase">${esc(say(G, "points_here", { term:pt.lemma }))}</div>` +
+      `<ul class="grounds">${by.incoming.map(groundHtml).join("")}</ul>`);
     if (pt.withs.length) parts.push(`<div class="purchase">${esc(say(G, "mentioned_with"))} ` +
       pt.withs.map(w => chip(w[0], "thing")).join(" ") + `</div>`);
   }

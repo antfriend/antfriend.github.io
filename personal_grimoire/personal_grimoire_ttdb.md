@@ -487,7 +487,10 @@ four kinds, printed four ways: `said` (the owner's sentence, quoted, with its ep
 `inferred` (the chain, never quoted as if said), `contested` (both sayings), `no longer` (a
 retired fact, then what retired it). A held saying is never a ground: a tell names what it held
 in a note, and a question its grounds cannot answer names each held saying it meets — with both
-readings, where the grammar read it two ways. Every answer
+readings, where the grammar read it two ways. A **describe** in a language with
+[forms](lat-89lon0) words the grounds it can as new sentences, `composed from your words` or
+`composed, inferred, not said`, with the sayings beneath; it shows both sides of every contested
+belief that names the thing, as subject or object; and it prints the rest as above. Every answer
 increments `asked` on the terms it found purchase on, and writes `last_query`,
 `last_answer` and `answer_records` into the cursor (TTDB-RFC-0002). When a purchased term's
 EPS reaches `suggest_eps_min`, the librarian asks the owner about it: the most-used,
@@ -577,8 +580,15 @@ character that stands for the hole a question asks the corpus to fill.
 `{ said, left, contested }`, or `null` where that grammar has none. Each of `said` is a fact with its
 `kind`, `path` and `conf`, the `text` that was read back and the `print` the owner would see; each of
 `left` says `why` it was not worded; `contested` has a saying from each side. `readsBack(S, fact, text)`
-is the check itself. Both are pure, no reply calls them yet, and what they return is never the
-owner's words: do not store it, quote it or tell it back.
+is the check itself. Both are pure. A portrait uses them where its grammar has forms and both labels,
+`label_composed` and `label_composed_inferred`: it then carries `composed`, `{ said, more, contested,
+direct, inferred, incoming, uses }`. `said` is as above, each fact with its `quotes`; `more` counts the
+facts past `compose_max_sentences`, which are not shown; `contested` is a ground for every contested
+belief naming the thing, as subject or object; and the four lists are the grounds that could not be
+worded. A host prints `composed` in place of the portrait's own lists, or ignores it and prints those.
+A composed sentence is never the owner's words: always show its label, never set it in quotation
+marks or under `label_said`, and do not store it, count it or tell it back. A host that writes one to
+a file fences it as `ttdb-composed`, and feeding a file skips every fence.
 
 **Weights, and what a bar is a share of.** Every record carries `eps`, the whole number
 TTDB-RFC-0005 §3.3 defines, and `epsRaw`, the same score unrounded — a store of derived terms
@@ -681,7 +691,7 @@ where `kind` is `direct` (print with `label_said`), `inference` (`label_inferred
 carries `via`) `conflict` (`label_contested`) or `superseded` (`label_superseded`, carrying `by`, a ground of
 the first two kinds printed after `superseded_by`); `path` is the chain of beliefs; `quotes` are
 `{ ep, n, text, pol }`. A portrait is `{ lemma, head, direct, inferred, incoming, uses, withs }`,
-the first four lists of grounds. Four kinds, printed four ways — [Blueprint 7](lat70lon0) —
+the four between head and withs lists of grounds, and `composed` where they could be worded (below). Four kinds, printed four ways — [Blueprint 7](lat70lon0) —
 is the host's job too. `records` are IDs to highlight; `search` is `{ ep, n, text, score, hit }`;
 `replyText` shows one plain rendering of all of it.
 
@@ -1078,6 +1088,8 @@ kind: responses
 label_said: you said
 label_inferred: inferred, not said
 label_contested: you have said both
+label_composed: composed from your words
+label_composed_inferred: composed, inferred, not said
 affirm: Yes.
 deny: No.
 affirm_inferred: Probably — it follows from what you said.
@@ -1373,8 +1385,9 @@ back and as the owner is addressed; a `form` line is a verb's word for one, for 
 speaker and for the owner; `sg_ending` says which verb endings mark one subject; the first
 `article` that fits a kind is used; and a `frame` is the sentence a fact along a vector is said
 in, `prep` and `verb` standing for vectors with no frame of their own. A sentence made this way is
-kept only if this grammar reads it back as the very fact it was made from. No reply uses it yet:
-`composeOf` in [the runtime's surface](lat85lon0) does, and writes nothing. Forms are words, so a
+kept only if this grammar reads it back as the very fact it was made from. *Tell me about penguins*
+is answered with such sentences, marked `label_composed` or `label_composed_inferred` and with your
+sayings beneath; delete this record and the same reply lists triples instead. Forms are words, so a
 language never borrows them, and one that declares none composes nothing.
 
 ```ttdb-grammar
@@ -2607,7 +2620,7 @@ changes, the re-reading names this scene, and pinning it again is how you take t
 ```ttdb-scene
 advance: hand
 log: true
-grammar: 724386efac4d3324
+grammar: 07863f3af155545b
 
 step: pixel   | say: Show Pixel.            | caption: An act: saying “Show Pixel.” turns the globe to Pixel. Nothing is written.
 step: chain   | ask: Is Pixel an animal?   | expect: affirm_inferred | caption: You never said Pixel is an animal, but you said Pixel is a cat, cats are mammals and mammals are animals, so the answer is inferred.

@@ -103,11 +103,42 @@ section("two languages, and none");
   const bare = PG.openStore(STORE.replace(FORMS, ""));
   ok("CP-6", !bare.G.forms && PG.composeOf(bare, "pixel") === null, "without a forms record nothing is composed");
   const q = "Tell me about Pixel.", say = S => PG.replyText(S, PG.answer(S, q, T0 + 999));
-  ok("CP-6", say(bare) === say(PG.openStore(STORE)), "and with one, replies are as they were");
+  const was = say(bare);
+  ok("CP-6", was.includes("[you said] pixel is a cat") && !was.includes("composed"), "and the reply lists its grounds as before", was);
+  const c = PG.openStore(STORE.replace(FORMS, "")), a = PG.answer(c, "Tell me about coffee.", T0 + 999);
+  ok("CP-6", !("composed" in a.portraits[0]) && !PG.replyText(c, a).includes("said both"), "a contested belief pointing at the thing left out of it, as before");
+  const unmarked = PG.openStore(STORE.replace(/^label_composed_inferred: .*\n/m, ""));
+  ok("§7", say(unmarked) === was, "a store that has forms and lacks a mark composes nothing");
   const S = tell(empty(), "Pixel caza ratones."), es = S.grammars.find(G => G.lang === "es");
   ok("lang", !es.forms && PG.withGrammar(S, es, () => PG.composeOf(S, "pixel")) === null, "Spanish does not borrow the English forms, and composes nothing");
   const r = PG.composeOf(S, "pixel", Infinity);
   ok("lang", !r.said.length && r.left.length > 0 && r.left.every(f => f.why === "language"), "a Spanish saying is not judged, or worded, as English", r.left.map(f => key(f) + " " + f.why).join("; "));
+}
+
+section("the reply to Tell me about... (§7)");
+{
+  const S = PG.openStore(STORE), ask = (S, q) => PG.answer(S, q, t += 60), text = (S, q) => PG.replyText(S, ask(S, q));
+  const r = ask(S, "Tell me about penguins."), c = r.portraits[0].composed, out = PG.replyText(S, r);
+  ok("§7.1", out.includes("[composed from your words] Penguins are birds. Penguins do not fly. Penguins swim.") && out.includes("[composed, inferred, not said] Penguins have feathers."), "each sentence stands under its ground's mark", out);
+  ok("§7.2", c.said.length === 6 && c.said.every(f => f.quotes.length === f.path.filter(e => !e.derived).length && f.quotes.every(q => out.includes("“" + q.text + "” (" + q.ep + ")"))), "with a quote for every link");
+  ok("§7.3", !out.includes("“Penguins are birds.”") && !out.includes("[you said]"), "never in quotation marks, or under label_said");
+  ok("§4", c.said.some(f => f.exception && f.v === "fly"), "a denial keeps the exception it is");
+  const lines = S => JSON.stringify([...S.said]), n = S.trips.size, before = lines(S);
+  for (const q of ["Tell me about Pixel.", "Tell me about cats."]) ask(S, q);
+  PG.consolidate(S);
+  ok("§7.4", lines(S) === before && S.trips.size === n && !PG.searchSaid(S, ["penguin"]).some(x => x.text === "Penguins have feathers."), "asking adds no saying, no belief, and nothing to search");
+  const coffee = ask(S, "Tell me about coffee."), said = PG.replyText(S, coffee);
+  ok("CP-10", said.includes("Coffee is bitter.") && said.includes("“I like coffee.”") && said.includes("“I do not like coffee.”"), "coffee shows that the owner has said both", said);
+  const only = text(tell(empty(), "I like tea.", "I do not like tea."), "Tell me about tea.");
+  ok("CP-10", only.includes("“I like tea.”") && only.includes("“I do not like tea.”") && !only.includes("nothing has been said"), "even where that is all there is", only);
+  // what cannot be worded keeps today's form, beside what can
+  const m = text(tell(empty(), "Pixel is a cat.", "Pixel sometimes eats cheese.", "Pixel was a kitten."), "Tell me about Pixel.");
+  ok("§5", m.includes("[composed from your words] Pixel is a cat.") && m.includes("[you said] pixel eat cheese — “Pixel sometimes eats cheese.”"), "an unclean saying is quoted, not worded", m);
+  const k = text(tell(empty(), "Pixel is in the garden.", "Pixel is in the kitchen."), "Tell me about Pixel.");
+  ok("§4", k.includes("Pixel is in the kitchen.") && /\[no longer\][^\n]*garden/.test(k), "and a fact since replaced is still named as no longer", k);
+  const fed = empty();
+  PG.ingestFile(fed, "out.md", "Pixel is a cat.\n\n```ttdb-composed\nPixel has fur.\n```\n", t += 60);
+  ok("§7.5", fed.trips.size === 1 && !JSON.stringify([...fed.said]).includes("fur"), "a ttdb-composed fence is skipped when a file is fed");
 }
 
 section("the corpus runner (tools/compose.mjs)");
