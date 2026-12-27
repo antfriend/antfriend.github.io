@@ -75,8 +75,8 @@ touched:1797224400
 3. **The data.** South of here, the language: [closed-class words](lat-10lon0),
    [morphology](lat-20lon0), [seed vectors](lat-30lon0), [vector algebra](lat-40lon0),
    [question forms](lat-50lon0), [replies](lat-60lon0), [the numbers](lat-70lon0),
-   [the rules](lat-80lon0), [the constructions](lat-85lon0) and [the acts](lat-88lon0). On the
-   far side, the antimeridian, [a second language](lat-10lon180) — ask in Spanish and it
+   [the rules](lat-80lon0), [the constructions](lat-85lon0), [the acts](lat-88lon0) and
+   [the forms](lat-89lon0). On the far side, the antimeridian, [a second language](lat-10lon180) — ask in Spanish and it
    reasons over what you said in English. East and west, the owner's own terms. Up at lat 90,
    every episode, verbatim; at lat 91, beside each, any reading of it the owner corrected;
    at lat 95, [the README](lat95lon0); at lat 96, [the scenes](lat96lon0); and at lat 97,
@@ -567,6 +567,14 @@ with the `PACE` codes it returns its band as, and `paceText(S, lemma)`, its read
 `loadGrammar`, `say`, `sentencesOf`, `tokenize`, `nounLemma`, `verbLemma`, `perceiveSentence`,
 `perceive`, `consolidate`, `syncTerms`, `termState`, `markAsked`, and `SLOT` — the NUL
 character that stands for the hole a question asks the corpus to fill.
+
+**Composition.** `composeOf(S, lemma, max?)` words what the store holds of a thing as new sentences
+(TTG-RFC-0008 §4-§6), from the [forms](lat-89lon0) of the grammar `S.G` names, and returns
+`{ said, left, contested }`, or `null` where that grammar has none. Each of `said` is a fact with its
+`kind`, `path` and `conf`, the `text` that was read back and the `print` the owner would see; each of
+`left` says `why` it was not worded; `contested` has a saying from each side. `readsBack(S, fact, text)`
+is the check itself. Both are pure, no reply calls them yet, and what they return is never the
+owner's words: do not store it, quote it or tell it back.
 
 **Weights, and what a bar is a share of.** Every record carries `eps`, the whole number
 TTDB-RFC-0005 §3.3 defines, and `epsRaw`, the same score unrounded — a store of derived terms
@@ -1214,6 +1222,7 @@ loose_min_words: 1
 scene_max_steps: 64
 scene_max_visits: 4
 scene_each_max: 8
+compose_max_sentences: 6
 ```
 
 ---
@@ -1343,6 +1352,47 @@ act: read again | reread
 ref: it | answer
 ref: that | answer
 ref: them | answer
+```
+
+---
+
+@LAT-89LON0 | created:1798329600 | updated:1798329600 | relates:refines@LAT-20LON0,refines@LAT-88LON0
+
+**Grammar — forms (English)**
+src: TTG-RFC-0008 §3 (draft)
+
+The way back. [Morphology](lat-20lon0) runs from a form to its lemma; this holds what running it
+in reverse does not give, so a fact can be worded as a sentence. `self` is the speaker as read
+back and as the owner is addressed; a `form` line is a verb's word for one, for several, for the
+speaker and for the owner; `sg_ending` says which verb endings mark one subject; the first
+`article` that fits a kind is used; and a `frame` is the sentence a fact along a vector is said
+in, `prep` and `verb` standing for vectors with no frame of their own. A sentence made this way is
+kept only if this grammar reads it back as the very fact it was made from. No reply uses it yet:
+`composeOf` in [the runtime's surface](lat85lon0) does, and writes nothing. Forms are words, so a
+language never borrows them, and one that declares none composes nothing.
+
+```ttdb-grammar
+kind: forms
+self: I | you
+form: be | is | are | am | are
+form: have | has | have | have | have
+form: do | does | do | do | do
+sg_ending: ies shes ches xes oes s
+article: an | a e i o u
+article: a | -
+frame: is_a | + | {s} {=be} {k}
+frame: is_a | - | {s} {=be} not {k}
+frame: has_property | + | {s} {=be} {o}
+frame: has_property | - | {s} {=be} not {o}
+frame: has | + | {s} {=have} {o}
+frame: has | - | {s} {=do} not have {o}
+frame: part_of | + | {s} {=be} part of {o}
+frame: prep | + | {s} {=be} {v} {o}
+frame: prep | - | {s} {=be} not {v} {o}
+frame: verb | + | {s} {V} {p} {o}
+frame: verb | - | {s} {=do} not {v} {p} {o}
+frame: verb | +m | {s} {m} {v} {p} {o}
+frame: verb | -m | {s} {m} not {v} {p} {o}
 ```
 
 ---
@@ -1813,7 +1863,7 @@ changes, the re-reading names this scene, and pinning it again is how you take t
 ```ttdb-scene
 advance: hand
 log: true
-grammar: 8ff72910d515db49
+grammar: 4429e66898f58811
 
 step: pixel   | say: Show Pixel.            | caption: An act: saying “Show Pixel.” turns the globe to Pixel. Nothing is written.
 step: chain   | ask: Is Pixel an animal?   | expect: affirm_inferred | caption: You never said Pixel is an animal, but you said Pixel is a cat, cats are mammals and mammals are animals, so the answer is inferred.

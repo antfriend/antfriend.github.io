@@ -1247,7 +1247,7 @@ function actReply(S, text, x, now){
  * the first language's vectors, never change them, so every language
  * reasons along the same edges.                                          */
 const SHARED_KINDS = ["numbers", "rules"];
-const OWN_KINDS = ["constructions", "acts"];
+const OWN_KINDS = ["constructions", "acts", "forms"];
 function grammarRecords(st){
   const recs = records(st).filter(r => r.grammar != null).map(r => ({ r, b:parseBlock(r.grammar) }));
   const tagged = recs.find(x => x.b.lang);
@@ -1259,7 +1259,7 @@ function loadGrammar(st, lang){
   const { recs, langs } = grammarRecords(st);
   const first = langs[0], want = lang == null ? first : lang, later = want !== first;
   const own = new Set(recs.filter(x => x.lang === want && !SHARED_KINDS.includes(x.b.kind)).map(x => x.b.kind));
-  // constructions and acts hold words, so a language never borrows another's (TTG-RFC-0006 §5, TTG-RFC-0007 §4.1)
+  // these hold words, so a language never borrows another's (TTG-RFC-0006 §5, TTG-RFC-0007 §4.1, TTG-RFC-0008 §3)
   const use = recs.filter(x => x.lang === want ? !later || !SHARED_KINDS.includes(x.b.kind)
                                                : x.lang === first && !OWN_KINDS.includes(x.b.kind) && (!own.has(x.b.kind) || x.b.kind === "vectors"))
                   .sort((a, z) => (a.lang === want) - (z.lang === want));
@@ -1273,7 +1273,7 @@ function loadGrammar(st, lang){
     roles:{}, vectors:new Map(), inherits:[], phrases:[],
     proVerb:new Set(), proVerbObject:new Set(), whThing:new Set(), whPlace:new Map(), whPlacePrep:new Map(), questionOrder:"", whReason:new Set(), about:new Set(), describeMax:NaN,
     say:{}, units:{}, num:{}, sphere:{}, maxReply:NaN, loaded:[], ruleLines:[], rules:[], ruleErrors:[],
-    constructionLines:[], constructions:[], constructionErrors:[], actLines:[], refLines:[]
+    constructionLines:[], constructions:[], constructionErrors:[], actLines:[], refLines:[], forms:null
   };
   const rule = s => { const c = cols(s); return [c[0], c[1] === "-" ? "" : (c[1] || ""), words(c[2])]; };
   for (const r of records(st)) if (r.sphere){
@@ -1393,6 +1393,14 @@ function loadGrammar(st, lang){
       // words that do, each bound to an actuator the store's contract declares (TTG-RFC-0007 §4)
       G.actLines.push(...many(b, "act").map(String));
       G.refLines.push(...many(b, "ref").map(String));
+    } else if (b.kind === "forms"){
+      // the way back from a lemma to a form, and the shape a fact along each vector is said in (TTG-RFC-0008 §3)
+      const F = G.forms = G.forms || { self:null, form:new Map(), oneEnding:[], article:[], frame:new Map() };
+      if (b.self != null){ const c = cols(b.self); F.self = { read:c[0], print:c[1] || c[0] }; }
+      for (const line of many(b, "form")){ const c = cols(line); F.form.set(c[0], { sg:c[1], pl:c[2], self:c[3], addressed:c[4] }); }
+      F.oneEnding.push(...words(b.sg_ending));
+      for (const line of many(b, "article")){ const c = cols(line); F.article.push([c[0], words(c[1])]); }
+      for (const line of many(b, "frame")){ const c = cols(line); F.frame.set(c[0] + "|" + c[1], c[2]); }
     }
   }
   parseRules(G);
@@ -4458,12 +4466,183 @@ function ingestFile(S, name, text, now){
   });
 }
 
+/* ---------- composition (TTG-RFC-0008 §3-§6) ----------------------------- *
+ * A ground said as a new sentence: plan which facts to say, word each from the
+ * grammar's forms, and read it back through this reader, keeping it only if it
+ * says exactly the planned fact. Pure: nothing here writes to the store, and no
+ * reply uses it yet. Runs in the grammar S.G names, as every reading does.    */
+const CLEAN_CLASSES = ["det", "cop", "aux", "hav", "self", "neg", "conj", "quant_all", "quant_none", "infinitive"];
+const RESIDUE_CLASSES = ["adverb", "hedge", "filler", "poss", "quant_some", "alt", "subord", "relative", "anaphor", "wh"];
+/* What a sentence says beside its percepts (§5): the words none of them accounts
+ * for, the modal it carries, and `unclean`, why it cannot stand for a fact.   */
+function sayingOf(S, text, memo){
+  const key = S.G.lang + "|" + text;
+  if (memo && memo.has(key)) return memo.get(key);
+  const G = S.G, R = G.roles, r = perceiveSentence(S, text, {}), ps = r.percepts.filter(p => p.v !== R.comention && p.v !== "-");
+  const at = new Set(ps.flatMap(p => [p.s, p.o, p.v, ...(R.phrasal_join ? p.v.split(R.phrasal_join) : [])]));
+  for (const [ws, v] of G.phrases) if (ps.some(p => p.v === v)) for (const w of ws) at.add(w);
+  const residue = [], modal = [];
+  for (const t of tokenize(S, text)){
+    if (t.punct) continue;
+    const c = G.classes.get(t.w) || EMPTY, isOne = list => list.some(k => c.has(k));
+    if (isOne(RESIDUE_CLASSES)) residue.push(t.w);
+    else if (c.has("modal")) modal.push(t.w);
+    else if (!isOne(CLEAN_CLASSES) && !at.has(t.w) && !at.has(nounLemma(S, t.w).lemma) && !at.has(verbLemma(S, t.w).lemma)) residue.push(t.w);
+  }
+  // several subjects said to be one kind may be so only of each other: the eagle and the snake are enemies
+  const joined = ps.some(p => p.v === R.class_of && ps.some(q => q.v === p.v && q.o === p.o && q.s !== p.s));
+  const unclean = r.pasts.length ? "past" : ps.some(p => p.q === "~") ? "partial" : ps.some(p => p.pol !== "+" && p.pol !== "-") ? "held"
+                : joined ? "joined" : residue.length ? "residue" : "";
+  const out = { percepts:ps, residue, modal:modal.join(" "), unclean };
+  if (memo) memo.set(key, out);
+  return out;
+}
+const saysFact = (p, f) => p.s === f.s && p.v === f.v && p.o === f.o && p.pol === f.pol;
+// read-back (§6): one percept, the planned fact's, and nothing else said
+function readsBack(S, f, text, memo){
+  const r = sayingOf(S, text, memo);
+  return !r.unclean && r.percepts.length === 1 && saysFact(r.percepts[0], f);
+}
+// how the owner has written each thing, in the sentences of the language being composed
+function wordingsOf(S){
+  const G = S.G, m = new Map();
+  for (const lines of S.said.values()) for (const text of lines.values()){
+    if (pickGrammar(S, text) !== G) continue;
+    const ws = text.match(/[\p{L}\p{N}'’-]+/gu) || [];
+    ws.forEach((raw, i) => {
+      const w = raw.toLowerCase(), n = nounLemma(S, w);
+      if (!S.things.has(n.lemma) || G.classes.has(w)) return;
+      const prev = i ? ws[i - 1].toLowerCase() : "", pc = G.classes.get(prev);
+      pushTo(m, n.lemma, { w, raw, many:n.changed || n.lemma !== w, det:pc && pc.has("det") ? prev : "", inside:i > 0, capital:/^\p{Lu}/u.test(raw) });
+    });
+  }
+  return m;
+}
+// the reader's morphology run backwards: a form is proposed by a rule and kept if the reader gives the lemma back
+function unlemma(lemma, rules, ends, back){
+  for (const [end, rep] of rules){
+    if ((ends && !ends.includes(end)) || !lemma.endsWith(rep)) continue;
+    const w = lemma.slice(0, lemma.length - rep.length) + end;
+    if (back(w) === lemma) return w;
+  }
+  return null;
+}
+function manyOf(S, lemma){
+  for (const [w, l] of S.G.nounIrr) if (l === lemma && w !== lemma) return w;
+  return unlemma(lemma, S.G.plural, null, w => nounLemma(S, w).lemma);
+}
+// a verb as its subject has it; who: sg, pl, self (the speaker as read back) or addressed (the owner)
+function verbFor(S, lemma, who){
+  const F = S.G.forms, f = F.form.get(lemma);
+  if (f) return f[who] || null;
+  return who === "sg" ? unlemma(lemma, S.G.verb, F.oneEnding, w => verbLemma(S, w).lemma) : lemma;
+}
+function withArticle(F, w){
+  const a = F.article.find(([, starts]) => starts[0] === "-" || starts.some(x => w.startsWith(x)));
+  return a ? a[0] + " " + w : w;
+}
+function subjectWording(S, C, lemma){
+  const F = S.G.forms;
+  if (lemma === S.G.sphere.self_lemma) return F.self ? { text:F.self.read, print:F.self.print, who:"self" } : null;
+  return C.words.has(lemma) ? thingWording(S, C, lemma) : null;
+}
+function thingWording(S, C, lemma){
+  if (lemma === S.G.sphere.self_lemma) return null;
+  const c = C.words.get(lemma);
+  if (!c) return { text:lemma, who:"sg" };
+  if (c.some(x => x.inside && x.capital && !x.det) && !c.some(x => x.inside && !x.capital))
+    return { text:c.find(x => x.capital).raw, who:"sg", name:true };
+  const x = c.find(x => x.many && !x.det) || c.find(x => !x.many && S.G.genericDet.has(x.det)) || c.find(x => !x.det) || c[0];
+  return { text:(x.det ? x.det + " " : "") + x.w, who:x.many ? "pl" : "sg" };
+}
+// a kind agreeing with its subject: cats are mammals, Pixel is a mammal, milk is food
+function kindWording(S, C, lemma, who){
+  const c = C.words.get(lemma) || [];
+  if (c.length && c.every(x => !x.many && !x.det)) return lemma;
+  return who === "pl" ? manyOf(S, lemma) : withArticle(S.G.forms, lemma);
+}
+/* May this fact be composed, and with what modal (§5)? Every link needs a saying
+ * whose percepts hold all it says, in this language, reading as that link today.  */
+function faithful(S, C, f){
+  const links = f.path.filter(e => !e.derived);
+  let modal = "";
+  if (!links.length) return { why:"source" };
+  for (const e of links){
+    let best = null, why = "source";
+    for (const q of quotesFor(S, e, e.pol)){
+      if (pickGrammar(S, q.text) !== S.G){ why = "language"; continue; }
+      const r = sayingOf(S, q.text, C.memo);
+      const past = e.sources.some(x => x.ep === q.ep && x.n === q.n && x.past);
+      if (past || r.unclean){ why = past ? "past" : r.unclean; continue; }
+      if (!r.percepts.some(p => saysFact(p, e))){ why = "reading"; continue; }   // the owner's marks read it otherwise
+      if (!best || !r.modal) best = r;
+    }
+    if (!best) return { why };
+    if (best.modal && e !== f.path[f.path.length - 1]) return { why:"modal" };
+    modal = best.modal;
+  }
+  return { modal };
+}
+// one fact as a sentence, from the frame its vector has (§3): { text, print }, or { why } it has none
+function realise(S, C, f){
+  const G = S.G, F = G.forms, ok = faithful(S, C, f);
+  if (ok.why) return ok;
+  const s = subjectWording(S, C, f.s), o = f.o === "-" ? { text:"" } : thingWording(S, C, f.o);
+  if (!s) return { why:"subject" };
+  if (!o) return { why:"object" };
+  const [head, ...rest] = G.roles.phrasal_join ? f.v.split(G.roles.phrasal_join) : [f.v];
+  const place = (G.classes.get(head) || EMPTY).has("prep"), declared = G.vectors.has(f.v);
+  if (declared && ok.modal) return { why:"modal" };
+  const frame = (declared && F.frame.get(f.v + "|" + f.pol)) || (place || !declared ? F.frame.get((place ? "prep" : "verb") + "|" + f.pol + (ok.modal ? "m" : "")) : null);
+  if (!frame) return { why:"frame" };
+  const stop = [...G.sentenceEnd][0] || "";
+  const word = who => {
+    const slot = k => k === "s" ? (who === "addressed" ? s.print : s.text) : k === "o" ? o.text : k === "v" ? head : k === "p" ? rest.join(" ")
+                    : k === "m" ? ok.modal : k === "k" ? (o.name ? o.text : kindWording(S, C, f.o, who))
+                    : k === "V" ? verbFor(S, head, who) : k[0] === "=" ? verbFor(S, k.slice(1), who) : null;
+    let whole = true;
+    const t = frame.replace(/\{([^}]+)\}/g, (_, k) => { const w = slot(k); if (w == null) whole = false; return w; }).replace(/\s+/g, " ").trim();
+    return whole && t ? t[0].toUpperCase() + t.slice(1) + stop : null;
+  };
+  const text = word(s.who), print = s.who === "self" ? word("addressed") : text;
+  return text && print ? { text, print } : { why:"form" };
+}
+/* What to say of a thing, in order (§4): what the owner said of it, class first;
+ * what they said that points at it; what follows, class last, surest first.      */
+function planFacts(S, lemma){
+  const cls = S.G.roles.class_of, p = portrait(S, lemma), late = f => f.v === cls ? 1 : 0;
+  const fact = g => { const e = g.path[g.path.length - 1]; return { s:g.kind === "inference" ? lemma : e.s, v:e.v, o:e.o, pol:g.pol, kind:g.kind, conf:g.conf, path:g.path }; };
+  const direct = p.direct.filter(g => g.kind === "direct").map(fact).sort((a, z) => late(z) - late(a));
+  // one rule step from a planned fact about the same two things adds nothing: sleeps in the sun, is in the sun
+  const echo = f => f.path.length === 2 && f.path[1].derived && direct.some(d => d.o === f.o && d.s === f.path[0].s && d.v === f.path[0].v);
+  const inferred = p.inferred.map(fact).filter(f => !echo(f)).sort((a, z) => late(a) - late(z) || z.conf - a.conf);
+  return direct.concat(p.incoming.map(fact), inferred);
+}
+// every contested belief naming the thing, as subject or object, with a saying from each side (§4)
+function contestedOn(S, lemma){
+  const es = new Set([...(S.beliefsBy.get(lemma) || []), ...(S.incoming.get(lemma) || [])].filter(e => e.pol === "?"));
+  return [...es].map(e => ({ s:e.s, v:e.v, o:e.o, plus:quotesFor(S, e, "+").pop() || null, minus:quotesFor(S, e, "-").pop() || null }));
+}
+function composeOf(S, lemma, max = S.G.num.compose_max_sentences){
+  if (!S.G.forms) return null;
+  const C = { words:wordingsOf(S), memo:new Map() }, said = [], left = [];
+  for (const f of planFacts(S, lemma)){
+    const r = realise(S, C, f);
+    if (r.why) left.push({ ...f, why:r.why });
+    else if (!readsBack(S, f, r.text, C.memo)) left.push({ ...f, why:"readback", text:r.text });
+    else if (said.length >= max) left.push({ ...f, why:"max", text:r.text });
+    else said.push({ ...f, ...r });
+  }
+  return { said, left, contested:contestedOn(S, lemma) };
+}
+
 const PG = { parseStore, serializeStore, parseRecord, parseBlock, openStore, loadGrammar, sentencesOf, tokenize,
   nounLemma, verbLemma, perceiveSentence, perceive, consolidate, syncTerms, termState, verify, objectsOf, subjectsOf,
   portrait, searchSaid, interpret, answer, trajectoryOf, TRAJ, paceOf, paceText, PACE, replyText, ingestFile, startEmpty, markAsked, records, epsOf, say, SLOT,
   pickGrammar, withGrammar, shapeOf, shapeText, readingsOf, amend, amendReply, reread, takeRereads,
   epsTop, sceneOf, scenesOf, placeTerm, examplePath,
-  actuatorsOf, fm1Of, speechOf, speechWord, speechPhrases, spokenOf, actsOf, actOf, planOf, rejectText, outcomeText, consentText, endOf, driftText, saidAlready, nextCall, runStart, actCall, runNote, playPlan, writeRun, runsOf, driftOf, pinScene };
+  actuatorsOf, fm1Of, speechOf, speechWord, speechPhrases, spokenOf, actsOf, actOf, planOf, rejectText, outcomeText, consentText, endOf, driftText, saidAlready, nextCall, runStart, actCall, runNote, playPlan, writeRun, runsOf, driftOf, pinScene,
+  composeOf, readsBack };
 
 /* ====================================================================== *
  * The page. Everything below touches the DOM; everything above does not,

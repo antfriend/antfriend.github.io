@@ -62,7 +62,7 @@ stays off.
 | [index.html](index.html) | The app: a TTDB parser and round-trip writer, a rule interpreter, a consolidator, a reasoner, a small sphere. **No words of any language.** |
 | [personal_grimoire_ttdb.md](personal_grimoire_ttdb.md) | The store. The blueprint, an English grammar and a Spanish one, every reply phrase, every constant, and the corpus. |
 | [RFCs/](RFCs/) | The specs, seven of them new. Start at [RFCs/INDEX.md](RFCs/INDEX.md). |
-| [tests/](tests/) | Three Node scripts, a DOM stub and a Spanish grammar fixture. No dependencies, no test runner. |
+| [tests/](tests/) | Four Node scripts, a DOM stub and a Spanish grammar fixture. No dependencies, no test runner. |
 | [tools/](tools/) | Command-line access to the same engine: ask, feed, re-consolidate, re-read and take re-readings, read every term's pace, and run a bAbI task. |
 | [paper/](paper/) | A working draft of the paper, [Personal Grimoire — The File Is the Grammar](paper/Personal-Grimoire-The-File-Is-the-Grammar.md), and the recorded bAbI results it cites. |
 
@@ -74,9 +74,10 @@ stays off.
 node tests/app.test.mjs      # the engine, headless, against the real store
 node tests/docs.test.mjs     # the docs against the store and the engine
 node tests/embed.test.mjs    # the page as a host that embeds the engine sees it
+node tests/compose.test.mjs  # facts worded as new sentences and read back (TTG-RFC-0008 §9)
 ```
 
-All three load `index.html`'s real script — the page only boots its UI when a DOM exists — so
+All four load `index.html`'s real script — the page only boots its UI when a DOM exists — so
 they exercise the shipping code. `embed.test.mjs` goes further and runs it the way a host
 does: a classic script in a context of its own, with the boot gate shut, against the smallest
 DOM the page will accept (`tests/dom.mjs`, a stub with no dependencies like everything else
@@ -211,6 +212,7 @@ store, south of the origin on the prime meridian:
 | [`@LAT-80LON0`](lat-80lon0) | `rules` | what follows from what, beyond the vector flags |
 | [`@LAT-85LON0`](lat-85lon0) | `constructions` | shapes that say what their words do not: *X V Y off Z* |
 | [`@LAT-88LON0`](lat-88lon0) | `acts` | words that do: *show*, *go to*, *light up*, each bound to an actuator |
+| [`@LAT-89LON0`](lat-89lon0) | `forms` | the way back from a lemma to a sentence; no reply uses it yet |
 
 Spanish has the same records on the antimeridian, [`@LAT-10LON180`](lat-10lon180) to
 [`@LAT-60LON180`](lat-60lon180), each marked `lang: es`. It borrows the numbers and the vector
@@ -244,7 +246,7 @@ same way. The runtime refers to grammar only by schema keys (`cop`, `class_of`,
 ## The grammar sphere
 
 The origin [`@LAT0LON0`](lat0lon0) is **you** — the record your *I*, *me* and *my* resolve to.
-The prime meridian is **the grammar**: nine blueprint records north of you, ten grammar
+The prime meridian is **the grammar**: nine blueprint records north of you, eleven grammar
 records south. **Things sit east, vectors west**, because the rule that decides which side a
 word falls on belongs on the line between the sides. The antimeridian is the other line between
 them, and holds **a second language**.

@@ -31,8 +31,8 @@ section("the store parses and round-trips");
   ok(PG.serializeStore(S.st) === STORE, "parse then write reproduces the file byte for byte");
   PG.syncTerms(S, T0, new Set());
   ok(PG.serializeStore(S.st) === STORE, "a sync with nothing new rewrites nothing");
-  const kinds = ["lexicon", "morphology", "seed", "vectors", "questions", "responses", "numbers", "rules", "constructions", "acts"];
-  ok(kinds.every(k => S.G.loaded.includes(k)), "all ten grammar kinds load", S.G.loaded.join(","));
+  const kinds = ["lexicon", "morphology", "seed", "vectors", "questions", "responses", "numbers", "rules", "constructions", "acts", "forms"];
+  ok(kinds.every(k => S.G.loaded.includes(k)), "all eleven grammar kinds load", S.G.loaded.join(","));
   ok(!STORE.includes("@@"), "no doubled @ in any edge");
 }
 
@@ -986,7 +986,7 @@ section("start empty keeps the kit");
   const recs = PG.records(S.st);
   ok(!recs.some(r => r.lat === 90), "no episodes left");
   ok(S.things.size === 1 && S.things.has("self") && S.vectors.size === 0, "only the speaker remains as a term");
-  ok(recs.filter(r => r.lon === 0 && r.lat > -90 && r.lat < 90).length === 20, "home, nine blueprint and ten grammar records kept");
+  ok(recs.filter(r => r.lon === 0 && r.lat > -90 && r.lat < 90).length === 21, "home, nine blueprint and eleven grammar records kept");
   ok(recs.some(r => r.id === "@LAT99LON1") && recs.some(r => r.lat === 98) && recs.some(r => r.lat === -90), "lanes 98, 99 and the special record kept");
   ok(recs.filter(r => r.lon === 180 && r.grammar != null).length === 8 && S.grammars.length === 2, "the second language on the antimeridian kept");
   const r = PG.answer(S, "I like tea.", T0 + 60);
@@ -1809,11 +1809,13 @@ section("the file IS the grammar");
   // a class (§3.1) and a run's outcomes (§8.4). The runtime names them as keys, never matches input against them,
   // and the words that do match input, the acts', are in the grammar and checked below like every other word.
   for (const k of ["hold", "play", "tell", "write", "say", "do", "each", "expect", "done", "end"]) SCHEMA.add(k);
+  SCHEMA.add("held");   // a cause of TTG-RFC-0008 §5, named as a code and never matched against input
   const head = line => String(line).split("|")[0].trim().split(/\s+/);
   const vocab = new Set(Gs.flatMap(G => [...G.classes.keys(), ...G.whole.keys(), ...G.nounIrr.keys(), ...G.nounIrr.values(),
     ...G.verbIrr.keys(), ...G.verbIrr.values(), ...G.seed, ...G.stanceNoun, ...G.vectors.keys(), ...G.phrases.flatMap(p => p[0]),
     ...G.whThing, ...G.whPlace.keys(), ...G.about, ...[...G.vectors.values()].map(v => v.label),
-    ...G.actLines.flatMap(head), ...G.refLines.flatMap(head)]).filter(w => w.length >= 2 && !SCHEMA.has(w)));
+    ...G.actLines.flatMap(head), ...G.refLines.flatMap(head),
+    ...(G.forms ? [...[...G.forms.form].flatMap(([k, f]) => [k, ...Object.values(f)]), ...G.forms.article.map(a => a[0]), ...Object.values(G.forms.self)] : [])]).filter(w => w.length >= 2 && !SCHEMA.has(w)));
   const leaks = [...vocab].filter(w => new RegExp("[\"'`]" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[\"'`]").test(code));
   ok(leaks.length === 0, "no word of either language's grammar is a string literal in index.html (" + vocab.size + " checked)", leaks.join(", "));
   const said = Gs.flatMap(G => Object.values(G.say)).filter(p => p.length >= 6);

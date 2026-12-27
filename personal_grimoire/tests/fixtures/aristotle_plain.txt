@@ -1,0 +1,15 @@
+The eagle is a bird.
+The owl is a bird.
+Birds lay eggs.
+The eagle and the snake are enemies.
+Eagles eat snakes.
+Crows eat eggs.
+The crow is a bird.
+Wrens eat eggs.
+The wolf is a carnivore.
+Carnivores attack animals.
+The nuthatch breaks eggs.
+The horse and the anthus are enemies.
+The anthus eats grass.
+The anthus has pretty plumage.
+Lizards fear asses.
