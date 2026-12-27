@@ -63,7 +63,7 @@ stays off.
 | [personal_grimoire_ttdb.md](personal_grimoire_ttdb.md) | The store. The blueprint, an English grammar and a Spanish one, every reply phrase, every constant, and the corpus. |
 | [RFCs/](RFCs/) | The specs, eight of them new. Start at [RFCs/INDEX.md](RFCs/INDEX.md). |
 | [tests/](tests/) | Four Node scripts, a DOM stub and a Spanish grammar fixture. No dependencies, no test runner. |
-| [tools/](tools/) | Command-line access to the same engine: ask, feed, re-consolidate, re-read and take re-readings, read every term's pace, and run a bAbI task. |
+| [tools/](tools/) | Command-line access to the same engine: ask, feed, re-consolidate, re-read and take re-readings, read every term's pace, run a text through composition, and run a bAbI task. |
 | [paper/](paper/) | A working draft of the paper, [Personal Grimoire — The File Is the Grammar](paper/Personal-Grimoire-The-File-Is-the-Grammar.md), and the recorded bAbI results it cites. |
 
 ---

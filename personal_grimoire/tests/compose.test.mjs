@@ -1,7 +1,11 @@
 // TTG-RFC-0008 §9 on the shipping engine: facts worded as new sentences, and read back.
 //   node tests/compose.test.mjs            the checks
 //   node tests/compose.test.mjs --print    and every composed sentence, for a person to judge (CP-3)
-import { loadEngine, read } from "../tools/harness.mjs";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { loadEngine, read, root } from "../tools/harness.mjs";
 
 const PG = await loadEngine(), T0 = 1789400000;
 const file = f => read(f).replace(/\r\n?/g, "\n"), lines = f => file(f).trim().split("\n");
@@ -95,6 +99,20 @@ section("two languages, and none");
   ok("lang", !es.forms && PG.withGrammar(S, es, () => PG.composeOf(S, "pixel")) === null, "Spanish does not borrow the English forms, and composes nothing");
   const r = PG.composeOf(S, "pixel", Infinity);
   ok("lang", !r.said.length && r.left.length > 0 && r.left.every(f => f.why === "language"), "a Spanish saying is not judged, or worded, as English", r.left.map(f => key(f) + " " + f.why).join("; "));
+}
+
+section("the corpus runner (tools/compose.mjs)");
+{
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pg-compose-")), text = path.join(dir, "text.txt");
+  fs.writeFileSync(text, "\uFEFF# mine\r\nPixel is a cat.\r\nCats chase mice.\r\n\r\nI like tea.\r\nI do not like tea.\r\nIs Pixel a cat?\r\n");
+  const run = (...a) => execFileSync(process.execPath, ["tools/compose.mjs", ...a], { cwd:root, encoding:"utf8" });
+  const quiet = run(text), j = JSON.parse(run("--json", text)), l = JSON.parse(run("--json", "--list", text));
+  ok("run", j.told === 4 && j.questions === 1 && j.facts === 3 && j.contested === 1 && j.composed === 3 && j.inferred === 1, "counts what was told, contested and composed", JSON.stringify(j));
+  ok("run", !/chase|mice/.test(quiet) && !("sentences" in j), "and does not show the sentences unless asked");
+  ok("run", l.sentences.map(f => f.print).sort().join(" ") === "Cats chase mice. Pixel chases mice. Pixel is a cat.", "--list shows them", l.sentences.map(f => f.print).join(" "));
+  ok("run", l.sentences.find(f => f.inferred).from.join(" ") === "@LAT90LON1 @LAT90LON2", "each with the episodes it rests on");
+  ok("run", file("personal_grimoire_ttdb.md") === STORE && fs.readdirSync(dir).length === 1, "and nothing is written");
+  fs.rmSync(dir, { recursive:true, force:true });
 }
 
 console.log("\n" + (fails ? fails + " FAILED" : "all passed"));
