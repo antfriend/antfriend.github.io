@@ -1,6 +1,6 @@
 # TTG-RFC-0003: Beliefs, Vector Reasoning and Grounded Response
 
-**Version:** 1.22
+**Version:** 1.23
 **Status:** Stable — implemented in the personal_grimoire reference runtime
 **RFC Number:** 0003
 **Project:** toot-toot-engineering
@@ -247,6 +247,12 @@ by kind:
 | carried | `label_carried` | in a bounded store (§2.1), a belief whose sayings were folded: the triple, the number of episodes carried and the horizon, no quote |
 | done | `label_done` | an act the input did (TTG-RFC-0007 §8.3): the sentence, never a ground for anything |
 
+**Lists cut short.** Where `answer_max_items` cuts the grounds of a describe, objects, subjects or vectors
+reply, the reply SHOULD say how many it left out, by `list_more` with `{facts}`, counted in `unit_ground`,
+and `{max}`. A describe reply has several lists and gives one number for them all; a contested belief,
+which that limit never cuts there (§3), is not counted. A host MAY make the line of a describe reply ask
+for the rest, by `ask_rest`, as TTG-RFC-0008 §4 has it. No question asks for the rest of the other replies.
+
 **Asking for the rest.** An input whose first `rest` word stands straight before an `about` word, with only
 `wh_thing` words, `about` words and function words before it, is a describe question about what follows the
 `about` word, and asks for what the describe reply leaves out: *Tell me more about Pixel*, *What else about
@@ -377,6 +383,7 @@ modifiers (TTG-RFC-0005 §3), `modifier_max_words 2`, and, for constructions
 | 2026-12-27 | 1.20: §3, the limit on a describe reply's lists does not count or drop contested beliefs, which closes the gap 1.19 named. Implemented by the personal_grimoire reference runtime (antfriend.github.io `d452c47`). |
 | 2026-12-27 | 1.21: §4, **asking for the rest** of a describe reply. Implemented by the personal_grimoire reference runtime (antfriend.github.io `0cbccb2`). |
 | 2026-12-27 | 1.22: §4, a preposition the grammar names may stand for the `about` word when asking for the rest, as Spanish needs. Implemented by the personal_grimoire reference runtime (antfriend.github.io `711bee1`). |
+| 2026-12-27 | 1.23: §4, **lists cut short** say how many grounds they left out. Implemented by the personal_grimoire reference runtime (antfriend.github.io `1088978`). |
 
 ---
 

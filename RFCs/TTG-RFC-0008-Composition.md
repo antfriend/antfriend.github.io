@@ -1,6 +1,6 @@
 # TTG-RFC-0008: Composition — Saying What Follows, in the Owner's Words
 
-**Version:** 0.10
+**Version:** 0.11
 **Status:** Draft — stages 1 to 3 of §11 are done in the personal_grimoire reference runtime: the `forms`
 record and §4–§6, the owner's judging, and the composed reply to *Tell me about…*
 **RFC Number:** 0008
@@ -129,7 +129,8 @@ MUST NOT be listed in its old form beside the prose, which would bury it. A runt
 number left out, and SHOULD say it, by `composed_more`, where any are and the grammar has the phrase: asked
 about Pixel, the reference runtime leaves out that Pixel is an animal and ends *1 fact left out, past the
 first 6.* The number counts only facts that read back and could have been said. It does not count grounds
-that `answer_max_items` cuts from a list, which are still cut without a word.
+that `answer_max_items` cuts from a list: those have a line of their own, `list_more` (TTG-RFC-0003 1.23 §4),
+and a reply may carry both.
 
 **Asking for the rest.** *Tell me more about Pixel* (TTG-RFC-0003 §4) composes the facts past the limit, all
 of them, in the plan's order and under the same marks, so that the two replies together say each composed
@@ -441,6 +442,7 @@ wording; *done, antfriend.github.io `713e94b`*. (4) The phone app. (5) An ESP32 
 
 | Date | Change |
 |---|---|
+| 2026-12-27 | 0.11: grounds cut from a composed reply's quoted lists are counted too, apart (§4). Implemented by the personal_grimoire reference runtime (antfriend.github.io `1088978`). |
 | 2026-12-27 | 0.10: asking for the rest (§4), `ask_rest` (§10), §12.8 answered. Implemented by the personal_grimoire reference runtime (antfriend.github.io `0cbccb2`). |
 | 2026-12-27 | 0.9: a composed reply says how many facts it left out, by `composed_more` (§4, §10, §12.8). Implemented by the personal_grimoire reference runtime (antfriend.github.io `df5c5c3`). |
 | 2026-12-27 | 0.8: contested beliefs about a thing are shown whether or not a store composes (§4, §11). Implemented by the personal_grimoire reference runtime (antfriend.github.io `50290de`). |

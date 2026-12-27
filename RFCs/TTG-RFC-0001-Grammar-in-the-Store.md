@@ -1,6 +1,6 @@
 # TTG-RFC-0001: Grammar in the Store
 
-**Version:** 1.24
+**Version:** 1.25
 **Status:** Stable — implemented in the personal_grimoire reference runtime
 **RFC Number:** 0001
 **Project:** toot-toot-engineering
@@ -158,7 +158,7 @@ words fill are defined in TTG-RFC-0003 §4.
 
 `<key>: <phrase with {slots}>`, and `unit_<noun>: <singular> | <plural>`. Keys the runtime
 emits: `label_said`, `label_inferred`, `label_contested`, `label_superseded`, `label_carried` (a bounded store only, TTG-RFC-0003 §2.1), `superseded_by`,
-`label_composed`, `label_composed_inferred`, `composed_more`, `ask_rest` (a grammar with `forms` only, TTG-RFC-0008 §4, §7),
+`label_composed`, `label_composed_inferred`, `composed_more` (a grammar with `forms` only, TTG-RFC-0008 §4, §7), `list_more`, `ask_rest`,
 `affirm`, `deny`, `affirm_inferred`, `deny_inferred`, `deny_superseded`, `contest`, `unknown`,
 `exception`, `no_purchase`, `noted`, `noted_nothing`, `noted_mention`, `noted_held`, `noted_readings`, `noted_narrowed`, `noted_loose`, `read_loosely`, `ingested_loose`,
 `reading_pair`, `asked_held`, `asked_readings`, `asked_holds`, `changed_tense`, `trajectory_crossing`, `trajectory_alternation`, `read_by`, `read_by_is_a`, `construction_contested`, `vectors_head`, `amended`, `amend_title`, `contradicts`, `supersedes`, `describe_head`, `describe_empty`, `describe_rest`, `describe_rest_none`, `points_here`, `mentioned_with`,
@@ -343,5 +343,6 @@ scalar (`min_stem`, `question_mark`, `describe_max_words`) is the last record's.
 | 2026-12-27 | 1.22: `composed_more` among the reply keys in §8, and the unit `ground` it counts in (TTG-RFC-0008 0.9 §4). No other change. Implemented by the personal_grimoire reference runtime (antfriend.github.io `df5c5c3`). |
 | 2026-12-27 | 1.23: `rest` among the question words in §7; `ask_rest`, `describe_rest` and `describe_rest_none` among the reply keys in §8 (TTG-RFC-0003 1.21 §4). A grammar that declares no `rest` reads every question as before. Implemented by the personal_grimoire reference runtime (antfriend.github.io `0cbccb2`). |
 | 2026-12-27 | 1.24: the second column of `rest` in §7 (TTG-RFC-0003 1.22 §4). Without it nothing changes. Implemented by the personal_grimoire reference runtime (antfriend.github.io `711bee1`). |
+| 2026-12-27 | 1.25: `list_more` among the reply keys in §8, and `ask_rest` no longer only for a grammar with `forms` (TTG-RFC-0003 1.23 §4). Implemented by the personal_grimoire reference runtime (antfriend.github.io `1088978`). |
 
 *License: CC0*
