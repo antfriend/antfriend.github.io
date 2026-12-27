@@ -1,8 +1,8 @@
 # TTG-RFC-0008: Composition — Saying What Follows, in the Owner's Words
 
-**Version:** 0.5
+**Version:** 0.6
 **Status:** Draft — stage 1 of §11 (the `forms` record, §4–§6 and their tests) is implemented in the
-personal_grimoire reference runtime; no reply composes yet
+personal_grimoire reference runtime, and stage 2 (the owner's judging) has been run; no reply composes yet
 **RFC Number:** 0008
 **Project:** toot-toot-engineering
 **Component:** Toot Toot Grammar (TTG)
@@ -188,6 +188,10 @@ singular with a `generic_det`, then a bare form, then what there is. A capitalis
 a sentence, and never there in lowercase, is a name and keeps its capital. A thing the owner has
 only named through a rule is said by its lemma.
 
+A noun with one form for one and for several (*fish*, *sheep*) shows no number itself, so the owner's
+verbs do: a bare noun that opens a saying is several if a verb straight after it says so and none says one.
+*Fish have fins* is composed as *Fish have fins*, and *Milk is white* as *Milk is white*.
+
 **Read-back.** The sentence is read by the reader, with no context. It is kept only if
 
 1. it reads as exactly one percept, mentions aside;
@@ -261,13 +265,13 @@ again, not the confirming run.
 |---|---|---|---|
 | CP-1 | every composed sentence reads back as its fact | one does not | **Pass.** 85 of 85: demo 28, held-out 57; 30 of them inferred |
 | CP-2 | every injected fault of meaning is rejected: wrong polarity, subject, object, vector, or an added word | one is accepted | **Pass.** 6,071 of 6,071 |
-| CP-3 | the owner judges at least 95% grammatical, blind to source | fewer | **Pass.** 85 of 85, with ten planted errors mixed in, nine of them caught |
+| CP-3 | the owner judges at least 95% grammatical, blind to source | fewer | **Pass.** 85 of 85, nine of ten planted errors caught. Stage 2: 77 of 77, but five of ten caught (below) |
 | CP-4 | the store's bytes are the same after composing | they differ | **Pass**, both stores |
 | CP-5 | no trap sentence yields a sentence that says more than it | one does | **Fail.** 40 of 42 in the prototype, 41 of 42 in the runtime (below) |
 | CP-6 | without `forms`, nothing is composed; no grammar word is a literal in the code | otherwise | **Pass** |
 | CP-7 | at least 80% of the facts eligible under §4 are composed | fewer | **Pass.** Demo 28 of 29, held-out 57 of 58 |
 | CP-8 | all existing reference tests pass with a `forms` record in the store | one fails | **Fail** in the prototype, for bookkeeping only: 9 of 1,058. **Pass** in the runtime (below) |
-| CP-9 | in blind pairs, the owner prefers the composed reply for *Tell me about…* in at least 7 of 10 | fewer | **Pass (pilot).** 10 of 10 |
+| CP-9 | in blind pairs, the owner prefers the composed reply for *Tell me about…* in at least 7 of 10 | fewer | **Pass.** 10 of 10 in the pilot, and 10 of 10 in stage 2 (below) |
 | CP-10 | every contested belief naming the topic, as subject or object, is shown with both sayings, and none is composed | one is not | **Pass.** 4 of 4, in the demo and the trajectories example |
 
 **These are results, not confirmations.** The thresholds were written after the prototype ran. The
@@ -279,6 +283,26 @@ reply. Three things limit what this shows. The two forms look different, so the 
 blind, and the owner had said beforehand that they leaned towards composed. The sentences were the
 demo's and the drafter's. And only decided facts were compared, not a contested topic. In CP-3 the
 owner missed one of ten planted errors, so a clean sheet means few errors, not proof of none.
+
+**Stage 2.** Both were run again on 2026-12-27, on the runtime (`tools/compose.mjs`, `tools/judge.mjs`). The
+text was 73 lines: short general facts drawn at random from GenericsKB (CC BY 4.0) and screened by the
+drafter, and pairs said both ways from Tatoeba, which the owner then edited and added to. It composed 87
+sentences, 27 of them inferred.
+
+- *CP-3: 77 of 77, and weak evidence.* Errors were planted in the other ten, and the owner caught five. At
+  that rate about four real errors among the 77 could have passed unseen, which puts the true figure near
+  the threshold and not at 100%. The drafter, reading them too, found one: *Fish has fins*, from the
+  owner's *Fish have fins*. §6 now settles it, after the judging.
+- *CP-9: 10 of 10.* The composed reply was a mock of §7's, the two forms still look different, and one
+  topic of the ten was contested. A contested belief about the topic was shown alike in both replies, since
+  today's leaves it out (§4) and the wording was what was judged.
+- *How often it would help.* Of 40 facts from 32 natural first-person sentences (Tatoeba, edited by the
+  owner), six sentences were composed. Of 33 from thirty everyday ones, none were. Most of the rest hold a
+  word the reader drops, or are past. Composition serves a store told plain present facts, and will seldom
+  appear in one that is talked to.
+
+This is nearer to the confirming run than the pilot was, and is not it: the owner edited the corpus but did
+not choose most of it, and the replies were a mock.
 
 **CP-2's blind spot.** Fifty-one sentences were also given the wrong agreement (*Pixel have fur*).
 Read-back accepted all 51, as §6 says it must.
@@ -358,7 +382,7 @@ changes no reading, so a re-reading reports nothing.
 
 **Suggested stages.** (1) The `forms` record and §4–§6 as pure functions, with §9 in the test
 suite; *done, antfriend.github.io `8270b5c`*. (2) CP-3 and CP-9 with the owner, on
-the owner's own corpus. (3) Only if they pass, the reply, the marks, and §8's
+the owner's own corpus; *run 2026-12-27, both passed, with §9's reservations*. (3) Only if they pass, the reply, the marks, and §8's
 wording. (4) The phone app. (5) An ESP32 profile, whose cost has not been measured.
 
 ---
@@ -392,6 +416,7 @@ wording. (4) The phone app. (5) An ESP32 profile, whose cost has not been measur
 
 | Date | Change |
 |---|---|
+| 2026-12-27 | 0.6: stage 2's results (§9, §11); the number of a noun with one form for both, from the owner's verbs (§6). Implemented by the personal_grimoire reference runtime (antfriend.github.io `6034ffd`). |
 | 2026-12-27 | 0.5: stage 1 implemented by the personal_grimoire reference runtime (antfriend.github.io `8270b5c`), with its results (§9, §11); the `language` and `reading` causes (§5), which implementing it settled. |
 | 2026-12-26 | 0.4: §12.7 answered by TTG-RFC-0005 1.8 (proposed). |
 | 2026-12-26 | 0.3: real prose, CP-11 (§9); the `joined` cause (§5); residue as a warning to the reader (§12.7). |

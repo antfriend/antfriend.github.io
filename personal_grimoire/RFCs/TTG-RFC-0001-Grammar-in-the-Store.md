@@ -1,6 +1,6 @@
 # TTG-RFC-0001: Grammar in the Store
 
-**Version:** 1.19
+**Version:** 1.20
 **Status:** Stable — implemented in the personal_grimoire reference runtime
 **RFC Number:** 0001
 **Project:** toot-toot-engineering
@@ -58,6 +58,7 @@ keep such text in markup rather than in the interpreter.
 | `head` | `last` or `first` | Which word of a phrase is its head; `last` when absent (TTG-RFC-0005 §3). |
 | `question_order` | `subject_verb` or `verb_subject` | Where a question's verb stands: behind its subject, or before it; `subject_verb` when absent (TTG-RFC-0003 §4). |
 | `modifier` | `drop` or `subclass` | What a phrase's other content words do: dropped, or a subclass of its head; `drop` when absent (TTG-RFC-0005 §3). |
+| `modifier_denied` | `hold` | A denial of a phrase that lost a modifier is held, not believed of its head; believed when absent (TTG-RFC-0005 1.9 §3). |
 | `privative` | words | Modifiers that make no subclass `class_of` (TTG-RFC-0005 §3). |
 | `aside_marks` | two characters | The owner's brackets for words left out of a reading, open then close (TTG-RFC-0005 §4). |
 | `object_mark` | words | Prepositions that mark a verb's thing rather than a place (Spanish *a*), except after a `motion` verb (TTG-RFC-0005 §2–§3). |
@@ -156,7 +157,7 @@ words fill are defined in TTG-RFC-0003 §4.
 `<key>: <phrase with {slots}>`, and `unit_<noun>: <singular> | <plural>`. Keys the runtime
 emits: `label_said`, `label_inferred`, `label_contested`, `label_superseded`, `label_carried` (a bounded store only, TTG-RFC-0003 §2.1), `superseded_by`,
 `affirm`, `deny`, `affirm_inferred`, `deny_inferred`, `deny_superseded`, `contest`, `unknown`,
-`exception`, `no_purchase`, `noted`, `noted_nothing`, `noted_mention`, `noted_held`, `noted_readings`, `noted_loose`, `read_loosely`, `ingested_loose`,
+`exception`, `no_purchase`, `noted`, `noted_nothing`, `noted_mention`, `noted_held`, `noted_readings`, `noted_narrowed`, `noted_loose`, `read_loosely`, `ingested_loose`,
 `reading_pair`, `asked_held`, `asked_readings`, `asked_holds`, `changed_tense`, `trajectory_crossing`, `trajectory_alternation`, `read_by`, `read_by_is_a`, `construction_contested`, `vectors_head`, `amended`, `amend_title`, `contradicts`, `supersedes`, `describe_head`, `describe_empty`, `points_here`, `mentioned_with`,
 `objects_head`, `subjects_head`, `nothing_found`, `search_head`, `suggest`, `ingested`,
 `episode_title`, `source_typed`, `store_opened`, and for acts and scenes `label_done`, `act_blocked`,
@@ -259,6 +260,7 @@ A store MAY hold grammars for several languages.
    | The subjects a bare verb is finite for | `bare_finite` (§4) | any | `plural self` | `-` |
    | A word that marks a verb's object | `object_mark` (§3) | — | — | `a` |
    | What a phrase's modifiers do | `modifier` (§3) | `drop` | `drop` | `drop` |
+   | What a denial of a phrase that lost some is | `modifier_denied` (§3) | believed | `hold` | `hold` |
 
    A store SHOULD carry this table where its grammar is documented, and a conforming test
    suite SHOULD hold every cell to the grammar records; the reference store carries it in its
@@ -332,5 +334,6 @@ scalar (`min_stem`, `question_mark`, `describe_max_words`) is the last record's.
 | 2026-11-25 | 1.12: `label_carried` among the reply keys in §8, emitted only by a bounded store (TTG-RFC-0003 1.16 §2.1). No other change. |
 | 2026-12-27 | 1.18: `noted_loose`, `read_loosely` and `ingested_loose` among the reply keys in §8; `loose_min_words` in §9 (TTG-RFC-0005 1.8 §3, loose readings). No other change. Implemented by the personal_grimoire reference runtime (antfriend.github.io `69de4d0`). |
 | 2026-12-27 | 1.19: the eleventh kind, `forms` (§9; TTG-RFC-0008 §3), never borrowed (§11.2); `compose_max_sentences` in §9. Implemented by the personal_grimoire reference runtime (antfriend.github.io `8270b5c`), where no reply uses them yet. |
+| 2026-12-27 | 1.20: `modifier_denied` in §3 and the parameters (§11.6), `noted_narrowed` among the reply keys in §8 (TTG-RFC-0005 1.9 §3). No other change. Implemented by the personal_grimoire reference runtime (antfriend.github.io `6034ffd`). |
 
 *License: CC0*

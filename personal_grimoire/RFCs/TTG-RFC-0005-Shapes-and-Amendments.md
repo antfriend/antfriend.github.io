@@ -1,6 +1,6 @@
 # TTG-RFC-0005: Shapes — Alternating Segments, Lists, Mentions and Amendments
 
-**Version:** 1.8
+**Version:** 1.9
 **Status:** Stable — implemented in the personal_grimoire reference runtime
 **RFC Number:** 0005
 **Project:** toot-toot-engineering
@@ -175,6 +175,20 @@ A subclass is a term like any other, so a later phrase that names it is bound un
 cat* is `big_old_black_cat | is_a | black_cat`). Specificity (TTG-RFC-0003 §3) does the rest:
 a subclass inherits from its head, never the reverse. A question never checks the percepts a
 phrase says of its subclass: *Do black cats bite dogs?* checks only `black_cat bite dog`.
+
+**Denials that lose a modifier.** Under `drop`, a member that lost a modifier names something narrower
+than its term, and denying the narrower thing does not deny the wider: *I don't like bad dogs* does not
+say that the speaker does not like dogs, nor *Dogs are not wild animals* that dogs are not animals. Where
+the lexicon says `modifier_denied: hold`, a percept that would be denied is held as `?-` if its subject or
+its object is **narrowed**: a member with two or more content words, and with neither a `det` that is not
+a `generic_det` nor a `poss`. Those name one particular thing, and *I don't like the old bridge* and *I
+don't like my new boss* are denied as said. The rule holds in the clause a construction reads as in any
+other. Another member of the same list is judged alone: *I don't like bad dogs or cats* denies cats. A
+tell whose percepts were held for this says which phrase was narrower (`noted_narrowed`).
+
+Absent, such a denial is believed of the term, as before 1.9. Under `subclass` nothing is lost and the key
+does nothing. A saying that is not denied is read as before, so *Black cats bark* still says that cats bark
+(§8.13).
 
 **Predicates.** A verbish segment is a list of items split at `conj` and `list_sep`; every
 item takes the segment's subject and object. An item is a sequence of predicates, split
@@ -715,6 +729,8 @@ the reference store's eight demo episodes read today exactly as written.
 | `responses` | `changed_tense` | A note naming a change in the owner's words (TTG-RFC-0004 §3.7): `{then}`, `{ep}`, `{now}`, `{ep_now}`. |
 | `numbers` | `frame_min_episodes`, `frame_grammar_weight`, `frame_preempt_ratio` | How a vector's frames decide whether it takes a thing (§3). |
 | `ttdb-sphere` | `amend_lane` | The latitude amendments sit on. |
+| `lexicon` | `modifier_denied` | `hold`: a denial of a member that lost a modifier is held (§3). Absent: it is believed of the term. |
+| `responses` | `noted_narrowed` | The note on such a denial: `{phrase}` and `{triples}`. |
 | `numbers` | `loose_min_words` | How many words without a place make a reading loose (§3). Absent or 0: nothing is examined. Reference 1. |
 | `responses` | `read_loosely`, `noted_loose`, `ingested_loose` | Notes on loose readings (§3): `{text}`, `{ep}` and `{words}`; `{words}`; `{loose}` and `{sentences}`. |
 | `responses` | `noted_mention`, `amended`, `amend_title` | A mention's verdict, an amendment's verdict, an amendment's title. |
@@ -761,6 +777,9 @@ ignores the key and gives no note. Adding the near-miss words changes the gramma
 of any sentence that has one, which a re-reading reports (§5.1). The bAbI outcomes have not been run
 again under 1.8.
 
+A store that does not declare `modifier_denied` reads as it did under 1.8. Declaring it changes the reading
+of any denial with a narrowed member, which a re-reading reports (§5.1).
+
 ---
 
 ## 8. Open Questions
@@ -805,6 +824,11 @@ again under 1.8.
    *twice* and *somewhere* as adverbs would settle some. *Every evening* needs a shape.
 12. **Holding a loose reading.** Refusing to believe a sentence with many unplaced words was tried and
    left out (Appendix A): the count did not tell right facts from wrong ones.
+13. **Modifiers lost from a saying.** *Black cats bark* is still believed of cats. The same argument
+   applies where the member is the subject, but holding every such saying would hold a good part of
+   ordinary speech, and what that costs has not been measured.
+14. **A definite article for a kind.** Spanish says *los perros* for dogs in general, so *No me gustan los
+   perros malos* is taken to name particular dogs and is believed of `perro`. It is marked loose (§3).
 
 ---
 
@@ -827,6 +851,7 @@ again under 1.8.
 | 2026-11-23 | 1.5: §3, a question whose verb is in the speaker's own form already has its subject; §8.7 answered. The question rows are TTG-RFC-0003 1.5 §4. Implemented by the personal_grimoire reference runtime (antfriend.github.io `bf261e8`), from its PLAN.md phase 5. |
 | 2026-11-27 | 1.7: §5.1, a re-reading names the scenes whose grammar pin it has left behind (TTG-RFC-0007 §8.2). Implemented by the personal_grimoire reference runtime (antfriend.github.io `23b5202`). |
 | 2026-11-25 | 1.6: §5.1, **construction traffic** — a re-reading reports how many sentences and episodes each construction reads under today's grammar, ancestors included, and which read none, and names the constructions that read each sentence it reports. Implemented by the personal_grimoire reference runtime (antfriend.github.io `e2e02bf`), from its PLAN.md phase 7. |
+| 2026-12-27 | 1.9: §3 **denials that lose a modifier** are held where the lexicon says `modifier_denied: hold`; §6 the key and `noted_narrowed`; §7 compatibility; §8.13 and §8.14 new. Every figure in Appendix A is unchanged by it. Implemented by the personal_grimoire reference runtime (antfriend.github.io `6034ffd`). |
 | 2026-12-26 | 1.8: §3 **near misses** — seven words listed as `hedge`, and a construction's own words never hold the clause it reads; §3 **loose readings** — a sentence with content words in no percept is read loosely, a belief that rests only on such sentences is loose, and replies say so; §6 `loose_min_words` and its reply keys; §7 compatibility; §8.11 and §8.12 new; Appendix A. Implemented by the personal_grimoire reference runtime (antfriend.github.io `69de4d0`). |
 
 ---
