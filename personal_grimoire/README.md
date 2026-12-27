@@ -788,7 +788,8 @@ settles yes against no.
   only for plain present facts: whatever it cannot word it prints as a triple with its quote. At most
   `compose_max_sentences` are said, and the reply says how many facts were left out past that:
   *Tell me more about Pixel* gives those, and so does clicking the line that counts them.
-  *Cuéntame más de Pixel* does the same for the lists a Spanish reply cuts short. Delete the record and every
+  *Cuéntame más de Pixel* does the same in Spanish. A list of quoted
+  facts stops at `answer_max_items`, in any reply, and says how many it left out. Delete the record and every
   reply quotes, as before.
 - **Nounish or verbish is a yes-or-no choice** for each segment, not a graded category. You can
   overrule any reading, which covers the cases grading would.

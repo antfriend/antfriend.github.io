@@ -4171,7 +4171,7 @@ function answerIn(S, text, now, source, shapes, by){
   const G = S.G, N = G.num;
   const it = interpret(S, text);
   const reply = { intent:it.intent, lang:G.lang, query:text, key:"", verdict:"", head:"", items:[], notes:[], search:[],
-                  purchase:it.purchase, records:[], portraits:[], episode:null };
+                  purchase:it.purchase, records:[], portraits:[], episode:null, cut:0 };
   const cap = a => a.slice(0, N.answer_max_items);
   // a portrait's lists: the limit counts what is settled, and never drops what the owner has said both ways
   const capSettled = a => { let n = 0; return a.filter(g => g.kind === "conflict" || n++ < N.answer_max_items); };
@@ -4222,6 +4222,7 @@ function answerIn(S, text, now, source, shapes, by){
                : it.intent === "vectorsOf" ? say(G, "vectors_head", { s:it.s, o:it.o == null ? "" : it.o })
                                           : say(G, "subjects_head", { v:vlabel(S, it.v), o:it.o === "-" ? "" : it.o });
     reply.items = cap(list).map(g => quoted(S, g));
+    reply.cut = list.length - reply.items.length;
     // what a stance holds is named with its saying, never grounded as said: what do I doubt?
     const linked = it.intent === "objectsOf" ? holdsNotes(S, reply, l => l.s === it.s && it.vs.includes(l.v)) : 0;
     if (!list.length && !linked){
@@ -4235,6 +4236,8 @@ function answerIn(S, text, now, source, shapes, by){
       const composed = composedReply(S, pt, it.rest ? pastCap : capSettled, it.rest), lists = ["direct", "inferred", "incoming", "uses"];
       if (composed) pt.composed = composed;
       const empty = !lists.some(k => pt[k].length) && !pt.withs.length;
+      // how many grounds the limit on a list cuts, so that the reply can say so
+      pt.cut = it.rest ? 0 : lists.reduce((n, k) => n + pastCap(pt[k]).length, 0);
       for (const key of lists)
         pt[key] = (it.rest ? pastCap : capSettled)(pt[key]).map(g => quoted(S, g));
       if (it.rest) pt.withs = [];   // named in the reply this one goes on from
@@ -4495,6 +4498,7 @@ function replyTextIn(S, reply){
   if (reply.verdict) out.push(reply.verdict);
   if (reply.head) out.push(reply.head);
   for (const g of reply.items) out.push("  " + (g.term ? g.term + ": " : "") + groundText(S, g));
+  if (cutText(S, reply.cut)) out.push("  " + cutText(S, reply.cut));
   for (const pt of reply.portraits){
     out.push(pt.head);
     const c = pt.composed;
@@ -4503,6 +4507,7 @@ function replyTextIn(S, reply){
     if (c && moreText(S, c)) out.push("  " + moreText(S, c));
     if (c) for (const g of c.contested) out.push("  " + groundText(S, g));
     for (const key of ["direct", "inferred", "incoming", "uses"]) for (const g of (c || pt)[key]) out.push("  " + groundText(S, g));
+    if (cutText(S, (c || pt).cut)) out.push("  " + cutText(S, (c || pt).cut));
     if (pt.withs.length) out.push("  " + say(S.G, "mentioned_with") + ": " + pt.withs.map(w => w[0]).join(", "));
   }
   for (const r of reply.search) out.push("  “" + r.text + "” (" + r.ep + ")");
@@ -4707,24 +4712,30 @@ function composeOf(S, lemma, max = S.G.num.compose_max_sentences, p = portrait(S
  * worded, each with its grounds' quotes; every contested belief naming the thing;
  * and, in the form replies have without forms, each ground that could not be worded.
  * The number `composed.more` is of facts that could be, past compose_max_sentences. Null leaves
- * the reply as it is. Asked for the rest, it holds only what that reply left out. */
+ * the reply as it is. Asked for the rest, it holds only what that reply left out;
+ * otherwise it counts the grounds its lists had no room for.               */
 function composedReply(S, pt, cap, beyond){
   if (!S.G.forms || S.G.say.label_composed == null || S.G.say.label_composed_inferred == null) return null;
   const r = composeOf(S, pt.lemma, beyond ? Infinity : undefined, pt), paths = new Set(r.left.filter(f => f.why !== "max").map(f => f.path));
   const from = f => ({ ...f, quotes:f.path.filter(e => !e.derived).map(e => quotesFor(S, e, e.pol).pop()).filter(Boolean) });
   // a retired fact is never planned, and keeps its form; a contested one is shown once, below
-  const rest = key => cap(pt[key].filter(g => g.kind === "superseded" || paths.has(g.path))).map(g => quoted(S, g));
+  let cut = 0;
+  const list = gs => { const kept = cap(gs); if (!beyond) cut += gs.length - kept.length; return kept.map(g => quoted(S, g)); };
+  const rest = key => list(pt[key].filter(g => g.kind === "superseded" || paths.has(g.path)));
   const facts = beyond ? r.said.slice(S.G.num.compose_max_sentences) : r.said;
-  return { said:facts.map(f => { const g = pt.direct.find(g => g.path === f.path); return from(g && g.exception ? { ...f, exception:g.exception } : f); }),
+  const out = { said:facts.map(f => { const g = pt.direct.find(g => g.path === f.path); return from(g && g.exception ? { ...f, exception:g.exception } : f); }),
     more:r.left.filter(f => f.why === "max").length,
     contested:(beyond ? [] : r.contested).map(c => S.trips.get(c.s + "|" + c.v + "|" + c.o)).map(e => quoted(S, { kind:"conflict", pol:e.pol, path:[e], conf:e.conf })),
     direct:rest("direct"), inferred:rest("inferred"), incoming:rest("incoming"),
-    uses:cap(pt.uses.filter(g => g.kind !== "conflict" || !r.contested.some(c => S.trips.get(c.s + "|" + c.v + "|" + c.o) === g.path[0]))).map(g => quoted(S, g)) };
+    uses:list(pt.uses.filter(g => g.kind !== "conflict" || !r.contested.some(c => S.trips.get(c.s + "|" + c.v + "|" + c.o) === g.path[0]))) };
+  return { ...out, cut };
 }
 // the composed facts under the mark each needs: said outright, or following (§7)
 const composedGroups = c => [["label_composed", c.said.filter(f => f.kind === "direct")], ["label_composed_inferred", c.said.filter(f => f.kind !== "direct")]].filter(([, fs]) => fs.length);
 // how many facts could be worded and were past the limit, where the store has a phrase for it
 const moreText = (S, c) => c.more && S.G.say.composed_more != null ? say(S.G, "composed_more", { facts:unit(S.G, "ground", c.more), max:S.G.num.compose_max_sentences }) : "";
+// and how many grounds the limit on a list cut
+const cutText = (S, n) => n && S.G.say.list_more != null ? say(S.G, "list_more", { facts:unit(S.G, "ground", n), max:S.G.num.answer_max_items }) : "";
 // the question that asks for what a reply left out, if the store words one that its own grammar reads so
 function restAsk(S, term){
   const q = S.G.say.ask_rest != null ? say(S.G, "ask_rest", { term }) : "", it = q && pickGrammar(S, q) === S.G ? interpret(S, q) : null;
@@ -4877,7 +4888,7 @@ function replyHtmlIn(r){
   const G = S.G, parts = [];
   if (r.verdict) parts.push(`<div class="verdict">${esc(r.verdict)}</div>`);
   if (r.head) parts.push(`<div class="verdict">${esc(r.head)}</div>`);
-  if (r.items.length) parts.push(`<ul class="grounds">${r.items.map(groundHtml).join("")}</ul>`);
+  if (r.items.length) parts.push(`<ul class="grounds">${r.items.map(groundHtml).join("")}${cutText(S, r.cut) ? leftHtml(cutText(S, r.cut), "") : ""}</ul>`);
   if (r.done && r.done.length) parts.push(`<ul class="grounds">` + r.done.map(d =>
     `<li class="g done"><span class="lab">${esc(say(G, "label_done"))}</span><span class="qt">${esc(d)}</span></li>`).join("") + `</ul>`);
   if (r.intent === "perceive" && r.episode){
@@ -4897,6 +4908,7 @@ function replyHtmlIn(r){
     if (gs.length) parts.push(`<ul class="grounds">${gs.join("")}</ul>`);
     if (by.incoming.length) parts.push(`<div class="purchase">${esc(say(G, "points_here", { term:pt.lemma }))}</div>` +
       `<ul class="grounds">${by.incoming.map(groundHtml).join("")}</ul>`);
+    if (cutText(S, by.cut)) parts.push(`<ul class="grounds">${leftHtml(cutText(S, by.cut), restAsk(S, pt.lemma))}</ul>`);
     if (pt.withs.length) parts.push(`<div class="purchase">${esc(say(G, "mentioned_with"))} ` +
       pt.withs.map(w => chip(w[0], "thing")).join(" ") + `</div>`);
   }

@@ -193,6 +193,29 @@ section("asking for the rest");
   ok("rest", re(none, "Tell me more about Pixel.").text.includes("Pixel is a cat."), "a store with no rest words reads the question as it did");
 }
 
+section("a list cut short says so");
+{
+  const likes = n => "tea milk cheese fish music rain snow bread".split(" ").slice(0, n).map(x => "Zoe likes " + x + ".");
+  const text = (S, q) => PG.replyText(S, PG.answer(S, q, t += 60)), bare = STORE.replace(FORMS, "");
+  const Q = tell(PG.openStore(bare), ...likes(8)), about = text(Q, "Tell me about Zoe.");
+  ok("cut", about.includes("\n  2 facts left out, past the first 6 of a list."), "with no forms", about);
+  ok("cut", !text(Q, "Tell me more about Zoe.").includes("left out"), "and the rest, having no limit, cuts nothing");
+  ok("cut", !text(tell(PG.openStore(bare), ...likes(6)), "Tell me about Zoe.").includes("left out"), "nor does a list of just six");
+  const E = tell(PG.openStore(STORE), ...likes(8)), es = text(E, "Háblame de Zoe.");
+  ok("cut", es.includes("\n  2 datos sin mostrar, tras los primeros 6 de una lista."), "in Spanish", es);
+  ok("cut", text(tell(PG.openStore(STORE), ...likes(7)), "Háblame de Zoe.").includes("\n  1 dato sin mostrar,"), "and of one");
+  ok("cut", text(E, "What does Zoe like?").includes("\n  2 facts left out, past the first 6 of a list."), "any question answered by a list", text(E, "What does Zoe like?"));
+  // a contested belief is over the limit and not cut, so it is not counted
+  const both = tell(PG.openStore(bare), ...likes(6), "Zoe likes coffee.", "Zoe does not like coffee.");
+  ok("cut", !text(both, "Tell me about Zoe.").includes("left out"), "a contested belief is shown, not counted");
+  // a composed reply counts what it could not say and what it could apart
+  const P = tell(PG.openStore(STORE), ...likes(8).map(s => s.replace("likes", "sometimes likes"))), p = PG.answer(P, "Tell me about Zoe.", t += 60).portraits[0].composed;
+  ok("cut", p.said.length === 0 && p.more === 0 && p.direct.length === 6 && p.cut === 2, "a composed reply's quoted lists too", JSON.stringify([p.said.length, p.more, p.direct.length, p.cut]));
+  ok("cut", !text(PG.openStore(STORE), "Tell me about Pixel.").includes("of a list"), "and a reply that cuts no list does not say it");
+  const quiet = tell(PG.openStore(bare.replace(/^list_more: .*\n/m, "")), ...likes(8));
+  ok("cut", !text(quiet, "Tell me about Zoe.").includes("left out"), "nor a store without the phrase");
+}
+
 section("the corpus runner (tools/compose.mjs)");
 {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pg-compose-")), text = path.join(dir, "text.txt");

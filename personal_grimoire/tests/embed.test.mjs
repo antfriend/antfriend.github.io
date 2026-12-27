@@ -183,6 +183,18 @@ section("the count of facts left out asks for them");
   const from = log().length;
   g.send(q);
   ok(log().slice(from).includes("Pixel is an animal.") && !log().slice(from).includes("data-send"), "and asking it gives the rest, with nothing further to ask for", log().slice(from).slice(0, 400));
+  // a list cut short, in Spanish: the same button, in its own words
+  for (const x of "tea milk cheese fish music rain snow bread".split(" ")) g.send("Zoe likes " + x + ".");
+  const at = log().length;
+  g.send("Háblame de Zoe.");
+  const more = (/data-send="([^"]+)">([^<]+)</.exec(log().slice(at)) || []).slice(1);
+  ok(more[0] === "Cuéntame más de zoe." && more[1].startsWith("2 datos sin mostrar"), "a Spanish list cut short asks in Spanish", more.join(" | "));
+  const on = log().length;
+  g.send(more[0]);
+  ok(/snow/.test(log().slice(on)) && /bread/.test(log().slice(on)) && !/rain/.test(log().slice(on)), "and is answered with what it cut");
+  const list = log().length;
+  g.send("What does Zoe like?");
+  ok(log().slice(list).includes("2 facts left out, past the first 6 of a list.") && !log().slice(list).includes("data-send"), "a question's list says it too, and is no button: nothing asks for its rest");
 }
 
 section("a run ends on a card, and asks about the words it would write (TTG-RFC-0007 §6.2, §6.3)");

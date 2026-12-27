@@ -490,7 +490,8 @@ readings, where the grammar read it two ways. A **describe** in a language with
 [forms](lat-89lon0) words the grounds it can as new sentences, `composed from your words` or
 `composed, inferred, not said`, with the sayings beneath, and prints the rest as above. In any
 language it shows both sides of every contested belief that names the thing, as subject or object;
-`answer_max_items` limits the settled grounds of each list and never those. Every answer
+`answer_max_items` limits the settled grounds of each list and never those. Wherever that limit cuts
+a list of answers, the reply says how many it left out (`list_more`). Every answer
 increments `asked` on the terms it found purchase on, and writes `last_query`,
 `last_answer` and `answer_records` into the cursor (TTDB-RFC-0002). When a purchased term's
 EPS reaches `suggest_eps_min`, the librarian asks the owner about it: the most-used,
@@ -582,7 +583,7 @@ character that stands for the hole a question asks the corpus to fill.
 `left` says `why` it was not worded; `contested` has a saying from each side. `readsBack(S, fact, text)`
 is the check itself. Both are pure. A portrait uses them where its grammar has forms and both labels,
 `label_composed` and `label_composed_inferred`: it then carries `composed`, `{ said, more, contested,
-direct, inferred, incoming, uses }`. `said` is as above, each fact with its `quotes`; `more` counts the
+direct, inferred, incoming, uses, cut }`. `said` is as above, each fact with its `quotes`; `more` counts the
 facts past `compose_max_sentences`, which are not shown but counted by `composed_more`; `contested` is a ground for every contested
 belief naming the thing, as subject or object; and the four lists are the grounds that could not be
 worded. A host prints `composed` in place of the portrait's own lists, or ignores it and prints those.
@@ -691,7 +692,8 @@ where `kind` is `direct` (print with `label_said`), `inference` (`label_inferred
 carries `via`) `conflict` (`label_contested`) or `superseded` (`label_superseded`, carrying `by`, a ground of
 the first two kinds printed after `superseded_by`); `path` is the chain of beliefs; `quotes` are
 `{ ep, n, text, pol }`. A portrait is `{ lemma, head, direct, inferred, incoming, uses, withs }`,
-the four between head and withs lists of grounds, and `composed` where they could be worded (below). Four kinds, printed four ways — [Blueprint 7](lat70lon0) —
+the four between head and withs lists of grounds, `cut`, how many grounds `answer_max_items` left out of
+them (a reply carries its own `cut`, for `items`), and `composed` where they could be worded (below). Four kinds, printed four ways — [Blueprint 7](lat70lon0) —
 is the host's job too. `records` are IDs to highlight; `search` is `{ ep, n, text, score, hit }`;
 `replyText` shows one plain rendering of all of it.
 
@@ -1094,6 +1096,7 @@ label_contested: you have said both
 label_composed: composed from your words
 label_composed_inferred: composed, inferred, not said
 composed_more: {facts} left out, past the first {max}.
+list_more: {facts} left out, past the first {max} of a list.
 ask_rest: Tell me more about {term}.
 affirm: Yes.
 deny: No.
@@ -1682,6 +1685,8 @@ superseded_by: desde
 deny_superseded: Ya no — dijiste otra cosa después.
 describe_head: Lo que tus palabras dicen de {term}.
 describe_empty: {term} está en tus palabras, pero aún no se ha dicho nada de ello.
+list_more: {facts} sin mostrar, tras los primeros {max} de una lista.
+ask_rest: Cuéntame más de {term}.
 describe_rest: Qué más dicen tus palabras de {term}.
 describe_rest_none: No quedó nada fuera sobre {term}.
 points_here: Lo que apunta a {term}
@@ -1698,6 +1703,7 @@ source_typed: escrito
 store_opened: Se abrió un almacén en lugar de leerlo como palabras: {file}.
 unit_percept: percepción | percepciones
 unit_sentence: frase | frases
+unit_ground: dato | datos
 unit_term: término | términos
 unit_episode: episodio | episodios
 unit_turn: vez | veces
