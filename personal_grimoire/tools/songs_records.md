@@ -1,4 +1,4 @@
-@LAT26LON60 | created:1798329600 | updated:1798329600 | type:scene | relates:part_of@LAT60LON60,sings@LAT44LON60,sings@LAT36LON82,sings@LAT16LON82,sings@LAT8LON60,sings@LAT16LON38,sings@LAT36LON38
+@LAT26LON60 | created:1798329600 | updated:1798329600 | type:scene | relates:part_of@LAT60LON60,sings@LAT44LON60,sings@LAT36LON82,sings@LAT16LON82,sings@LAT8LON60,sings@LAT16LON38,sings@LAT36LON38,played_by@LAT26LON68,shows@LAT-6LON20,shows@LAT-11LON26,shows@LAT-6LON32,shows@LAT-11LON38,shows@LAT-6LON44,shows@LAT-11LON50,shows@LAT-6LON56,shows@LAT-11LON62,shows@LAT-6LON68,shows@LAT-11LON74,shows@LAT-6LON80,shows@LAT-11LON86
 [ew]
 conf:150
 rev:0
@@ -14,22 +14,26 @@ each part of the song as it is sung. Touch the globe and the song pauses with it
 from the same note. You can also [open the recording by itself](../sounds/lounge.MP3).
 The other songs are in [the song list](lat60lon60).
 
+It is also a play. *Last Call at the Blink* is acted in twelve shots by [a cast of eyeballs](lat26lon68),
+who move with the notes.
+
 On the FM-1, LOUNGE is eight bars that go round until you change something. It comes with six
 chord sheets, each with a tune of its own, and this version sings all six:
 
-| | Sheet | What happens |
-|---|---|---|
-| 1 | [MOON](lat44lon60) | intro: the bass, then the choir |
-| 2, 3 | MOON | two verses |
-| 4 | [VELVET](lat36lon82) | the bridge |
-| 5 | MOON | third verse |
-| 6 | [NEON](lat8lon60) | scat |
-| 7 | [MARTINI](lat16lon38) | scat, swung harder |
-| 8 | [SMOKE](lat16lon82) | F minor |
-| 9 | [RAIN](lat36lon38) | back to F major |
-| 10 | VELVET | the bridge, up a semitone at its end |
-| 11 | MOON | last verse, in F sharp |
-| 12 | VELVET | coda, slowing to a stop |
+| | Sheet | What happens | Shot |
+|---|---|---|---|
+| 1 | [MOON](lat44lon60) | intro: the bass, then the choir | [The street](lat-6lon20) |
+| 2 | MOON | first verse | [The crooner](lat-11lon26) |
+| 3 | MOON | second verse, on other words | [Table five](lat-6lon32) |
+| 4 | [VELVET](lat36lon82) | the bridge | [Velvet](lat-11lon38) |
+| 5 | MOON | third verse | [The rose](lat-6lon44) |
+| 6 | [NEON](lat8lon60) | scat | [The neon](lat-11lon50) |
+| 7 | [MARTINI](lat16lon38) | scat, swung harder | [The martini](lat-6lon56) |
+| 8 | [SMOKE](lat16lon82) | F minor | [The smoke](lat-11lon62) |
+| 9 | [RAIN](lat36lon38) | back to F major | [The rain](lat-6lon68) |
+| 10 | VELVET | the bridge, up a semitone at its end | [Under one umbrella](lat-11lon74) |
+| 11 | MOON | last verse, in F sharp | [The rooftop](lat-6lon80) |
+| 12 | VELVET | coda, slowing to a stop | [Last call](lat-11lon86) |
 
 All four voices are the Verbalizer's own engine: a bass, a choir of two and a lead. Nothing was
 added but two decibels of volume. The score is in [the next record](lat26lon52).
@@ -38,18 +42,18 @@ added but two decibels of volume. The score is in [the next record](lat26lon52).
 advance: hold
 audio_path: ../sounds/lounge.MP3
 
-step: intro   | do: select | target: @LAT44LON60 | hold_ms: 22058 | caption: Intro. The bass alone for four bars, then the choir comes in under it.
-step: verse1  | do: select | target: @LAT44LON60 | hold_ms: 21818 | caption: First verse: MOON, the tune LOUNGE opens with, in F.
-step: verse2  | do: select | target: @LAT44LON60 | hold_ms: 21819 | caption: Second verse: the same tune, sung on MAMA, OH and WHY.
-step: bridge  | do: select | target: @LAT36LON82 | hold_ms: 21818 | caption: The bridge: VELVET starts away from home, on G minor, and works its way back.
-step: verse3  | do: select | target: @LAT44LON60 | hold_ms: 21818 | caption: MOON again, with its first words.
-step: scat1   | do: select | target: @LAT8LON60  | hold_ms: 21818 | caption: The lead scats on LA and DOO, and the choir joins in on DOO.
-step: scat2   | do: select | target: @LAT16LON38 | hold_ms: 21818 | caption: The scat goes on over MARTINI, in the hardest swing LOUNGE has.
-step: dark    | do: select | target: @LAT16LON82 | hold_ms: 21818 | caption: SMOKE turns the key to F minor. The groove straightens and the echo deepens.
-step: rain    | do: select | target: @LAT36LON38 | hold_ms: 21819 | caption: RAIN brings the major key back, with an easy groove.
-step: bridge2 | do: select | target: @LAT36LON82 | hold_ms: 21818 | caption: The bridge once more. Its last bar moves up a semitone.
-step: verse4  | do: select | target: @LAT44LON60 | hold_ms: 21818 | caption: Last verse: MOON in F sharp, on a shuffle.
-step: coda    | do: select | target: @LAT36LON82 | hold_ms: 22260 | caption: Coda: VELVET slows down and stops on its home note.
+step: intro   | do: select | target: @LAT-6LON20  | hold_ms: 22058 | caption: Intro. The bass alone for four bars, then the choir comes in under it.
+step: verse1  | do: select | target: @LAT-11LON26 | hold_ms: 21818 | caption: First verse: MOON, the tune LOUNGE opens with, in F.
+step: verse2  | do: select | target: @LAT-6LON32  | hold_ms: 21819 | caption: Second verse: the same tune, sung on MAMA, OH and WHY.
+step: bridge  | do: select | target: @LAT-11LON38 | hold_ms: 21818 | caption: The bridge: VELVET starts away from home, on G minor, and works its way back.
+step: verse3  | do: select | target: @LAT-6LON44  | hold_ms: 21818 | caption: MOON again, with its first words.
+step: scat1   | do: select | target: @LAT-11LON50 | hold_ms: 21818 | caption: The lead scats on LA and DOO, and the choir joins in on DOO.
+step: scat2   | do: select | target: @LAT-6LON56  | hold_ms: 21818 | caption: The scat goes on over MARTINI, in the hardest swing LOUNGE has.
+step: dark    | do: select | target: @LAT-11LON62 | hold_ms: 21818 | caption: SMOKE turns the key to F minor. The groove straightens and the echo deepens.
+step: rain    | do: select | target: @LAT-6LON68  | hold_ms: 21819 | caption: RAIN brings the major key back, with an easy groove.
+step: bridge2 | do: select | target: @LAT-11LON74 | hold_ms: 21818 | caption: The bridge once more. Its last bar moves up a semitone.
+step: verse4  | do: select | target: @LAT-6LON80  | hold_ms: 21818 | caption: Last verse: MOON in F sharp, on a shuffle.
+step: coda    | do: select | target: @LAT-11LON86 | hold_ms: 22260 | caption: Coda: VELVET slows down and stops on its home note.
 ```
 
 ---
@@ -306,6 +310,448 @@ FM7  Dm7  Gm7   C7
 ```
 
 Part of [LOUNGE](lat26lon60).
+
+---
+
+@LAT26LON68 | created:1798329600 | updated:1798329600 | relates:part_of@LAT26LON60
+[ew]
+conf:150
+rev:0
+sal:56
+touched:1798329600
+[/ew]
+
+**Last Call at the Blink: the cast**
+src: tools/lounge_stage.mjs
+
+![The cast: Lash, Velvet, Ooh, Aah, Walker, Moon, Smoke, Neon, an Olive and Rain](stage/lounge/00-the-cast.svg)
+
+LOUNGE is acted, in twelve shots, by the eyeballs of a small club called The Blink:
+
+- **Lash**, the lead: a crooner, all pompadour and feeling.
+- **Velvet**, who comes in with the sheet of the same name.
+- **Ooh** and **Aah**, the choir.
+- **Walker**, the bass, who walks everywhere.
+- **Moon**, **Neon**, **the Olive**, **Smoke** and **Rain**, each named for a chord sheet. The Olive
+  belongs to MARTINI.
+
+They move with the notes. The singer's pupil widens on every note of the tune, the choir sway
+until they sing, and Walker plucks a string for each note of the bass.
+
+The story starts on [the street](lat-6lon20), or press play on [LOUNGE](lat26lon60). SHANTY has
+[a cast of its own](lat26lon148).
+
+---
+
+@LAT-6LON20 | created:1798329600 | updated:1798329600 | relates:part_of@LAT26LON60,sung_to@LAT44LON60,then@LAT-11LON26
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798329600
+[/ew]
+
+**Shot 1: THE STREET**
+src: tools/lounge_stage.mjs
+
+![A city at night. The moon opens its eye, a neon sign stutters on, and a bass player walks to work](stage/lounge/01-the-street.svg)
+
+```
+EXT. A CITY, LONG AFTER DARK
+
+One low note, then another. Somebody is walking to work.
+Over the rooftops a big pale lid lifts. MOON.
+
+A neon sign stutters. THE BL. THE BLINK. Dark again.
+
+WALKER comes along the pavement, a double bass
+at one shoulder, playing as they go.
+
+OOH and AAH arrive, arm in arm, already singing.
+
+They all look up at the sign. It makes up its mind.
+```
+
+Sung to [MOON](lat44lon60). Next: [THE CROONER](lat-11lon26).
+
+---
+
+@LAT-11LON26 | created:1798329600 | updated:1798329600 | relates:part_of@LAT26LON60,sung_to@LAT44LON60,then@LAT-6LON32
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798329600
+[/ew]
+
+**Shot 2: THE CROONER**
+src: tools/lounge_stage.mjs
+
+![The curtain parts on a single light, a microphone, and an eyeball in a bow tie](stage/lounge/02-the-crooner.svg)
+
+```
+INT. THE BLINK, NIGHT
+
+A curtain. It parts. One light, one microphone,
+one eyeball in a bow tie with its lid down.
+
+The lid goes up. LASH.
+
+    LASH
+        Hello, you.
+
+OOH and AAH blush at exactly the same time.
+
+SLOW PUSH IN. Lash sings to the left side of the room.
+Lash sings to the right side of the room.
+```
+
+Sung to [MOON](lat44lon60). Next: [TABLE FIVE](lat-6lon32).
+
+---
+
+@LAT-6LON32 | created:1798329600 | updated:1798329600 | relates:part_of@LAT26LON60,sung_to@LAT44LON60,then@LAT-11LON38
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798329600
+[/ew]
+
+**Shot 3: TABLE FIVE**
+src: tools/lounge_stage.mjs
+
+![He sings to an empty chair with a rose on the table, and the moon watches through the window](stage/lounge/03-table-five.svg)
+
+```
+INT. THE BLINK, THE SAME NIGHT
+
+A second light, on a table for two. A candle. A rose.
+A little card: RESERVED. The chair is empty.
+
+    LASH
+        (to the chair)
+        Oh, why?
+
+The chair does not say.
+
+At the window, MOON has seen this before.
+One tear in here. One tear out there.
+```
+
+Sung to [MOON](lat44lon60). Next: [VELVET](lat-11lon38).
+
+---
+
+@LAT-11LON38 | created:1798329600 | updated:1798329600 | relates:part_of@LAT26LON60,sung_to@LAT36LON82,then@LAT-6LON44
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798329600
+[/ew]
+
+**Shot 4: VELVET**
+src: tools/lounge_stage.mjs
+
+![The door opens on a silhouette. The light comes up: long lashes, a rose, a velvet gown](stage/lounge/04-velvet.svg)
+
+```
+INT. THE BLINK, THE DOOR
+
+The door is open. Light behind it. A SHAPE in the light.
+A hand on a hip.
+
+The light comes up. A rose. A gown. A lid like a stage curtain.
+
+    VELVET
+        (opening it, slowly)
+
+SPLIT SCREEN: LASH, pupil the size of a pin.
+OOH, pupil the size of a pin.
+
+VELVET winks. Or blinks. With one eye, who can say?
+```
+
+Sung to [VELVET](lat36lon82). Next: [THE ROSE](lat-6lon44).
+
+---
+
+@LAT-6LON44 | created:1798329600 | updated:1798329600 | relates:part_of@LAT26LON60,sung_to@LAT44LON60,then@LAT-11LON50
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798329600
+[/ew]
+
+**Shot 5: THE ROSE**
+src: tools/lounge_stage.mjs
+
+![Lash sings across the table to Velvet, who looks away, then looks back, and takes the rose](stage/lounge/05-the-rose.svg)
+
+```
+INT. THE BLINK, TABLE FIVE
+
+LASH, across the candles, holding out the rose. Sweating.
+
+VELVET looks at the wall. The wall is fascinating.
+VELVET looks at LASH. No: the wall.
+
+    LASH
+        Hello, you.
+
+MOON leans in at the window.
+
+VELVET takes the rose. Hearts, where the pupils were.
+```
+
+Sung to [MOON](lat44lon60). Next: [THE NEON](lat-11lon50).
+
+---
+
+@LAT-11LON50 | created:1798329600 | updated:1798329600 | relates:part_of@LAT26LON60,sung_to@LAT8LON60,then@LAT-6LON56
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798329600
+[/ew]
+
+**Shot 6: THE NEON**
+src: tools/lounge_stage.mjs
+
+![The sign over the bar opens its eye, the floor lights up, and everybody scats](stage/lounge/06-the-neon.svg)
+
+```
+INT. THE BLINK, THE DANCE FLOOR
+
+The sign over the bar OPENS ITS EYE. NEON.
+The floor lights up. A new colour on every bar.
+
+    OOH
+        DOO!
+
+    AAH
+        LA!
+
+Nobody is using words any more. Nobody misses them.
+Stars in everyone. NEON's eye goes round and round.
+```
+
+Sung to [NEON](lat8lon60). Next: [THE MARTINI](lat-6lon56).
+
+---
+
+@LAT-6LON56 | created:1798329600 | updated:1798329600 | relates:part_of@LAT26LON60,sung_to@LAT16LON38,then@LAT-11LON62
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798329600
+[/ew]
+
+**Shot 7: THE MARTINI**
+src: tools/lounge_stage.mjs
+
+![An olive with an eye goes round and round a glass, and the whole room begins to lean](stage/lounge/07-the-martini.svg)
+
+```
+INT. THE BLINK, THE BAR
+
+A glass as tall as a door. In it, on a stick, THE OLIVE,
+with a red eye, sliding from side to side.
+
+The room leans left. The room leans right.
+The bottles are managing. Only just.
+
+    LASH
+        Hic!
+
+    VELVET
+        (with dignity)
+        Hic.
+
+Three spirals, turning together.
+```
+
+Sung to [MARTINI](lat16lon38). Next: [THE SMOKE](lat-11lon62).
+
+---
+
+@LAT-11LON62 | created:1798329600 | updated:1798329600 | relates:part_of@LAT26LON60,sung_to@LAT16LON82,then@LAT-6LON68
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798329600
+[/ew]
+
+**Shot 8: THE SMOKE**
+src: tools/lounge_stage.mjs
+
+![The lights go green. A coil of smoke with a jealous eye winds round Velvet and takes her out of the room](stage/lounge/08-the-smoke.svg)
+
+```
+INT. THE BLINK, LATER. THE LIGHT GOES GREEN
+
+It comes in low, and it has an eye. SMOKE.
+A ring of it closes round VELVET. Then another.
+
+    LASH
+        Why?
+
+CUT-IN, SLASHED ACROSS THE FRAME: eye to eye.
+
+LASH reaches. SMOKE is not a thing you can hold.
+The ring drifts up and away, with VELVET in it.
+
+One spotlight. One tear.
+```
+
+Sung to [SMOKE](lat16lon82). Next: [THE RAIN](lat-6lon68).
+
+---
+
+@LAT-6LON68 | created:1798329600 | updated:1798329600 | relates:part_of@LAT26LON60,sung_to@LAT36LON38,then@LAT-11LON74
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798329600
+[/ew]
+
+**Shot 9: THE RAIN**
+src: tools/lounge_stage.mjs
+
+![Lash stands under a street lamp in the rain. The rain cloud weeps for him. Then, an umbrella](stage/lounge/09-the-rain.svg)
+
+```
+EXT. THE STREET, RAIN
+
+LASH, under a lamp. No hat, no coat, no hurry.
+Up above, a cloud is crying harder than Lash is. RAIN.
+
+    LASH
+        (eye shut)
+        Hello, you.
+
+The edge of something red slides into the picture.
+
+It stops raining on LASH. Only on LASH.
+LASH looks up. An umbrella. LASH looks along it.
+
+VELVET.
+```
+
+Sung to [RAIN](lat36lon38). Next: [UNDER ONE UMBRELLA](lat-11lon74).
+
+---
+
+@LAT-11LON74 | created:1798329600 | updated:1798329600 | relates:part_of@LAT26LON60,sung_to@LAT36LON82,then@LAT-6LON80
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798329600
+[/ew]
+
+**Shot 10: UNDER ONE UMBRELLA**
+src: tools/lounge_stage.mjs
+
+![The rain stops. They dance under one umbrella, and at the key change their feet leave the ground](stage/lounge/10-under-one-umbrella.svg)
+
+```
+EXT. THE STREET, THE RAIN OVER
+
+Two eyeballs, one umbrella. They dance.
+They change places. They change back.
+
+Fireflies. MOON looks away, politely, and then does not.
+
+The key goes up a semitone.
+So does the umbrella.
+
+    LASH and VELVET
+        (looking down)
+        Oh!
+
+Their feet have left the ground.
+```
+
+Sung to [VELVET](lat36lon82). Next: [THE ROOFTOP](lat-6lon80).
+
+---
+
+@LAT-6LON80 | created:1798329600 | updated:1798329600 | relates:part_of@LAT26LON60,sung_to@LAT44LON60,then@LAT-11LON86
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798329600
+[/ew]
+
+**Shot 11: THE ROOFTOP**
+src: tools/lounge_stage.mjs
+
+![The whole club sings on a rooftop in front of an enormous moon. Even the smoke has come to say sorry](stage/lounge/11-the-rooftop.svg)
+
+```
+EXT. THE ROOF OF THE BLINK, NIGHT
+
+The largest MOON there has ever been, and in front of it,
+in a line, everybody.
+
+    OOH
+        Ooh!
+
+    AAH
+        Aah!
+
+Something curls out of the chimney. SMOKE,
+very small now, and sorry. They make room.
+
+A star falls. Another. MOON is not crying.
+MOON has something in its eye.
+```
+
+Sung to [MOON](lat44lon60). Next: [LAST CALL](lat-11lon86).
+
+---
+
+@LAT-11LON86 | created:1798329600 | updated:1798329600 | relates:part_of@LAT26LON60,sung_to@LAT36LON82
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798329600
+[/ew]
+
+**Shot 12: LAST CALL**
+src: tools/lounge_stage.mjs
+
+![The club closes, light by light. Two eyes at table five lean together and shut](stage/lounge/12-last-call.svg)
+
+```
+INT. THE BLINK, CLOSING TIME
+
+Chairs up. WALKER tips along to the door, still playing.
+The sign goes out.
+
+Table five. The card is gone. One candle.
+
+    LASH and VELVET
+        (slower, and slower)
+
+The lights go down. They lean, until they are leaning
+on each other. One lid shuts. The other lid shuts.
+
+At the window, MOON shuts too.
+
+                                                GOOD NIGHT
+```
+
+Sung to [VELVET](lat36lon82). Back to [LOUNGE](lat26lon60).
 
 ---
 
