@@ -1,6 +1,6 @@
 # TTG-RFC-0008: Composition — Saying What Follows, in the Owner's Words
 
-**Version:** 0.7
+**Version:** 0.8
 **Status:** Draft — stages 1 to 3 of §11 are done in the personal_grimoire reference runtime: the `forms`
 record and §4–§6, the owner's judging, and the composed reply to *Tell me about…*
 **RFC Number:** 0008
@@ -137,9 +137,8 @@ object** MUST be shown beside the composed text, with one saying from each side,
 toward `compose_max_sentences`. TTG-RFC-0003 §3's describe(x) listed only *decided* beliefs pointing
 at *x* before its 1.18, so *Tell me about coffee* said that coffee is bitter and not that the owner has said
 both *I like coffee* and *I do not like coffee*. Prose would hide that better still. The same change
-SHOULD be made to describe(x) itself, whether or not a store composes. The reference runtime does not
-yet: a store or a language without `forms`, Spanish among them, replies exactly as before (§11), and so
-still leaves these out.
+SHOULD be made to describe(x) itself, whether or not a store composes. The reference runtime makes it
+for every store and language, Spanish among them, which has no `forms` (antfriend.github.io `50290de`).
 
 This draft composes only for the describe intent. The other replies are short already.
 
@@ -379,7 +378,8 @@ Suggested English: `label_composed: composed from your words` and
 
 ## 11. Compatibility
 
-A store without a `forms` record reads, consolidates and answers exactly as before. A runtime that
+A store without a `forms` record reads, consolidates and answers exactly as before, but for the contested
+beliefs §4 asks of describe(x) itself. A runtime that
 does not implement this RFC skips the kind. Adding the record changes the grammar hash, as any
 grammar record does, so a pinned scene goes stale until it is pinned again (TTG-RFC-0007 §8.2). It
 changes no reading, so a re-reading reports nothing.
@@ -431,6 +431,7 @@ wording; *done, antfriend.github.io `713e94b`*. (4) The phone app. (5) An ESP32 
 
 | Date | Change |
 |---|---|
+| 2026-12-27 | 0.8: contested beliefs about a thing are shown whether or not a store composes (§4, §11). Implemented by the personal_grimoire reference runtime (antfriend.github.io `50290de`). |
 | 2026-12-27 | 0.7: stage 3, the composed reply (§7, §8, §9, §11); facts past the limit left out (§4, §12.8); sentences of one kind under one mark, no composition without both labels, and the cursor (§7); where contested beliefs are still left out (§4). Implemented by the personal_grimoire reference runtime (antfriend.github.io `713e94b`). |
 | 2026-12-27 | 0.6: stage 2's results (§9, §11); the number of a noun with one form for both, from the owner's verbs (§6). Implemented by the personal_grimoire reference runtime (antfriend.github.io `6034ffd`). |
 | 2026-12-27 | 0.5: stage 1 implemented by the personal_grimoire reference runtime (antfriend.github.io `8270b5c`), with its results (§9, §11); the `language` and `reading` causes (§5), which implementing it settled. |
