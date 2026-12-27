@@ -111,8 +111,15 @@ section("two languages, and none");
   ok("CP-10", es2.lang === "es" && !("composed" in es2.portraits[0]) && /\[has dicho ambas cosas\][^\n]*“I like coffee\.”[^\n]*“I do not like coffee\.”/.test(esText), "and in Spanish, which has no forms", esText);
   // more beliefs point at tea than a reply lists: the contested one, said last, is still there
   const many = tell(PG.openStore(STORE.replace(FORMS, "")), ...["Dana", "Mia", "Leo", "Ana", "Tom", "Eva", "Sam"].map(n => n + " likes tea."), "Zoe likes tea.", "Zoe does not like tea.");
-  const manyText = PG.replyText(many, PG.answer(many, "Tell me about tea.", t += 60));
-  ok("CP-10", manyText.includes("“Zoe likes tea.”") && manyText.includes("“Zoe does not like tea.”"), "and no cap on a list drops it", manyText);
+  const manyReply = PG.answer(many, "Tell me about tea.", t += 60), manyText = PG.replyText(many, manyReply);
+  ok("CP-10", manyText.includes("“Zoe likes tea.”") && manyText.includes("“Zoe does not like tea.”"), "and the limit on a list does not drop it", manyText);
+  ok("CP-10", manyReply.portraits[0].incoming.filter(g => g.kind === "direct").length === many.G.num.answer_max_items, "while what is settled is still limited", manyText);
+  // nor one the topic itself holds, in a store without forms or in Spanish
+  const about = [..."Zoe likes tea.|Zoe likes milk.|Zoe likes cheese.|Zoe likes fish.|Zoe likes music.|Zoe likes rain.|Zoe likes snow.|Zoe likes coffee.|Zoe does not like coffee.".split("|")];
+  for (const [store, q] of [[STORE.replace(FORMS, ""), "Tell me about Zoe."], [STORE, "Háblame de Zoe."]]){
+    const Z = tell(PG.openStore(store), ...about), z = PG.replyText(Z, PG.answer(Z, q, t += 60));
+    ok("CP-10", z.includes("“Zoe likes coffee.”") && z.includes("“Zoe does not like coffee.”") && !z.includes("composed"), "nor one the topic holds: " + q, z);
+  }
   const unmarked = PG.openStore(STORE.replace(/^label_composed_inferred: .*\n/m, ""));
   ok("§7", say(unmarked) === was, "a store that has forms and lacks a mark composes nothing");
   const S = tell(empty(), "Pixel caza ratones."), es = S.grammars.find(G => G.lang === "es");

@@ -489,7 +489,8 @@ in a note, and a question its grounds cannot answer names each held saying it me
 readings, where the grammar read it two ways. A **describe** in a language with
 [forms](lat-89lon0) words the grounds it can as new sentences, `composed from your words` or
 `composed, inferred, not said`, with the sayings beneath, and prints the rest as above. In any
-language it shows both sides of a contested belief that names the thing, as subject or object. Every answer
+language it shows both sides of every contested belief that names the thing, as subject or object;
+`answer_max_items` limits the settled grounds of each list and never those. Every answer
 increments `asked` on the terms it found purchase on, and writes `last_query`,
 `last_answer` and `answer_records` into the cursor (TTDB-RFC-0002). When a purchased term's
 EPS reaches `suggest_eps_min`, the librarian asks the owner about it: the most-used,

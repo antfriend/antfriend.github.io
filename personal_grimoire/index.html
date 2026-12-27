@@ -3789,10 +3789,9 @@ function portrait(S, lemma){
       inferred.push({ kind:"inference", pol:e.pol, path, via:anc.lemma, conf:chainConf(S, path) });
     }
   }
-  // what points here, the contested first so that no cap drops them (TTG-RFC-0003 §3)
+  // what points here, the contested too (TTG-RFC-0003 §3)
   const incoming = (S.incoming.get(lemma) || []).filter(e => (e.decided || e.pol === "?") && !retired(S, e))
-    .map(e => ({ kind:e.pol === "?" ? "conflict" : "direct", pol:e.pol, path:[e], conf:e.conf }))
-    .sort((a, z) => (z.kind === "conflict") - (a.kind === "conflict"));
+    .map(e => ({ kind:e.pol === "?" ? "conflict" : "direct", pol:e.pol, path:[e], conf:e.conf }));
   const uses = vt ? (S.byVector.get(lemma) || []).map(e => ({ kind:e.pol === "?" ? "conflict" : "direct", pol:e.pol, path:[e], conf:e.conf })) : [];
   const withs = [...(S.comentions.get(lemma) || new Map())].sort((a, b) => b[1] - a[1]).slice(0, N.answer_max_items);
   return { lemma, thing:t || null, vector:vt || null, direct, inferred, incoming, uses, withs };
@@ -4155,6 +4154,8 @@ function answerIn(S, text, now, source, shapes, by){
   const reply = { intent:it.intent, lang:G.lang, query:text, key:"", verdict:"", head:"", items:[], notes:[], search:[],
                   purchase:it.purchase, records:[], portraits:[], episode:null };
   const cap = a => a.slice(0, N.answer_max_items);
+  // a portrait's lists: the limit counts what is settled, and never drops what the owner has said both ways
+  const capSettled = a => { let n = 0; return a.filter(g => g.kind === "conflict" || n++ < N.answer_max_items); };
   if (it.intent === "perceive"){
     const ep = perceive(S, text, source || null, false, now, shapes, by);
     if (!ep) return reply;
@@ -4210,12 +4211,12 @@ function answerIn(S, text, now, source, shapes, by){
     for (const lemma of it.terms){
       const pt = portrait(S, lemma);
       if (!pt.thing && !pt.vector) continue;
-      const composed = composedReply(S, pt, cap);
+      const composed = composedReply(S, pt, capSettled);
       if (composed) pt.composed = composed;
       const empty = !pt.direct.length && !pt.inferred.length && !pt.incoming.length && !pt.uses.length && !pt.withs.length;
       pt.head = say(G, empty ? "describe_empty" : "describe_head", { term:lemma });
       for (const key of ["direct", "inferred", "incoming", "uses"])
-        pt[key] = cap(pt[key]).map(g => quoted(S, g));
+        pt[key] = capSettled(pt[key]).map(g => quoted(S, g));
       reply.portraits.push(pt);
       reply.records.push((pt.thing || pt.vector).chunk.rec.id);
       // and how fast what you say of it changes: the slow-verb meter, beside the grounds
