@@ -86,6 +86,17 @@ const THEMES = {
     tag: "HOME OF TTDB",
   },
   OG: { accent: "#a6d96a", glyph: "cluster" },
+  // The opening every Toot Toot Toon begins with, playing over and over: an
+  // animated SVG cut tall for the card (toot_toot_toons/tools/bumpers.mjs).
+  // The tour waits for all ten seconds of it. glyph stays as the face if the
+  // film goes.
+  "Toot Toot Toons": {
+    accent: "#ffb02e",
+    glyph: "orbits",
+    film: "toot_toot_toons/art/intro-card.svg",
+    tag: "NOW SHOWING",
+    dwell: 10500,
+  },
 };
 const FALLBACK_THEME = { accent: "#9cb2bf", glyph: "orbits" };
 
@@ -379,6 +390,13 @@ function faceMarkup(theme, uid) {
     return '<rect x="1.5" y="1.5" width="115" height="175" rx="9" fill="url(#hatch' + uid + ')"/>' +
       eyeMarkup(theme.eyePhase);
   }
+  if (theme.film) {
+    return '<g clip-path="url(#clip' + uid + ')">' +
+      '<image href="' + escapeHtml(theme.film) + '" x="1.5" y="1.5" width="115" height="175" ' +
+      'preserveAspectRatio="xMidYMid slice"/>' +
+      '<rect x="1.5" y="1.5" width="115" height="175" fill="url(#veil' + uid + ')"/>' +
+      "</g>";
+  }
   if (theme.poster) {
     return '<g clip-path="url(#clip' + uid + ')">' +
       '<image href="' + escapeHtml(theme.poster) + '" x="1.5" y="1.5" width="115" height="175" ' +
@@ -415,30 +433,31 @@ function cardSvg(record, index) {
     .join("");
 
   return '<svg viewBox="0 0 118 178" role="img" aria-label="' + escapeHtml(label) +
-    (theme.poster || theme.art ? " card" : " placeholder card") + '">' +
+    (theme.poster || theme.art || theme.film ? " card" : " placeholder card") + '">' +
     "<defs>" +
     '<linearGradient id="bg' + uid + '" x1="0" y1="0" x2="0" y2="1">' +
     '<stop offset="0" stop-color="#16262c"/><stop offset="1" stop-color="#060c10"/></linearGradient>' +
     '<pattern id="hatch' + uid + '" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
     '<line x1="0" y1="0" x2="0" y2="7" stroke="' + theme.accent + '" stroke-opacity="0.11" stroke-width="1.4"/></pattern>' +
-    (theme.poster
+    (theme.poster || theme.film
       ? '<clipPath id="clip' + uid + '"><rect x="1.5" y="1.5" width="115" height="175" rx="9"/></clipPath>' +
         '<linearGradient id="veil' + uid + '" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0" stop-color="#03080a" stop-opacity="0.82"/>' +
+        '<stop offset="0" stop-color="#03080a" stop-opacity="' + (theme.film ? 0.35 : 0.82) + '"/>' +
         '<stop offset="0.22" stop-color="#03080a" stop-opacity="0"/>' +
-        '<stop offset="0.5" stop-color="#03080a" stop-opacity="0"/>' +
+        '<stop offset="' + (theme.film ? 0.64 : 0.5) + '" stop-color="#03080a" stop-opacity="0"/>' +
         '<stop offset="1" stop-color="#03080a" stop-opacity="0.94"/></linearGradient>'
       : "") +
     "</defs>" +
     '<rect x="1.5" y="1.5" width="115" height="175" rx="9" fill="url(#bg' + uid + ')"/>' +
     faceMarkup(theme, uid) +
     '<rect x="1.5" y="1.5" width="115" height="175" rx="9" fill="none" stroke="' + theme.accent + '" stroke-opacity="0.78" stroke-width="1.6"/>' +
-    '<text x="59" y="24" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="7.5" ' +
+    '<text x="59" y="' + (theme.film ? 11 : 24) + '" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="7.5" ' +
     'fill="' + theme.accent + '" fill-opacity="0.72" letter-spacing="1.2">' + record.lat + " / " + record.lon + "</text>" +
-    '<text x="59" y="128" text-anchor="middle" font-family="Trebuchet MS, Segoe UI, sans-serif" font-size="' +
-    fontSize.toFixed(1) + '" font-weight="700" fill="#eef7f2" letter-spacing="0.4">' + escapeHtml(label) + "</text>" +
+    // a film shows its own title
+    (theme.film ? "" : '<text x="59" y="128" text-anchor="middle" font-family="Trebuchet MS, Segoe UI, sans-serif" font-size="' +
+    fontSize.toFixed(1) + '" font-weight="700" fill="#eef7f2" letter-spacing="0.4">' + escapeHtml(label) + "</text>") +
     '<text x="59" y="145" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="6.5" ' +
-    'fill="#eef7f2" fill-opacity="' + (theme.poster || theme.art ? "0.62" : "0.42") + '" letter-spacing="1.6">' +
+    'fill="#eef7f2" fill-opacity="' + (theme.poster || theme.art || theme.film ? "0.62" : "0.42") + '" letter-spacing="1.6">' +
     escapeHtml(tag) + "</text>" +
     pips +
     "</svg>";
@@ -1070,7 +1089,7 @@ function stopTour() {
 function tourStep() {
   if (!state.touring) return;
   select(nextId(state.activeId), { fromTour: true });
-  state.stepTimer = setTimeout(tourStep, STEP_MS);
+  state.stepTimer = setTimeout(tourStep, (THEMES[(state.byId.get(state.activeId) || {}).title] || FALLBACK_THEME).dwell || STEP_MS);
 }
 
 function startTour() {

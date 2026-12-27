@@ -1,0 +1,171 @@
+// The player: an opening, a toon and an ending, one after another, on one clock and one bar.
+import { TOONS, OPENING, ENDING, filmOf } from "./toons.js";
+
+const $ = id => document.getElementById(id), screen = $("screen"), sheet = $("sheet"), bar = $("bar"), playBtn = $("play"), big = $("big"), bill = $("bill");
+const texts = new Map();
+const text = url => { if (!texts.has(url)) texts.set(url, fetch(url).then(r => { if (!r.ok) throw new Error(url + " " + r.status); return r.text(); }).catch(e => { texts.delete(url); throw e; })); return texts.get(url); };
+const clock = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+
+/* ---------- drawings: an animated SVG, shown from any moment of it ------------------ *
+ * Each reads --at (how far in to begin, as a negative time) and --play. It stays an image, so nothing
+ * in it can run. The drawing before it is kept until it is ready.                                      */
+let drawn = 0;
+async function draw(url, at, playing){
+  const n = ++drawn, t0 = performance.now(), svg = await text(url);
+  if (n !== drawn) return;
+  const s = at + (playing ? (performance.now() - t0) / 1000 : 0), blob = URL.createObjectURL(frozen(svg, s, playing)), img = new Image();
+  img.alt = (/aria-label="([^"]*)"/.exec(svg) || [, ""])[1].replace(/&quot;/g, "\"").replace(/&amp;/g, "&"); img.src = blob;
+  try { await img.decode(); } catch (e){ /* shown when it can be */ }
+  URL.revokeObjectURL(blob);
+  if (n === drawn) sheet.replaceChildren(img);
+}
+const frozen = (svg, s, playing) => new Blob([svg.replace(/<\/svg>\s*$/, `<style>:root{--at:-${Math.max(0, s).toFixed(3)}s;--play:${playing ? "running" : "paused"}}</style></svg>`)], { type:"image/svg+xml" });
+
+/* ---------- one part of the programme: a film, or a story in its frame ---------------- */
+// One audio element for everything, so that the press on Play is good for all of it.
+const audio = new Audio(); audio.preload = "auto";
+class Film {
+  constructor(film){ Object.assign(this, film); this.shot = null; }
+  get time(){ return this.mute ? this.mute() : audio.currentTime; }
+  async start(at){
+    this.shot = null; this.mute = null;
+    audio.src = this.sound; audio.currentTime = at;
+    for (const s of this.shots.slice(0, 2)) text(s.drawing).catch(() => {});
+    await this.resume(at);
+  }
+  /* Without its sound (the file fails, or the browser refuses it) a film goes on, by the clock. */
+  async resume(at = this.time){
+    try { await audio.play(); }
+    catch (e){ if (e.name === "AbortError") return; const from = performance.now(); let held = null; this.mute = () => held ?? at + (performance.now() - from) / 1000; this.hold = () => { held = this.mute(); }; say("Playing without sound."); }
+    this.show(true);
+  }
+  pause(){ if (this.mute) this.hold(); audio.pause(); this.show(false); }
+  seek(t){ if (this.mute){ const from = performance.now(); this.mute = () => t + (performance.now() - from) / 1000; } else audio.currentTime = t; this.shot = null; }
+  show(playing){ const t = this.time, s = this.shots.find(s => t < s.to) || this.shots[this.shots.length - 1]; this.shot = s; draw(s.drawing, t - s.from, playing); const next = this.shots[this.shots.indexOf(s) + 1]; if (next) text(next.drawing).catch(() => {}); }
+  tick(){ const t = this.time, s = this.shots.find(s => t < s.to); if (s && s !== this.shot) this.show(true); return t >= this.length - .02 || (!this.mute && audio.ended); }
+  stop(){ audio.pause(); }
+}
+/* A story keeps its own time and sings its own song (model_existence/app.js, which this only asks). */
+class Story {
+  constructor(toon){ this.length = toon.length; this.slug = toon.story; this.key = "me-focus:" + toon.story; this.held = null;
+    this.frame = document.createElement("iframe"); this.frame.title = toon.title; this.frame.allow = "autoplay; fullscreen"; this.frame.className = "story"; this.frame.tabIndex = -1;
+    this.frame.src = "../model_existence/index.html?story=" + encodeURIComponent(toon.story); }
+  load(){ if (!this.frame.isConnected){ screen.insertBefore(this.frame, $("veil")); fit(); } }
+  async ready(){ this.load(); for (let i = 0; i < 300; i++){ const m = this.frame.contentWindow && this.frame.contentWindow.modelExistence; if (m && m.state.steps && m.state.steps.length && m.state.model) return m; await new Promise(r => setTimeout(r, 100)); } throw new Error("the story did not load"); }
+  get bars(){ const s = this.m.state.model.score; return 60 / Number(s.bpm) * (Number(s.beats_per_bar) || 4); }
+  get time(){ return !this.m ? 0 : this.held ?? (this.m.state.bar || 0) * this.bars; }
+  async start(at){
+    this.m = await this.ready();
+    if (this.dead) return;
+    const css = this.frame.contentDocument.createElement("link"); css.rel = "stylesheet"; css.href = new URL("theatre.css", import.meta.url).href;
+    await new Promise(r => { css.onload = css.onerror = r; this.frame.contentDocument.head.append(css); });
+    if (this.dead) return;
+    this.was = localStorage.getItem(this.key); this.length = Number(this.m.state.model.score.bars) * this.bars;
+    this.m.goToStep(0, { instant:true }); this.m.setFocus(true); this.last = 0; if (at > 0) this.seek(at);
+    this.frame.classList.add("on"); this.frame.tabIndex = 0; sheet.replaceChildren(); drawn++;
+    setTimeout(() => { if (!this.dead && !this.m.song.playing) say("The browser is holding the music. Pause and play to start it."); }, 1500);
+  }
+  pause(){ this.held = this.time; this.sing(false); }
+  async resume(){ this.last = this.held; this.m.seekBar(this.held / this.bars); this.held = null; this.sing(true); }
+  sing(on){ const a = this.m.song.audio; if (!a) return; if (on){ this.m.song.playing = true; a.play().catch(() => {}); } else a.pause(); }
+  seek(t){ this.m.seekBar(t / this.bars); this.last = t; if (this.held != null) this.held = t; const a = this.m.song.audio, l = this.m.song.cue && this.m.song.cue.loop_s; if (a && l) a.currentTime = Math.min(Number(l[1]) - .1, Number(l[0]) + t); }
+  // its walk is a loop: the end is where it would begin again
+  tick(){ if (!this.m) return false; if (this.held != null){ this.m.seekBar(this.held / this.bars); return false; } const t = this.time, over = t >= this.length - .25 || (t < this.last - 5 && this.last > this.length - 12); this.last = t; return over; }
+  stop(){ this.dead = true; if (this.m){ if (this.m.song.audio) this.m.song.audio.pause(); if (this.was == null) localStorage.removeItem(this.key); else localStorage.setItem(this.key, this.was); } this.frame.remove(); }
+}
+const bumper = b => new Film({ sound:b.sound, shots:[{ drawing:b.drawing, from:0, to:b.length }], length:b.length });
+
+/* ---------- the programme ---------------------------------------------------------------- */
+let toon = TOONS[0], parts = null, now = 0, state = "stopped", run = 0;   // stopped | loading | playing | paused
+const before = i => parts.slice(0, i).reduce((n, p) => n + p.length, 0), whole = () => parts ? before(parts.length) : OPENING.length + toon.length + ENDING.length;
+
+async function play(){
+  if (state === "playing" || state === "loading") return pause();
+  if (state === "paused"){ set("playing"); return parts[now].resume(); }
+  const n = ++run; set("loading"); say("");
+  // the press is what lets sound play, so the opening starts on it and the rest is got ready behind it
+  const middle = toon.kind === "story" ? new Story(toon) : new Film({ sound:"", shots:[], length:toon.length });
+  parts = [bumper(OPENING), middle, bumper(ENDING)]; now = 0;
+  text(ENDING.drawing).catch(() => {});
+  middle.got = (toon.kind === "story" ? Promise.resolve(middle.load()) : text(toon.store).then(t => { const f = filmOf(t, toon.scene, toon.store); Object.assign(middle, f); text(f.shots[0].drawing).catch(() => {}); const warm = new Audio(); warm.preload = "auto"; warm.src = f.sound; }));
+  middle.got.catch(() => {});
+  set("playing"); await parts[0].start(0);
+  if (n === run && !document.fullscreenElement) big.blur();
+}
+function pause(){ if (state !== "playing") return; set("paused"); parts[now].pause(); }
+let moving = false;
+async function go(i, at = 0){
+  const n = run; moving = true;
+  try {
+    if (i !== now){ if (parts[now] instanceof Film) parts[now].stop(); else retire(); }
+    now = i;
+    if (i >= parts.length) return stop();
+    if (parts[i].got){ set("loading"); await parts[i].got; if (n !== run) return; set("playing"); }
+    await parts[i].start(at);
+  } catch (e){ if (n === run){ console.warn(e); stop(); say("This toon would not load. Try it again, or choose another."); } }
+  finally { if (n === run) moving = false; }
+}
+// a story leaves with its page; if the bar is taken back to it, it is fetched again
+function retire(){ parts[now].stop(); if (toon.kind === "story"){ const s = new Story(toon); s.length = parts[now].length; s.got = Promise.resolve(); parts[now] = s; } }
+function stop(){ run++; moving = false; if (parts) parts.forEach(p => { if (p.frame || p === parts[now]) p.stop(); }); audio.pause(); parts = null; now = 0; set("stopped"); poster(); }
+async function seek(t){
+  if (!parts || moving) return;
+  let i = 0; while (i < parts.length - 1 && t >= before(i + 1)) i++;
+  const at = Math.min(t - before(i), parts[i].length - .3), paused = state === "paused";
+  if (i === now){ parts[i].seek(at); if (parts[i] instanceof Film) parts[i].show(!paused); }
+  else { if (paused) set("playing"); await go(i, at); }
+}
+
+/* ---------- the room ------------------------------------------------------------------------ */
+function set(s){
+  state = s; document.body.dataset.state = s;
+  const on = s === "playing" || s === "loading";
+  playBtn.textContent = on ? "❚❚" : "▶"; playBtn.setAttribute("aria-label", on ? "Pause" : "Play"); big.setAttribute("aria-label", "Play " + toon.title); time();
+}
+const say = s => { $("said").textContent = s; };
+let dragging = false;
+function time(){
+  const t = parts && now < parts.length ? before(now) + Math.min(parts[now].time || 0, parts[now].length) : 0, w = whole();
+  bar.max = w.toFixed(1); if (!dragging) bar.value = t; bar.style.setProperty("--p", (100 * (dragging ? bar.value : t) / w).toFixed(2) + "%"); bar.disabled = !parts;
+  bar.setAttribute("aria-valuetext", clock(t) + " of " + clock(w)); $("time").textContent = clock(dragging ? bar.value : t) + " / " + clock(w);
+}
+function tick(){ if (parts && !moving && (state === "playing" || state === "paused")){ const over = parts[now].tick(); if (over && state === "playing") go(now + 1); } if (parts) time(); }
+const each = () => { tick(); requestAnimationFrame(each); };
+// before anything plays: the title, as the opening leaves it
+const poster = () => draw(OPENING.drawing, 8.85, false).catch(() => {});
+
+function choose(slug, start){
+  const t = TOONS.find(t => t.slug === slug) || TOONS[0];
+  if (parts) stop();
+  toon = t; $("title").textContent = t.title; $("note").textContent = t.note;
+  for (const b of bill.querySelectorAll("button")) b.setAttribute("aria-current", String(b.dataset.slug === t.slug));
+  screen.classList.toggle("is-story", t.kind === "story"); fit(); set("stopped"); say("");
+  const u = new URL(location.href); u.searchParams.set("toon", t.slug); try { history.replaceState(null, "", u); } catch (e){ /* a framed page may not */ }
+  if (start){ screen.scrollIntoView({ block:"nearest", behavior:"smooth" }); play(); }
+}
+/* A story is laid out for a wide page, and shrunk to the screen; on a narrow one it keeps its phone layout. */
+function fit(){
+  const r = screen.getBoundingClientRect(), k = r.width >= 560 ? Math.min(1, r.width / 1180) : 1;
+  for (const f of screen.querySelectorAll("iframe")){ f.style.width = r.width / k + "px"; f.style.height = r.height / k + "px"; f.style.transform = `scale(${k})`; }
+}
+for (const t of TOONS){
+  const b = document.createElement("button"), pic = document.createElement("span"), img = new Image(), h = document.createElement("strong"), p = document.createElement("small");
+  b.type = "button"; b.dataset.slug = t.slug; pic.className = "still " + t.kind; img.alt = ""; if (t.glow) pic.style.setProperty("--glow", t.glow);
+  h.textContent = t.title; p.textContent = clock(t.length) + (t.kind === "story" ? " · you choose" : ""); pic.append(img); b.append(pic, h, p); b.addEventListener("click", () => choose(t.slug, true));
+  const li = document.createElement("li"); li.append(b); bill.append(li);
+  if (t.at == null) img.src = t.still; else text(t.still).then(s => { const u = URL.createObjectURL(frozen(s, t.at, false)); img.onload = () => URL.revokeObjectURL(u); img.src = u; }).catch(() => {});
+}
+const full = () => document.fullscreenElement ? document.exitFullscreen() : $("house").requestFullscreen && $("house").requestFullscreen().catch(() => {});
+playBtn.addEventListener("click", play); big.addEventListener("click", play); $("full").addEventListener("click", full); if (!document.fullscreenEnabled) $("full").hidden = true;
+sheet.addEventListener("click", play);
+bar.addEventListener("input", () => { dragging = true; time(); }); bar.addEventListener("change", () => { dragging = false; seek(Number(bar.value)); });
+audio.addEventListener("playing", () => { if (parts && parts[now] instanceof Film && state === "playing") parts[now].show(true); });
+audio.addEventListener("waiting", () => { if (parts && parts[now] instanceof Film && state === "playing" && parts[now].shot) draw(parts[now].shot.drawing, audio.currentTime - parts[now].shot.from, false); });
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|BUTTON|A)$/.test(e.target.tagName) && (e.key === " " || e.target === bar)) return;
+  if (e.key === " " || e.key === "k"){ e.preventDefault(); play(); } else if (e.key === "f") full(); else if (e.key === "ArrowRight" && parts) seek(Number(bar.value) + 10); else if (e.key === "ArrowLeft" && parts) seek(Math.max(0, Number(bar.value) - 10));
+});
+addEventListener("resize", fit); document.addEventListener("fullscreenchange", fit);
+choose(new URLSearchParams(location.search).get("toon")); poster(); each(); setInterval(tick, 500);
+// for the checks, and for anyone curious
+window.toons = { get state(){ return { state, now, toon:toon.slug, time:parts && parts[now] ? parts[now].time : null, lengths:parts && parts.map(p => p.length), shot:parts && parts[now] && parts[now].shot && parts[now].shot.drawing }; }, play, choose, seek, audio, get part(){ return parts && parts[now]; } };

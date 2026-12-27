@@ -1,17 +1,19 @@
 # Index TTDB
 
-The front-door deck for Toot Toot Engineering. Eleven records, one per
-top-level topic plus one for TTDB itself, laid out on a sine-wave ribbon
+The front-door deck for Toot Toot Engineering. Twelve records, one per
+top-level topic plus one for TTDB itself, eleven of them laid out on a sine-wave ribbon
 that wraps the globe once and a fifth
 (`lat = 34 · sin((lon + 150) · 1.2°)`, `lon ∈ [-150, 150]`), then closes back
-on itself along the equator. Three records are still placeholder cards:
+on itself along the equator, where the twelfth, Toot Toot Toons, stands on the
+way home. Three records are still placeholder cards:
 draft copy, a generated SVG face, and one link out to the topic it stands for.
 A topic that has a picture of its own wears it instead: banjo shows the banjo
 card from its own deck, ICU2 the still from the fight its deck opens on,
 personal_grimoire the photographed book its name is taken from, verbalizer the
 Toot Toot Engineering eye its firmware draws, glancing about, model_existence
 the same eye, the map that names itself looking back, RFCs the lane
-chart its own record draws, github the avatar the account is kept under, and
+chart its own record draws, Toot Toot Toons the opening its cartoons all begin
+with, playing, github the avatar the account is kept under, and
 TTDB the globe of linked notes its home page explains. TTDB has no directory
 of its own: its home is [TTDB.html](TTDB.html), the plain-language guide to
 the Toot Toot Database with every feature running live.
@@ -37,7 +39,7 @@ umwelt:
     frame: "ribbon"
     origin: "banjo at (0, -150); the ribbon runs west to east."
     mapping: "lat = 34 * sin((lon + 150) * 1.2deg), sampled every 60deg of lon, plus half-steps at lon -120 for ICU2, lon -60 for verbalizer, lon 0 for model_existence, lon 60 for TTDB, and lon 120 for github."
-    note: "A single closed circuit: eleven cards forward along the sine, one dashed return arc along the equator. The five newest records were inserted at half-steps rather than respacing the ribbon, so every other record kept its coordinate and its id."
+    note: "A single closed circuit: eleven cards forward along the sine, and one, Toot Toot Toons, at lon 180 on the dashed return arc along the equator. Newer records were put at half-steps and on the return arc rather than respacing the ribbon, so every other record kept its coordinate and its id."
 cursor_policy:
   max_preview_chars: 260
   max_nodes: 12
@@ -65,7 +67,7 @@ preview:
 
 ---
 
-@LAT0LON-150 | created:1789689600 | updated:1789689600 | relates:next>@LAT20LON-120,prev>@LAT0LON150,opens>banjo/banjo.html
+@LAT0LON-150 | created:1789689600 | updated:1789689600 | relates:next>@LAT20LON-120,prev>@LAT0LON180,opens>banjo/banjo.html
 
 ## banjo
 
@@ -266,12 +268,27 @@ disagrees with the spec — starting at
 
 ---
 
-@LAT0LON150 | created:1789689900 | updated:1789689900 | relates:prev>@LAT-20LON120,next>@LAT0LON-150,supersedes>@LAT0LON-150,opens>index_OG.html
+@LAT0LON150 | created:1789689900 | updated:1789689900 | relates:prev>@LAT-20LON120,next>@LAT0LON180,supersedes>@LAT0LON-150,opens>index_OG.html
 
 ## OG
 
 ### the previous front door, still running
 
 ![OG](index_OG.html)
+
+---
+
+@LAT0LON180 | created:1798329600 | updated:1798329600 | relates:prev>@LAT0LON150,next>@LAT0LON-150,sibling_of>@LAT0LON0,sibling_of>@LAT32LON-60,opens>toot_toot_toons/index.html
+
+## Toot Toot Toons
+
+### musical cartoons, with an opening and an ending of their own
+
+![Toot Toot Toons](toot_toot_toons/index.html)
+
+Choose one and press play. *Last Call at the Blink* and *The Eye of the Storm* are acted by
+eyeballs to two songs the [verbalizer](lat32lon-60) sings, and four are the stories of
+[model_existence](lat0lon0), in their toy theatre. Every sound in the opening is the
+Verbalizer's voice too: the needle, the three keys, the crank and the spring.
 
 ---

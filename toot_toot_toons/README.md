@@ -1,0 +1,41 @@
+# Toot Toot Toons
+
+The home of Toot Toot Engineering's musical cartoons: [open it](https://antfriend.github.io/toot_toot_toons/),
+choose one, press play. `index.html?toon=last-call` opens on a toon by its `slug`.
+
+Every toon plays between the same opening and the same ending. The player adds them, so a toon cannot be
+shown without them. The opening also plays on this folder's card on the home page's globe.
+
+| File | What it is |
+|---|---|
+| `toons.js` | What is on: one entry for each toon |
+| `player.js`, `index.html`, `toons.css` | The player |
+| `theatre.css` | Laid over a `model_existence` story while it plays here, so its stage fills the screen |
+| `art/`, `sounds/` | The opening and the ending. Generated: do not edit |
+| `tools/timing.mjs` | When everything in the opening and the ending happens |
+| `tools/bumpers.mjs` | Draws them |
+| `tools/sounds.mjs` | Voices them, on the [Verbalizer](../verbalizer/index.html) |
+
+## Adding a toon
+
+Add an entry to `toons.js`. There are two kinds:
+
+- `film`: a scene in a TTDB store that plays a recording and turns to records with drawings in them, such
+  as the songs in the personal grimoire. The drawings and their times are read from the store.
+- `story`: a story in `model_existence` with a score, which plays itself in Focus mode.
+
+Then run `node toot_toot_toons/tests/toons.test.mjs`.
+
+## Changing the opening or the ending
+
+The drawings and the sounds are both made to `tools/timing.mjs`, so after changing it run both:
+
+```
+node tools/bumpers.mjs
+node tools/sounds.mjs <verbalize.wasm>
+```
+
+The sounds need ffmpeg, and the Verbalizer's `verbalize` compiled for WASI, from
+[MVAVE-FM1-Verbalizer](https://github.com/antfriend/MVAVE-FM1-Verbalizer): `host/verbalize.c`,
+`host/hostlib.c` and `engine/*.c`. Nothing else is used: the needle, the three keys, the crank, the
+spring and the choir are all its voice, saying lines written in `tools/sounds.mjs`.

@@ -1,0 +1,48 @@
+// What is on at Toot Toot Toons. A new toon is one more entry here.
+//
+//   film    a scene in a TTDB store that plays a recording (type:scene, with an audio_path) and turns to
+//           records that each show a drawing. The store is read when the toon is chosen, so the drawings,
+//           their order and their times are the scene's own.
+//   story   a walk in model_existence that keeps its own time in Focus mode. It plays in a frame.
+//
+// Paths are relative to this folder. The opening and the ending are added by the player (player.js), to
+// every one of them.
+const SONGS = "../personal_grimoire/examples/songs_ttdb.md", SHOTS = "../personal_grimoire/stage/", ART = "../model_existence/stage/art/";
+
+export const TOONS = [
+  { slug:"last-call", title:"Last Call at the Blink", kind:"film", store:SONGS, scene:"LOUNGE", length:262,
+    note:"A crooner, an empty chair, and a jealous coil of smoke. Sung to LOUNGE.", still:SHOTS + "lounge/10-under-one-umbrella.svg", at:20.9 },
+  { slug:"eye-of-the-storm", title:"The Eye of the Storm", kind:"film", store:SONGS, scene:"SHANTY", length:233,
+    note:"Captain Iris and crew sail into a storm that looks back. Sung to SHANTY.", still:SHOTS + "shanty/11-into-the-sun.svg", at:8 },
+  { slug:"tootle", title:"Tootle and the Lantern Belief", kind:"story", story:"tootle", length:157,
+    note:"A small robot, a big night, and a light that is only believed in. You can choose the way.", still:ART + "tt/tootle.svg", glow:"#3fb7c9" },
+  { slug:"mapmaker", title:"The Mapmaker of the Unfinished Sea", kind:"story", story:"mapmaker", length:219,
+    note:"An atlas with a hole in it, and a boat to go and look. You can choose the way.", still:ART + "ms/isel.svg", glow:"#4f7fd0" },
+  { slug:"weavers", title:"The Two Weavers", kind:"story", story:"weavers", length:378,
+    note:"One cloth, begun from both ends. You can choose the way.", still:ART + "tw/loom_item.svg", glow:"#b765c4" },
+  { slug:"hollow-ford", title:"The Census of Hollow Ford", kind:"story", story:"hollow-ford", length:217,
+    note:"A register, a town, and somebody nobody wrote down. You can choose the way.", still:ART + "hf/mara.svg", glow:"#d59a3d" },
+];
+
+// what every toon begins and ends with
+export const OPENING = { drawing:"art/intro.svg", sound:"sounds/intro.MP3", length:10 };
+export const ENDING = { drawing:"art/outro.svg", sound:"sounds/outro.MP3", length:7.6 };
+
+/* A scene of a store, as a film: { sound, shots:[{ drawing, from, to }], length }, times in seconds and
+   paths resolved against the store's page, which is one folder above the store (as the grimoire has it). */
+export function filmOf(text, scene, store){
+  const records = new Map(), all = text.replace(/\r\n?/g, "\n").split(/\n---\n/);
+  for (const body of all){ const m = /^\s*(@LAT-?\d+LON-?\d+) \|([^\n]*)/.exec(body); if (m) records.set(m[1], { head:m[2], body }); }
+  const song = [...records.values()].find(r => /\btype:scene\b/.test(r.head) && r.body.includes("**" + scene + "**"));
+  if (!song) throw new Error("no scene " + scene);
+  const base = store.replace(/[^/]*\/[^/]*$/, ""), audio = /^audio_path:\s*(\S+)/m.exec(song.body), shots = [];
+  let t = 0;
+  for (const line of song.body.split("\n")){
+    if (!/^step:/.test(line)) continue;
+    const target = /target:\s*(@\S+)/.exec(line), hold = /hold_ms:\s*(\d+)/.exec(line), rec = target && records.get(target[1]), img = rec && /!\[[^\]]*\]\(([^)]+\.svg)\)/.exec(rec.body);
+    if (!hold || !img) throw new Error("a step of " + scene + " shows no drawing: " + line.slice(0, 60));
+    shots.push({ drawing:base + img[1], from:t, to:t += hold[1] / 1000 });
+  }
+  if (!audio || !shots.length) throw new Error(scene + " is not a film");
+  return { sound:base + audio[1], shots, length:t };
+}

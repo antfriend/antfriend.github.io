@@ -1,0 +1,24 @@
+// node toot_toot_toons/tests/toons.test.mjs
+import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
+import { TOONS, OPENING, ENDING, filmOf } from "../toons.js"; import { SHOTS, drawShot } from "../tools/bumpers.mjs"; import { INTRO, OUTRO } from "../tools/timing.mjs"; import { BOOKS, STORY_SLUGS } from "../../model_existence/books.js";
+const HERE = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), file = f => path.join(HERE, f), read = f => fs.readFileSync(file(f), "utf8").replace(/\r\n?/g, "\n");
+let bad = 0; const ok = (is, what) => { if (!is) bad++; console.log((is ? "  ok   " : "  FAIL ") + what); };
+// an MP3's length, from its frames
+function seconds(f){ const b = fs.readFileSync(file(f)), K = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], F = [44100, 48000, 32000]; let i = b.toString("latin1", 0, 3) === "ID3" ? 10 + (b[6] << 21 | b[7] << 14 | b[8] << 7 | b[9]) : 0, t = 0;
+  while (i + 4 < b.length){ if (b[i] !== 255 || (b[i + 1] & 0xfe) !== 0xfa){ i++; continue; } const r = F[b[i + 2] >> 2 & 3], k = K[b[i + 2] >> 4]; if (!r || !k){ i++; continue; } i += Math.floor(144000 * k / r) + (b[i + 2] >> 1 & 1); t += 1152 / r; } return t; }
+
+console.log("the opening and the ending");
+for (const s of SHOTS){ const t = read("art/" + s.file + ".svg"); ok(t === drawShot(s), s.file + ".svg is what tools/bumpers.mjs draws"); ok(!/<script|\son\w+=|<foreignObject|NaN|undefined|Infinity/.test(t), s.file + ".svg holds no script and no bad number"); }
+for (const [b, T] of [[OPENING, INTRO], [ENDING, OUTRO]]){ ok(b.length === T.D, b.drawing + " is played for as long as it is drawn"); const s = seconds(b.sound); ok(s >= T.D - .05 && s < T.D + .15, b.sound + " is as long as its drawing, " + s.toFixed(2) + " s"); }
+console.log("the toons");
+ok(new Set(TOONS.map(t => t.slug)).size === TOONS.length, "every toon has a name of its own");
+for (const t of TOONS){
+  ok(t.title && t.note && fs.existsSync(file(t.still)), t.title + ": a title, a note and a picture");
+  if (t.kind === "film"){ const f = filmOf(read(t.store), t.scene, t.store); ok(f.shots.every(s => fs.existsSync(file(s.drawing)) && /var\(--at/.test(read(s.drawing))), `${t.title}: ${f.shots.length} drawings that keep to the sound`); ok(Math.abs(f.length - t.length) < 1.5 && Math.abs(seconds(f.sound) - f.length) < 1.5, t.title + ": its length is its recording's"); }
+  else { const b = BOOKS[t.story], n = read("../model_existence/" + b.dir + b.narrative), v = k => Number(new RegExp("^  " + k + ":\\s*([\\d.]+)", "m").exec(n)[1]); ok(STORY_SLUGS.includes(t.story), t.title + ": a story open to everybody"); ok(Math.abs(v("bars") * 60 / v("bpm") * v("beats_per_bar") - t.length) < 1.5, t.title + ": its length is its score's"); }
+}
+console.log("the home globe's card");
+const home = read("../js/index-ttdb.js"), deck = read("../index_ttdb.md");
+ok(home.includes('film: "toot_toot_toons/art/intro-card.svg"') && Number(/dwell: (\d+)/.exec(home)[1]) >= INTRO.D * 1000, "it plays the opening, and the tour waits for all of it");
+ok(/^@LAT0LON180 .*opens>toot_toot_toons\/index\.html$/m.test(deck) && deck.includes("## Toot Toot Toons"), "it opens the player");
+console.log(bad ? `\n${bad} failed` : "\nall passed"); process.exit(bad ? 1 : 0);

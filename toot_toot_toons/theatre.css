@@ -1,0 +1,20 @@
+/* Laid over a model_existence story while it plays here (player.js puts it in the frame): only its
+   little theatre and its words, as large as the screen allows. The story itself is not changed. */
+#orbitRegion, #divider, #advance, #satchel { visibility: hidden !important; }
+.credits, .record-frame, .sources-box, .sources, .step-tag, .window-note, .play-go { display: none !important; }
+html, body { background: #0b0716 !important; overflow: hidden !important; }
+#recordView, .has-satchel #recordView {
+  position: fixed !important; inset: 0 !important; width: 100% !important; height: 100% !important; max-width: none !important; padding: 0 !important; z-index: 5;
+  overflow: hidden !important; border: 0 !important; background: radial-gradient(ellipse at 50% 30%, #34151c 0%, #14090f 75%) !important;
+}
+.record-slide { padding: 2.2vh 3vw 0 !important; max-width: none !important; width: 100% !important; min-height: 100vh; }
+.narration { max-width: none !important; }
+.narration .stage { width: min(100%, calc((100vh - 168px) * 2)) !important; margin: 0 auto 14px !important; }
+.narration p { max-width: 62ch !important; margin: 0 auto !important; text-align: center; font-size: clamp(16px, 2.1vw, 25px) !important; line-height: 1.35 !important; }
+#choices:not([hidden]) {
+  position: fixed !important; inset: auto 0 2.2vh 0 !important; transform: none !important; width: auto !important; max-width: none !important; max-height: none !important;
+  display: flex !important; flex-flow: row wrap !important; justify-content: center; gap: 12px; z-index: 9;
+}
+.is-choosing .narration .stage { width: min(100%, calc((100vh - 280px) * 2)) !important; }
+@media (max-width: 559px) { .narration .stage, .is-choosing .narration .stage { width: 100% !important; } }
+#recordView > * { max-width: none !important; }
