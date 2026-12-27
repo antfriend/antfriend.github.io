@@ -1,6 +1,6 @@
 # TTG-RFC-0007: Acts and Scenes — Words That Do, and Sequences the Owner Can Run
 
-**Version:** 0.3
+**Version:** 0.9
 **Status:** Draft — implemented in the personal_grimoire reference runtime
 **RFC Number:** 0007
 **Project:** toot-toot-engineering
@@ -277,6 +277,7 @@ step: <name> | <action> [| <field>: <value>]…
 
 | Field | Value | Default |
 |---|---|---|
+| `caption` | the author's line on what the step shows, for the reader (below) | none |
 | `hold_ms` | how long the step holds once it is done | 1400 (TTCP-RFC-0002 §10.2) |
 | `advance` | overrides the scene's, for this step | the scene's |
 | `expect` | the verdict an `ask` step should reply with | none |
@@ -290,6 +291,15 @@ step: <name> | <action> [| <field>: <value>]…
 A verdict is one of TTG-RFC-0003 §4's reply keys (`affirm`, `deny`, `affirm_inferred`,
 `deny_inferred`, `contest`, `unknown`, `deny_superseded`, `nothing_found`), so a branch is written
 in schema keys and holds no word.
+
+**A caption** is prose, in whatever language the scene's author writes for its reader, and no
+grammar reads it. It tells a reader who has never seen the scene what the step is for: *A no you
+said yourself, not one the store worked out.* A host SHOULD show a step's caption while the step
+is current, ahead of what the step says, and MAY list it beside the step where the scene is
+shown. A caption changes nothing a scene does. It is not in the plan's hash (§6.1), so adding or
+rewording one is not drift and does not make a pin stale (§8.2). A generator's caption belongs
+to its first generated step only, so it is shown once and not once a stop. A caption cannot
+hold `|`, which separates fields.
 
 ### 5.3 Order
 
@@ -358,15 +368,49 @@ The reference runtime exposes `actuatorsOf(S, host?)`, `actsOf(S, lang?)`, `actO
 The host runs a plan one call at a time. An `ask` call is answered by the engine against the
 store as it stands when the step is reached, so a branch depends on the corpus at run time while
 the plan stays pure. **Any hand on the globe, any other record chosen and any question asked
-stops the run** (TTCP-RFC-0002 §10.3, as the reference page does today), except the reader's
-*next* under `advance: hand`. A run also stops after `scene_max_visits` visits to one step, so a
+pauses the run**, except the reader's *next* under `advance: hand`. A paused run keeps the step
+it was on and the record the globe stood on. The host offers to **resume** it, which turns the
+globe back to that record and goes on from that step, a step that holds holding again from the
+start, and to **stop** it, which ends the run as `hand` (§8.4). A pause is not written: a run
+record says how a run ended, not how often its reader looked away. A host SHOULD keep the
+steps of the plan being run in view while it runs, the current step marked and captioned
+(§5.2), so that a scene which selects other records, including other scenes, still shows where
+the run has got to.
+
+**The end of a run.** However a run ends, the host SHOULD show what it did: where it ended,
+as the step's position and never its name (`scene_end_<stopped>`); each `ask` it made, with
+the verdict it got the last time it was asked, said by `outcome_<key>` (`scene_end_ask`); each
+sentence it told (`scene_end_told`); and, for a scene that keeps a log, the drift from the
+playing before it (`drift_head`), that nothing changed (`scene_end_same`), or, for the first
+logged playing, that the next one will be compared with it (`scene_end_first`). The reference
+runtime computes this as `endOf(S, plan, run, i)`, which writes nothing. The card is said in the
+scene's language (`lang:`, §5.1), as its replies are, and in the store's first language for a
+scene that names none; a Spanish scene's card is Spanish whatever grammar the page is in. So
+are the host's notes on a scene — a rejected line (`scene_reject_<cause>`, §7), a stale pin
+(`scene_stale`, §8.2) and a drift (`drift_head`, §8.4) — so that a scene in one language is
+never introduced or summed up in another. A step's `caption` (§5.2) is the author's, in
+whatever language the author wrote it.
+
+A run also stops after `scene_max_visits` visits to one step, so a
 branch cannot loop forever; a plan longer than `scene_max_steps` calls is rejected (`length`).
 A host that hears no pulse holds a `beat` step for its own `hold_ms`.
 
 ### 6.3 Consent
 
 Before the first call of class `write` or `device`, the host MUST ask the owner, once per run,
-naming the class and the steps of that class (`scene_consent`). A refusal stops the run before
+about what the calls of that class would do: `scene_consent_<class>`, with the sentence of each
+step of that class quoted by `scene_quote`, so the owner is asked about the words that would be
+written (*This scene would add to your words: “Ostriches do not fly.”*), not about a class and
+step names. The question is asked in the scene's language, as the card is (§6.2). A store
+without the key is asked by `scene_consent`, naming the class and the steps.
+
+**What is already said is not told again.** A `tell` call whose sentence the owner's words
+already hold — every sentence of it, as a said line reads back, case and spacing aside — writes
+nothing. It needs no consent, is never refused, and has the outcome `said_before`, noted by
+`tell_already`. A scene that corrects the store is therefore safe to play twice: the second
+playing finds the correction made and does not make it again, so the store is not given a
+second episode that grounds nothing new, and the owner is not asked about a write that would
+not happen. A refusal stops the run before
 that call; the calls before it have already been shown. A `view` or `query` plan needs no
 consent: every call in it is safe to repeat. A run starts allowed as far as `query`, or as far as
 its plan's class if that is lower, and its record's `consent` is the highest class it reached.
@@ -466,7 +510,8 @@ stopped: end
   (TTG-RFC-0004 §2): two runs are compared by what they were played after, never by their
   `created` times.
 - Each `step:` line gives the step's name, its actuator, its outcome (`done` for an act, the
-  reply's verdict key for an `ask`, `blocked` for a blocker) and the quotes that grounded it, as
+  reply's verdict key for an `ask`, `blocked` for a blocker, `said_before` for a `tell` of what
+  is already said, §6.3) and the quotes that grounded it, as
   `<episode>#<sentence>`, or `-`.
 - `consent` is the highest class the owner allowed; `stopped` is `end`, `hand`, `refused`
   (§6.3) or `visits` (§6.2).
@@ -477,7 +522,11 @@ mentions, counts or weight, just as a `ttdb-episode` block off the episode lane 
 
 **Drift.** Two run records of one scene give a **drift report**: each step whose outcome or
 grounds differ, with the episodes after the earlier run's `after` that ground the later reply
-(`drift_head`). Where the two runs' `grammar` differ too, the report says so, which separates
+(`drift_head`). The report says each outcome by its `outcome_<key>` reply key (§9), so the
+reader sees *probably yes, inferred from your words → no, as you said*, not two codes; the run
+record keeps the codes. A step whose verdict is the same and whose grounds differ is said by
+`drift_grounds` (*still “no, as you said”, but from different sayings*), never as a change
+from a verdict to itself. Where the two runs' `grammar` differ too, the report says so, which separates
 what the owner's words changed from what the grammar changed — the first is the corpus, the
 second a re-reading (§8.2). A drift report writes nothing. It is the slow-verb meter's question
 asked of a scene: which slides moved, and which words moved them.
@@ -505,9 +554,17 @@ shows such a target as a link the reader can follow, and does not open the other
 | `responses` | `act_blocked` | a step whose actuator is missing; slot `{actuator}` |
 | `responses` | `act_no_target` | an act whose target resolves to nothing; slot `{words}` |
 | `responses` | `act_not_done` | the acts a mixed input did not perform; slot `{acts}` |
-| `responses` | `scene_consent` | the question before a write or device call; slots `{class}`, `{steps}` |
+| `responses` | `scene_consent` | the question before a write or device call, where a store has no `scene_consent_<class>`; slots `{class}`, `{steps}` |
+| `responses` | `scene_consent_<class>` | the question before the first call of that class, one key for `write` and one for `device`; slots `{said}` (each such step's sentence, quoted), `{steps}`, `{scene}` |
+| `responses` | `scene_quote` | a quoted sentence; slot `{said}` |
+| `responses` | `scene_end_<stopped>` | the head of the card at a run's end, one key for each of `end`, `hand`, `refused`, `visits`; slots `{scene}`, `{at}` (the step's position), `{total}`, `{n}` (the steps played), `{step}` |
+| `responses` | `scene_end_ask`, `scene_end_told`, `scene_end_already` | a question the run asked with its verdict, a sentence it told, a sentence it did not tell because it was already said; slots `{said}`, `{outcome}` |
+| `responses` | `tell_already` | a `tell` of what is already said (§6.3); slot `{said}` |
+| `responses` | `drift_grounds` | a drift step whose verdict is the same and whose grounds differ; slots `{step}`, `{outcome}` |
+| `responses` | `scene_end_first`, `scene_end_same` | the first logged playing; a playing whose slides all answered as the last one's did |
 | `responses` | `scene_stale` | the grammar has changed since the pin; slots `{hash}`, `{steps}` |
-| `responses` | `scene_expect` | an `ask` that replied otherwise than expected; slots `{step}`, `{expected}`, `{got}` |
+| `responses` | `scene_expect` | an `ask` that replied otherwise than expected; slots `{step}`, `{expected}`, `{got}`, each verdict said by its `outcome_<key>` |
+| `responses` | `outcome_<key>` | a verdict or an outcome in plain words, one key for each verdict and for `done`, `blocked`, `refused` and `unreached` (a step a run never reached); a store without the key prints the code |
 | `responses` | `scene_reject_<cause>` | a rejected line (§7), one key for each cause; slots `{step}`, `{said}` (the step's sentence), `{max}` (`scene_max_steps`) |
 | `responses` | `drift_head` | the head of a drift report; slots `{scene}`, `{steps}` |
 | `responses` | `run_title` | a run record's title; slots `{n}`, `{scene}` |
@@ -629,6 +686,12 @@ episode (§4.3), which is what declaring acts asks for. Generic viewers skip `tt
 
 | Date | Change |
 |---|---|
+| 2026-11-29 | 0.9: the host's notes on a scene — a rejected line, a stale pin, a drift — are said in the scene's language too (§6.2). Implemented by the personal_grimoire reference runtime (antfriend.github.io `47f9fcc`), whose Spanish example scene now carries Spanish captions. |
+| 2026-11-29 | 0.8: the card at a run's end and the consent question are said in the scene's language, as its replies are (§6.2, §6.3); the reference runtime's plan carries `lang`. Implemented by the personal_grimoire reference runtime (antfriend.github.io `a3ced14`). |
+| 2026-11-29 | 0.7: a `tell` of what the owner's words already hold writes nothing, needs no consent and has the outcome `said_before` (§6.3, §8.4), so a scene that corrects the store can be played twice; a drift step whose verdict is unchanged and whose grounds differ is said by `drift_grounds` (§8.4); `tell_already`, `scene_end_already` (§9). Implemented by the personal_grimoire reference runtime (antfriend.github.io `71a50d5`). |
+| 2026-11-29 | 0.6: consent asked about the words a write would add, by `scene_consent_<class>` and `scene_quote`, `scene_consent` kept for a store without them (§6.3); the card at a run's end, by `scene_end_<stopped>`, `scene_end_ask`, `scene_end_told`, `scene_end_first` and `scene_end_same` (§6.2, §9). Implemented by the personal_grimoire reference runtime (antfriend.github.io `eda1835`). |
+| 2026-11-29 | 0.5: a hand on the globe, another record chosen or a question asked pauses a run, and the reader resumes it at the step and record it paused on or stops it; a pause is not written; a host keeps the plan's steps in view, the current one marked and captioned (§6.2). Implemented by the personal_grimoire reference runtime (antfriend.github.io `dd0304c`). |
+| 2026-11-29 | 0.4: a step's `caption`, the author's line on what it shows, shown while the step is current and kept out of the plan's hash (§5.2); the reply keys `outcome_<key>`, which say a verdict or an outcome in plain words in `scene_expect` and the drift report (§8.4, §9). Implemented by the personal_grimoire reference runtime (antfriend.github.io `aee53ba`). |
 | 2026-11-27 | 0.3: a rejection's cause, which tells apart `unsafe`'s three (`not_act`, `ask_tells`, `far_reach`), and the reply keys `scene_reject_<cause>` that say it in the store's words, the code printed only where a store lacks the key (§7, §9). Implemented by the personal_grimoire reference runtime (antfriend.github.io `aba3f8d`). |
 | 2026-11-27 | 0.2: implemented by the personal_grimoire reference runtime (antfriend.github.io `23b5202`), with what implementing it settled: a `ref:` is matched before determiners are stripped, and the speaker straight after an act is who it is for (§4.2); an `act` reply's `calls` and `done`, and every reply's `key` (§4.3); `eps_top` walks the terms (§5.4); the runtime's calls named (§6.1); a beat held as its step's time where no pulse is heard (§6.2); where a run's consent starts (§6.3); a stale pin shows the steps as read now, since the pinned plan cannot be recomputed, and a pin to any grammar but the store's is refused (§8.2); the reference page shows a cross-store target as a link (§8.5); `run_title` (§9); merged scenes not yet told apart (§10.5). The reference store declares the contract in its Blueprint 9, English and Spanish acts, and a lesson scene. |
 | 2026-11-27 | 0.1: initial draft. Actuators and their contract (§3); the `acts` kind, matched at a sentence's head before the chain (§4); scenes with steps, branches and generators (§5); plans, runs and consent (§6); safety (§7); provenance at five depths, with run records and drift (§8); keys (§9); domains (§10). Not yet implemented. §4.2's account of how imperatives read today is from the reference runtime at antfriend.github.io `7a53a97`. |

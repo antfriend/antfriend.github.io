@@ -1,6 +1,6 @@
 # TTG-RFC-0005: Shapes — Alternating Segments, Lists, Mentions and Amendments
 
-**Version:** 1.7
+**Version:** 1.8
 **Status:** Stable — implemented in the personal_grimoire reference runtime
 **RFC Number:** 0005
 **Project:** toot-toot-engineering
@@ -41,6 +41,9 @@ owner meant as fact is set aside, and what it held is said (§4). When the gramm
 the sentences it now reads differently are reported, never rewritten, each in the context the
 sentences before it stand as, and the owner may take the grammar's new reading as an
 amendment that names the grammar — one sentence, or all of them in order (§5.1).
+
+A reading may also leave words out that nobody meant it to. A belief that rests only on such
+sayings is **loose**: still believed, and said to be loose wherever a reply rests on it (§3).
 
 ---
 
@@ -369,6 +372,14 @@ whole, as a stance's clause is: *Maybe cats bark* holds `cat bark ?`, and *I mig
 holds `self like opera ?`. A hedge holds no link (§3, what holds it): no percept says it. A
 hedge the owner sets aside (§4) is out of the reading, so *(maybe) cats purr* says `cat purr`.
 
+**Near misses.** *Almost*, *nearly*, *hardly*, *barely*, *scarcely*, *seldom* and *rarely* say that
+something falls short of so. The reference lexicon lists them as `hedge` and `adverb`, so *Pixel is
+almost a cat* holds `pixel is_a cat` and believes nothing. Before 1.8 it believed that Pixel is a cat.
+
+A hedge that is one of a construction's own words (TTG-RFC-0006 §2) does not hold the clause that
+construction reads: in a store that declares *almost off* as a shape, what it means is what the
+construction says. Any other hedge in that clause still holds it.
+
 **Tense.** A predicate is **past** when one of its words is a `past_form` (*was*, *did*,
 *went*, *fue*), or when a content word among them wears a `past_ending` and is not its own verb
 lemma (*moved*, but not *need*) — except after a `hav` word that is not itself a `past_form`,
@@ -458,6 +469,41 @@ A mention counts toward `seen` for the terms it names, creates them if new, and 
 searchable; it never consolidates into a belief, and a question never checks one. A sentence
 that forms no percept and no comention, and names exactly one thing, is a mention of that
 thing. This extends TTG-RFC-0002 §5.1: `-` is a well-formed subject or vector.
+
+**Loose readings.** A reader that takes a triple from a sentence may find no place for some of its
+words. *Lee stopped drinking soda two years ago* is read as `lee | stop | ago`, and *drinking*,
+*soda*, *two* and *years* are in no percept. Where the grammar declares `loose_min_words` above 0, a
+consumer finds these words for each sentence of the episode lane:
+
+1. A **content word** (TTG-RFC-0001 §3) is **placed** if, as said or by its noun or verb lemma, it is
+   a subject, an object or a vector of one of the sentence's percepts, comentions and mentions
+   included, or a part of one that `phrasal_join` joins. The words of a `phrase` whose vector is
+   among the percepts are placed. So are a construction's own words and ties, where a vector of its
+   atoms is.
+2. An unplaced word is a **dropped modifier**, and not counted, if it stands in a run of at most
+   `modifier_max_words` unplaced content words straight before a placed thing, and no word of the
+   run is a seed or a term the store holds. *The old bridge* loses *old* by design (§3, modifiers).
+3. Any other unplaced word counts, unless it is in an aside (§4).
+4. A sentence with at least `loose_min_words` such words is **read loosely**.
+
+A sentence the owner has amended with marks of their own is never loose: the reading is theirs. An
+amendment that carries a `grammar:` line took the grammar's reading, and is examined as any other.
+
+A belief is **loose** while every saying that counts for its polarity was read loosely. One saying
+read whole clears it. A loose belief keeps its polarity, its `conf` and its place in every rule and
+chain, and no verdict changes. Its replies say so:
+
+- a reply whose grounds rest on a loose belief, in any link, names each such saying once, with the
+  words that found no place (`read_loosely`);
+- a tell names them for what was just said (`noted_loose`), or, past `answer_max_items` sentences,
+  gives the count (`ingested_loose`), as feeding a file always does.
+
+Nothing is written. The words come from the `said`, `shape` and `percept` lines an episode already
+has, so an old store is examined as it stands, and a tool can recompute the result.
+
+*What this is not.* It finds words that were lost, not readings that were wrong. *Soup tastes better
+the next day* is misread as `soup | taste | day` with every word placed or excused. A reading that is
+not loose is not thereby right (Appendix A).
 
 ---
 
@@ -669,6 +715,8 @@ the reference store's eight demo episodes read today exactly as written.
 | `responses` | `changed_tense` | A note naming a change in the owner's words (TTG-RFC-0004 §3.7): `{then}`, `{ep}`, `{now}`, `{ep_now}`. |
 | `numbers` | `frame_min_episodes`, `frame_grammar_weight`, `frame_preempt_ratio` | How a vector's frames decide whether it takes a thing (§3). |
 | `ttdb-sphere` | `amend_lane` | The latitude amendments sit on. |
+| `numbers` | `loose_min_words` | How many words without a place make a reading loose (§3). Absent or 0: nothing is examined. Reference 1. |
+| `responses` | `read_loosely`, `noted_loose`, `ingested_loose` | Notes on loose readings (§3): `{text}`, `{ep}` and `{words}`; `{words}`; `{loose}` and `{sentences}`. |
 | `responses` | `noted_mention`, `amended`, `amend_title` | A mention's verdict, an amendment's verdict, an amendment's title. |
 | `responses` | `noted_held` | A note naming what a tell held, `{triples}`. |
 | `responses` | `noted_readings`, `reading_pair` | A note naming the readings of a sentence read two ways, `{readings}`; each pair of readings, `{a}` and `{b}`. |
@@ -707,6 +755,11 @@ reference store does. Held sayings now teach what a verb takes, which can change
 is read in a store that holds some. The
 published bAbI outcomes (tasks 1 and 15, every condition) are unchanged under the reference
 runtime.
+
+A store that does not declare `loose_min_words` answers as it did under 1.7. One implementing 1.7
+ignores the key and gives no note. Adding the near-miss words changes the grammar hash and the reading
+of any sentence that has one, which a re-reading reports (§5.1). The bAbI outcomes have not been run
+again under 1.8.
 
 ---
 
@@ -747,6 +800,11 @@ runtime.
    a modified noun, which is why `drop` is the default.
 10. **Taking every re-reading passes once.** A take can change a sentence already passed; the
    next report offers it. Whether taking to a fixed point always ends is open.
+11. **Misreadings that lose no word.** Most of what 1.8 misses is a word of time or place taken for
+   the thing: *replaced the panel yesterday*, *cross the road every evening*. Listing *yesterday*,
+   *twice* and *somewhere* as adverbs would settle some. *Every evening* needs a shape.
+12. **Holding a loose reading.** Refusing to believe a sentence with many unplaced words was tried and
+   left out (Appendix A): the count did not tell right facts from wrong ones.
 
 ---
 
@@ -769,5 +827,38 @@ runtime.
 | 2026-11-23 | 1.5: §3, a question whose verb is in the speaker's own form already has its subject; §8.7 answered. The question rows are TTG-RFC-0003 1.5 §4. Implemented by the personal_grimoire reference runtime (antfriend.github.io `bf261e8`), from its PLAN.md phase 5. |
 | 2026-11-27 | 1.7: §5.1, a re-reading names the scenes whose grammar pin it has left behind (TTG-RFC-0007 §8.2). Implemented by the personal_grimoire reference runtime (antfriend.github.io `23b5202`). |
 | 2026-11-25 | 1.6: §5.1, **construction traffic** — a re-reading reports how many sentences and episodes each construction reads under today's grammar, ancestors included, and which read none, and names the constructions that read each sentence it reports. Implemented by the personal_grimoire reference runtime (antfriend.github.io `e2e02bf`), from its PLAN.md phase 7. |
+| 2026-12-26 | 1.8: §3 **near misses** — seven words listed as `hedge`, and a construction's own words never hold the clause it reads; §3 **loose readings** — a sentence with content words in no percept is read loosely, a belief that rests only on such sentences is loose, and replies say so; §6 `loose_min_words` and its reply keys; §7 compatibility; §8.11 and §8.12 new; Appendix A. Implemented by the personal_grimoire reference runtime (antfriend.github.io `69de4d0`). |
+
+---
+
+## Appendix A. What 1.8 Changes, Measured (Informative)
+
+Each fact the reader drew was labelled right or wrong before any flag was computed. A fact that only
+lost a modifier was labelled right. The drafter wrote most of the sentences and all of the labels, so
+these figures want checking by someone else.
+
+| Text | Right facts | Wrong before | Wrong after | Of those, flagged | Right facts flagged |
+|---|---|---|---|---|---|
+| 41 plain sentences | 39 | 0 | 0 | 0 | 0 |
+| 30 everyday sentences | 25 | 10 | 8 | 4 | 1 |
+| 30 more, unseen by the rule | 19 | 10 | 5 | 1 | 1 |
+| 42 chosen to mislead | 34 | 14 | 8 | 1 | 0 |
+| Aristotle, 60 sentences | 66 | 195 | 195 | 182 | 61 |
+
+- **Near misses do most of the work on everyday sentences.** They remove all 13 of the wrong facts
+  that seven words caused. The other 101 of those sentences that hold none of the seven read as before.
+- **The loose mark is quiet but partial.** Over the three middle rows it flags 6 of the 21 wrong facts
+  left, and 2 of 78 right ones.
+- **On dense prose it marks nearly everything**, right and wrong alike. That is fair about the text and
+  no use for telling its facts apart. Its use there is the count given when the file is fed.
+- **The seven shipped stores** hold no loose reading, and every belief in them is unchanged.
+
+Two things were tried and dropped. Counting every lost word, modifiers included, caught 9 of the 10
+wrong facts in the second row and flagged 18 of its 25 right ones. Holding a sentence with three or
+more unplaced words blocked 105 of 142 wrong facts in Aristotle's first 40 sentences and 24 of 36
+right ones, so what stayed was little better than before.
+
+The second row was used to refine the rule. The seven words were chosen after the third row was
+written, by someone who had seen it.
 
 *License: CC0*

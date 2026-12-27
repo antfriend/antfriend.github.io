@@ -1,6 +1,6 @@
 # TTG-RFC-0001: Grammar in the Store
 
-**Version:** 1.17
+**Version:** 1.18
 **Status:** Stable — implemented in the personal_grimoire reference runtime
 **RFC Number:** 0001
 **Project:** toot-toot-engineering
@@ -156,7 +156,7 @@ words fill are defined in TTG-RFC-0003 §4.
 `<key>: <phrase with {slots}>`, and `unit_<noun>: <singular> | <plural>`. Keys the runtime
 emits: `label_said`, `label_inferred`, `label_contested`, `label_superseded`, `label_carried` (a bounded store only, TTG-RFC-0003 §2.1), `superseded_by`,
 `affirm`, `deny`, `affirm_inferred`, `deny_inferred`, `deny_superseded`, `contest`, `unknown`,
-`exception`, `no_purchase`, `noted`, `noted_nothing`, `noted_mention`, `noted_held`, `noted_readings`,
+`exception`, `no_purchase`, `noted`, `noted_nothing`, `noted_mention`, `noted_held`, `noted_readings`, `noted_loose`, `read_loosely`, `ingested_loose`,
 `reading_pair`, `asked_held`, `asked_readings`, `asked_holds`, `changed_tense`, `trajectory_crossing`, `trajectory_alternation`, `read_by`, `read_by_is_a`, `construction_contested`, `vectors_head`, `amended`, `amend_title`, `contradicts`, `supersedes`, `describe_head`, `describe_empty`, `points_here`, `mentioned_with`,
 `objects_head`, `subjects_head`, `nothing_found`, `search_head`, `suggest`, `ingested`,
 `episode_title`, `source_typed`, `store_opened`, and for acts and scenes `label_done`, `act_blocked`,
@@ -172,7 +172,7 @@ emits: `label_said`, `label_inferred`, `label_contested`, `label_superseded`, `l
 `numbers`: `prior_for`, `prior_against`, `weight_partial`, `belief_conf_threshold`,
 `inherit_decay`, `max_hops`, `answer_max_items`, `search_max_items`, `suggest_eps_min`,
 `with_max_pairs`, `said_max_chars`, `rule_max_body`, `phrase_max_words`, `frame_min_episodes`,
-`frame_grammar_weight`, `frame_preempt_ratio`, `modifier_max_words`, `construction_max_words`,
+`frame_grammar_weight`, `frame_preempt_ratio`, `modifier_max_words`, `construction_max_words`, `loose_min_words`,
 `trajectory_min_episodes`, `trajectory_hold`, `scene_max_steps`, `scene_max_visits`, `scene_each_max`.
 
 `kind: rules` holds `rule:` lines; its syntax, safety conditions and derivation are defined in
@@ -324,5 +324,6 @@ scalar (`min_stem`, `question_mark`, `describe_max_words`) is the last record's.
 | 2026-11-29 | 1.16: the consent and end-of-run reply keys in §8 (TTG-RFC-0007 0.6 §6.2, §6.3, §9). Implemented by the personal_grimoire reference runtime (antfriend.github.io `eda1835`). |
 | 2026-11-29 | 1.15: `outcome_<key>` among the reply keys in §8, a verdict or a scene step's outcome in plain words (TTG-RFC-0007 0.4 §9). Implemented by the personal_grimoire reference runtime (antfriend.github.io `aee53ba`). |
 | 2026-11-25 | 1.12: `label_carried` among the reply keys in §8, emitted only by a bounded store (TTG-RFC-0003 1.16 §2.1). No other change. |
+| 2026-12-27 | 1.18: `noted_loose`, `read_loosely` and `ingested_loose` among the reply keys in §8; `loose_min_words` in §9 (TTG-RFC-0005 1.8 §3, loose readings). No other change. Implemented by the personal_grimoire reference runtime (antfriend.github.io `69de4d0`). |
 
 *License: CC0*
