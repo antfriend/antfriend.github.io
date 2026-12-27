@@ -144,6 +144,13 @@ section("the reply to Tell me about... (§7)");
   ok("CP-10", said.includes("Coffee is bitter.") && said.includes("“I like coffee.”") && said.includes("“I do not like coffee.”"), "coffee shows that the owner has said both", said);
   const only = text(tell(empty(), "I like tea.", "I do not like tea."), "Tell me about tea.");
   ok("CP-10", only.includes("“I like tea.”") && only.includes("“I do not like tea.”") && !only.includes("nothing has been said"), "even where that is all there is", only);
+  // facts past the limit are counted: Pixel has seven, and penguins six
+  const px = ask(S, "Tell me about Pixel."), one = PG.replyText(S, px);
+  ok("§4", px.portraits[0].composed.more === 1 && one.includes("\n  1 fact left out, past the first 6.") && !/pixel|animal/.test(one.split("left out")[1]), "a fact past the sixth is counted", one);
+  ok("§4", c.more === 0 && !out.includes("left out"), "and nothing is said where none is left out");
+  const three = PG.openStore(STORE.replace(/^compose_max_sentences: .*$/m, "compose_max_sentences: 3"));
+  ok("§4", text(three, "Tell me about Pixel.").includes("4 facts left out, past the first 3."), "by the store's own limit, in the plural");
+  ok("§4", !text(PG.openStore(STORE.replace(/^composed_more: .*\n/m, "")), "Tell me about Pixel.").includes("left out"), "and a store without the phrase says nothing of it");
   // what cannot be worded keeps today's form, beside what can
   const m = text(tell(empty(), "Pixel is a cat.", "Pixel sometimes eats cheese.", "Pixel was a kitten."), "Tell me about Pixel.");
   ok("§5", m.includes("[composed from your words] Pixel is a cat.") && m.includes("[you said] pixel eat cheese — “Pixel sometimes eats cheese.”"), "an unclean saying is quoted, not worded", m);

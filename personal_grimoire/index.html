@@ -108,6 +108,7 @@ button.primary:hover{color:var(--bg);box-shadow:0 0 18px rgb(var(--glow) / .55)}
 .g.composed .facts{margin:2px 0 4px;font-size:1rem;line-height:1.5}
 .g.composed sup{font-size:.62rem;color:var(--dim);margin-left:2px}
 .g.composed .qt{font-size:.8rem}
+.grounds .more{font-size:.8rem;color:var(--dim);padding-left:13px}
 .g.composed .qt i{font-size:.72rem;font-style:normal;color:var(--dim);margin-right:5px}
 .g.by::before{content:none}  /* the nested ground keeps its label, not a second sigil */
 .g.inference{border-left:3px dashed var(--warn)}
@@ -4477,6 +4478,7 @@ function replyTextIn(S, reply){
     const c = pt.composed;
     if (c) for (const [label, fs] of composedGroups(c))
       out.push("  [" + say(S.G, label) + "] " + fs.map(f => f.print).join(" "), "    " + quotesOnce(fs).map(q => "“" + q.text + "” (" + q.ep + ")").join(" "));
+    if (c && moreText(S, c)) out.push("  " + moreText(S, c));
     if (c) for (const g of c.contested) out.push("  " + groundText(S, g));
     for (const key of ["direct", "inferred", "incoming", "uses"]) for (const g of (c || pt)[key]) out.push("  " + groundText(S, g));
     if (pt.withs.length) out.push("  " + say(S.G, "mentioned_with") + ": " + pt.withs.map(w => w[0]).join(", "));
@@ -4698,6 +4700,8 @@ function composedReply(S, pt, cap){
 }
 // the composed facts under the mark each needs: said outright, or following (§7)
 const composedGroups = c => [["label_composed", c.said.filter(f => f.kind === "direct")], ["label_composed_inferred", c.said.filter(f => f.kind !== "direct")]].filter(([, fs]) => fs.length);
+// how many facts could be worded and were past the limit, where the store has a phrase for it
+const moreText = (S, c) => c.more && S.G.say.composed_more != null ? say(S.G, "composed_more", { facts:unit(S.G, "ground", c.more), max:S.G.num.compose_max_sentences }) : "";
 // the sayings some facts rest on, each once
 function quotesOnce(fs){
   const m = new Map();
@@ -4858,6 +4862,7 @@ function replyHtmlIn(r){
     // the grounds worded where they could be, and the rest as they are (TTG-RFC-0008 §7)
     const c = pt.composed, by = c || pt;
     const gs = (c ? composedGroups(c).map(([label, fs]) => composedHtml(label, fs)) : [])
+      .concat(c && moreText(S, c) ? `<li class="more">${esc(moreText(S, c))}</li>` : [])
       .concat([...(c ? c.contested : []), ...by.direct, ...by.inferred, ...by.uses].map(groundHtml));
     if (gs.length) parts.push(`<ul class="grounds">${gs.join("")}</ul>`);
     if (by.incoming.length) parts.push(`<div class="purchase">${esc(say(G, "points_here", { term:pt.lemma }))}</div>` +

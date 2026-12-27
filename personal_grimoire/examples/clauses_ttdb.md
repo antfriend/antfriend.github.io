@@ -583,7 +583,7 @@ character that stands for the hole a question asks the corpus to fill.
 is the check itself. Both are pure. A portrait uses them where its grammar has forms and both labels,
 `label_composed` and `label_composed_inferred`: it then carries `composed`, `{ said, more, contested,
 direct, inferred, incoming, uses }`. `said` is as above, each fact with its `quotes`; `more` counts the
-facts past `compose_max_sentences`, which are not shown; `contested` is a ground for every contested
+facts past `compose_max_sentences`, which are not shown but counted by `composed_more`; `contested` is a ground for every contested
 belief naming the thing, as subject or object; and the four lists are the grounds that could not be
 worded. A host prints `composed` in place of the portrait's own lists, or ignores it and prints those.
 A composed sentence is never the owner's words: always show its label, never set it in quotation
@@ -1090,6 +1090,7 @@ label_inferred: inferred, not said
 label_contested: you have said both
 label_composed: composed from your words
 label_composed_inferred: composed, inferred, not said
+composed_more: {facts} left out, past the first {max}.
 affirm: Yes.
 deny: No.
 affirm_inferred: Probably — it follows from what you said.
@@ -1143,6 +1144,7 @@ source_typed: typed
 store_opened: Opened a store instead of reading it as words: {file}.
 unit_percept: percept | percepts
 unit_sentence: sentence | sentences
+unit_ground: fact | facts
 unit_term: term | terms
 unit_episode: episode | episodes
 unit_turn: time | times
@@ -1884,7 +1886,7 @@ changes, the re-reading names this scene, and pinning it again is how you take t
 ```ttdb-scene
 advance: hand
 log: true
-grammar: 07863f3af155545b
+grammar: 41fe8ed4dabb0ed5
 
 step: pixel   | say: Show Pixel.            | caption: An act: saying “Show Pixel.” turns the globe to Pixel. Nothing is written.
 step: chain   | ask: Is Pixel an animal?   | expect: affirm_inferred | caption: You never said Pixel is an animal, but you said Pixel is a cat, cats are mammals and mammals are animals, so the answer is inferred.
