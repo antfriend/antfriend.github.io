@@ -1,6 +1,6 @@
 # TTG-RFC-0001: Grammar in the Store
 
-**Version:** 1.20
+**Version:** 1.21
 **Status:** Stable — implemented in the personal_grimoire reference runtime
 **RFC Number:** 0001
 **Project:** toot-toot-engineering
@@ -156,6 +156,7 @@ words fill are defined in TTG-RFC-0003 §4.
 
 `<key>: <phrase with {slots}>`, and `unit_<noun>: <singular> | <plural>`. Keys the runtime
 emits: `label_said`, `label_inferred`, `label_contested`, `label_superseded`, `label_carried` (a bounded store only, TTG-RFC-0003 §2.1), `superseded_by`,
+`label_composed`, `label_composed_inferred` (a grammar with `forms` only, TTG-RFC-0008 §7),
 `affirm`, `deny`, `affirm_inferred`, `deny_inferred`, `deny_superseded`, `contest`, `unknown`,
 `exception`, `no_purchase`, `noted`, `noted_nothing`, `noted_mention`, `noted_held`, `noted_readings`, `noted_narrowed`, `noted_loose`, `read_loosely`, `ingested_loose`,
 `reading_pair`, `asked_held`, `asked_readings`, `asked_holds`, `changed_tense`, `trajectory_crossing`, `trajectory_alternation`, `read_by`, `read_by_is_a`, `construction_contested`, `vectors_head`, `amended`, `amend_title`, `contradicts`, `supersedes`, `describe_head`, `describe_empty`, `points_here`, `mentioned_with`,
@@ -191,7 +192,8 @@ none has no acts, and reads every sentence as a saying.
 
 `kind: forms` holds `self`, `form:`, `sg_ending`, `article:` and `frame:`: the way back from a lemma to a
 form, and the sentence a fact along each vector is said in. Their syntax and use are defined in
-TTG-RFC-0008 §3. A language that declares none composes nothing.
+TTG-RFC-0008 §3. A language that declares none composes nothing, and neither does one whose `responses`
+lack either composed label, since nothing composed may be shown unmarked.
 
 `ttdb-sphere` (on the Home record): `thing_lon`, `vector_lon`, `term_lat` (each `lo hi`),
 `adjacent` (`lo hi` degrees), `step`, `episode_lane`, `amend_lane`, `run_lane` (TTG-RFC-0007 §8.4), `self_lemma`.
@@ -335,5 +337,6 @@ scalar (`min_stem`, `question_mark`, `describe_max_words`) is the last record's.
 | 2026-12-27 | 1.18: `noted_loose`, `read_loosely` and `ingested_loose` among the reply keys in §8; `loose_min_words` in §9 (TTG-RFC-0005 1.8 §3, loose readings). No other change. Implemented by the personal_grimoire reference runtime (antfriend.github.io `69de4d0`). |
 | 2026-12-27 | 1.19: the eleventh kind, `forms` (§9; TTG-RFC-0008 §3), never borrowed (§11.2); `compose_max_sentences` in §9. Implemented by the personal_grimoire reference runtime (antfriend.github.io `8270b5c`), where no reply uses them yet. |
 | 2026-12-27 | 1.20: `modifier_denied` in §3 and the parameters (§11.6), `noted_narrowed` among the reply keys in §8 (TTG-RFC-0005 1.9 §3). No other change. Implemented by the personal_grimoire reference runtime (antfriend.github.io `6034ffd`). |
+| 2026-12-27 | 1.21: `label_composed` and `label_composed_inferred` among the reply keys in §8, and §9's `forms` composes only where both are declared (TTG-RFC-0008 0.7 §7). No other change. Implemented by the personal_grimoire reference runtime (antfriend.github.io `713e94b`). |
 
 *License: CC0*

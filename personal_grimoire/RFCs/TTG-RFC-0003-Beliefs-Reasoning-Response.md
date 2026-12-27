@@ -1,6 +1,6 @@
 # TTG-RFC-0003: Beliefs, Vector Reasoning and Grounded Response
 
-**Version:** 1.17
+**Version:** 1.18
 **Status:** Stable — implemented in the personal_grimoire reference runtime
 **RFC Number:** 0003
 **Project:** toot-toot-engineering
@@ -121,7 +121,10 @@ before contested before inferred.
 **describe(x)**: x's beliefs (with exceptions), rule conclusions about x, inherited beliefs
 from ancestors that x has not said anything about (nearest first), class membership beyond
 one hop, decided beliefs pointing at x, beliefs along x if x is a vector, and the most
-frequent comentions.
+frequent comentions. Contested beliefs pointing at x SHOULD be included too, each with a saying from
+both sides: without them *Tell me about coffee* says that coffee is bitter, and not that the owner has
+said both *I like coffee* and *I do not like coffee*. Where the reply is composed they MUST be
+(TTG-RFC-0008 §4). The reference runtime includes them only there.
 
 Nothing inferred is ever written to the store.
 
@@ -242,6 +245,11 @@ by kind:
 | carried | `label_carried` | in a bounded store (§2.1), a belief whose sayings were folded: the triple, the number of episodes carried and the horizon, no quote |
 | done | `label_done` | an act the input did (TTG-RFC-0007 §8.3): the sentence, never a ground for anything |
 
+**Composed wording.** In a describe reply, a ground of the first two kinds may be worded as a new sentence
+where the grammar declares `forms` (TTG-RFC-0008). It is a wording and not another kind of ground: it is
+printed under `label_composed` for a direct ground and `label_composed_inferred` for an inference, with
+the same sentences of the owner's beneath. Every other ground is printed as the table says.
+
 A reply carries `key`, the reply key its verdict is said by, beside the phrase, so a scene's step can
 branch on it (TTG-RFC-0007 §5.2).
 
@@ -317,9 +325,9 @@ modifiers (TTG-RFC-0005 §3), `modifier_max_words 2`, and, for constructions
    verdict where §2 puts it.
 2. **Defaults beyond specificity.** Only the nearest ancestor overrides. Multiple
    inheritance with conflicting ancestors at equal distance currently resolves by walk order.
-3. **Answer realisation.** Replies quote rather than generate. A realisation layer — slot
-   templates per vector in the replies record — would read better and would also be the first
-   place a runtime could say something the owner never said.
+3. **Answer realisation.** *Answered for describe replies by TTG-RFC-0008*: a ground may be worded
+   from the grammar's `forms`, read back, and printed as composed with its quotes. The other replies
+   still quote rather than generate.
 
 ---
 
@@ -351,6 +359,7 @@ modifiers (TTG-RFC-0005 §3), `modifier_max_words 2`, and, for constructions
 | 2026-11-25 | 1.15: §4, **the shape of the sayings** — a verify answer names one crossing or an alternation in a triple's per-episode signs, as a note beside the grounds that never changes the verdict (`trajectory_crossing`, `trajectory_alternation`); §5, `trajectory_min_episodes 3` and `trajectory_hold 2`; §6.1 narrowed; Appendix A, trajectories (informative). Implemented by the personal_grimoire reference runtime (antfriend.github.io `e2e02bf`), from its PLAN.md phase 7 and its research note on belief trajectories. |
 | 2026-11-27 | 1.17: §4, the `act` intent and the *done* kind, and a reply's `key` (TTG-RFC-0007 §4.3, §8.3). Implemented by the personal_grimoire reference runtime (antfriend.github.io `23b5202`). |
 | 2026-11-25 | 1.16: §2.1, **bounded stores**, a profile: a store that cannot keep every episode MAY evict the oldest after folding their per-triple sums into a carried tally, committed with its horizon before anything is removed; recomputation holds over retained episodes plus tallies; a belief whose sayings were all folded is grounded as **carried** (`label_carried`, a fifth ground kind in §4), never as said; supersession and the shape of the sayings must carry what they read. Appendix A, open questions 1 and 2 updated for a fleet that implements TTG-RFC-0004 §4. Pushed upstream from the robot_team ESP32 fleet, which runs the profile (ACT-III C2d there); the reference runtime keeps every episode and is unaffected. |
+| 2026-12-27 | 1.18: §3, describe(x) SHOULD include contested beliefs pointing at x; §4, the composed wording of a ground; §6.3 answered for describe replies (TTG-RFC-0008 0.7). Implemented by the personal_grimoire reference runtime (antfriend.github.io `713e94b`). |
 
 ---
 

@@ -1,8 +1,8 @@
 # TTG-RFC-0008: Composition — Saying What Follows, in the Owner's Words
 
-**Version:** 0.6
-**Status:** Draft — stage 1 of §11 (the `forms` record, §4–§6 and their tests) is implemented in the
-personal_grimoire reference runtime, and stage 2 (the owner's judging) has been run; no reply composes yet
+**Version:** 0.7
+**Status:** Draft — stages 1 to 3 of §11 are done in the personal_grimoire reference runtime: the `forms`
+record and §4–§6, the owner's judging, and the composed reply to *Tell me about…*
 **RFC Number:** 0008
 **Project:** toot-toot-engineering
 **Component:** Toot Toot Grammar (TTG)
@@ -124,15 +124,22 @@ A conclusion one rule step from a planned fact, about the same two things, is le
 sleeps in the sun* already carries *Pixel is in the sun*. At most `compose_max_sentences` are said
 (suggested value 6).
 
+**Past the limit.** A fact that could be composed and falls past the limit is left out of the reply. It
+MUST NOT be listed in its old form beside the prose, which would bury it. A runtime SHOULD give a host the
+number left out, and MAY say it. The reference runtime gives it and does not say it: asked about Pixel, it
+no longer mentions that Pixel is an animal.
+
 **Not composed.** Contested, held and superseded facts, comentions and search results keep their
 present replies.
 
 **Contested beliefs are always shown.** Every contested belief that has *x* as its subject **or its
 object** MUST be shown beside the composed text, with one saying from each side, and does not count
-toward `compose_max_sentences`. TTG-RFC-0003 §3's describe(x) lists only *decided* beliefs pointing
-at *x*, so *Tell me about coffee* today says that coffee is bitter and not that the owner has said
+toward `compose_max_sentences`. TTG-RFC-0003 §3's describe(x) listed only *decided* beliefs pointing
+at *x* before its 1.18, so *Tell me about coffee* said that coffee is bitter and not that the owner has said
 both *I like coffee* and *I do not like coffee*. Prose would hide that better still. The same change
-SHOULD be made to describe(x) itself, whether or not a store composes.
+SHOULD be made to describe(x) itself, whether or not a store composes. The reference runtime does not
+yet: a store or a language without `forms`, Spanish among them, replies exactly as before (§11), and so
+still leaves these out.
 
 This draft composes only for the describe intent. The other replies are short already.
 
@@ -177,7 +184,8 @@ word the percepts dropped, listed or not: *seldom* is not in the reference lexic
 a clean saying of that link has no modal, none is carried. A modal in an earlier link, or with a
 declared vector, stops composition.
 
-Nothing is lost when a fact is not composed. It is shown as it is today, quoted.
+Nothing is lost when a fact cannot be composed. It is shown as it is without `forms`, quoted, below the
+composed sentences.
 
 ---
 
@@ -216,13 +224,16 @@ owner's sentence is always beneath (§7).
 ## 7. Marking and Provenance
 
 1. Each composed sentence MUST carry its ground's kind: `label_composed` where every link was
-   said directly, `label_composed_inferred` where it follows.
+   said directly, `label_composed_inferred` where it follows. Sentences of one kind
+   may stand together under one mark. A grammar that lacks either label composes nothing.
 2. Its quotes MUST be reachable from it, one per link, as TTG-RFC-0003 §4 gives them. A device with
-   no room to show them MUST show the episode numbers.
+   no room to show them MUST show the episode numbers. The reference page numbers the quotes and gives
+   each sentence the numbers of its own. An exception a direct ground carries is still named.
 3. A composed sentence MUST NOT be set in quotation marks or under `label_said`, even when it is
    word for word a sentence the owner said.
 4. Composed text MUST NOT be written to an episode, counted by consolidation, or added to the
    sentence index. Saying a fact again is not evidence for it.
+   The cursor's `last_answer` (TTDB-RFC-0002) MAY hold it, with its mark first, so that a cut keeps it.
 5. A transcript or export MUST keep the mark. A host that writes composed text to a file SHOULD
    fence it as `ttdb-composed`, and a reader MUST skip that fence when it is fed the file.
 6. If the owner types a composed sentence themselves, it is their saying and is read as one.
@@ -235,8 +246,8 @@ owner's sentence is always beneath (§7).
 
 The reference README says replies *quote rather than generate, and will go on doing so*, and the
 paper describes a system that generates nothing. Adopting this RFC makes both statements untrue
-as written. The owner agreed to the change on 2026-12-26. Both should change in the same commit that
-implements it. Suggested wording for both:
+as written. The owner agreed to the change on 2026-12-26, and both changed in the commit that
+implemented it (antfriend.github.io `713e94b`). The wording:
 
 > Replies are grounded in quotes. A store that declares a `forms` record may also word a ground as
 > a new sentence, marked as composed, checked by reading it back, with the quotes beneath. No
@@ -254,12 +265,13 @@ The prototype runs the reference engine's own script (antfriend.github.io `02efd
 written after the prototype was frozen. Its first run gave the results below. The prototype has since
 gained the `held` cause (CP-5) and renamed keys, and the results are the same.
 
-The reference runtime now implements §3–§6 (antfriend.github.io `8270b5c`), and
+The reference runtime now implements §3–§7 (antfriend.github.io `8270b5c`, `713e94b`), and
 `personal_grimoire/tests/compose.test.mjs` runs every test below but CP-3, CP-8 and CP-9; that
 no grammar word is a literal in the code (CP-6) is checked in `app.test.mjs`. On the
 prototype's stores it gives the prototype's results: 28 and 57 composed, 6,071 of 6,071 faults rejected,
 nothing from Aristotle. Two rows have changed, CP-5 and CP-8, and each says how. This is the same corpus
-again, not the confirming run.
+again, not the confirming run. The suite also tests the reply itself: the marks, a quote for every link,
+nothing stored or searchable, what cannot be worded kept, and the `ttdb-composed` fence skipped.
 
 | ID | Passes if | Fails if | Result |
 |---|---|---|---|
@@ -383,7 +395,7 @@ changes no reading, so a re-reading reports nothing.
 **Suggested stages.** (1) The `forms` record and §4–§6 as pure functions, with §9 in the test
 suite; *done, antfriend.github.io `8270b5c`*. (2) CP-3 and CP-9 with the owner, on
 the owner's own corpus; *run 2026-12-27, both passed, with §9's reservations*. (3) Only if they pass, the reply, the marks, and §8's
-wording. (4) The phone app. (5) An ESP32 profile, whose cost has not been measured.
+wording; *done, antfriend.github.io `713e94b`*. (4) The phone app. (5) An ESP32 profile, whose cost has not been measured.
 
 ---
 
@@ -410,12 +422,16 @@ wording. (4) The phone app. (5) An ESP32 profile, whose cost has not been measur
    *Answered in TTG-RFC-0005 1.8*, which marks and does not hold. Its near-miss words also
    settle *Pixel is almost a cat*, which leaves one CP-5 failure of 42, *Pixel is said to be a cat*.
 
+8. **Facts past the limit.** They are left out without a word in the reference runtime (§4). A line
+   saying how many would need a reply key, and a way to ask for the rest.
+
 ---
 
 ## 13. Changelog
 
 | Date | Change |
 |---|---|
+| 2026-12-27 | 0.7: stage 3, the composed reply (§7, §8, §9, §11); facts past the limit left out (§4, §12.8); sentences of one kind under one mark, no composition without both labels, and the cursor (§7); where contested beliefs are still left out (§4). Implemented by the personal_grimoire reference runtime (antfriend.github.io `713e94b`). |
 | 2026-12-27 | 0.6: stage 2's results (§9, §11); the number of a noun with one form for both, from the owner's verbs (§6). Implemented by the personal_grimoire reference runtime (antfriend.github.io `6034ffd`). |
 | 2026-12-27 | 0.5: stage 1 implemented by the personal_grimoire reference runtime (antfriend.github.io `8270b5c`), with its results (§9, §11); the `language` and `reading` causes (§5), which implementing it settled. |
 | 2026-12-26 | 0.4: §12.7 answered by TTG-RFC-0005 1.8 (proposed). |
