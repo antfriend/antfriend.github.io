@@ -1,6 +1,6 @@
 # TTG-RFC-0003: Beliefs, Vector Reasoning and Grounded Response
 
-**Version:** 1.19
+**Version:** 1.20
 **Status:** Stable — implemented in the personal_grimoire reference runtime
 **RFC Number:** 0003
 **Project:** toot-toot-engineering
@@ -124,9 +124,9 @@ one hop, decided beliefs pointing at x, beliefs along x if x is a vector, and th
 frequent comentions. Contested beliefs pointing at x SHOULD be included too, each with a saying from
 both sides: without them *Tell me about coffee* says that coffee is bitter, and not that the owner has
 said both *I like coffee* and *I do not like coffee*. Where the reply is composed they MUST be
-(TTG-RFC-0008 §4). The reference runtime includes them in every describe reply, first among the beliefs
-pointing at x, so that `answer_max_items` is less likely to cut them. In a reply that is not composed it
-can still cut a contested belief whose subject is x.
+(TTG-RFC-0008 §4). The reference runtime includes them in every describe reply. A limit on the length of
+a describe reply's lists (`answer_max_items`) SHOULD count only the grounds that are not contested, and
+SHOULD NOT drop a contested one, whether x is its subject or its object.
 
 Nothing inferred is ever written to the store.
 
@@ -363,6 +363,7 @@ modifiers (TTG-RFC-0005 §3), `modifier_max_words 2`, and, for constructions
 | 2026-11-25 | 1.16: §2.1, **bounded stores**, a profile: a store that cannot keep every episode MAY evict the oldest after folding their per-triple sums into a carried tally, committed with its horizon before anything is removed; recomputation holds over retained episodes plus tallies; a belief whose sayings were all folded is grounded as **carried** (`label_carried`, a fifth ground kind in §4), never as said; supersession and the shape of the sayings must carry what they read. Appendix A, open questions 1 and 2 updated for a fleet that implements TTG-RFC-0004 §4. Pushed upstream from the robot_team ESP32 fleet, which runs the profile (ACT-III C2d there); the reference runtime keeps every episode and is unaffected. |
 | 2026-12-27 | 1.18: §3, describe(x) SHOULD include contested beliefs pointing at x; §4, the composed wording of a ground; §6.3 answered for describe replies (TTG-RFC-0008 0.7). Implemented by the personal_grimoire reference runtime (antfriend.github.io `713e94b`). |
 | 2026-12-27 | 1.19: §3, the reference runtime now includes contested beliefs pointing at x in every describe reply, composed or not; the limit that remains. Implemented by the personal_grimoire reference runtime (antfriend.github.io `50290de`). |
+| 2026-12-27 | 1.20: §3, the limit on a describe reply's lists does not count or drop contested beliefs, which closes the gap 1.19 named. Implemented by the personal_grimoire reference runtime (antfriend.github.io `d452c47`). |
 
 ---
 
