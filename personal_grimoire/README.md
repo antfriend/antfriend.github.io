@@ -787,7 +787,8 @@ settles yes against no.
   language model is used, and nothing composed is ever believed. Only *Tell me about…* does this, and
   only for plain present facts: whatever it cannot word it prints as a triple with its quote. At most
   `compose_max_sentences` are said, and the reply says how many facts were left out past that:
-  *Tell me more about Pixel* gives those, and so does clicking the line that counts them. Delete the record and every
+  *Tell me more about Pixel* gives those, and so does clicking the line that counts them.
+  *Cuéntame más de Pixel* does the same for the lists a Spanish reply cuts short. Delete the record and every
   reply quotes, as before.
 - **Nounish or verbish is a yes-or-no choice** for each segment, not a graded category. You can
   overrule any reading, which covers the cases grading would.

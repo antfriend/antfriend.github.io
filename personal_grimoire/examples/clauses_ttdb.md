@@ -478,7 +478,7 @@ The intent comes from the shape of the input, using [question forms](lat-50lon0)
 | `wh_place` | **objects** along the place vector | *Where does Pixel sleep?* |
 | `wh` + `cop` + subject + a stranded `prep`, or `prep` + `wh` + `cop` + subject | **objects** along the preposition, the place vector never | *Where is Pixel from?*, *¿De dónde es Pingu?* |
 | `wh_thing` + `cop` + noun phrase, an `about` word, or at most `describe_max_words` content words | **describe** | *Tell me about penguins.* |
-| a `rest` word straight before an `about` word | **describe**, only what that reply leaves out past its limits, all of it | *Tell me more about Pixel.* |
+| a `rest` word straight before an `about` word, or a preposition the `rest` line allows (Spanish *de*) | **describe**, only what that reply leaves out past its limits, all of it | *Tell me more about Pixel.*, *Cuéntame más de Pixel.* |
 | `wh_reason` + a yes/no clause | **verify**, shown as its chain | *Why can't penguins fly?* |
 | anything else with purchase | **search** the `said:` lines, ranked by the rarity of the matched lemmas | *morning tea* |
 
@@ -1623,7 +1623,8 @@ kind: questions
 lang: es
 wh_thing: qué quién quiénes cuál cuáles
 wh_place: dónde | in | en
-about: háblame cuéntame describe explica define sobre
+about: háblame cuéntame dime describe explica define sobre acerca
+rest: más demás resto | de
 describe_max_words: 2
 ```
 
@@ -1682,6 +1683,8 @@ superseded_by: desde
 deny_superseded: Ya no — dijiste otra cosa después.
 describe_head: Lo que tus palabras dicen de {term}.
 describe_empty: {term} está en tus palabras, pero aún no se ha dicho nada de ello.
+describe_rest: Qué más dicen tus palabras de {term}.
+describe_rest_none: No quedó nada fuera sobre {term}.
 points_here: Lo que apunta a {term}
 mentioned_with: aparece con
 objects_head: {s} {v} …
@@ -1893,7 +1896,7 @@ changes, the re-reading names this scene, and pinning it again is how you take t
 ```ttdb-scene
 advance: hand
 log: true
-grammar: bcc4af1b619fd528
+grammar: 174f4cd8acd62f21
 
 step: pixel   | say: Show Pixel.            | caption: An act: saying “Show Pixel.” turns the globe to Pixel. Nothing is written.
 step: chain   | ask: Is Pixel an animal?   | expect: affirm_inferred | caption: You never said Pixel is an animal, but you said Pixel is a cat, cats are mammals and mammals are animals, so the answer is inferred.

@@ -1279,7 +1279,7 @@ function loadGrammar(st, lang){
     bareEnding:[], bareFinite:null, stanceNoun:new Set(), motion:new Set(), objectMark:new Set(),
     intransitive:new Set(), adverbEnding:[], adverbGuard:new Set(), selfEnding:[], selfForm:new Set(), pluralVerbEnding:"",
     roles:{}, vectors:new Map(), inherits:[], phrases:[],
-    proVerb:new Set(), proVerbObject:new Set(), whThing:new Set(), whPlace:new Map(), whPlacePrep:new Map(), questionOrder:"", whReason:new Set(), about:new Set(), rest:new Set(), describeMax:NaN,
+    proVerb:new Set(), proVerbObject:new Set(), whThing:new Set(), whPlace:new Map(), whPlacePrep:new Map(), questionOrder:"", whReason:new Set(), about:new Set(), rest:new Set(), restPrep:new Set(), describeMax:NaN,
     say:{}, units:{}, num:{}, sphere:{}, maxReply:NaN, loaded:[], ruleLines:[], rules:[], ruleErrors:[],
     constructionLines:[], constructions:[], constructionErrors:[], actLines:[], refLines:[], forms:null
   };
@@ -1386,7 +1386,8 @@ function loadGrammar(st, lang){
       for (const line of many(b, "wh_place")){ const c = cols(line); for (const w of words(c[0])){ G.whPlace.set(w, c[1]); G.whPlacePrep.set(w, c[2] || c[1]); } }
       for (const w of words(b.wh_reason)) G.whReason.add(w);
       for (const w of words(b.about)) G.about.add(w);
-      for (const w of words(b.rest)) G.rest.add(w);
+      // rest: <words> [| <the prepositions that may stand after them where an about word would>]
+      for (const line of [].concat(b.rest || [])){ const c = cols(line); for (const w of words(c[0])) G.rest.add(w); for (const w of words(c[1])) G.restPrep.add(w); }
       G.describeMax = +b.describe_max_words;
     } else if (b.kind === "responses"){
       for (const k of Object.keys(b)){
@@ -4048,11 +4049,12 @@ function subjectAfterVerb(S, after, ctx){
   return slotQuery(S, rest.slice(0, np.end + 1).concat([v, synth(SLOT)]), ctx);
 }
 /* What a describe reply left out: a rest word straight before an about word, with nothing of the owner's
- * before it (tell me more about Pixel, what else about Pixel). A rest word anywhere else is a word
- * like any other: tell me about rest asks about rest.                       */
+ * before it (tell me more about Pixel, what else about Pixel); or before a preposition the grammar
+ * lets stand there (cuéntame más de Pixel). A rest word anywhere else is a word like any other:
+ * tell me about rest asks about rest.                                       */
 function restQuestion(S, toks, lexical){
   const G = S.G, i = lexical.findIndex(t => G.rest.has(t.w)), next = lexical[i + 1];
-  if (i < 0 || !next || !G.about.has(next.w) || !lexical.slice(0, i).every(t => G.about.has(t.w) || G.whThing.has(t.w) || !isContent(t))) return null;
+  if (i < 0 || !next || !(G.about.has(next.w) || G.restPrep.has(next.w)) || !lexical.slice(0, i).every(t => G.about.has(t.w) || G.whThing.has(t.w) || !isContent(t))) return null;
   const after = toks.slice(toks.indexOf(next) + 1);
   const terms = nounPhrases(S, after, 0, after.length).filter(np => np.pron !== "self")
     .map(np => headOf(S, np, { last:null })).filter(Boolean).map(h => h.lemma);

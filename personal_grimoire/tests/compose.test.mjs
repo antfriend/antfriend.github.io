@@ -179,6 +179,13 @@ section("asking for the rest");
   const Q = tell(PG.openStore(STORE.replace(FORMS, "")), ..."tea milk cheese fish music rain snow bread".split(" ").map(x => "Zoe likes " + x + "."), "Zoe likes coffee.", "Zoe does not like coffee.");
   const first = re(Q, "Tell me about Zoe.").text, then = re(Q, "Tell me more about Zoe.").text;
   ok("rest", first.includes("rain") && !first.includes("snow") && then.includes("snow") && then.includes("bread") && !/rain|coffee/.test(then), "a list cut short goes on where it stopped", first + "\n--\n" + then);
+  // and in Spanish, which composes nothing
+  const E = tell(PG.openStore(STORE), ..."tea milk cheese fish music rain snow bread".split(" ").map(x => "Zoe likes " + x + "."), "Zoe likes coffee.", "Zoe does not like coffee.");
+  const uno = re(E, "Háblame de Zoe.").text, mas = ["Cuéntame más de Zoe.", "Háblame más sobre Zoe.", "Dime más de Zoe.", "Cuéntame más acerca de Zoe.", "Cuéntame el resto de Zoe.", "¿Qué más de Zoe?", "¿Qué más sobre Zoe?"].map(q => re(E, q));
+  ok("rest", mas.every(x => x.r.lang === "es" && x.text === mas[0].text) && mas[0].text.startsWith("Qué más dicen tus palabras de zoe.\n") && !mas[0].text.includes("Sin agarre"), "Spanish asks for it too, in each way it would", mas.map(x => x.text.split("\n")[0]).join(" / "));
+  ok("rest", uno.includes("rain") && !uno.includes("snow") && mas[0].text.includes("snow") && mas[0].text.includes("bread") && !/rain|coffee/.test(mas[0].text), "and is given what the Spanish reply cut", uno + "\n--\n" + mas[0].text);
+  ok("rest", re(E, "Cuéntame más de Pixel.").text.startsWith("No quedó nada fuera sobre pixel."), "or told that nothing was");
+  ok("rest", PG.interpret(E, "Tell me more in the morning.").rest !== true, "and English borrows no preposition for it");
   // rest words are words like any other elsewhere
   const W = tell(empty(), "Rest is good.", "Pixel is a cat.");
   ok("rest", re(W, "Tell me about rest.").r.portraits[0].lemma === "rest" && PG.interpret(W, "I know more about Pixel.").intent === "perceive", "asking about rest, and saying what I know, are read as before");
