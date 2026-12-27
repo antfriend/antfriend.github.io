@@ -783,6 +783,8 @@ class: neg | not never nothing none nobody
 class: wh | what who whom which where when why how whose
 class: adverb | very really just also only even still quite too always often usually sometimes rarely already again here there now ever maybe perhaps possibly probably
 class: hedge | might may could maybe perhaps possibly probably
+class: adverb | almost nearly hardly barely scarcely seldom rarely
+class: hedge | almost nearly hardly barely scarcely seldom rarely
 class: filler | yes ok okay oh well please thanks hello hi
 whole: can't | can not
 whole: won't | will not
@@ -1075,6 +1077,9 @@ no_purchase: No purchase: {words}.
 noted: Noted {percepts} from {sentences}.
 noted_nothing: Kept your words, but no percept formed — nothing to reason along yet.
 noted_mention: Noted {terms} — named, with nothing said about it yet.
+ingested_loose: Read loosely: {loose} of {sentences}. Answers from those will say so.
+read_loosely: Read loosely: in “{text}” ({ep}) I found no place for: {words}.
+noted_loose: I found no place for: {words}. The rest is noted, and marked as read loosely.
 noted_held: Kept, not believed — you said it as a choice or a stance, not as fact: {triples}.
 noted_readings: Kept, not believed — I can read that two ways, and hold both until you say which you meant: {readings}.
 reading_pair: either {a}, or {b}
@@ -1206,6 +1211,7 @@ frame_grammar_weight: 1
 frame_preempt_ratio: 0
 modifier_max_words: 2
 construction_max_words: 8
+loose_min_words: 1
 scene_max_steps: 64
 scene_max_visits: 4
 scene_each_max: 8
@@ -1570,6 +1576,9 @@ no_purchase: Sin agarre: {words}.
 noted: Anotado: {percepts} de {sentences}.
 noted_nothing: Guardé tus palabras, pero no se formó ninguna percepción.
 noted_mention: Anotado {terms} — nombrado, sin que se diga nada de ello todavía.
+ingested_loose: Leídas a medias: {loose} de {sentences}. Las respuestas que salgan de ellas lo dirán.
+read_loosely: Leído a medias: en “{text}” ({ep}) no hallé lugar para: {words}.
+noted_loose: No hallé lugar para: {words}. Lo demás queda anotado, y marcado como leído a medias.
 noted_held: Guardado, no creído — lo dijiste como opción o postura, no como hecho: {triples}.
 noted_readings: Guardado, no creído — puedo leerlo de dos maneras, y guardo ambas hasta que digas cuál querías decir: {readings}.
 reading_pair: o bien {a}, o bien {b}
@@ -2541,7 +2550,7 @@ changes, the re-reading names this scene, and pinning it again is how you take t
 ```ttdb-scene
 advance: hand
 log: true
-grammar: b74ade75e0dc0162
+grammar: 8ff72910d515db49
 
 step: pixel   | say: Show Pixel.            | caption: An act: saying “Show Pixel.” turns the globe to Pixel. Nothing is written.
 step: chain   | ask: Is Pixel an animal?   | expect: affirm_inferred | caption: You never said Pixel is an animal, but you said Pixel is a cat, cats are mammals and mammals are animals, so the answer is inferred.

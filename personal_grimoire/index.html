@@ -2691,8 +2691,12 @@ function clausePercepts(S, toks, ctx, inherited, pick){
     const at = near(cl.idx[0] - 1, -1), next = near(cl.idx[cl.idx.length - 1] + 1, 1);
     const reported = open && has(at, "subord");
     // a hedge word in the clause holds it too: maybe cats bark; I might like coffee
-    const hold = has(at, "alt") || has(next, "alt") || reported || cl.idx.some(i => has(toks[i], "hedge"));
-    const r = construe(S, toks, labels, cl.idx, ctx, hold, reported ? openBy : null)
+    const held = has(at, "alt") || has(next, "alt") || reported, hedges = cl.idx.filter(i => has(toks[i], "hedge")).map(i => toks[i].w);
+    const hold = held || hedges.length > 0;
+    // a hedge that is a construction's own word means what the construction says: almost off is not off
+    let whole = construe(S, toks, labels, cl.idx, ctx, held, reported ? openBy : null);
+    if (whole && !held && hedges.some(w => !whole.construction.els.some(e => e.w === w))) whole = construe(S, toks, labels, cl.idx, ctx, hold, reported ? openBy : null);
+    const r = whole
            || stanceSpan(S, toks, labels, cl.idx, ctx, cl.inherit || first ? prev : null, hold, pick, reported ? openBy : null)
            || relativeSpan(S, toks, labels, cl.idx, ctx, cl.inherit || first ? prev : null, hold, pick, reported ? openBy : null)
            || adjunctSpan(S, toks, labels, cl.idx, ctx, hold, reported ? openBy : null)
@@ -2854,10 +2858,38 @@ const num2 = x => String(+(+x).toFixed(2));
  * Episodes, not sentences: within one episode a triple scores its largest
  * + weight and its largest - weight; across episodes they sum. conf is the
  * rule of succession with the store's priors.                            */
+/* The words of a saying its percepts have no place for (TTG-RFC-0005 §3, loose readings): content words
+ * that are in no percept of the sentence, by lemma or as said, and are not the words of a construction
+ * that could have written one. What the owner marked or set aside is the owner's reading, never loose.
+ * Computed from the words and the percepts beside them, so it is never written and never drifts.    */
+function unplaced(S, text, ps, shape){
+  return withGrammar(S, pickGrammar(S, text), () => {
+    const G = S.G, J = G.roles.phrasal_join, at = new Set(), add = w => { if (w && w !== "-"){ at.add(w); if (J) for (const x of w.split(J)) at.add(x); } };
+    for (const p of ps) for (const w of [p[1], p[2], p[3]]) add(w);
+    const vs = new Set(ps.map(p => p[2]));
+    for (const [ws, v] of G.phrases) if (vs.has(v)) ws.forEach(add);
+    for (const c of G.constructions) if (c.atoms.some(a => vs.has(a.v))) for (const e of c.els){ if (!e.name) add(e.w); else if (e.tie) e.tie.forEach(add); }
+    const aside = G.marks.A && shape ? new Set((shape.split(G.marks.A[0]).slice(1).map(x => x.split(G.marks.A[1])[0]).join(" ").toLowerCase().match(/[\p{L}\p{N}']+/gu)) || []) : EMPTY;
+    const placed = w => at.has(w) || at.has(nounLemma(S, w).lemma) || at.has(verbLemma(S, w).lemma) || (J && w.includes(J) && w.split(J).every(x => at.has(x)));
+    // a modifier the reader drops by design (modifier: drop) is not unplaced: at most modifier_max_words content
+    // words straight before a placed one, none of them a term the store holds or could be the thing meant
+    const toks = tokenize(S, text), max = G.num.modifier_max_words || 0, out = [];
+    const known = w => S.things.has(nounLemma(S, w).lemma) || S.vectors.has(verbLemma(S, w).lemma) || G.seed.has(verbLemma(S, w).lemma);
+    for (let i = 0; i < toks.length; i++){
+      if (!isContent(toks[i]) || aside.has(toks[i].w) || placed(toks[i].w)) continue;
+      let j = i;
+      while (j < toks.length && isContent(toks[j]) && !aside.has(toks[j].w) && !placed(toks[j].w)) j++;
+      const run = toks.slice(i, j).map(x => x.w), head = toks[j] && isContent(toks[j]) && at.has(nounLemma(S, toks[j].w).lemma) && !vs.has(verbLemma(S, toks[j].w).lemma);
+      if (!(head && run.length <= max && !run.some(known))) out.push(...run);
+      i = j - 1;
+    }
+    return [...new Set(out)];
+  });
+}
 function consolidate(S){
   const G = S.G, N = G.num, R = G.roles;
   const trips = new Map(), seen = new Map(), com = new Map(), malformed = [], said = new Map(), lastSeen = new Map();
-  const usage = new Map(), held = [], heldIn = new Map(), holds = [], shapes = [], chainRe = chainShape(S);
+  const usage = new Map(), held = [], heldIn = new Map(), holds = [], looseIn = new Map(), shapes = [], chainRe = chainShape(S);
   const bump = (k, ord) => {
     seen.set(k, (seen.get(k) || 0) + 1);
     if (ord > (lastSeen.get(k) || 0)) lastSeen.set(k, ord);        // for the salience half-life
@@ -2902,6 +2934,18 @@ function consolidate(S){
       return m;
     };
     const gaps = marked("gap"), pasts = marked("tense");
+    // the sentences read loosely, unless the owner has said how they read
+    const loose = new Map(), looseMin = N.loose_min_words;
+    if (own && looseMin > 0){
+      const shapes0 = lineMap(many(b, "shape")), ps = many(b, "percept").map(cols);
+      for (const [n, text] of said.get(c.rec.id)){
+        if (am && am.entries.has(n) && !am.entries.get(n).grammar) continue;
+        const mine = am && am.entries.has(n) ? am.entries.get(n).lines.map(cols) : ps.filter(p => +p[0] === n);
+        const w = mine.length ? unplaced(S, text, mine, shapes0.get(n)) : [];
+        if (w.length >= looseMin) loose.set(n, w);
+      }
+      for (const [n, w] of loose) looseIn.set(c.rec.id + "#" + n, w);
+    }
     for (const { line, id, orig } of lines){
       const p = cols(line), rd = p[6] || "";
       const at = side(orig) + +p[0], nth = (ords.get(at) || 0) + 1;
@@ -2940,7 +2984,7 @@ function consolidate(S){
       const pe = e.per.get(c.rec.id) || { plus:0, minus:0 };
       if (pol === "+") pe.plus = Math.max(pe.plus, w); else pe.minus = Math.max(pe.minus, w);
       e.per.set(c.rec.id, pe);
-      e.sources.push({ ep:c.rec.id, n:+n, pol, q, past:(pasts.get(at) || EMPTY).has(nth) });
+      e.sources.push({ ep:c.rec.id, n:+n, pol, q, past:(pasts.get(at) || EMPTY).has(nth), loose:loose.get(+n) || null });
     }
     // which percept holds which: a stance and the held percepts its clause says, by their ordinals
     // among the sentence's percept lines, in the episode or the amendment that stands for it
@@ -2982,12 +3026,15 @@ function consolidate(S){
     e.pol = fr > ag ? "+" : ag > fr ? "-" : "?";
     e.conf = Math.round(255 * (Math.max(fr, ag) + N.prior_for) / (fr + ag + N.prior_for + N.prior_against));
     e.decided = e.pol !== "?" && e.conf > N.belief_conf_threshold;
+    // loose while every saying for it is: one saying read whole is enough
+    const pro = e.sources.filter(x => !x.changed && x.pol === e.pol);
+    e.loose = pro.length > 0 && pro.every(x => x.loose);
     pushTo(S.beliefsBy, e.s, e); pushTo(S.byVector, e.v, e);
     pushTo(S.incoming, e.o === "-" ? SLOT + e.v : e.o, e);
     S.believers.add(e.s);
   }
   S.trips = trips; S.seenCounts = seen; S.lastSeen = lastSeen; S.comentions = com; S.malformed = malformed; S.said = said;
-  S.usage = framesOf(S, usage); S.held = held; S.heldIn = heldIn; S.holds = holds;
+  S.usage = framesOf(S, usage); S.held = held; S.heldIn = heldIn; S.holds = holds; S.looseIn = looseIn;
   S.sentIndex = null;
   S.chainSaid = learnChains(S, shapes);
   deriveRules(S);
@@ -4152,6 +4199,12 @@ function answerIn(S, text, now, source, shapes, by){
   if (it.intent !== "perceive" && it.purchase.missing.length)
     reply.notes.push(say(G, "no_purchase", { words:it.purchase.missing.join(", ") }));
 
+  if (it.intent !== "perceive") looseNotes(S, reply);
+  else if (looseCount(S, reply.episode.id) > N.answer_max_items) reply.notes.push(looseSum(S, reply.episode.id));
+  else if (reply.episode) for (const [n, text] of S.said.get(reply.episode.id)){
+    const w = S.looseIn.get(reply.episode.id + "#" + n);
+    if (w) reply.notes.push(say(G, "noted_loose", { text, words:w.join(", ") }));
+  }
   // purchase leaves a trace: asked on every term the input touched (TBEW sal)
   if (it.intent !== "perceive") markAsked(S, it.purchase.found, now);
   for (const f of it.purchase.found){
@@ -4200,6 +4253,20 @@ function writeGrounds(S, reply, w, epId){
 }
 /* The readings of one saying, pair by pair: what the first reading of each
    place says, then what the second does (TTG-RFC-0005 §3).                  */
+const looseCount = (S, ep) => [...S.looseIn.keys()].filter(k => k.startsWith(ep + "#")).length;
+const looseSum = (S, ep) => say(S.G, "ingested_loose", { loose:looseCount(S, ep), sentences:unit(S.G, "sentence", (S.said.get(ep) || new Map()).size) });
+// each saying a reply's grounds rest on that was read loosely, once (TTG-RFC-0005 §3)
+function looseNotes(S, reply){
+  const G = S.G, seen = new Set();
+  if (!(G.num.loose_min_words > 0)) return;
+  const gs = reply.items.concat(reply.portraits.flatMap(p => [...p.direct, ...p.inferred, ...p.incoming, ...p.uses]));
+  for (const g of gs) for (const e of g.path || []){
+    const src = e.loose && e.sources.filter(x => x.pol === e.pol && x.loose).pop(), k = src && src.ep + "#" + src.n;
+    if (!src || seen.has(k) || seen.size >= G.num.answer_max_items) continue;
+    seen.add(k);
+    reply.notes.push(say(G, "read_loosely", { text:S.said.get(src.ep).get(src.n), ep:src.ep, words:src.loose.join(", ") }));
+  }
+}
 function readingsText(S, held, only){
   const pairs = new Map();
   for (const p of held){
@@ -4385,7 +4452,7 @@ function ingestFile(S, name, text, now){
     if (!ep) return null;
     const G = S.G;
     const msg = say(G, "ingested", { file:name, sentences:unit(G, "sentence", ep.sentences),
-      percepts:unit(G, "percept", ep.percepts.length + ep.held.length), terms:unit(G, "term", ep.created.length) });
+      percepts:unit(G, "percept", ep.percepts.length + ep.held.length), terms:unit(G, "term", ep.created.length) }) + (looseCount(S, ep.id) ? " " + looseSum(S, ep.id) : "");
     writeCursor(S, ep.id, name, msg, [ep.id]);
     return { ep, msg, lang:G.lang };
   });

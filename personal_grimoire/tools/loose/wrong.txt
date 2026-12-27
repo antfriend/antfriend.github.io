@@ -1,0 +1,40 @@
+# Facts judged wrong (by the drafter, before seeing any flag): a misparse, or the reverse of what was said.
+# A fact that only lost a modifier (old, three, black) is judged right.
+[everyday]
+self|buy|week|+
+sam|eat|breakfast|+
+weather|drain|quickly|+
+train|has_property|empty|+
+self|rather|walk|+
+printer|jam|time|+
+printer|jam|self|+
+time|use|paper|+
+lee|stop|ago|+
+soup|taste|day|+
+[traps]
+cat|sleep|-|+ @Cats rarely sleep.
+dog|eat|meat|+ @Dogs should eat meat.
+cat|sleep|dance|+ @If cats sleep, mice dance.
+almost|catch|bird|+ @Pixel almost caught the bird.
+seldom|sleep|-|+ @Pixel seldom sleeps.
+pixel|eat|cheese|+ @Pixel hardly eats cheese.
+pixel|has_property|almost|+ @Pixel is almost a cat.
+pixel|is_a|cat|+ @Pixel is almost a cat.
+pixel|is_a|cat|- @Pixel is not only a cat.
+pixel|stop|cheese|+ @Pixel stopped eating cheese.
+pixel|is_a|said|+ @Pixel is said to be a cat.
+said|is_a|cat|+ @Pixel is said to be a cat.
+cat|like|water|+ @Neither cats nor dogs like water.
+dog|like|water|+ @Neither cats nor dogs like water.
+pixel|is_a|cat|+ @Pixel is a toy cat.
+[fresh]
+sister|run|downtown|+
+van|break|twice|+
+maria|watch|television|+
+self|drop|cake|+
+nearly|drop|cake|+
+electrician|replace|yesterday|+
+barely|tolerate|parrot|+
+almost|cook|-|-
+self|lose|somewhere|+
+turkey|cross|evening|+
