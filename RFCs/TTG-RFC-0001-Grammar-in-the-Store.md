@@ -1,6 +1,6 @@
 # TTG-RFC-0001: Grammar in the Store
 
-**Version:** 1.22
+**Version:** 1.23
 **Status:** Stable — implemented in the personal_grimoire reference runtime
 **RFC Number:** 0001
 **Project:** toot-toot-engineering
@@ -147,7 +147,8 @@ one (TTG-RFC-0004 §3).
 `wh_thing` (words asking for a thing), `wh_place` (`<words> | <vector> [| <preposition>]`: the
 place vector, and the preposition that asks for it where that is not the vector's own name —
 Spanish `dónde | in | en`), `wh_reason`,
-`about` (words that request a description), `describe_max_words` (integer). The shapes these
+`about` (words that request a description), `rest` (words that, straight before an `about` word, request
+what a description left out; absent, there are none), `describe_max_words` (integer). The shapes these
 words fill are defined in TTG-RFC-0003 §4.
 
 ---
@@ -156,10 +157,10 @@ words fill are defined in TTG-RFC-0003 §4.
 
 `<key>: <phrase with {slots}>`, and `unit_<noun>: <singular> | <plural>`. Keys the runtime
 emits: `label_said`, `label_inferred`, `label_contested`, `label_superseded`, `label_carried` (a bounded store only, TTG-RFC-0003 §2.1), `superseded_by`,
-`label_composed`, `label_composed_inferred`, `composed_more` (a grammar with `forms` only, TTG-RFC-0008 §4, §7),
+`label_composed`, `label_composed_inferred`, `composed_more`, `ask_rest` (a grammar with `forms` only, TTG-RFC-0008 §4, §7),
 `affirm`, `deny`, `affirm_inferred`, `deny_inferred`, `deny_superseded`, `contest`, `unknown`,
 `exception`, `no_purchase`, `noted`, `noted_nothing`, `noted_mention`, `noted_held`, `noted_readings`, `noted_narrowed`, `noted_loose`, `read_loosely`, `ingested_loose`,
-`reading_pair`, `asked_held`, `asked_readings`, `asked_holds`, `changed_tense`, `trajectory_crossing`, `trajectory_alternation`, `read_by`, `read_by_is_a`, `construction_contested`, `vectors_head`, `amended`, `amend_title`, `contradicts`, `supersedes`, `describe_head`, `describe_empty`, `points_here`, `mentioned_with`,
+`reading_pair`, `asked_held`, `asked_readings`, `asked_holds`, `changed_tense`, `trajectory_crossing`, `trajectory_alternation`, `read_by`, `read_by_is_a`, `construction_contested`, `vectors_head`, `amended`, `amend_title`, `contradicts`, `supersedes`, `describe_head`, `describe_empty`, `describe_rest`, `describe_rest_none`, `points_here`, `mentioned_with`,
 `objects_head`, `subjects_head`, `nothing_found`, `search_head`, `suggest`, `ingested`,
 `episode_title`, `source_typed`, `store_opened`, and for acts and scenes `label_done`, `act_blocked`,
 `act_no_target`, `act_not_done`, `scene_consent`, `scene_stale`, `scene_expect`, `scene_reject_<cause>`,
@@ -339,5 +340,6 @@ scalar (`min_stem`, `question_mark`, `describe_max_words`) is the last record's.
 | 2026-12-27 | 1.20: `modifier_denied` in §3 and the parameters (§11.6), `noted_narrowed` among the reply keys in §8 (TTG-RFC-0005 1.9 §3). No other change. Implemented by the personal_grimoire reference runtime (antfriend.github.io `6034ffd`). |
 | 2026-12-27 | 1.21: `label_composed` and `label_composed_inferred` among the reply keys in §8, and §9's `forms` composes only where both are declared (TTG-RFC-0008 0.7 §7). No other change. Implemented by the personal_grimoire reference runtime (antfriend.github.io `713e94b`). |
 | 2026-12-27 | 1.22: `composed_more` among the reply keys in §8, and the unit `ground` it counts in (TTG-RFC-0008 0.9 §4). No other change. Implemented by the personal_grimoire reference runtime (antfriend.github.io `df5c5c3`). |
+| 2026-12-27 | 1.23: `rest` among the question words in §7; `ask_rest`, `describe_rest` and `describe_rest_none` among the reply keys in §8 (TTG-RFC-0003 1.21 §4). A grammar that declares no `rest` reads every question as before. Implemented by the personal_grimoire reference runtime (antfriend.github.io `0cbccb2`). |
 
 *License: CC0*

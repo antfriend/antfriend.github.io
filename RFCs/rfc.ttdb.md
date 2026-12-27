@@ -37,7 +37,7 @@ selected:
   - "@LAT0LON0"
 preview:
   "@LAT0LON0": "Home: what this database is and how each record expands back to its full RFC"
-agent_note: "First cut authored 2026-07-08 by semantic compression of the 28-file RFC corpus (~266 KB -> this file). Two-way sync with robot_team 2026-11-22, 42 -> 45 records: +@LAT98LON5-7 (fleet beliefs that had never been pushed here), robot_team's fuller @LAT10LON3 body and @LAT10LON8 generalized_by edge; @LAT98LON0 carries both checkouts' edges. sal and this front matter stay per-checkout by design. 2026-11-23: @LAT10LON3/4/5/7 and @LAT60LON2 updated for TTDB-RFC-0003 v1.2, -0004 v1.1, -0005 v1.1, -0007 v0.2, TTG-RFC-0002 1.1 (external review); synced to robot_team and the website the same day. Then @LAT60LON2 for TTG-RFC-0002 1.2: the personal_grimoire runtime now conforms to southeast_step. Then @LAT60LON1/2/3/5 for TTG-RFC-0001 1.1, -0002 1.3, -0003 1.1, -0005 1.1: the holds line linking a stance to what it holds (personal_grimoire PLAN.md phase 1); synced to the website the same day, not yet to robot_team. Then the same four for TTG-RFC-0001 1.2, -0002 1.4, -0003 1.2, -0005 1.2: verb frames counted in episodes, the grammar's gaps apart (personal_grimoire PLAN.md phase 2). Then @LAT60LON1-5 for TTG-RFC-0001 1.3, -0002 1.5, -0003 1.3, -0004 1.1, -0005 1.3: tense, hedges, and a change in the owner's tense (phase 3). Then @LAT60LON1/2/3/5 for TTG-RFC-0001 1.4, -0002 1.6, -0003 1.4, -0005 1.4: modifiers as subclasses (phase 4). Then @LAT60LON1/3/5 for TTG-RFC-0001 1.5, -0003 1.5, -0005 1.5: the parameters named, and questions with the verb first (phase 5). 2026-11-24: +@LAT60LON6 for TTG-RFC-0006 0.1, constructions, and @LAT60LON1/3 for TTG-RFC-0001 1.6, -0003 1.6 (phase 6). Then @LAT60LON1/6 for TTG-RFC-0001 1.7, -0006 0.2: inheritance between constructions. 2026-11-24: @LAT60LON1/6 for TTG-RFC-0001 1.8, -0006 0.3: several parents. 2026-11-24: @LAT60LON6 for TTG-RFC-0006 0.4: abstract constructions. 2026-11-24: @LAT60LON6 for TTG-RFC-0006 0.5: a verbish name tied to its verbs. 2026-11-24: @LAT60LON6 for TTG-RFC-0006 0.6: a nounish name tied to its things. 2026-11-24: @LAT60LON6 for TTG-RFC-0006 0.7: a Spanish construction. 2026-11-24: @LAT60LON3/6 for TTG-RFC-0003 1.7, -0006 0.8: questions read by constructions. 2026-11-24: @LAT60LON1/3/6 for TTG-RFC-0001 1.9, -0003 1.8, -0006 0.9: a question gap at the verb. 2026-11-24: @LAT60LON3/6 for TTG-RFC-0003 1.9, -0006 0.10: a verb gap with no thing. 2026-11-24: @LAT60LON3/6 for TTG-RFC-0003 1.10, -0006 0.11: inherited doings. 2026-11-24: @LAT60LON3/6 for TTG-RFC-0003 1.11, -0006 0.12: a preposition before the wh-word. 2026-11-25: @LAT60LON6 for TTG-RFC-0006 0.13: part of a clause. 2026-11-25: @LAT60LON6 for TTG-RFC-0006 0.14: a relative inside a stance's clause. 2026-11-25: @LAT60LON1 for TTG-RFC-0001 1.10: stem_restore. 2026-11-25: @LAT60LON3/6 for TTG-RFC-0003 1.12, -0006 0.15: a preposition with the copula. 2026-11-25: @LAT60LON6 for TTG-RFC-0006 0.16: moving from. 2026-11-25: @LAT60LON3 for TTG-RFC-0003 1.13: no subject after a preposition; one motion across languages. 2026-11-25: @LAT60LON3 for TTG-RFC-0003 1.14: the predicate's noun before the subject. 2026-11-25: @LAT60LON2/6 for TTG-RFC-0002 1.7, -0006 0.17: an adverbial clause, and phrases after a shape. 2026-11-25: @LAT60LON1/3/5 for TTG-RFC-0001 1.11, -0003 1.15, -0005 1.6: the shape of the sayings, and construction traffic (phase 7). 2026-11-25 (later): changelog dates repaired in all three checkouts; the TTG changelogs had dated each version one day after the last, out to 2026-12-13, where git dates them 2026-11-24 and -25; record timestamps after 1795564800 reset to it. Then from robot_team: @LAT60LON1/3/4 for TTG-RFC-0001 1.12, -0003 1.16 (the bounded-store profile) and -0004 1.2 (§4 implemented on the robot_team fleet; §4.9, the report); @LAT60LON4 conf 170 -> 210 now that §4.8 passed on hardware; 46 records still. 2026-11-26: @LAT60LON4 for TTG-RFC-0004 1.3 (the robot_team fleet names the observer in its link percepts on all six boards; changing a percept's form; 1.2's merged-belief claim corrected); 46 records still. 2026-11-27: +@LAT60LON7 for TTG-RFC-0007 0.1, acts and scenes (draft, not yet implemented); 47 records. 2026-11-27 (later): @LAT60LON1/3/5/7 and @LAT30LON2 for TTG-RFC-0001 1.13, -0003 1.17, -0005 1.7, -0007 0.2 and TTCP-RFC-0002 1.1: acts and scenes implemented by the personal_grimoire runtime (antfriend.github.io 23b5202); 47 records still. 2026-11-27 (later still): @LAT60LON1 and @LAT60LON7 for TTG-RFC-0001 1.14 and -0007 0.3, a rejected scene line said by `scene_reject_<cause>` (antfriend.github.io aba3f8d); 47 records still. 2026-12-27: @LAT60LON5 for TTG-RFC-0005 1.8, near misses and loose readings (antfriend.github.io 69de4d0); @LAT60LON1 for TTG-RFC-0001 1.15 to 1.18 and @LAT60LON7 for TTG-RFC-0007 0.4 to 0.9; 47 records still. 2026-12-27 (later): +@LAT60LON8 for TTG-RFC-0008 0.5, composition (draft, stage 1 implemented, antfriend.github.io 8270b5c), and @LAT60LON1 for TTG-RFC-0001 1.19; 48 records. 2026-12-27 (later still): @LAT60LON1/5/8 for TTG-RFC-0001 1.20, -0005 1.9 and -0008 0.6, denials that lose a modifier and stage 2 of composition (antfriend.github.io 6034ffd); 48 records still. 2026-12-27 (last): @LAT60LON1/3/8 for TTG-RFC-0001 1.21, -0003 1.18 and -0008 0.7, the composed reply (antfriend.github.io 713e94b); 48 records still. Then @LAT60LON3/8 for TTG-RFC-0003 1.19 and -0008 0.8, contested beliefs in every describe reply (antfriend.github.io 50290de); 48 records still. Then @LAT60LON3 for TTG-RFC-0003 1.20, which no limit drops (antfriend.github.io d452c47); 48 records still. Then @LAT60LON1/8 for TTG-RFC-0001 1.22 and -0008 0.9, the count of facts left out (antfriend.github.io df5c5c3); 48 records still."
+agent_note: "First cut authored 2026-07-08 by semantic compression of the 28-file RFC corpus (~266 KB -> this file). Two-way sync with robot_team 2026-11-22, 42 -> 45 records: +@LAT98LON5-7 (fleet beliefs that had never been pushed here), robot_team's fuller @LAT10LON3 body and @LAT10LON8 generalized_by edge; @LAT98LON0 carries both checkouts' edges. sal and this front matter stay per-checkout by design. 2026-11-23: @LAT10LON3/4/5/7 and @LAT60LON2 updated for TTDB-RFC-0003 v1.2, -0004 v1.1, -0005 v1.1, -0007 v0.2, TTG-RFC-0002 1.1 (external review); synced to robot_team and the website the same day. Then @LAT60LON2 for TTG-RFC-0002 1.2: the personal_grimoire runtime now conforms to southeast_step. Then @LAT60LON1/2/3/5 for TTG-RFC-0001 1.1, -0002 1.3, -0003 1.1, -0005 1.1: the holds line linking a stance to what it holds (personal_grimoire PLAN.md phase 1); synced to the website the same day, not yet to robot_team. Then the same four for TTG-RFC-0001 1.2, -0002 1.4, -0003 1.2, -0005 1.2: verb frames counted in episodes, the grammar's gaps apart (personal_grimoire PLAN.md phase 2). Then @LAT60LON1-5 for TTG-RFC-0001 1.3, -0002 1.5, -0003 1.3, -0004 1.1, -0005 1.3: tense, hedges, and a change in the owner's tense (phase 3). Then @LAT60LON1/2/3/5 for TTG-RFC-0001 1.4, -0002 1.6, -0003 1.4, -0005 1.4: modifiers as subclasses (phase 4). Then @LAT60LON1/3/5 for TTG-RFC-0001 1.5, -0003 1.5, -0005 1.5: the parameters named, and questions with the verb first (phase 5). 2026-11-24: +@LAT60LON6 for TTG-RFC-0006 0.1, constructions, and @LAT60LON1/3 for TTG-RFC-0001 1.6, -0003 1.6 (phase 6). Then @LAT60LON1/6 for TTG-RFC-0001 1.7, -0006 0.2: inheritance between constructions. 2026-11-24: @LAT60LON1/6 for TTG-RFC-0001 1.8, -0006 0.3: several parents. 2026-11-24: @LAT60LON6 for TTG-RFC-0006 0.4: abstract constructions. 2026-11-24: @LAT60LON6 for TTG-RFC-0006 0.5: a verbish name tied to its verbs. 2026-11-24: @LAT60LON6 for TTG-RFC-0006 0.6: a nounish name tied to its things. 2026-11-24: @LAT60LON6 for TTG-RFC-0006 0.7: a Spanish construction. 2026-11-24: @LAT60LON3/6 for TTG-RFC-0003 1.7, -0006 0.8: questions read by constructions. 2026-11-24: @LAT60LON1/3/6 for TTG-RFC-0001 1.9, -0003 1.8, -0006 0.9: a question gap at the verb. 2026-11-24: @LAT60LON3/6 for TTG-RFC-0003 1.9, -0006 0.10: a verb gap with no thing. 2026-11-24: @LAT60LON3/6 for TTG-RFC-0003 1.10, -0006 0.11: inherited doings. 2026-11-24: @LAT60LON3/6 for TTG-RFC-0003 1.11, -0006 0.12: a preposition before the wh-word. 2026-11-25: @LAT60LON6 for TTG-RFC-0006 0.13: part of a clause. 2026-11-25: @LAT60LON6 for TTG-RFC-0006 0.14: a relative inside a stance's clause. 2026-11-25: @LAT60LON1 for TTG-RFC-0001 1.10: stem_restore. 2026-11-25: @LAT60LON3/6 for TTG-RFC-0003 1.12, -0006 0.15: a preposition with the copula. 2026-11-25: @LAT60LON6 for TTG-RFC-0006 0.16: moving from. 2026-11-25: @LAT60LON3 for TTG-RFC-0003 1.13: no subject after a preposition; one motion across languages. 2026-11-25: @LAT60LON3 for TTG-RFC-0003 1.14: the predicate's noun before the subject. 2026-11-25: @LAT60LON2/6 for TTG-RFC-0002 1.7, -0006 0.17: an adverbial clause, and phrases after a shape. 2026-11-25: @LAT60LON1/3/5 for TTG-RFC-0001 1.11, -0003 1.15, -0005 1.6: the shape of the sayings, and construction traffic (phase 7). 2026-11-25 (later): changelog dates repaired in all three checkouts; the TTG changelogs had dated each version one day after the last, out to 2026-12-13, where git dates them 2026-11-24 and -25; record timestamps after 1795564800 reset to it. Then from robot_team: @LAT60LON1/3/4 for TTG-RFC-0001 1.12, -0003 1.16 (the bounded-store profile) and -0004 1.2 (§4 implemented on the robot_team fleet; §4.9, the report); @LAT60LON4 conf 170 -> 210 now that §4.8 passed on hardware; 46 records still. 2026-11-26: @LAT60LON4 for TTG-RFC-0004 1.3 (the robot_team fleet names the observer in its link percepts on all six boards; changing a percept's form; 1.2's merged-belief claim corrected); 46 records still. 2026-11-27: +@LAT60LON7 for TTG-RFC-0007 0.1, acts and scenes (draft, not yet implemented); 47 records. 2026-11-27 (later): @LAT60LON1/3/5/7 and @LAT30LON2 for TTG-RFC-0001 1.13, -0003 1.17, -0005 1.7, -0007 0.2 and TTCP-RFC-0002 1.1: acts and scenes implemented by the personal_grimoire runtime (antfriend.github.io 23b5202); 47 records still. 2026-11-27 (later still): @LAT60LON1 and @LAT60LON7 for TTG-RFC-0001 1.14 and -0007 0.3, a rejected scene line said by `scene_reject_<cause>` (antfriend.github.io aba3f8d); 47 records still. 2026-12-27: @LAT60LON5 for TTG-RFC-0005 1.8, near misses and loose readings (antfriend.github.io 69de4d0); @LAT60LON1 for TTG-RFC-0001 1.15 to 1.18 and @LAT60LON7 for TTG-RFC-0007 0.4 to 0.9; 47 records still. 2026-12-27 (later): +@LAT60LON8 for TTG-RFC-0008 0.5, composition (draft, stage 1 implemented, antfriend.github.io 8270b5c), and @LAT60LON1 for TTG-RFC-0001 1.19; 48 records. 2026-12-27 (later still): @LAT60LON1/5/8 for TTG-RFC-0001 1.20, -0005 1.9 and -0008 0.6, denials that lose a modifier and stage 2 of composition (antfriend.github.io 6034ffd); 48 records still. 2026-12-27 (last): @LAT60LON1/3/8 for TTG-RFC-0001 1.21, -0003 1.18 and -0008 0.7, the composed reply (antfriend.github.io 713e94b); 48 records still. Then @LAT60LON3/8 for TTG-RFC-0003 1.19 and -0008 0.8, contested beliefs in every describe reply (antfriend.github.io 50290de); 48 records still. Then @LAT60LON3 for TTG-RFC-0003 1.20, which no limit drops (antfriend.github.io d452c47); 48 records still. Then @LAT60LON1/8 for TTG-RFC-0001 1.22 and -0008 0.9, the count of facts left out (antfriend.github.io df5c5c3); 48 records still. Then @LAT60LON1/3/8 for TTG-RFC-0001 1.23, -0003 1.21 and -0008 0.10, asking for the rest (antfriend.github.io 0cbccb2); 48 records still."
 ```
 
 ---
@@ -848,12 +848,12 @@ composite) gate every addition.
 @LAT60LON1 | created:1789257600 | updated:1798329600 | relates:depends_on@LAT10LON1,depends_on@LAT30LON1
 [ew]
 conf:210
-rev:19
+rev:20
 sal:90
 touched:1798329600
 [/ew]
 
-**TTG-RFC-0001 — Grammar in the Store** (Stable, 1.22)
+**TTG-RFC-0001 — Grammar in the Store** (Stable, 1.23)
 src: TTG-RFC-0001-Grammar-in-the-Store.md
 
 A language's grammar is data in the same TTDB as the corpus it reads: `ttdb-grammar`
@@ -882,6 +882,7 @@ end-of-run keys; 1.17 `tell_already`, `scene_end_already` and `drift_grounds`; 1
 1.20 `modifier_denied` and `noted_narrowed` (TTG-RFC-0005 1.9).
 1.21 `label_composed` and `label_composed_inferred` (TTG-RFC-0008 0.7).
 1.22 `composed_more` and the unit `ground` (TTG-RFC-0008 0.9).
+1.23 the question words `rest`, with `ask_rest`, `describe_rest` and `describe_rest_none`.
 
 ---
 
@@ -917,12 +918,12 @@ Pixel slept, the dog barked*).
 @LAT60LON3 | created:1789257600 | updated:1798329600 | relates:depends_on@LAT60LON1,depends_on@LAT60LON2,depends_on@LAT10LON2,depends_on@LAT10LON5,depends_on@LAT10LON7
 [ew]
 conf:210
-rev:20
+rev:21
 sal:80
 touched:1798329600
 [/ew]
 
-**TTG-RFC-0003 — Beliefs, Vector Reasoning and Grounded Response** (Stable, 1.20)
+**TTG-RFC-0003 — Beliefs, Vector Reasoning and Grounded Response** (Stable, 1.21)
 src: TTG-RFC-0003-Beliefs-Reasoning-Response.md
 
 Beliefs are derived from episodes, never written by hand: per triple, episodes (not
@@ -953,6 +954,7 @@ said. 1.17: the `act` intent, the *done* kind, and a reply's `key` (TTG-RFC-0007
 should show contested beliefs that point at the thing as well as those about it.
 1.19: the reference runtime shows them in every describe reply, composed or not.
 1.20: a limit on the reply's lists counts only what is settled, and drops no contested belief.
+1.21: *Tell me more about…* gives all that a describe reply's limits left out, and only that.
 
 ---
 
@@ -1110,12 +1112,12 @@ consent asked about the words a write would add, and the card at a run's end. 0.
 @LAT60LON8 | created:1798329600 | updated:1798329600 | relates:depends_on@LAT60LON1,depends_on@LAT60LON2,depends_on@LAT60LON3,depends_on@LAT60LON4,depends_on@LAT60LON5
 [ew]
 conf:90
-rev:5
+rev:6
 sal:60
 touched:1798329600
 [/ew]
 
-**TTG-RFC-0008 — Composition: Saying What Follows, in the Owner's Words** (Draft, 0.9)
+**TTG-RFC-0008 — Composition: Saying What Follows, in the Owner's Words** (Draft, 0.10)
 src: TTG-RFC-0008-Composition.md
 
 A ground worded as a new sentence, with no language model. It adds a wording, not a ground;
@@ -1135,6 +1137,7 @@ missed, and the composed reply preferred in 10 of 10. Natural sentences seldom c
 the quotes beneath; what cannot be worded keeps its old form, and facts past the limit are left out.
 0.8: contested beliefs about a thing are shown whether or not a store composes.
 0.9: a composed reply says how many facts were left out past the limit (`composed_more`).
+0.10: the facts past the limit can be asked for (*Tell me more about…*, `ask_rest`).
 
 ---
 

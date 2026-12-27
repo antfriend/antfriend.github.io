@@ -1,6 +1,6 @@
 # TTG-RFC-0003: Beliefs, Vector Reasoning and Grounded Response
 
-**Version:** 1.20
+**Version:** 1.21
 **Status:** Stable — implemented in the personal_grimoire reference runtime
 **RFC Number:** 0003
 **Project:** toot-toot-engineering
@@ -247,6 +247,15 @@ by kind:
 | carried | `label_carried` | in a bounded store (§2.1), a belief whose sayings were folded: the triple, the number of episodes carried and the horizon, no quote |
 | done | `label_done` | an act the input did (TTG-RFC-0007 §8.3): the sentence, never a ground for anything |
 
+**Asking for the rest.** An input whose first `rest` word stands straight before an `about` word, with only
+`wh_thing` words, `about` words and function words before it, is a describe question about what follows the
+`about` word, and asks for what the describe reply leaves out: *Tell me more about Pixel*, *What else about
+Pixel?* It is tried before the rows above. A `rest` word anywhere else is a word like any other. The reply
+has the head `describe_rest` and holds every ground that `answer_max_items` or `compose_max_sentences`
+keeps out of the describe reply, and no other, with no limit of its own; contested beliefs, comentions and
+the pace are not repeated. Where nothing was left out the head is `describe_rest_none`. The question names
+its topic, so the answer depends on the store alone and not on what was asked before.
+
 **Composed wording.** In a describe reply, a ground of the first two kinds may be worded as a new sentence
 where the grammar declares `forms` (TTG-RFC-0008). It is a wording and not another kind of ground: it is
 printed under `label_composed` for a direct ground and `label_composed_inferred` for an inference, with
@@ -364,6 +373,7 @@ modifiers (TTG-RFC-0005 §3), `modifier_max_words 2`, and, for constructions
 | 2026-12-27 | 1.18: §3, describe(x) SHOULD include contested beliefs pointing at x; §4, the composed wording of a ground; §6.3 answered for describe replies (TTG-RFC-0008 0.7). Implemented by the personal_grimoire reference runtime (antfriend.github.io `713e94b`). |
 | 2026-12-27 | 1.19: §3, the reference runtime now includes contested beliefs pointing at x in every describe reply, composed or not; the limit that remains. Implemented by the personal_grimoire reference runtime (antfriend.github.io `50290de`). |
 | 2026-12-27 | 1.20: §3, the limit on a describe reply's lists does not count or drop contested beliefs, which closes the gap 1.19 named. Implemented by the personal_grimoire reference runtime (antfriend.github.io `d452c47`). |
+| 2026-12-27 | 1.21: §4, **asking for the rest** of a describe reply. Implemented by the personal_grimoire reference runtime (antfriend.github.io `0cbccb2`). |
 
 ---
 

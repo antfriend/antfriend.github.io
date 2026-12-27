@@ -1,6 +1,6 @@
 # TTG-RFC-0008: Composition — Saying What Follows, in the Owner's Words
 
-**Version:** 0.9
+**Version:** 0.10
 **Status:** Draft — stages 1 to 3 of §11 are done in the personal_grimoire reference runtime: the `forms`
 record and §4–§6, the owner's judging, and the composed reply to *Tell me about…*
 **RFC Number:** 0008
@@ -130,6 +130,11 @@ number left out, and SHOULD say it, by `composed_more`, where any are and the gr
 about Pixel, the reference runtime leaves out that Pixel is an animal and ends *1 fact left out, past the
 first 6.* The number counts only facts that read back and could have been said. It does not count grounds
 that `answer_max_items` cuts from a list, which are still cut without a word.
+
+**Asking for the rest.** *Tell me more about Pixel* (TTG-RFC-0003 §4) composes the facts past the limit, all
+of them, in the plan's order and under the same marks, so that the two replies together say each composed
+fact once. Where the grammar words the question as `ask_rest`, a host MAY make the `composed_more` line ask
+it. It MUST first check that the grammar reads that wording as this question about this thing.
 
 **Not composed.** Contested, held and superseded facts, comentions and search results keep their
 present replies.
@@ -372,11 +377,12 @@ overstates a *correctly read* saying, and no cause in §5 can name it, §5's app
 | `responses` | `label_composed` | the mark on a sentence composed from what was said |
 | `responses` | `label_composed_inferred` | the mark on a sentence composed from what follows |
 | `responses` | `composed_more` | how many facts were past the limit: `{facts}`, counted in `unit_ground`, and `{max}` |
+| `responses` | `ask_rest` | the question that asks for them, about `{term}` |
 | fence | `ttdb-composed` | composed text in an export (§7) |
 
 Suggested English: `label_composed: composed from your words`,
 `label_composed_inferred: composed, inferred, not said`, `composed_more: {facts} left out, past the first {max}.`
-and `unit_ground: fact | facts`.
+`unit_ground: fact | facts` and `ask_rest: Tell me more about {term}.`
 
 ---
 
@@ -426,8 +432,8 @@ wording; *done, antfriend.github.io `713e94b`*. (4) The phone app. (5) An ESP32 
    *Answered in TTG-RFC-0005 1.8*, which marks and does not hold. Its near-miss words also
    settle *Pixel is almost a cat*, which leaves one CP-5 failure of 42, *Pixel is said to be a cat*.
 
-8. **Facts past the limit.** The reply says how many were left out (§4, 0.9). There is still no way to
-   ask for the rest.
+8. **Facts past the limit.** *Answered in 0.9 and 0.10*: the reply says how many were left out, and *Tell
+   me more about…* gives them (§4). A bare *Tell me more* would need the question before it, and is not read.
 
 ---
 
@@ -435,6 +441,7 @@ wording; *done, antfriend.github.io `713e94b`*. (4) The phone app. (5) An ESP32 
 
 | Date | Change |
 |---|---|
+| 2026-12-27 | 0.10: asking for the rest (§4), `ask_rest` (§10), §12.8 answered. Implemented by the personal_grimoire reference runtime (antfriend.github.io `0cbccb2`). |
 | 2026-12-27 | 0.9: a composed reply says how many facts it left out, by `composed_more` (§4, §10, §12.8). Implemented by the personal_grimoire reference runtime (antfriend.github.io `df5c5c3`). |
 | 2026-12-27 | 0.8: contested beliefs about a thing are shown whether or not a store composes (§4, §11). Implemented by the personal_grimoire reference runtime (antfriend.github.io `50290de`). |
 | 2026-12-27 | 0.7: stage 3, the composed reply (§7, §8, §9, §11); facts past the limit left out (§4, §12.8); sentences of one kind under one mark, no composition without both labels, and the cursor (§7); where contested beliefs are still left out (§4). Implemented by the personal_grimoire reference runtime (antfriend.github.io `713e94b`). |
