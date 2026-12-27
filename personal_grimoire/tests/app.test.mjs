@@ -1,5 +1,5 @@
 // The engine, headless: index.html's own script against the real store.
-import { loadEngine, read, scriptOf } from "../tools/harness.mjs";
+import { loadEngine, read, root, scriptOf } from "../tools/harness.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -1944,6 +1944,19 @@ section("the example stores and the release page (examples/, release.html)");
     ok(PG.driftText(unkeyed.G, same).startsWith("again: no, as you said → no, as you said"), "and without the key it prints both verdicts");
     const head = PG.say(S.G, "scene_end_end", { scene:e1.scene, n:e1.played, total:e1.total });
     ok(head && !head.includes("{"), "and the store says how it ended", head);
+  }
+  // the songs store: each song a scene held to its recording, as long as its score
+  {
+    const S = PG.openStore(read("examples/songs_ttdb.md").replace(/\r\n?/g, "\n")), recs = PG.records(S.st);
+    for (const rec of PG.scenesOf(S.st)){
+      const p = PG.planOf(S, rec, { select:"view" });
+      ok(!p.errors.length && p.cls === "view" && p.calls.length > 1 && p.calls.every(c => c.caption && recs.some(r => r.id === c.args.target)),
+         rec.title + " plans cleanly, and every part turns to a record of its own", JSON.stringify(p.errors));
+      ok(fs.existsSync(path.join(root, p.audio)), "its recording is in the site", p.audio);
+      const score = recs.map(r => /```verbalizer-score\n([\s\S]*?)\n```/.exec(r.chunk ? r.chunk.text : r.body || "")).find(Boolean);
+      const waits = score ? [...score[1].matchAll(/^wait (\d+)/gm)].reduce((a, m) => a + +m[1], 0) : 0, holds = p.calls.reduce((a, c) => a + c.hold, 0);
+      ok(waits > 0 && Math.abs(waits - holds) < 500, "and its parts last as long as its score", waits + " and " + holds + " ms");
+    }
   }
   // ?store= opens a file in the examples folder and nothing else
   ok(PG.examplePath("examples/clauses_ttdb.md") === "examples/clauses_ttdb.md", "?store= takes an example by its path");

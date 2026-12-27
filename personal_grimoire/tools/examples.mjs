@@ -153,6 +153,24 @@ export const EXAMPLES = [
       { q: "Do I like coffee?", verdict: "contest" },
     ],
   },
+  {
+    // songs the Verbalizer sings, each a place on the globe and a scene that plays its recording
+    file: "songs_ttdb.md",
+    title: "Verbalizer songs",
+    records: "tools/songs_records.md",
+    select: "@LAT26LON60",
+    sayings: [
+      "Lounge is a song.",
+      "The Verbalizer sings Lounge.",
+      "Moon is a verse. Velvet is a bridge.",
+      "Lounge has a verse. Lounge has a bridge.",
+    ],
+    ask: [
+      { q: "Is Lounge a song?", verdict: "affirm" },
+      { q: "Who sings Lounge?", terms: "verbalizer" },
+      { q: "Is Velvet a bridge?", verdict: "affirm" },
+    ],
+  },
 ];
 
 /* The example's store text, built from the seed's text by the engine itself. */

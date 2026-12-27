@@ -231,6 +231,46 @@ section("a run ends on a card, and asks about the words it would write (TTG-RFC-
      "a Spanish scene's card is in Spanish", card.slice(0, 240));
 }
 
+section("a scene keeps to its own audio (examples/songs_ttdb.md)");
+{
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const stage = (play = () => Promise.resolve()) => {
+    const h = host([]), at = expr => vm.runInContext(expr, h.ctx), made = [];
+    h.g.Audio = class { constructor(src){ this.src = src; this.currentTime = 0; this.duration = 1; this.on = false; made.push(this); }
+      play(){ this.on = true; return play(); } pause(){ this.on = false; } };
+    // the song's own steps, each a tenth of a second
+    h.g.load(read("examples/songs_ttdb.md").replace(/hold_ms: \d+/g, "hold_ms: 100"), "example");
+    at("planStart(scenesOf(S.st)[0])");
+    return { g:h.g, at, a:made[0], thrown:h.thrown };
+  };
+  {
+    const s = stage();
+    ok(s.a && s.a.src === "../sounds/lounge.MP3" && s.a.on, "playing the scene plays its recording", s.a && s.a.src);
+    await wait(180);
+    ok(s.at("playing.i") === 0, "while the recording loads, the walk waits on its first step", s.at("playing.i"));
+    s.a.currentTime = 0.11;
+    await wait(130);
+    ok(s.at("playing.i") === 1, "and goes on when the recording gets there", s.at("playing.i"));
+    s.g.scenePause();
+    ok(!s.a.on, "a pause pauses the recording");
+    s.a.currentTime = 0.21;
+    await wait(130);
+    ok(s.at("playing.i") === 1, "and the walk stays where it is");
+    s.g.sceneResume();
+    ok(s.a.on, "resuming plays it on");
+    await wait(40);
+    ok(s.at("playing.i") === 2, "from where the recording is, not from the start of the step", s.at("playing.i"));
+    s.g.sceneStop();
+    ok(!s.a.on && !s.at("playing") && !s.thrown.length, "stopping ends both");
+  }
+  {
+    const s = stage(() => Promise.reject(Object.assign(new Error("x"), { name:"NotSupportedError" })));
+    await wait(150);
+    ok(s.at("playing.i") === 1, "a recording that will not play leaves the walk on its own times", s.at("playing.i"));
+    s.g.sceneStop();
+  }
+}
+
 section("an FM-1 says the answers (examples/fm1_ttdb.md)");
 {
   // a synthesizer played here: what it is sent, in order; `ports` are the outputs the browser would list

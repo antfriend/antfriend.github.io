@@ -5283,6 +5283,7 @@ function stepsHtml(rec, stop){
  * question asked pauses the walk, and the reader resumes or stops it: it is an
  * offer, never a thing to be caught in, and a glance away does not lose it.   */
 let playing = null;
+let company = null;   // the bar's own music, once booted: it rests while a scene has audio of its own
 function sceneStop(){
   if (!playing) return;
   fm1Hush();
@@ -5294,12 +5295,14 @@ function sceneStop(){
 /* A hand on the globe, another record chosen or a question asked pauses a walk
    rather than ending it (TTG-RFC-0007 §6.2): the page keeps the step it was on and
    the record it stood on, and resuming turns back there and goes on, the step it
-   paused in held again from the start. Stopping is the reader's own choice.      */
+   paused in held again from the start. Audio of the scene's own pauses with it, and
+   a step held to that audio goes on from where it was. Stopping is the reader's own choice. */
 function scenePause(){
   const P = playing;
   if (!P || P.paused) return;
   clearTimeout(P.timer);
   fm1Hush();
+  if (P.audio) try { P.audio.pause(); } catch (err){ /* gone */ }
   P.paused = { key:selectedKey };
   refreshScene();
 }
@@ -5311,7 +5314,8 @@ function sceneResume(){
   if (key) select(key, true);
   if (playing !== P) return;
   if (P.plan){
-    if (P.waiting === false) P.timer = setTimeout(() => { if (playing === P) planAt(P.ahead); }, P.hold);
+    if (P.audio) audioPlay(P);
+    if (P.waiting === false) planHold(P);
   } else edgeWait();
   refreshScene();
 }
@@ -5453,9 +5457,35 @@ function planStart(rec){
   if (!plan.calls.length) return;
   if (plan.stale) appendTurn(rec.title, `<div class="note">${esc(say(G, "scene_stale", { hash:plan.pin, steps:plan.calls.filter(c => c.said).map(c => c.step).join(", ") }))}</div>`);
   fm1Forget();
-  playing = { plan, rec, run:runStart(S, plan), i:-1, timer:0, waiting:false, audio:null, wrote:false };
-  if (plan.audio){ try { playing.audio = new Audio(plan.audio); playing.audio.loop = true; playing.audio.play().catch(() => {}); } catch (err){ /* no audio */ } }
+  playing = { plan, rec, run:runStart(S, plan), i:-1, timer:0, waiting:false, audio:null, wrote:false, due:0 };
+  if (plan.audio){
+    const P = playing;
+    try { P.audio = new Audio(plan.audio); P.audio.loop = true; P.audio.onerror = () => { P.audio = null; }; } catch (err){ P.audio = null; /* no audio */ }
+    if (P.audio){ if (company) company.rest(); audioPlay(P); }
+  }
   planAt(0);
+}
+// a scene whose audio cannot play goes on without it, on its steps' own times
+function audioPlay(P){
+  const lose = () => { P.audio = null; };
+  try { const p = P.audio.play(); if (p && p.catch) p.catch(err => { if (!P.paused && !(err && err.name === "AbortError")) lose(); }); } catch (err){ lose(); }
+}
+/* What is left of a step, in ms, by the scene's own audio: the steps before it and its own
+   hold add up to a place in the recording, so the walk waits while the recording loads and
+   never drifts from it. Null when there is no such place: no audio, a step the reader
+   turned, or a walk longer than its recording, which then loops.                       */
+function audioLeft(P){
+  const a = P.audio;
+  if (!a || P.due == null || !(a.currentTime >= 0) || a.duration * 1000 < P.due) return null;
+  return Math.max(0, P.due - a.currentTime * 1000);
+}
+function planHold(P){
+  const left = audioLeft(P);
+  P.timer = setTimeout(() => {
+    if (playing !== P || P.paused) return;
+    if (audioLeft(P) > 30) return planHold(P);
+    planAt(P.ahead);
+  }, left == null ? P.hold : left);
 }
 function planAt(i){
   const P = playing;
@@ -5489,13 +5519,14 @@ function planAt(i){
   if (c.actuator === "tell" && out.reply){ P.wrote = true; after(); }
   const next = nextCall(plan, i, out.key);
   if (playing !== P) return;
-  if (c.advance === "hand"){ P.waiting = next; refreshScene(); return; }
+  if (c.advance === "hand"){ P.due = null; P.waiting = next; refreshScene(); return; }
   refreshScene();
   // a browser hears no fleet's pulse, so a beat is held as its step's own time; where it goes and
   // how long it holds are kept, so a paused run can hold the step again
   P.hold = c.actuator === "hold" && +out.args.ms > 0 ? +out.args.ms : Math.max(c.hold, spoken);
   P.ahead = next;
-  if (!P.paused) P.timer = setTimeout(() => { if (playing === P) planAt(next); }, P.hold);
+  if (P.due != null) P.due += P.hold;
+  if (!P.paused) planHold(P);
 }
 /* The card at a run's end (§6.2): how it ended, each question it asked and its
    verdict in plain words, what it told, and what changed since the last playing,
@@ -5521,6 +5552,7 @@ function planEnd(why){
   clearTimeout(P.timer);
   if (P.audio) try { P.audio.pause(); } catch (err){ /* gone */ }
   playing = null;
+  if (P.plan.audio && company) company.back();
   P.run.stopped = why;
   const wrote = writeRun(S, P.plan, P.run, unixNow());
   // the card is said in the scene's language, as its replies were
@@ -6422,6 +6454,7 @@ function boot(){
     const arm = () => { if (waiting) return; waiting = true; for (const t of ["pointerdown", "keydown"]) document.addEventListener(t, wake, true); };
     const unarm = () => { waiting = false; for (const t of ["pointerdown", "keydown"]) document.removeEventListener(t, wake, true); };
     const start = () => {
+      if (playing && playing.audio) return show(true);
       if (!song){
         song = new Audio(music.dataset.song);
         song.preload = "auto";
@@ -6441,6 +6474,7 @@ function boot(){
       wanted = !wanted; remember(wanted);
       if (wanted) start(); else stop();
     });
+    company = { rest(){ unarm(); if (song) song.pause(); }, back(){ if (wanted) start(); } };
     if (wanted) start();
   }
   wireSphere();

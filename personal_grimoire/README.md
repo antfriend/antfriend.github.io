@@ -1,11 +1,13 @@
 # Personal Grimoire
 
 
-> **What's new:** [the grimoire answers aloud](index.html?store=examples/fm1_ttdb.md): a scene asks questions of your words, and an FM-1 synthesizer running [the Verbalizer](https://antfriend.github.io/verbalizer/) says each answer, or with the Verbalizer 1.7 reads it out in full ([how it works](#an-fm-1-can-say-the-answers)).
+> **What's new:** [a globe of Verbalizer songs](index.html?store=examples/songs_ttdb.md): the first is LOUNGE at full length, and playing it turns the globe to each part as it is sung ([how it works](#a-scene-can-be-a-song)).
+>
+> [The grimoire answers aloud](index.html?store=examples/fm1_ttdb.md): a scene asks questions of your words, and an FM-1 synthesizer running [the Verbalizer](https://antfriend.github.io/verbalizer/) says each answer, or with the Verbalizer 1.7 reads it out in full ([how it works](#an-fm-1-can-say-the-answers)).
 >
 > [The scenes store](index.html?store=examples/scenes_ttdb.md) opens on a walk that plays five scenes, one after another: slides answered from your words each time they are shown, a review that flies through your doubts, a write that asks first, a Spanish scene, and a scene pinned to an older grammar ([how it works](release.html#scenes)).
 >
-> [The release page](release.html) shows what came of the seven phases, the constructions series and the slow-verb meter, each with an example store to try in the page: [constructions](index.html?store=examples/constructions_ttdb.md), [part of a clause](index.html?store=examples/clauses_ttdb.md), [two languages](index.html?store=examples/dos_lenguas_ttdb.md), [belief trajectories](index.html?store=examples/trajectories_ttdb.md), [the slow verb](index.html?store=examples/slow_verb_ttdb.md), [scenes](index.html?store=examples/scenes_ttdb.md) and [answers aloud](index.html?store=examples/fm1_ttdb.md).
+> [The release page](release.html) shows what came of the seven phases, the constructions series and the slow-verb meter, each with an example store to try in the page: [constructions](index.html?store=examples/constructions_ttdb.md), [part of a clause](index.html?store=examples/clauses_ttdb.md), [two languages](index.html?store=examples/dos_lenguas_ttdb.md), [belief trajectories](index.html?store=examples/trajectories_ttdb.md), [the slow verb](index.html?store=examples/slow_verb_ttdb.md), [scenes](index.html?store=examples/scenes_ttdb.md), [answers aloud](index.html?store=examples/fm1_ttdb.md) and [songs](index.html?store=examples/songs_ttdb.md).
 
 <img src="Grimoire-card.jpg" alt="A tooled leather grimoire with a brass clasp and an eye set in its cover." width="360">
 
@@ -177,7 +179,7 @@ The rules every change so far has kept, and the checks that hold them:
    exactly as it did; a new key's default is the old behaviour.
 3. **Episodes are never rewritten.** Old episodes get a new reading only through a re-reading
    the owner takes (`node tools/reread.mjs` reports nothing for the seed).
-4. **Byte-stable round trip**, for the seed store and every example store (the seven are linked at
+4. **Byte-stable round trip**, for the seed store and every example store (the eight are linked at
    the top of this page), which `node tools/examples.mjs` rebuilds from the seed's grammar
    (`--check` says if one is stale).
 5. **Published results hold.** bAbI tasks 1 and 15 keep their outcome hashes in every
@@ -391,6 +393,23 @@ its stops from your doubts, a write that asks first and records which scene told
 scene that rejects an English line, and a scene pinned to an older grammar. Its records are
 written in [tools/scenes_records.md](tools/scenes_records.md), and `node tools/examples.mjs`
 builds the store from them.
+
+### A scene can be a song
+
+[The songs store](index.html?store=examples/songs_ttdb.md) is a globe of songs sung by
+[the Verbalizer](https://antfriend.github.io/verbalizer/). Each song is a scene whose `audio_path` is its
+recording, with a step for each part, so the globe turns to a part as it is sung:
+
+```
+audio_path: ../sounds/lounge.MP3
+step: verse1 | do: select | target: @LAT44LON60 | hold_ms: 21819
+```
+
+Steps that hold are timed by the recording itself: the walk waits while it loads, pausing the walk pauses
+it, and resuming goes on from the same note. The bar's **♪ music** rests meanwhile. If the
+recording cannot play, the steps keep their own times. The first song is LOUNGE at full length, 4:22, and
+the score it was made from is a record beside it. The records are written in
+[tools/songs_records.md](tools/songs_records.md), and `node tools/examples.mjs` builds the store from them.
 
 ### An FM-1 can say the answers
 
