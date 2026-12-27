@@ -1,7 +1,7 @@
 # Personal Grimoire
 
 
-> **What's new:** [the grimoire answers aloud](index.html?store=examples/fm1_ttdb.md): a scene asks questions of your words, and an FM-1 synthesizer running [the Verbalizer](https://antfriend.github.io/verbalizer/) says each answer ([how it works](#an-fm-1-can-say-the-answers)).
+> **What's new:** [the grimoire answers aloud](index.html?store=examples/fm1_ttdb.md): a scene asks questions of your words, and an FM-1 synthesizer running [the Verbalizer](https://antfriend.github.io/verbalizer/) says each answer, or with the Verbalizer 1.7 reads it out in full ([how it works](#an-fm-1-can-say-the-answers)).
 >
 > [The scenes store](index.html?store=examples/scenes_ttdb.md) opens on a walk that plays five scenes, one after another: slides answered from your words each time they are shown, a review that flies through your doubts, a write that asks first, a Spanish scene, and a scene pinned to an older grammar ([how it works](release.html#scenes)).
 >
@@ -409,7 +409,24 @@ what it lacks and the scene goes on.
 The seed store does not declare `fm1`. To use it in your own store, copy the record *The words the
 FM-1 knows* from [tools/fm1_records.md](tools/fm1_records.md): it holds the actuator's line, the
 instrument's words by number, and the MIDI ports to look for. The FM-1 is put on its Words page
-and its WORD knob is turned; nothing saved on it changes. It can say only those 24 words.
+and its WORD knob is turned; nothing saved on it changes.
+
+**Any text.** The Verbalizer 1.7 or later also takes speech as sounds, so the store's second scene,
+*the grimoire reads its answers*, says each reply in full: the verdict, then the sayings of yours it
+rests on. A step's `text` can be any sentence, or `answer` for the last reply:
+
+```
+step: penguin   | ask: Can penguins fly?
+step: penguin_a | do: fm1 | text: answer
+```
+
+The page turns the letters into sounds, by the rules in the record *How English is spoken*: some 570
+letter-to-sound rules after the Naval Research Laboratory's of 1976, and 630 words that break them,
+from the CMU Pronouncing Dictionary. Of the 1,500 most frequent words it gets 98% right by that
+dictionary; of rarer ones about six in ten, with one sound in ten wrong. A `word:` line corrects a word. The
+browser asks separately whether the page may send the instrument messages of its own. An FM-1 with an
+earlier Verbalizer does not answer them, and says what it can: its 24 words. Copy the speech record
+too if you use this in your own store.
 
 ---
 
@@ -681,8 +698,8 @@ an act is found only at the head of a sentence and only in the words a grammar l
 you show me Pixel?* is a question and *Let's look at Pixel* a saying, until a construction can name
 an act. Scenes from other stores, and a fleet that turns its slides on the beat, are specified and
 not yet played: this page treats every scene in its store as its own, and holds a beat as a step's
-own time. An FM-1 says only its 24 built-in words; saying any text would need letters turned to
-sounds here and a new message in its firmware.
+own time. An FM-1 says any text only in English, reading
+other languages as if they were, and numbers digit by digit.
 
 **Beside them, the slow verb** — [`@LAT98LON10`](lat98lon10), a prototype. How fast what you say
 of a term changes, per episode, is a measurement the store can already make: a triple turning

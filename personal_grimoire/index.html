@@ -518,6 +518,7 @@ function parseRecord(raw){
   r.actuators = fence(rest, "ttdb-actuators");
   r.run = fence(rest, "ttdb-run");
   r.fm1 = fence(rest, "ttdb-fm1");
+  r.speech = fence(rest, "ttdb-speech");
   r.body = rest.replace(new RegExp(FENCE + "ttdb-[a-z]+\\n[\\s\\S]*?" + FENCE, "g"), "").trim();
   return r;
 }
@@ -687,7 +688,137 @@ function fm1Of(S){
   if (!rec) return null;
   const b = parseBlock(rec.fm1), list = new Map(), one = k => String(many(b, k)[0] || "");
   for (const c of many(b, "word").map(cols)) if (c[0] && /^\d+$/.test(c[1] || "") && +c[1] < 24) list.set(c[0].toLowerCase(), +c[1]);
-  return { ports:many(b, "port"), list, pitch:+one("note") || 48, ms:+one("ms") || 800, absent:one("absent"), lacks:one("unknown") };
+  return { ports:many(b, "port"), list, pitch:+one("note") || 48, ms:+one("ms") || 800, absent:one("absent"), lacks:one("unknown"), older:one("older"), replies:one("replies") };
+}
+/* How the store says text is spoken (its ttdb-speech block): the instrument's sounds
+   by number, the phones made of them, the letters' rules, the words that keep none of
+   them, and the melody. Everything about the language is in the block; what is here
+   only follows it. null when the store has none.                                 */
+function speechOf(S){
+  const rec = records(S.st).find(r => r.speech != null);
+  if (!rec) return null;
+  if (rec.speechRead) return rec.speechRead;
+  const b = parseBlock(rec.speech), Sp = { sounds:new Map(), phones:new Map(), classes:new Map(), rules:new Map(), list:new Map(), letters:new Map(), tails:[], weak:new Set(), marks:new Map(), num:{} };
+  for (const c of many(b, "sound").map(cols)) if (/^\d+$/.test(c[1] || "") && +c[1] < 64) Sp.sounds.set(c[0], +c[1]);
+  for (const c of many(b, "phone").map(cols)){
+    const steps = String(c[1] || "").split(";").map(words).filter(s => Sp.sounds.has(s[0]) && parseFloat(s[1]) > 0)
+      .map(s => ({ sound:Sp.sounds.get(s[0]), ms:Math.min(parseFloat(s[1]), 1000), bends:s[1].endsWith("*") }));
+    if (steps.length) Sp.phones.set(c[0], { steps, vowel:c[2] === "vowel", weak:c[3] === "weak" });
+  }
+  const phones = v => words(v).filter(p => Sp.phones.has(p.replace(/1$/, "")));
+  for (const c of many(b, "class").map(cols)) Sp.classes.set(c[0], words(c[1]).sort((x, y) => y.length - x.length));
+  for (const c of many(b, "rule").map(cols)){
+    const m = /^([^\[\]]*)\[([^\[\]]+)\]([^\[\]]*)$/.exec(c[0]);
+    if (!m) continue;
+    const at = m[2][0];
+    if (!Sp.rules.has(at)) Sp.rules.set(at, []);
+    Sp.rules.get(at).push({ left:[...m[1]].reverse(), text:m[2], right:[...m[3]], phones:phones(c[1]) });
+  }
+  for (const c of many(b, "word").map(cols)) Sp.list.set(c[0], phones(c[1]));
+  for (const c of many(b, "letter").map(cols)) Sp.letters.set(c[0], phones(c[1]));
+  for (const c of many(b, "tail").map(cols)) Sp.tails.push({ text:c[0], phones:phones(c[1]), after:words(c[2]) });
+  for (const c of many(b, "mark").map(cols)) for (const ch of c[0]) if (ch !== " ") Sp.marks.set(ch, { ms:clamp(+c[1] || 0, 0, 2000), turn:+c[2] || 0, ends:c[3] === "ends" });
+  many(b, "weak").forEach(v => words(v).forEach(w => Sp.weak.add(w)));
+  for (const k of ["note", "stress", "opening", "closing", "short", "last", "limit"]) Sp.num[k] = isFinite(+b[k]) ? +b[k] : 0;
+  return rec.speechRead = Sp;
+}
+/* One side of a rule against the letters beside it: a class by its sign, `_` the
+   word's edge, `^` a letter that is no vowel, `:` any number of those, `#` a run of
+   vowels (the class `#`), and any other sign or letter itself.                   */
+function speechSide(Sp, w, side, i, d){
+  const vowels = Sp.classes.get("#") || [], isV = c => vowels.includes(c), isC = c => c != null && c !== "'" && !isV(c);
+  for (const s of side){
+    if (s === "_"){ if (w[i] != null) return false; continue; }
+    if (s === "#"){ if (!isV(w[i])) return false; while (isV(w[i])) i += d; continue; }
+    if (s === ":"){ while (isC(w[i])) i += d; continue; }
+    if (s === "^"){ if (!isC(w[i])) return false; i += d; continue; }
+    const cl = Sp.classes.get(s);
+    if (!cl){ if (w[i] !== s) return false; i += d; continue; }
+    // the class `%` is of endings: one has to close the word
+    const hit = cl.find(x => d > 0 ? w.startsWith(x, i) && (s !== "%" || i + x.length === w.length) : i - x.length + 1 >= 0 && w.startsWith(x, i - x.length + 1));
+    if (!hit) return false;
+    i += d * hit.length;
+  }
+  return true;
+}
+/* A word's phones, the stressed vowel's name ending in 1. */
+function speechWord(Sp, w){
+  const vowel = p => Sp.phones.get(p).vowel, bare = p => p.replace(/1$/, "");
+  let out = Sp.list.get(w);
+  if (!out) for (const t of Sp.tails){
+    const base = w.endsWith(t.text) && w.length - t.text.length > 2 && Sp.list.get(w.slice(0, -t.text.length));
+    if (base && base.length && !t.after.includes(bare(base[base.length - 1]))){ out = base.concat(t.phones); break; }
+  }
+  if (!out && ![...w].some(c => (Sp.classes.get("#") || []).includes(c))) out = [...w].flatMap(c => Sp.letters.get(c) || []);
+  if (!out){
+    out = [];
+    for (let i = 0; i < w.length;){
+      const r = (Sp.rules.get(w[i]) || []).find(r => w.startsWith(r.text, i) && speechSide(Sp, w, r.left, i - 1, -1) && speechSide(Sp, w, r.right, i + r.text.length, 1));
+      if (r) out.push(...r.phones);
+      i += r ? r.text.length : 1;
+    }
+  }
+  if (Sp.weak.has(w)) return out.map(bare);
+  if (out.some(p => p.endsWith("1"))) return out;
+  const k = out.findIndex(p => vowel(p) && !Sp.phones.get(p).weak);
+  return out.map((p, i) => i === k ? p + "1" : p);
+}
+/* Text as phrases for the instrument, each a whole message: `steps`, three numbers a
+   step (sound, with 64 for a soft one; time, 1.4 ms a unit; pitch, quarter-semitones
+   from the note, with 64 for none), and how long it lasts. A phrase ends at a full stop,
+   or where the next word would not fit in `limit` steps.                          */
+function speechPhrases(Sp, text){
+  const plain = String(text || "").normalize("NFD").replace(/\p{M}/gu, "").replace(/[‘’]/g, "'").toLowerCase();
+  const said = [];
+  let ph = null;
+  const open = () => ph || (ph = { units:[], said:[], turn:0 });
+  const close = m => { if (ph){ if (m){ ph.turn = m.turn; if (m.ms) ph.units.push({ rest:m.ms, turn:m.turn }); } said.push(ph); ph = null; } };
+  for (const t of plain.match(/[a-z]+(?:'[a-z]+)*|\d|[^\sa-z\d]|\n/g) || []){
+    const m = Sp.marks.get(t);
+    if (m){ if (m.ends) close(m); else if (ph) ph.units.push({ rest:m.ms, turn:m.turn }); continue; }
+    const phones = speechWord(Sp, t);
+    if (phones.length){ open().units.push({ phones }); ph.said.push(t); }
+  }
+  close(null);
+  const out = [];
+  for (const p of said){
+    const stressed = [];
+    p.units.forEach((u, i) => (u.phones || []).forEach((x, k) => { if (x.endsWith("1")) stressed.push([i, k]); }));
+    const last = stressed[stressed.length - 1] || [-1, 0];
+    let steps = [], ms = 0, words = [], w = 0;
+    const put = (sound, t, q, soft) => {
+      let n = Math.max(1, Math.round(t / 1.4));
+      ms += n * 1.4;
+      for (; n > 0; n -= 127) steps.push((sound & 63) | (soft ? 64 : 0), Math.min(n, 127), clamp(Math.round(q) + 64, 0, 127));
+    };
+    const flush = () => { if (steps.length) out.push({ text:words.join(" "), steps, ms:Math.ceil(ms) }); steps = []; ms = 0; words = []; };
+    p.units.forEach((u, i) => {
+      const line = Sp.num.opening + (Sp.num.closing - Sp.num.opening) * (p.units.length > 1 ? i / (p.units.length - 1) : 1);
+      if (u.rest){ put(Sp.sounds.get("QUIET") || 0, u.rest, line + (u.turn || 0)); return; }
+      const size = u.phones.reduce((n, x) => n + Sp.phones.get(x.replace(/1$/, "")).steps.reduce((k, s) => k + 1 + Math.floor(s.ms * 1.5 / 178), 0), 0);
+      if (Sp.num.limit && steps.length / 3 + size > Sp.num.limit - 16) flush();
+      words.push(p.said[w++]);
+      u.phones.forEach((x, k) => {
+        // a word too long for any message is cut where it has to be
+        if (Sp.num.limit && steps.length / 3 > Sp.num.limit - 32) flush();
+        const hit = x.endsWith("1"), P = Sp.phones.get(x.replace(/1$/, "")), end = i > last[0] || (i === last[0] && k >= last[1]);
+        const long = P.vowel ? (hit ? 1 : Sp.num.short || 1) * (end && hit ? Sp.num.last || 1 : 1) : 1;
+        P.steps.forEach((s, n) => {
+          // the tune turns over the last stressed vowel and what follows it
+          const turn = !end ? 0 : i === last[0] && k === last[1] ? p.turn * (n + 1) / (P.steps.length + 1) : p.turn;
+          put(s.sound, s.ms * (s.bends ? long : 1), line + (hit ? Sp.num.stress : 0) + turn, P.vowel && !hit);
+        });
+      });
+    });
+    flush();
+  }
+  return out;
+}
+/* A reply as it is said: its verdict, then the owner's sayings it rests on, no more
+   than three of them. */
+function spokenOf(S, reply){
+  const quotes = [...new Set(reply.items.flatMap(g => (g.quotes || []).map(q => q.text)).concat(reply.search.map(r => r.text)))].filter(Boolean).slice(0, 3);
+  return [reply.verdict || reply.head || (reply.portraits[0] || {}).head || "", ...quotes, quotes.length ? "" : reply.notes[0] || ""].filter(Boolean).map(t => /[.!?…]$/.test(t) ? t : t + ".").join(" ");
 }
 const CLASS_KEY = "class";
 /* A language's acts and refs, longest words first so the longest act wins, a
@@ -921,6 +1052,7 @@ function actCall(S, plan, run, i, now){
     const r = answer(S, text, now, null, null);
     out.reply = r; out.key = r.key; out.outcome = r.key || out.outcome;
     out.grounds = [...new Set(r.items.flatMap(g => (g.quotes || []).map(q => q.ep + "#" + q.n)))];
+    run.reply = r;
     run.answer = r.records.filter(id => { const x = parseId(id); return x && Math.abs(x.lat) < 90; });
     if (c.expect && r.key !== c.expect) out.notes.push(say(G, "scene_expect", { step:c.step, expected:outcomeText(G, c.expect), got:outcomeText(G, r.key) }));
   } else if (c.actuator === STORE_ACTS.reread){
@@ -931,6 +1063,8 @@ function actCall(S, plan, run, i, now){
     out.reply = r; out.key = r.key;
   } else {
     out.host = true;
+    // a sentence sent to a device in the answer's place is the last reply, as it is said
+    if (c.cls === "device" && sentenceParam(A) && text === ANSWER) out.args[sentenceParam(A).name] = run.reply ? spokenOf(S, run.reply) : "";
     if (c.each) out.items = run.answer.slice(0, c.each.max);
   }
   return out;
@@ -943,7 +1077,8 @@ function actCall(S, plan, run, i, now){
    has no such key, as before.                                                  */
 function consentText(S, plan, cls){
   const G = grammarOf(S, plan.lang), calls = plan.calls.filter(x => x.cls === cls);
-  const text = c => c.said || Object.values(c.args).filter(v => typeof v === "string").join(" ") || c.step;
+  const F = fm1Of(S), answers = v => v === ANSWER && F && F.replies ? F.replies : v;
+  const text = c => c.said || Object.values(c.args).filter(v => typeof v === "string").map(answers).join(" ") || c.step;
   const said = [...new Set(calls.map(text))].map(t => say(G, "scene_quote", { said:t }) || t).join(" ");
   return say(G, "scene_consent_" + cls, { said, scene:plan.title || "", steps:calls.map(x => x.step).join(", ") }) ||
          say(G, "scene_consent", { class:cls, steps:calls.map(x => x.step).join(", ") });
@@ -4261,7 +4396,7 @@ const PG = { parseStore, serializeStore, parseRecord, parseBlock, openStore, loa
   portrait, searchSaid, interpret, answer, trajectoryOf, TRAJ, paceOf, paceText, PACE, replyText, ingestFile, startEmpty, markAsked, records, epsOf, say, SLOT,
   pickGrammar, withGrammar, shapeOf, shapeText, readingsOf, amend, amendReply, reread, takeRereads,
   epsTop, sceneOf, scenesOf, placeTerm, examplePath,
-  actuatorsOf, fm1Of, actsOf, actOf, planOf, rejectText, outcomeText, consentText, endOf, driftText, saidAlready, nextCall, runStart, actCall, runNote, playPlan, writeRun, runsOf, driftOf, pinScene };
+  actuatorsOf, fm1Of, speechOf, speechWord, speechPhrases, spokenOf, actsOf, actOf, planOf, rejectText, outcomeText, consentText, endOf, driftText, saidAlready, nextCall, runStart, actCall, runNote, playPlan, writeRun, runsOf, driftOf, pinScene };
 
 /* ====================================================================== *
  * The page. Everything below touches the DOM; everything above does not,
@@ -4698,7 +4833,7 @@ function recordHtml(rec){
       }).join("") + `</ol>`;
   } else {
     body = `<div class="body">${md(rec.body)}</div>` +
-      [rec.grammar, rec.sphere, rec.special, rec.amend, rec.actuators, rec.fm1, rec.run].filter(x => x != null).map(x => `<pre>${esc(x)}</pre>`).join("") +
+      [rec.grammar, rec.sphere, rec.special, rec.amend, rec.actuators, rec.fm1, rec.speech, rec.run].filter(x => x != null).map(x => `<pre>${esc(x)}</pre>`).join("") +
       sceneHtml(rec) + (rec.include != null ? shownHtml(rec) : "");
   }
   const edges = rec.edges.length ? `<div class="edges"><b>relates</b>` + rec.edges.map(e => {
@@ -4823,21 +4958,40 @@ function sceneStart(rec){
  * a scene that keeps a log writes down what it showed, however it ended.     */
 const HOST = { select:"view", highlight:"view", hold:"view", play:"view", ask:"query", reread:"query", tell:"write", fm1:"device" };
 /* ---------- the FM-1 speaks ------------------------------------------------- *
- * An FM-1 running the Verbalizer says its built-in words over Web MIDI: its Words
- * page (controller 118), a place on its word knob (102), and a note. Which words it
- * has, and which port it is, the store says (fm1Of). The browser asks before a page
- * may use MIDI, so the port is asked for only once a run has reached a step that
- * speaks and the owner has agreed to it.                                       */
-const FM1 = { key:"fm1", access:null, asking:null, asked:false, timers:[], held:null };
+ * An FM-1 running the Verbalizer says any text over Web MIDI, sent as the sounds the
+ * store's rules make of it (speechPhrases) in a message of its own (command 21, which
+ * a 1.7 answers). One that does not answer says its built-in words: its Words page
+ * (controller 118), a place on its word knob (102), and a note. Which words it has, and
+ * which port it is, the store says (fm1Of). The browser asks before a page may use MIDI,
+ * so the port is asked for only once a run has reached a step that speaks and the owner
+ * has agreed to it.                                                            */
+const FM1 = { key:"fm1", access:null, asking:null, asked:false, timers:[], held:null, talks:null, talking:null };
+const fm1Message = body => { const m = [0x7D, 0x46, 0x4D, 2, 21, 0, 0, ...body]; return [0xF0, ...m, -m.reduce((a, b) => a + b, 0) & 127, 0xF7]; };
+// asks the instrument whether it takes text: the message with nothing in it, which it answers
+function fm1Probe(){
+  const F = fm1Of(S), out = FM1.access && FM1.access.sysexEnabled && F && speechOf(S) ? fm1Port(F) : null;
+  FM1.talks = null;
+  if (!out || !FM1.access.inputs) return null;
+  const ins = [...FM1.access.inputs.values()].filter(x => x.name === out.name);
+  return new Promise(done => {
+    const end = v => { clearTimeout(timer); ins.forEach(x => x.removeEventListener("midimessage", on)); FM1.talks = v; done(); };
+    const on = e => { const d = e.data; if (d && d[0] === 0xF0 && d[1] === 0x7D && d[2] === 0x46 && d[3] === 0x4D && d[5] === (21 | 64)) end({ out }); };
+    const timer = setTimeout(() => end(null), 500);
+    ins.forEach(x => x.addEventListener("midimessage", on));
+    try { out.send(fm1Message([])); } catch (err){ end(null); }
+  });
+}
 function fm1Ask(){
   const nav = typeof navigator === "undefined" ? null : navigator;
   if (!FM1.asking) FM1.asking = Promise.resolve()
-    .then(() => nav && nav.requestMIDIAccess ? nav.requestMIDIAccess() : null)
-    .catch(() => null).then(a => { FM1.access = a; FM1.asked = true; });
+    .then(() => FM1.access && (FM1.access.sysexEnabled || !speechOf(S)) ? FM1.access : !nav || !nav.requestMIDIAccess ? null
+      // the message is one the browser gives leave for by itself; refused that, the built-in words are left
+      : speechOf(S) ? nav.requestMIDIAccess({ sysex:true }).catch(() => nav.requestMIDIAccess()) : nav.requestMIDIAccess())
+    .catch(() => null).then(a => { FM1.access = a; return a && fm1Probe(); }).then(() => { FM1.asked = true; });
   return FM1.asking;
 }
-// a refusal or a missing instrument is asked about again by the next run
-function fm1Forget(){ if (!FM1.access){ FM1.asking = null; FM1.asked = false; } }
+// a refusal, a missing instrument and what it can say are asked about again by the next run
+function fm1Forget(){ FM1.asking = null; FM1.asked = false; }
 function fm1Port(F){
   const outs = FM1.access ? [...FM1.access.outputs.values()].filter(o => o.state !== "disconnected") : [];
   for (const p of F.ports){ const o = outs.find(x => String(x.name).toLowerCase().includes(p.toLowerCase())); if (o) return o; }
@@ -4848,7 +5002,20 @@ function fm1Hush(){
   FM1.timers = [];
   const h = FM1.held;
   FM1.held = null;
+  if (FM1.talking) try { FM1.talking.send(fm1Message([])); } catch (err){ /* unplugged */ }
+  FM1.talking = null;
   if (h) try { h.out.send([0x80, h.pitch, 0]); } catch (err){ /* unplugged */ }
+}
+/* Sends phrases one after another, each as the one before it ends; new speech, a pause
+   and a stop end them. Returns how long they take.                             */
+function fm1Talk(phrases, pitch){
+  fm1Hush();
+  const out = FM1.talks.out;
+  let at = 0;
+  const send = p => { try { FM1.talking = out; out.send(fm1Message([pitch, ...p.steps])); } catch (err){ fm1Hush(); } };
+  phrases.forEach(p => { if (at) FM1.timers.push(setTimeout(() => send(p), at)); else send(p); at += p.ms + 60; });
+  if (at) FM1.timers.push(setTimeout(() => { FM1.talking = null; }, at));
+  return at;
 }
 /* Says a call's words one after another. Returns how long that takes, or 0 with a
    note on the call saying why nothing was said, its outcome blocked.          */
@@ -4856,8 +5023,9 @@ function fm1Say(out){
   const F = fm1Of(S), a = out.args;
   const fail = t => { out.outcome = "blocked"; out.notes.push(t || say(S.G, "act_blocked", { actuator:FM1.key })); return 0; };
   if (!F) return fail("");
+  if (FM1.talks && fm1Port(F) === FM1.talks.out) return fm1Talk(speechPhrases(speechOf(S), a.text), clamp(a.note || speechOf(S).num.note || F.pitch, 20, 83)) || fail("");
   const said = words(String(a.text || "").toLowerCase().replace(/[.,;:!?¡¿"“”]/g, " ")), lacks = said.filter(w => !F.list.has(w));
-  if (!said.length || lacks.length) return fail(F.lacks.replace("{words}", lacks.join(", ")));
+  if (!said.length || lacks.length) return fail((speechOf(S) && F.older || F.lacks).replace("{words}", lacks.join(", ")));
   const port = fm1Port(F);
   if (!port) return fail(F.absent);
   const ms = clamp(a.ms || F.ms, 100, 10000), pitch = clamp(a.note || F.pitch, 20, 83);

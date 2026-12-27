@@ -289,6 +289,90 @@ section("an FM-1 says the answers (examples/fm1_ttdb.md)");
   }
 }
 
+section("a later Verbalizer says any text (examples/fm1_ttdb.md)");
+{
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const html = el => (el.innerHTML || "") + (el.children || []).map(html).join("");
+  const sum = m => m.slice(1, -1).reduce((a, b) => a + b, 0) & 127;
+  // the synthesizer played here answers command 21 as firmware 1.7 does, or keeps quiet as 1.6 does;
+  // `leave` is whether the browser lets the page send it messages of its own
+  const stage = (answers, leave = true) => {
+    const sent = [], asked = [], h = host([]), at = expr => vm.runInContext(expr, h.ctx), ears = new Set();
+    const out = { name:"USB-Midi", state:"connected", send:m => {
+      sent.push([...m]);
+      if (answers && m[0] === 0xF0) setTimeout(() => ears.forEach(f => f({ data:Uint8Array.from([0xF0, 0x7D, 0x46, 0x4D, 2, 21 | 64, 0, 0, 0, 0xF7]) })), 5);
+    } };
+    const inp = { name:"USB-Midi", addEventListener:(_, f) => ears.add(f), removeEventListener:(_, f) => ears.delete(f) };
+    h.g.navigator = { requestMIDIAccess:async o => {
+      asked.push(!!(o && o.sysex));
+      if (o && o.sysex && !leave) throw new Error("refused");
+      return { sysexEnabled:!!(o && o.sysex), outputs:new Map([["1", out]]), inputs:new Map([["1", inp]]) };
+    } };
+    h.g.load(read("examples/fm1_ttdb.md"), "example");
+    at("globalThis.__q = []; confirm = m => { __q.push(m); return true; }");
+    const play = lon => h.g.sceneStart(at("recOf(" + JSON.stringify(h.g.idKey(96, lon)) + ")"));
+    return { ...h, at, sent, asked, ears, play, log:() => html(h.dom.el("log")) };
+  };
+  const speech = s => s.sent.filter(m => m[0] === 0xF0 && m.length > 10);
+  {
+    const s = stage(true);
+    ok(!s.asked.length, "opening the store asks for nothing");
+    s.play(2);
+    const q = s.at("__q")[0] || "";
+    ok(q.includes("I say only what you have said") && q.includes("the answer to each question") && !q.includes("“answer”"), "the page first asks, naming what would be said", q);
+    await wait(80);
+    const says = speech(s), m = says[0] || [];
+    ok(s.asked.join() === "true" && s.sent[0].length === 10 && !s.ears.size, "it asks the instrument whether it takes text, once, and stops listening");
+    ok(says.length === 1 && s.sent.every(x => x[0] === 0xF0), "then sends the first phrase, and touches no knob");
+    ok(m.slice(1, 6).join() === "125,70,77,2,21" && m[m.length - 1] === 0xF7 && sum(m) === 0 && m.slice(1, -1).every(b => b >= 0 && b < 128) && (m.length - 11) % 3 === 0 && m.length <= 1024,
+       "as one well-made message", JSON.stringify(m.slice(0, 14)));
+    const phrases = s.at("speechPhrases(speechOf(S), 'I am your grimoire. I say only what you have said.').map(p => p.ms)");
+    await wait(phrases[0] + 120);
+    ok(speech(s).length === 2, "and the second once the first is said");
+    s.g.scenePause();
+    ok(s.sent[s.sent.length - 1].length === 10, "a pause stops the voice");
+    const n = s.sent.length;
+    await wait(300);
+    ok(s.sent.length === n, "and nothing more is sent");
+    s.g.sceneStop();
+  }
+  {
+    // the reply itself, walked by the engine
+    const s = stage(true);
+    const said = () => s.at("(() => { const p = planOf(S, scenesOf(S.st).find(r => r.lon === 2), HOST), run = runStart(S, p), o = []; run.consent = 'device'; p.calls.forEach((c, i) => { const x = actCall(S, p, run, i, 1799000000); if (c.args.text === ANSWER) o.push(x.args.text); }); return o; })()");
+    const a = said();
+    ok(a[0] === "Yes. Birds can fly." && a[1] === "No. Penguins do not fly." && a[3].endsWith("I like coffee. I do not like coffee."), "an answer is said as the verdict and the sayings it rests on", a.join(" / "));
+    ok(a[2].includes("An ostrich is a bird. Birds can fly."), "an inferred one with both sayings it came from", a[2]);
+    s.g.send("Ostriches do not fly.");
+    ok(said()[2] === "No. Ostriches do not fly.", "told otherwise, it says so", said()[2]);
+  }
+  for (const [answers, leave, name] of [[false, true, "with a 1.6 that does not answer"], [true, false, "refused leave to send messages"]]){
+    const s = stage(answers, leave);
+    s.play(2);
+    await wait(answers ? 80 : 620);
+    ok(!speech(s).length && s.log().includes("the Verbalizer 1.7 or later") && !s.thrown.length, name + ", the step says what it needs");
+    s.g.sceneStop();
+    s.play(0);
+    await wait(answers ? 80 : 620);
+    ok(s.sent.some(m => m[0] === 0xB0 && m[1] === 102), "and the first scene still says its built-in words");
+    s.g.sceneStop();
+  }
+  {
+    const s = stage(true), sp = t => s.at("speechPhrases(speechOf(S), " + JSON.stringify(t) + ")"), w = t => s.at("speechWord(speechOf(S), " + JSON.stringify(t) + ").join(' ')");
+    const got = ["yes", "tv", "the", "months", "remember", "is"].map(w);
+    ok(got.join() === "Y EH1 S,T IY1 V IY,DH AX,M AH1 N TH S,R IX M EH1 M B ER,IH Z", "words by rule, by letter, said lightly, listed with an ending, and with a light prefix", got.join(" / "));
+    const long = sp("the grimoire answers every question you ask of it ".repeat(12));
+    ok(long.length > 1 && long.every(p => p.steps.length <= 336 * 3), "a long sentence is cut to fit the messages", long.map(p => p.steps.length / 3).join());
+    ok(!sp("").length && !sp("... !? —").length && !sp("ʘ 你好").length, "text with nothing to say makes no phrase");
+    const odd = sp("Ñandú’s café, <b>42</b>\u0000 '''' " + "x".repeat(3000));
+    ok(odd.length > 0 && odd.every(p => p.steps.length <= 336 * 3 && p.steps.every(b => Number.isInteger(b) && b >= 0 && b < 128)), "odd text makes only messages the instrument can take");
+    const end = t => sp(t)[0].steps.at(-1);
+    ok(end("you like coffee?") > end("you like coffee.") + 20, "a question ends higher than a statement");
+    const lost = s.at("(() => { const b = parseBlock(records(S.st).find(r => r.speech != null).speech), V = speechOf(S), o = []; for (const k of ['word', 'rule', 'letter', 'tail']) for (const c of many(b, k).map(cols)) for (const p of words(c[1])) if (p !== '-' && !V.phones.has(p.replace(/1$/, ''))) o.push(k + ' ' + c[0] + ' ' + p); return o; })()");
+    ok(!lost.length, "every phone the store names is one it defines", [...lost].slice(0, 5).join("; "));
+  }
+}
+
 section("every id is accounted for");
 {
   ok(BOOT_ONLY.length > 0, "some ids only boot() reaches", BOOT_ONLY.map(i => "#" + i).join(" "));

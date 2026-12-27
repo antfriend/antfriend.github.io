@@ -595,7 +595,13 @@ lacks is missing, which blocks a call and is shown. The page also makes one of c
 `fm1`, which this store does not declare and the FM-1 example store does: an FM-1 synthesizer
 running the Verbalizer says a step's `text` over Web MIDI. `fm1Of(S)` reads that store's `ttdb-fm1` block, the
 ports to look for, the instrument's words by number and what to say when it cannot speak, as
-`{ ports, list, pitch, ms, absent, lacks }`, or `null`. `actsOf(S, lang?)` gives a language's acts and
+`{ ports, list, pitch, ms, absent, lacks, older, replies }`, or `null`. A later Verbalizer says any
+text: `speechOf(S)` reads the store's `ttdb-speech` block, the instrument's sounds, the phones made of
+them, letter-to-sound rules, the words that break them and the melody, or gives `null`;
+`speechWord(speech, word)` gives one word's phones, a 1 on the stressed vowel; `speechPhrases(speech,
+text)` gives the messages to send, `[{ text, steps, ms }]`; and `spokenOf(S, reply)` is a reply as it is
+said, its verdict and up to three of the sayings it rests on, which a device step's `text: answer`
+stands for. `actsOf(S, lang?)` gives a language's acts and
 refs from its `acts` grammar record, longest first; `actOf(S, text, lang?)` reads one sentence as
 an act, at its head and before the chain — `{ lang, actuator, args, targets, missing, error }` —
 or `null`. `planOf(S, rec, host?)` compiles a scene into `{ calls, errors, cls, hash, stale, pin,
@@ -2912,7 +2918,8 @@ is a question, and *Let's look at Pixel* a saying, until a construction can name
 
 An act can now leave the page. The FM-1 example store declares an actuator of class `device`, and a
 synthesizer says each verdict aloud. The first claim holds there too: which words the
-instrument has is that store's to say, and the runtime knows only how to send a number.
+instrument has is that store's to say, and the runtime knows only how to send a number. The same is true
+of speech: how letters sound is a record of rules, and the runtime only follows them.
 
 ---
 
