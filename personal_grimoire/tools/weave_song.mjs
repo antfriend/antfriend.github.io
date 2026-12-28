@@ -54,7 +54,6 @@ for (let i = 0; i < 4; i++) twinkle(when("star", .4 + i * 3.64), .26, i % 2 ? .5
 star(when("star", LEAD(2)), .909, .5); choir(0, 2, 8, .16, "AH", 57);
 for (let i = 0; i < 6; i++) add(when("star", 1 + i * 2.2), 69, .12, i % 2 ? .6 : -.6, `W 160 0 ; EE 260 7 ; W 200 0`);       // light, going out
 swish(when("pulling-back", .1), 3.2, .34, 0, -12, 2); twinkle(when("pulling-back", 1), .2, .4);
-add(when("pulling-back", 4), 45, .4, -.4, `M 300 -3 ; AO 700 2 ; AO 300 -1 ; M 500 -6`);                                       // the Moon yawns
 star(when("pulling-back", 7.27), .909, .3, .2); for (let i = 0; i < 4; i++) wave(when("pulling-back", 6.5 + i * 2), 2.6, .3 + i * .05, i % 2 ? .6 : -.6);
 /* 3, 4: under */
 add(when("down", .35), 36, .9, 0, `B 14 4 ; PP 26 ; SH 220 ; OO 160 -8 ; S 260 ; F 200`); boom(when("down", .35), .6); bubbles(when("down", .5), when("down", 5), 26, .42); bubbles(when("down", 5), when("down", 14), 20, .26);
@@ -73,8 +72,7 @@ bubbles(when("the-rising"), when("the-rising", 11.6), 46, .4); range(0, 9, 4).fo
 { const t = when("atop-the-waves", Q.breach); add(t, 38, 1.2, 0, `B 14 5 ; PP 28 ; SH 420 ; S 520 ; SH 500 ; F 400`); add(t + .1, 50, .7, -.6, `S 300 ; SH 700 ; F 500`); boom(t, 1.2); thunder(t + .2, .8, 2.6); }
 [3, 6, 9].forEach((t, i) => { wave(when("atop-the-waves", t), 3, .5, i % 2 ? .6 : -.6); thunder(when("atop-the-waves", t + .3), .36); }); deep(when("atop-the-waves", 6), .75, .85);
 /* 9, 10: the telescope */
-add(when("the-crater", .2), 45, .5, -.3, `M 200 -4 ; AO 500 -1 ; M 300 -5`);
-Q.stages.forEach((t, i) => { const a = when("the-crater", t); ratchet(a, a + 1.15, .11, .05).forEach(x => add(x, 46 + i * 2, .34, .2 + i * .15, TICK)); slide(a, 1.1, .5, -10 + i * 4, 2 + i * 5, .2); clank(a + 1.2, .6, .3, 45 + i * 3); add(a + .1, 50, .5, -.4, [`AO 60 6 ; OO 160 0`, `AO 60 8 ; UH 150 2`, `AO 60 10 ; AO 120 11 ; OO 260 0`][i]); });
+Q.stages.forEach((t, i) => { const a = when("the-crater", t); ratchet(a, a + 1.15, .11, .05).forEach(x => add(x, 46 + i * 2, .34, .2 + i * .15, TICK)); slide(a, 1.1, .5, -10 + i * 4, 2 + i * 5, .2); clank(a + 1.2, .6, .3, 45 + i * 3); });
 add(when("the-crater", 9.3), 57, .55, .5, `B 12 -8 ; OO 40 10 ; EE 60 -2 ; EE 70 8 ; EE 80 0 ; EE 90 6 ; EE 100 2 ; NG 200 3`);                // and the eye springs up on the end of it
 [[.6, 6, -4], [2, -4, 8], [3.6, 8, -8], [5.1, -8, 3]].forEach(([t, a, b], i) => { servo(when("astonishment", t), .7, .3, i % 2 ? .5 : -.5, a, b); clank(when("astonishment", t + .75), .16, 0, 57); });
 { const t = when("astonishment", Q.sees); add(t, 57, .9, 0, `H 260 4 ; AH 90 12`); boom(t + .4, .9); add(t + .55, 52, .9, 0, `W 80 -3 ; AO 300 9 ; AH 700 12 ; AO 500 8 ; OO 400 0 ; W 100 -2`); twinkle(t + .3, .34, 0, 76, [0, 4, 7, 4, 7]); [[-.6, 45], [.6, 52], [0, 57]].forEach(([p, n]) => note(t + .4, n, 3, .3, p, "AH")); }

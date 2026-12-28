@@ -1545,14 +1545,14 @@ advance: hold
 audio_path: ../sounds/weave.MP3
 
 step: star              | do: select | target: @LAT-16LON-110 | hold_ms: 14785 | caption: QUILT, in A major. The Star's theme goes up a chord and stays at the top.
-step: pulling_back      | do: select | target: @LAT-23LON-105 | hold_ms: 14545 | caption: QUILT goes on. The Moon yawns, and the first waves come in under the choir.
+step: pulling_back      | do: select | target: @LAT-23LON-105 | hold_ms: 14545 | caption: QUILT goes on. The Moon goes by, and the first waves come in under the choir.
 step: down              | do: select | target: @LAT-34LON-100 | hold_ms: 14545 | caption: WARP, in A minor. A splash, bubbles, and a ping that comes back lower.
 step: leviathan         | do: select | target: @LAT-50LON-92  | hold_ms: 14545 | duration_ms: 1400 | caption: The Leviathan's theme, from the sea bed up: a fifth, an octave, and no hurry.
 step: through_the_water | do: select | target: @LAT-42LON-78  | hold_ms: 14545 | duration_ms: 1400 | caption: WEFT turns to the major key. A heart beats twice in every bar, and the Star's theme is a long way off.
 step: longing           | do: select | target: @LAT-54LON-70  | hold_ms: 14545 | duration_ms: 1400 | caption: The Leviathan answers it, an octave and a half down.
 step: the_rising        | do: select | target: @LAT-42LON-60  | hold_ms: 12000 | duration_ms: 1200 | caption: SHUTTLE, faster. The choir charges.
 step: atop_the_waves    | do: select | target: @LAT-28LON-54  | hold_ms: 12000 | duration_ms: 1200 | caption: It breaks the surface. The charge again, louder, and the Leviathan's theme under it.
-step: the_crater        | do: select | target: @LAT-14LON-44  | hold_ms: 13333 | duration_ms: 1400 | caption: SKEIN. Three slides, three clanks, and a moon that would rather not.
+step: the_crater        | do: select | target: @LAT-14LON-44  | hold_ms: 13333 | duration_ms: 1400 | caption: SKEIN. Three slides, three clanks, and an eye on a spring.
 step: astonishment      | do: select | target: @LAT-21LON-32  | hold_ms: 13333 | duration_ms: 1400 | caption: The eye hunts, on a small motor. Then a breath in, and a WOW.
 step: the_snapshot      | do: select | target: @LAT-33LON-26  | hold_ms: 16000 | duration_ms: 1400 | caption: WARP, at a walk. The song falls silent for the camera.
 step: down_the_tube     | do: select | target: @LAT-17LON-19  | hold_ms: 16000 | duration_ms: 1400 | caption: The three slides again, downwards, and rings of brass going by.
@@ -1830,16 +1830,16 @@ touched:1798416000
 **The Star in the Leviathan's Eye: the cast**
 src: tools/weave_stage.mjs
 
-![The cast: the Star, the Leviathan, the Moon, the Toot Toot Moon Lab Giant Robot and the Homunculus](stage/weave/00-the-cast.svg)
+![The cast: the Star, the Leviathan, the Toot Toot Moon Lab Giant Robot, its telescope and the Homunculus](stage/weave/00-the-cast.svg)
 
 WEAVE is acted by eyeballs, and every iris is red but one:
 
 - **The Star**, the lead. She shines, and that is singing.
 - **The Leviathan**, the bass. It has been in the deep since [The Eye of the Storm](lat26lon148), where it was
-  called Fathom.
-- **The Moon**, who has a crater in its cheek and would like to sleep.
+  called Fathom. It turns out to be mostly tentacles.
 - **The Toot Toot Moon Lab Giant Robot**, who lives in the Moon. Its head is a cube, and its iris is a
-  window of stained glass. The eye on the telescope is its eye.
+  window of stained glass. The eye in the wide end of the telescope is its eye; the narrow end is in the
+  Moon, which is only a moon.
 - **The Homunculus**, who lives in the robot, in the Toot Toot Laboratory, and writes everything down.
 
 The story starts at [the Star](lat-16lon-110), or press play on [WEAVE](lat26lon-60).
@@ -1888,15 +1888,15 @@ touched:1798416000
 **Shot 2: PULLING BACK**
 src: tools/weave_stage.mjs
 
-![The picture draws back from the Star: the Moon drifts in, half asleep, and the sea comes up below](stage/weave/02-pulling-back.svg)
+![The picture draws back from the Star: the Moon drifts in, and the sea comes up below](stage/weave/02-pulling-back.svg)
 
 ```
 EXT. SPACE, FARTHER OFF
 
 We draw back. She does not stop singing.
 
-A great plaster face drifts in from the left. MOON.
-It yawns. It looks across at her. It is not a morning person.
+The MOON drifts in from the left, plaster and craters.
+Nobody seems to be in.
 
 Below, a line of water comes up, and it is the sea.
 ```
@@ -2049,8 +2049,8 @@ THE SEA, FROM FAR OFF
     CHOIR
         Ho-yo-HO! HO! Ho-yo-HO! HO!
 
-Up out of the black, with its whole back in it, fins, tail,
-teeth nobody has seen, eye on fire: THE LEVIATHAN RIDES.
+Up out of the black, with every arm it has behind it,
+and it has eight or nine, eye on fire: THE LEVIATHAN RIDES.
 
 Thunder, for no reason but that it is that kind of song.
 ```
@@ -2101,27 +2101,21 @@ touched:1798416000
 **Shot 9: THE CRATER**
 src: tools/weave_stage.mjs
 
-![The Moon in close-up. From a crater in its cheek a brass telescope slides out, one tube after another](stage/weave/09-the-crater.svg)
+![The Moon in close-up. From one of its craters a brass telescope slides out, one tube after another](stage/weave/09-the-crater.svg)
 
 ```
 EXT. THE MOON. CLOSE
 
-MOON has nearly gone back to sleep.
+Craters. Nobody in.
 
-In its cheek there is a crater. In the crater there is a
-CLICK. A tube of brass comes out of it.
+Then, in one of the craters, a CLICK. A wide tube of brass
+comes up out of it.
 
-    MOON
-        Ow.
+CLACK. A narrower one behind it.
 
-CLACK. Another tube.
+CLUNK. One narrower still, with its foot down in the Moon.
 
-    MOON
-        Ow!
-
-CLUNK. Another.
-
-And on the end of it, on a spring, an eye.
+And in the wide end, on a spring, an eye.
 ```
 
 Seen from outside. Sung to [SKEIN](lat16lon-82). Next: [ASTONISHMENT](lat-21lon-32).
@@ -2208,9 +2202,6 @@ src: tools/weave_stage.mjs
 EXT. THE MOON. THEN INSIDE IT
 
 CLUNK. CLACK. CLICK. The telescope folds itself away.
-
-    MOON
-        Hmf.
 
 We are not finished with that eye, so we go in after it.
 Ring after ring of brass. At the far end, something coloured.
