@@ -6,6 +6,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import * as lounge from "../tools/lounge_stage.mjs";
 import * as shanty from "../tools/shanty_stage.mjs";
+import * as weave from "../tools/weave_stage.mjs";
 import { EXAMPLES, build, check, NOW, STEP } from "../tools/examples.mjs";
 
 const PG = await loadEngine();
@@ -1964,17 +1965,17 @@ section("the example stores and the release page (examples/, release.html)");
   {
     const S = PG.openStore(read("examples/songs_ttdb.md").replace(/\r\n?/g, "\n")), recs = PG.records(S.st);
     const used = [...read("examples/songs_ttdb.md").matchAll(/\]\((stage\/[^)]+\.svg)\)/g)].map(m => m[1]);
-    const shows = [["LOUNGE", "lounge", lounge], ["SHANTY", "shanty", shanty]];
+    const shows = [["LOUNGE", "lounge", lounge], ["SHANTY", "shanty", shanty], ["WEAVE", "weave", weave]];
     ok(used.length === shows.reduce((n, [, , m]) => n + m.SHOTS.length, 0), "every picture in the store is one of the drawings", used.length);
     for (const [title, dir, { SHOTS, drawShot }] of shows){
-      ok(SHOTS.length === 13 && SHOTS.every(s => used.includes("stage/" + dir + "/" + s.file + ".svg")), title + ": every drawing is shown by a record");
+      ok(SHOTS.every(s => used.includes("stage/" + dir + "/" + s.file + ".svg")), title + ": every drawing is shown by a record");
       const drawn = SHOTS.map(s => [s, read("stage/" + dir + "/" + s.file + ".svg").replace(/\r\n?/g, "\n")]);
       ok(drawn.every(([s, t]) => t === drawShot(s)), title + ": each is what tools/" + dir + "_stage.mjs draws");
       ok(drawn.every(([, t]) => !/<script|\son\w+=|href=|<foreignObject|NaN|undefined/.test(t)), title + ": none holds a script, a link or a bad number");
       const song = PG.scenesOf(S.st).find(r => r.title === title), p = PG.planOf(S, song, { select:"view" });
       const shotOf = i => SHOTS.find(x => x.file.startsWith(String(i + 1).padStart(2, "0")));
       const off = p.calls.filter((c, i) => Math.abs(shotOf(i).D * 1000 - c.hold) > 30);
-      ok(p.calls.length === 12 && !off.length, title + ": each shot lasts as long as the part it acts", off.map(c => c.step + " " + c.hold).join(", "));
+      ok(p.calls.length === SHOTS.length - 1 && !off.length, title + ": each shot lasts as long as the part it acts", off.map(c => c.step + " " + c.hold).join(", "));
     }
   }
   // ?store= opens a file in the examples folder and nothing else

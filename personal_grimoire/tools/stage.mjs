@@ -19,6 +19,13 @@ const TUNE = {
   NEON:["0-4-7-----4-7---", "8-----5-2-----..", "0-4-7-----9-b---", "7---4-1-----....", "2-5-9-----7-5---", "b-----9-7-------", "7---4-2-0-------", "z-------2---...."],
   MARTINI:["..b---9-7-------", "..9---7-4-----..", "..b---9-7---c---", "9-----------....", "..b---7-4---2---", "1-----4-7-----..", "..9---7-5---4---", "2-----------...."],
   RAIN:["7-------..4-5-7-", "b-------7-----..", "9-------..5-7-9-", "c-------8-----..", "b---c-b-7-------", "9---7-4-0-------", "2---4-5-9---7---", "5---2-------...."],
+  // WEAVE
+  WARP:["7-------3---0---", "8-------7---3---", "a-------7---3---", "5-------........", "0---3---7-------", "8-------5---3---", "b---7---5---2---", "0-------........"],
+  WEFT:["4-------7---b---", "c-------9---4---", "9-------5---4---", "b-------........", "7-------4---0---", "4-------7---9---", "5---4---2---z---", "2-------........"],
+  SHUTTLE:["c-------7---3---", "a-------5---2---", "8-------3---0---", "7---b---........", "0---3---7---c---", "a---7---5---2---", "8---7---5---3---", "b-------........"],
+  LOOM:["0-------4---7---", "b-------7---4---", "9-------5---4---", "8-------........", "7-------4---b---", "9-------5---2---", "7---5---2---z---", "0-------........"],
+  SKEIN:["a-------7---3---", "9-------5---3---", "7-------3---0---", "2---5---........", "0---3---7---a---", "c---9---5---3---", "c---8---7---3---", "b-------........"],
+  QUILT:["4-------7---4---", "2-------b---7---", "0-------9---4---", "9-------........", "4---7---c---7---", "b---7---2---7---", "9---5---0---5---", "4-------........"],
   // SHANTY
   BOSUN:["0---0-3-7---7---", "5-3-2-3-0-------", "2---2-0-y---5---", "2---............", "7---7-5-3---7---", "a---8-7-5-3-....", "7-5-3-2-0---2---", "0---............"],
   TIDE:["7---5-3-0---3---", "7---7-a-7---3---", "5---2-y-2---5---", "0---............", "7---5-3-0---3---", "a---c-a-7---3---", "5---7-5-2---y---", "0---............"],
@@ -33,6 +40,13 @@ const GROOVE = {
   SWING:[["1---3---5---a---", "1---5---3---a---"], "x-------..x-----", 4],
   SHUFFLE:[["1---1-3-5---7-a-", "1---5-7-8---5-a-"], "..x---x-..x---x-", 4],
   HARD:[["1-1-3---5-5-a-a-", "1-1-5---3-3-a-a-"], "x-..x-..x-x-....", 6],
+  // WEAVE
+  THREAD:[["1---------------", "5---------------"], "x---------------", 0],
+  BRAID:[["1-------5-------", "1-------3---a---"], "1---3---5---3---", 0],
+  SWAY:[["1-----5-----8---", "1-----5-----a---"], "x-----x-----x---", 2],
+  KNOT:[["1---3---5---7---", "8---5---3---a---"], "....x-......x-..", 2],
+  LACE:[["1---..5-1---..5-", "1---..5-8---..a-"], "1-3-5-7-5-3-1-3-", 4],
+  // SHANTY
   DRIFT:[["1---------------", "5-----------a---"], "x-----------....", 0],
   CAPSTAN:[["1-------5-------", "1-------5---a---"], "....x-......x-..", 0],
   JIG:[["1---..5-1---..5-", "1---..5-8---..a-"], "..x-..x-..x-..x-", 4],
@@ -52,7 +66,7 @@ function music(sheet, groove, bpm, lead = true, before = 0, hold = 4){
     for (let k = 0; k < 16; k++){
       if (lead && !".-".includes(TUNE[sheet][b][k])) out.lead.push(at(k));
       if (!".-".includes(bass[b & 1][k])) out.bass.push(at(k));
-      if (held ? k === hold : chop[k] === "x") out.crew.push(at(k));
+      if (held ? k === hold : !".-".includes(chop[k])) out.crew.push(at(k));
       if (held && k === hold) out.ho.push(at(k));
     }
     t += q * 4;
@@ -114,7 +128,9 @@ const loop = (a, b, dur, ease = "ease-in-out") => kf([[0, a], [dur / 2, b], [dur
  *   mood -30 sad .. 30 angry  look [x, y], -1..1     pupil its size
  *   arms [left, right], degrees from straight out, up is negative
  *   fx star | heart | swirl | flame in place of the pupil
- *   tear, sweat, vein, blush                                              */
+ *   tear, sweat, vein, blush
+ * And how it is drawn, in `o`: still (it does not breathe), matte (no highlight), glint (something
+ * in the pupil, drawn there at the eye's own scale). A cast member may bring `art`, an iris of its own. */
 // a character: iris four colours, skin its lids, hair its brow, and what it wears or has behind it
 const POSE = { lid:.12, low:0, mood:0, look:[0, 0], pupil:1, arms:[35, 35], fx:"", tear:0, sweat:0, vein:0, blush:0 };
 const starPath = (n, r1, r2, turn = -90) => Array.from({ length:2 * n }, (_, i) => {
@@ -139,14 +155,14 @@ function eye(who, x, y, r, poses, o = {}){
   const plain = spans(p => !p.fx);
   const pupil = c.slit ? `<ellipse rx="${c.slit[0]}" ry="${c.slit[1]}" fill="${INK}"/>` : `<circle r="${f1(big * .47)}" fill="${INK}"/>`;
   const sing = o.sing || [];
-  const iris = `<circle r="${big}" fill="url(#${id}i)" stroke="${c.iris[3]}" stroke-width="5"/><path d="${rays}" stroke="${c.iris[3]}" stroke-width="3" opacity=".4"/>` +
+  const iris = (c.art || `<circle r="${big}" fill="url(#${id}i)" stroke="${c.iris[3]}" stroke-width="5"/><path d="${rays}" stroke="${c.iris[3]}" stroke-width="3" opacity=".4"/>`) +
     `<path d="M${-big * .62} ${big * .38}A${big * .74} ${big * .74} 0 0 0 ${big * .62} ${big * .38}" fill="none" stroke="#fff" stroke-width="6" opacity=".35" stroke-linecap="round"/>` +
     (plain.length ? g(shown(plain), g(snap(each(p => p.pupil), s => `transform:scale(${f(s)})`), g(sing.length ? pulse(sing, "transform:scale(1)", "transform:scale(1.22)") : "", pupil))) : "") +
     when(p => p.fx === "star", g(loop("transform:scale(.9) rotate(-8deg)", "transform:scale(1.12) rotate(8deg)", .6), `<path d="${starPath(5, 46, 20)}" fill="#fff36b" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>`)) +
     when(p => p.fx === "heart", g(loop("transform:scale(.95)", "transform:scale(1.25)", .6), `<path d="${HEART}" fill="#ff4f86" stroke="#fff" stroke-width="4"/>`)) +
     when(p => p.fx === "swirl", `<circle r="${big - 4}" fill="#f4f1e4"/>` + g(kf([[0, "transform:rotate(0deg)"], [1.2, "transform:rotate(360deg)"]], 1.2), `<path d="${SPIRAL}" fill="none" stroke="${INK}" stroke-width="7"/>`)) +
     when(p => p.fx === "flame", g(loop("transform:scale(1,.86)", "transform:scale(.94,1.14)", .3), `<path d="M0 42C-38 38-36 4-18-10C-18 2-8 4-8-6C-10-26 2-38 10-48C8-28 34-14 32 12C31 32 16 42 0 42Z" fill="#ff7a1a" stroke="#ffd34d" stroke-width="5"/><path d="M2 36C-14 32-12 14 0 4C4 14 18 18 14 28C12 34 8 36 2 36Z" fill="#fff2a8"/>`)) +
-    `<ellipse cx="${f1(-big * .36)}" cy="${f1(-big * .42)}" rx="${f1(big * .28)}" ry="${f1(big * .35)}" fill="#fff"/><circle cx="${f1(big * .4)}" cy="${f1(big * .38)}" r="${f1(big * .13)}" fill="#fff" opacity=".9"/>`;
+    (o.glint || "") + (o.matte ? "" : `<ellipse cx="${f1(-big * .36)}" cy="${f1(-big * .42)}" rx="${f1(big * .28)}" ry="${f1(big * .35)}" fill="#fff"/><circle cx="${f1(big * .4)}" cy="${f1(big * .38)}" r="${f1(big * .13)}" fill="#fff" opacity=".9"/>`);
   // two half lids on one hinge: raised at the ends they glare, dropped they grieve, and a wedge of lid fills the gap above the hinge
   const half = s => `<path d="M${s * -3} -460V2Q${s * 70} -2 ${s * 210} -22V-460Z" fill="${c.skin}"/>`, edge = s => `<path d="M0 0Q${s * 70} -4 ${s * 210} -24" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>`;
   const slant = (s, k) => same(p => p.mood) ? [null, `rotate(${f(-s * k * keys[0][1].mood)})`] : [snap(each(p => p.mood), m => `transform:rotate(${f(-s * k * m)}deg)`), ""];
@@ -173,7 +189,7 @@ function eye(who, x, y, r, poses, o = {}){
     when(p => p.tear, [-34, 38].map((tx, i) => at(tx, 74, g(kf([[0, "transform:translateY(0) scale(.2);opacity:1"], [.5, "transform:translateY(4px) scale(1);opacity:1"], [1.3 + i * .3, "transform:translateY(95px) scale(1);opacity:0"]], 1.3 + i * .3), `<path d="${DROP}" fill="#a9ecff" stroke="#3a86c8" stroke-width="4"/>`))).join(""));
   const hop = o.hop == null ? 14 : o.hop;
   const body = arm(-1, 0) + arm(1, 1) + leg(-1) + leg(1) + (c.behind || "") + ball + brow + (c.wear || "") + marks;
-  const dance = sing.length ? pulse(sing, "transform:translateY(0) scale(1,1)", `transform:translateY(${-hop}px) scale(${f(1 - hop * .003)},${f(1 + hop * .005)})`) : loop("transform:scale(1,1)", "transform:translateY(-3px) scale(.985,1.02)", 2.4);
+  const dance = o.still ? "" : sing.length ? pulse(sing, "transform:translateY(0) scale(1,1)", `transform:translateY(${-hop}px) scale(${f(1 - hop * .003)},${f(1 + hop * .005)})`) : loop("transform:scale(1,1)", "transform:translateY(-3px) scale(.985,1.02)", 2.4);
   return at(x, y, g(o.move || "", at(0, 0, g(dance, body), ` scale(${f(r / 100 * (o.flip ? -1 : 1))} ${f(r / 100)})`)));
 }
 /* ---------- the set -------------------------------------------------------- */

@@ -4,20 +4,21 @@
 //
 //   node tools/card.mjs [browser]     Edge or Chrome, by its path; and ffmpeg, on the PATH
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { execFileSync } from "node:child_process"; import { fileURLToPath, pathToFileURL } from "node:url";
-import { eye, frame } from "../../personal_grimoire/tools/stage.mjs"; import { CAST as LOUNGE } from "../../personal_grimoire/tools/lounge_stage.mjs"; import { CAST as SHANTY } from "../../personal_grimoire/tools/shanty_stage.mjs"; import { drawShot, SHOTS } from "./bumpers.mjs";
+import { eye, frame } from "../../personal_grimoire/tools/stage.mjs"; import { CAST as LOUNGE } from "../../personal_grimoire/tools/lounge_stage.mjs"; import { CAST as SHANTY } from "../../personal_grimoire/tools/shanty_stage.mjs"; import { CAST as WEAVE } from "../../personal_grimoire/tools/weave_stage.mjs"; import { drawShot, SHOTS } from "./bumpers.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, "..", "art", "card.jpg"), ART = path.join(HERE, "..", "..", "model_existence", "stage", "art"), W = 1200, H = 630;
 const BROWSER = [process.argv[2], "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find(b => b && fs.existsSync(b));
 if (!BROWSER){ console.error("no browser found: node tools/card.mjs <path to Edge or Chrome>"); process.exit(1); }
 
 const held = (svg, s) => svg.replace(/<\/svg>\s*$/, `<style>:root{--at:-${s}s;--play:paused}</style></svg>`);
-const eyeball = (cast, who, pose) => held(frame({ label:who, D:4, bars:false, draw:() => eye(who, 320, 190, 78, [[0, pose]], { blinks:[] }) }, 0, cast, "tools/card.mjs"), 1);
+const eyeball = (cast, who, pose, r = 78) => held(frame({ label:who, D:4, bars:false, draw:() => eye(who, 320, 190, r, [[0, pose]], { blinks:[] }) }, 0, cast, "tools/card.mjs"), 1);
 const still = f => fs.readFileSync(path.join(ART, f), "utf8");
 // [drawing, middle, feet, height], back to front, in the card's own pixels
 const PLACES = [
   [eyeball(LOUNGE, "LASH", { look:[.5, -.1], lid:.2, low:.2, arms:[30, -40] }), 1085, 372, 385],
   [eyeball(LOUNGE, "VELVET", { look:[-.8, 0], lid:.4, low:.15, blush:1 }), 1100, 640, 390],
   [eyeball(SHANTY, "IRIS", { look:[.7, -.1], mood:12, lid:.12, arms:[30, -55] }), 140, 432, 480],
+  [eyeball(WEAVE, "STAR", { look:[.4, .2], lid:.08, low:.5, mood:-9, blush:1 }, 56), 340, 192, 200],
   [still("tw/wren.svg"), 60, 618, 215], [still("tt/tootle.svg"), 175, 622, 205], [still("ms/isel.svg"), 285, 618, 215], [still("hf/mara.svg"), 950, 618, 215],
 ];
 

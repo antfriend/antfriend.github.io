@@ -17,6 +17,13 @@ for (const t of TOONS){
   if (t.kind === "film"){ const f = filmOf(read(t.store), t.scene, t.store); ok(f.shots.every(s => fs.existsSync(file(s.drawing)) && /var\(--at/.test(read(s.drawing))), `${t.title}: ${f.shots.length} drawings that keep to the sound`); ok(Math.abs(f.length - t.length) < 1.5 && Math.abs(seconds(f.sound) - f.length) < 1.5, t.title + ": its length is its recording's"); }
   else { const b = BOOKS[t.story], n = read("../model_existence/" + b.dir + b.narrative), v = k => Number(new RegExp("^  " + k + ":\\s*([\\d.]+)", "m").exec(n)[1]); ok(STORY_SLUGS.includes(t.story), t.title + ": a story open to everybody"); ok(Math.abs(v("bars") * 60 / v("bpm") * v("beats_per_bar") - t.length) < 1.5, t.title + ": its length is its score's"); }
 }
+console.log("what turns, and what can be clicked");
+{ const t = TOONS.find(t => t.slug === "star-opera"), f = filmOf(read(t.store), t.scene, t.store), names = [...read("player.js").matchAll(/(\w+):"(\.\.\/\w+\/index\.html)"/g)];
+  ok(f.shots.filter(s => s.turn).length === 13 && f.shots.every(s => Math.hypot(...s.way) < 1.001 && s.turn < 2), "the space opera turns to thirteen of its shots, the way the globe goes");
+  ok(TOONS.filter(o => o.kind === "film" && o !== t).every(o => filmOf(read(o.store), o.scene, o.store).shots.every(s => !s.turn)), "and the other films cut, as they did");
+  const links = f.shots.flatMap(s => { const m = /<metadata>([^<]*)<\/metadata>/.exec(read(s.drawing)); return m ? JSON.parse(m[1]).links.map(l => ({ ...l, D:s.to - s.from })) : []; });
+  ok(links.filter(l => l.to === "grimoire").length === 3 && links.filter(l => l.to === "verbalizer").length === 2 && links.every(l => l.label && l.at.every((p, i) => p.length === 4 && p.every(Number.isFinite) && p[0] <= l.D + .1 && (!i || p[0] >= l.at[i - 1][0]))), "the little grimoire and the little Verbalizer say where they are");
+  ok(names.length === 2 && names.every(([, , p]) => fs.existsSync(file(p))) && links.every(l => names.some(n => n[1] === l.to)), "and each has a page to open"); }
 console.log("what a shared link and a search engine see");
 const page = read("index.html"), card = fs.readFileSync(file("art/card.jpg")), graph = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(page)[1])["@graph"];
 ok(page === pageOf(page), "index.html says what tools/meta.mjs writes"); ok(read("llms.txt") === llms(), "llms.txt too");

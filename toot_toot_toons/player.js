@@ -10,15 +10,58 @@ const clock = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) +
  * Each reads --at (how far in to begin, as a negative time) and --play. It stays an image, so nothing
  * in it can run. The drawing before it is kept until it is ready.                                      */
 let drawn = 0;
-async function draw(url, at, playing){
-  const n = ++drawn, t0 = performance.now(), svg = await text(url);
-  if (n !== drawn) return;
-  const s = at + (playing ? (performance.now() - t0) / 1000 : 0), blob = URL.createObjectURL(frozen(svg, s, playing)), img = new Image();
+async function picture(svg, s, playing){
+  const blob = URL.createObjectURL(frozen(svg, s, playing)), img = new Image();
   img.alt = (/aria-label="([^"]*)"/.exec(svg) || [, ""])[1].replace(/&quot;/g, "\"").replace(/&amp;/g, "&"); img.src = blob;
   try { await img.decode(); } catch (e){ /* shown when it can be */ }
   URL.revokeObjectURL(blob);
-  if (n === drawn) sheet.replaceChildren(img);
+  return img;
 }
+/* `from` is what the globe turns away from to come to this: { url, at, turn, way }. */
+async function draw(url, at, playing, from = null){
+  const n = ++drawn, t0 = performance.now(), turning = from && at < from.turn && !still.matches, [svg, old] = await Promise.all([text(url), turning ? text(from.url) : null]);
+  if (n !== drawn) return;
+  const s = at + (playing ? (performance.now() - t0) / 1000 : 0), [img, gone] = await Promise.all([picture(svg, s, playing), turning ? picture(old, from.at, false) : null]);
+  if (n !== drawn) return;
+  turn = turning ? { ...from, img, gone } : null; if (gone){ gone.alt = ""; spin(s); }
+  sheet.replaceChildren(...(gone ? [gone, img] : [img])); marks(svg); aim(s);
+}
+
+/* ---------- the turn from one record to the next --------------------------------------- *
+ * The pictures are records on a globe, and the globe turns under us as the grimoire's does: a part of
+ * what is left to go in every frame, so it starts fast and settles. It goes by the film's own clock.  */
+const still = matchMedia("(prefers-reduced-motion:reduce)"), APART = 78;
+let turn = null;
+function spin(t){
+  if (!turn) return;
+  if (t >= turn.turn){ turn.gone.remove(); turn.img.style.transform = ""; turn = null; sheet.classList.remove("turning"); return; }
+  const w = sheet.clientWidth || 1, left = (Math.pow(.004, Math.max(0, t) / turn.turn) - .004) / .996, [x, y] = turn.way;
+  const on = d => `perspective(${2.2 * w}px) translateZ(${-.62 * w}px) rotateX(${(y * d).toFixed(2)}deg) rotateY(${(x * d).toFixed(2)}deg) translateZ(${.62 * w}px)`;
+  sheet.classList.add("turning"); turn.img.style.transform = on(APART * left); turn.gone.style.transform = on(APART * (left - 1));
+}
+
+/* ---------- what can be clicked in a drawing ---------------------------------------------- *
+ * A drawing says where a thing is, moment by moment, and only one of these names. The page has the links. */
+const LINKS = { grimoire:"../personal_grimoire/index.html", verbalizer:"../verbalizer/index.html" }, over = $("links");
+let marked = [];
+function marks(svg){
+  let found = []; try { found = JSON.parse((/<metadata>([^<]*)<\/metadata>/.exec(svg) || [, "{}"])[1]).links || []; } catch (e){ /* then there are none */ }
+  found = found.filter(l => Object.hasOwn(LINKS, l.to) && Array.isArray(l.at) && l.at.length > 1);
+  const same = found.length === marked.length && found.every((l, i) => l.to === marked[i].to);   // so that a pause does not take the focus off one
+  marked = found.map((l, i) => { const a = same ? marked[i].a : document.createElement("a"); if (!same){ a.className = "thing"; a.href = LINKS[l.to]; a.target = "_blank"; a.rel = "noopener"; a.hidden = true; a.addEventListener("click", () => pause()); } a.title = String(l.label); a.setAttribute("aria-label", l.label + " (opens in a new tab)"); return { ...l, a }; });
+  if (!same) over.replaceChildren(...marked.map(m => m.a));
+}
+function aim(t){
+  if (!marked.length) return;
+  const W = sheet.clientWidth, H = sheet.clientHeight, k = Math.min(W / 640, H / 360), x0 = (W - 640 * k) / 2, y0 = (H - 360 * k) / 2;
+  for (const { a, at } of marked){
+    const off = !!turn || t < at[0][0] || t > at[at.length - 1][0]; if (a.hidden !== off) a.hidden = off; if (off) continue;
+    let i = 0; while (i < at.length - 2 && t > at[i + 1][0]) i++;
+    const [p, q] = [at[i], at[i + 1]], u = Math.min(1, Math.max(0, (t - p[0]) / (q[0] - p[0] || 1))), [x, y, r] = [1, 2, 3].map(j => p[j] + (q[j] - p[j]) * u);
+    a.style.left = x0 + (x - r) * k + "px"; a.style.top = y0 + (y - r) * k + "px"; a.style.width = a.style.height = 2 * r * k + "px";
+  }
+}
+const bare = () => { drawn++; marks(""); turn = null; sheet.classList.remove("turning"); sheet.replaceChildren(); };
 const frozen = (svg, s, playing) => new Blob([svg.replace(/<\/svg>\s*$/, `<style>:root{--at:-${Math.max(0, s).toFixed(3)}s;--play:${playing ? "running" : "paused"}}</style></svg>`)], { type:"image/svg+xml" });
 
 /* ---------- one part of the programme: a film, or a story in its frame ---------------- */
@@ -41,8 +84,8 @@ class Film {
   }
   pause(){ if (this.mute) this.hold(); audio.pause(); this.show(false); }
   seek(t){ if (this.mute){ const from = performance.now(); this.mute = () => t + (performance.now() - from) / 1000; } else audio.currentTime = t; this.shot = null; }
-  show(playing){ const t = this.time, s = this.shots.find(s => t < s.to) || this.shots[this.shots.length - 1]; this.shot = s; draw(s.drawing, t - s.from, playing); const next = this.shots[this.shots.indexOf(s) + 1]; if (next) text(next.drawing).catch(() => {}); }
-  tick(){ const t = this.time, s = this.shots.find(s => t < s.to); if (s && s !== this.shot) this.show(true); return t >= this.length - .02 || (!this.mute && audio.ended); }
+  show(playing){ const t = this.time, s = this.shots.find(s => t < s.to) || this.shots[this.shots.length - 1]; this.shot = s; const i = this.shots.indexOf(s), was = this.shots[i - 1], next = this.shots[i + 1]; draw(s.drawing, t - s.from, playing, was && s.turn ? { url:was.drawing, at:was.to - was.from - .03, turn:s.turn, way:s.way } : null); if (next) text(next.drawing).catch(() => {}); }
+  tick(){ const t = this.time, s = this.shots.find(s => t < s.to); if (s && s !== this.shot) this.show(true); else if (s){ spin(t - s.from); aim(t - s.from); } return t >= this.length - .02 || (!this.mute && audio.ended); }
   stop(){ audio.pause(); }
 }
 /* A story keeps its own time and sings its own song (model_existence/app.js, which this only asks). */
@@ -62,7 +105,7 @@ class Story {
     if (this.dead) return;
     this.was = localStorage.getItem(this.key); this.length = Number(this.m.state.model.score.bars) * this.bars;
     this.m.goToStep(0, { instant:true }); this.m.setFocus(true); this.last = 0; if (at > 0) this.seek(at);
-    this.frame.classList.add("on"); this.frame.tabIndex = 0; sheet.replaceChildren(); drawn++;
+    this.frame.classList.add("on"); this.frame.tabIndex = 0; bare();
     setTimeout(() => { if (!this.dead && !this.m.song.playing) say("The browser is holding the music. Pause and play to start it."); }, 1500);
   }
   pause(){ this.held = this.time; this.sing(false); }

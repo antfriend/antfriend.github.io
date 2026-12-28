@@ -1,6 +1,6 @@
 # Toot Toot Toons
 
-> Free musical cartoons from Toot Toot Engineering: a lounge ballad and a sea shanty acted by eyeballs, and four storybook tales where you can choose the way. Pick one and press play.
+> Free musical cartoons from Toot Toot Engineering: a lounge ballad, a sea shanty and a space opera acted by eyeballs, and four storybook tales where you can choose the way. Pick one and press play.
 
 Toot Toot Toons is a web page at https://antfriend.github.io/toot_toot_toons/ that plays animated musical cartoons. It is free, and needs no account and no app. The cartoons are not video files: the page draws them as animated SVG, in time with the music. Every toon begins with the same opening, in which a record's label springs out as an eyeball, and closes with the same "That's all, Toots!" ending.
 
@@ -52,6 +52,33 @@ Captain Iris and two eyeball sailors, Port and Starboard, sing a call-and-answer
   11. Sunrise. The captain charges at the camera with the crew at both shoulders
   12. Sunset. Goodbyes, a long wave, and the picture closes down to the captain's eye, which closes too
 
+### [The Star in the Leviathan's Eye](https://antfriend.github.io/toot_toot_toons/?toon=star-opera)
+
+A star sings for the joy of shining. In the deep, the Leviathan sees her through the water and rises to look, and a telescope slides out of a crater in the Moon and takes its picture. The telescope belongs to the Toot Toot Moon Lab Giant Robot, whose one eye is a stained-glass window, and inside it a Homunculus writes down what he saw: star light, reflected in the eye of the Leviathan.
+
+- Length: 4:47, and about 18 seconds more for the opening and the ending
+- Kind: film, sung to the song WEAVE
+- Recording: https://antfriend.github.io/sounds/weave.MP3
+- Source: https://antfriend.github.io/personal_grimoire/examples/songs_ttdb.md
+- Scenes:
+  1. A star with a great red eye floats in the dark, singing for the joy of giving light
+  2. The picture draws back from the Star: the Moon drifts in, half asleep, and the sea comes up below
+  3. Down through the waves, past the light and the fish, to where something enormous is asleep
+  4. The Leviathan, face to face. A lid the size of a house drags itself open on a dark red eye
+  5. Through the Leviathan's own eyes: the underside of the sea, and a star breaking up and joining again in it
+  6. The Leviathan's face, close. It has seen the light, it is moved, and it begins to rise
+  7. From far off: the Leviathan charges up out of the dark with everything it has
+  8. It breaks the surface in thunder and spray, and comes to rest atop the waves, with nothing now between it and the Star
+  9. The Moon in close-up. From a crater in its cheek a brass telescope slides out, one tube after another
+  10. The eye at the end of the telescope, face to face: it hunts this way and that, and then it sees
+  11. Through the telescope: the Leviathan on the water, gazing at the Star. A click, a blink, and the moment is kept
+  12. The telescope folds back into the Moon, and we go in after it, down the brass, towards coloured light
+  13. The tube closes into a head like a great iron cube, its whole face one eye, its iris a stained-glass window. The Toot Toot Moon Lab Giant Robot
+  14. Inside the giant: the Toot Toot Laboratory, lit by the back of his great glass eye. The Homunculus writes in a little Personal Grimoire
+  15. The Homunculus, face to face, tells us what he saw, and plays it on a little Verbalizer
+  16. Through the Homunculus's own eyes: his hands turn the grimoire, it stops at one record, and the record opens on the picture
+  17. The picture comes alive. In a twinkle of the Leviathan's eye the Star is there, singing, and we go in and in until there is nothing else
+
 ### [Tootle and the Lantern Belief](https://antfriend.github.io/toot_toot_toons/?toon=tootle)
 
 For young readers. Tootle is a small robot who learns a belief a day and dreams each night to tidy them up. Then comes a belief that will not be settled: You will never be sure of me.
@@ -88,5 +115,5 @@ Mara Quill comes to count a town where every resident is a numbered line in a re
 
 - [Toot Toot Engineering](https://antfriend.github.io/): the site this belongs to
 - [Verbalizer](https://antfriend.github.io/verbalizer/): the synthesizer that voices the opening and the ending
-- [Personal Grimoire](https://antfriend.github.io/personal_grimoire/): where the two sung films are kept, as scenes in a TTDB file
+- [Personal Grimoire](https://antfriend.github.io/personal_grimoire/): where the sung films are kept, as scenes in a TTDB file
 - [Source code](https://github.com/antfriend/antfriend.github.io/tree/master/toot_toot_toons)

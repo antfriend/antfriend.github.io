@@ -1,7 +1,7 @@
 # Personal Grimoire
 
 
-> **What's new:** [a globe of Verbalizer songs](index.html?store=examples/songs_ttdb.md): LOUNGE and SHANTY at full length, and playing one turns the globe to each part as it is sung ([how it works](#a-scene-can-be-a-song)).
+> **What's new:** [a globe of Verbalizer songs](index.html?store=examples/songs_ttdb.md): LOUNGE, SHANTY and WEAVE at full length, and playing one turns the globe to each part as it is sung ([how it works](#a-scene-can-be-a-song)).
 >
 > [The grimoire answers aloud](index.html?store=examples/fm1_ttdb.md): a scene asks questions of your words, and an FM-1 synthesizer running [the Verbalizer](https://antfriend.github.io/verbalizer/) says each answer, or with the Verbalizer 1.7 reads it out in full ([how it works](#an-fm-1-can-say-the-answers)).
 >
@@ -409,16 +409,18 @@ Steps that hold are timed by the recording itself: the walk waits while it loads
 it, and resuming goes on from the same note. The bar's **♪ music** rests meanwhile. If the
 recording cannot play, the steps keep their own times.
 
-A record can also be acted. Each part of LOUNGE and of SHANTY turns to a shot of a small anime, twelve
-to a song: animated SVGs that [tools/lounge_stage.mjs](tools/lounge_stage.mjs) and
-[tools/shanty_stage.mjs](tools/shanty_stage.mjs) draw into `stage/` from the songs' own notes. Each song
-has a cast of its own, and what the two share is in [tools/stage.mjs](tools/stage.mjs). While a scene
+A record can also be acted. Each part of a song turns to a shot of a small cartoon, twelve for LOUNGE and
+for SHANTY and seventeen for WEAVE: animated SVGs that [tools/lounge_stage.mjs](tools/lounge_stage.mjs),
+[tools/shanty_stage.mjs](tools/shanty_stage.mjs) and [tools/weave_stage.mjs](tools/weave_stage.mjs) draw
+into `stage/` from the songs' own notes. Each song has a cast of its own, and what they share is in
+[tools/stage.mjs](tools/stage.mjs). While a scene
 plays, the page keeps a drawing in the record it shows to the recording: an SVG whose animations use
 `animation-delay:var(--at,0s)` and `animation-play-state:var(--play,running)` starts from where the
 song is, and stops when it is paused. Drawings stay images, so nothing inside one can run.
 
-The songs so far are LOUNGE, 4:22, and
-SHANTY, 3:53, and the score each was made from is a record beside it. The records are written in
+The songs so far are LOUNGE, 4:22, SHANTY, 3:53, and WEAVE, 4:47, which is a space opera and has a
+choir and sound effects over it, all of them the Verbalizer's voice
+([tools/weave_song.mjs](tools/weave_song.mjs)). The score each was made from is a record beside it. The records are written in
 [tools/songs_records.md](tools/songs_records.md), and `node tools/examples.mjs` builds the store from them.
 
 ### An FM-1 can say the answers

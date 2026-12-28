@@ -45,9 +45,9 @@ selected:
 preview:
   "@LAT26LON60": "LOUNGE"
 agent_note: "Seed store, 2026-09-13. The meridian carries the blueprint (north) and the English grammar (south). Eight demo episodes (lat 90) were fed through the page's own engine from tools/seed_corpus.txt: a small bestiary for inheritance and its exception (penguins), a pet for chains (Pixel), and one deliberate change of mind (coffee) that stands as a contested belief. Start empty to make the corpus your own. The cursor selects @LAT95LON0, the README record at lat 95, so a reader lands on the guide; it shows README.md itself rather than a copy of it."
-last_query: "Shanty has a chorus. Shanty has a storm."
-last_answer: "Noted 2 percepts from 2 sentences. [you said] shanty has chorus — “Shanty has a chorus.” (@LAT90LON7) [you said] shanty has storm — “Shanty has a storm.” (@LAT90LON7)"
-answer_records: ["@LAT90LON7", "@LAT-26.4LON130.9"]
+last_query: "Weave has a star. Weave has a giant."
+last_answer: "Noted 2 percepts from 2 sentences. [you said] weave has star — “Weave has a star.” (@LAT90LON10) [you said] weave has giant — “Weave has a giant.” (@LAT90LON10)"
+answer_records: ["@LAT90LON10", "@LAT-26.9LON125.4"]
 ```
 
 ---
@@ -1820,8 +1820,8 @@ file: README.md
 [ew]
 conf:170
 rev:2
-sal:2
-touched:1797231600
+sal:1
+touched:1797242400
 [/ew]
 
 **lounge**
@@ -1839,12 +1839,12 @@ belief: has | bridge | + | 1 0 | 170
 
 ---
 
-@LAT-29.1LON128 | created:1797210000 | updated:1797224400 | relates:
+@LAT-29.1LON128 | created:1797210000 | updated:1797235200 | relates:
 [ew]
 conf:128
 rev:0
-sal:2
-touched:1797224400
+sal:3
+touched:1797235200
 [/ew]
 
 **song**
@@ -1853,18 +1853,18 @@ touched:1797224400
 class: thing
 lemma: song
 forms: song
-seen: 2
+seen: 3
 asked: 0
 ```
 
 ---
 
-@LAT2.8LON-84.1 | created:1797210000 | updated:1797224400 | relates:
+@LAT2.8LON-84.1 | created:1797210000 | updated:1797235200 | relates:
 [ew]
 conf:170
 rev:0
-sal:4
-touched:1797224400
+sal:5
+touched:1797235200
 [/ew]
 
 **is_a**
@@ -1873,8 +1873,8 @@ touched:1797224400
 class: vector
 lemma: is_a
 forms: is_a
-seen: 4
-frames: 3 0 | 0 0
+seen: 5
+frames: 4 0 | 0 0
 asked: 0
 ```
 
@@ -1894,12 +1894,12 @@ percept: 1 | lounge | is_a | song | + | -
 
 ---
 
-@LAT-33.2LON124.1 | created:1797213600 | updated:1797228000 | relates:sing@LAT-30.2LON125.5,sing@LAT-26.4LON130.9
+@LAT-33.2LON124.1 | created:1797213600 | updated:1797238800 | relates:sing@LAT-30.2LON125.5,sing@LAT-26.4LON130.9,sing@LAT-26.9LON125.4
 [ew]
 conf:170
-rev:2
-sal:2
-touched:1797228000
+rev:3
+sal:3
+touched:1797238800
 [/ew]
 
 **verbalizer**
@@ -1908,20 +1908,21 @@ touched:1797228000
 class: thing
 lemma: verbalizer
 forms: verbalizer
-seen: 2
+seen: 3
 asked: 0
 belief: sing | lounge | + | 1 0 | 170
 belief: sing | shanty | + | 1 0 | 170
+belief: sing | weave | + | 1 0 | 170
 ```
 
 ---
 
-@LAT6.6LON-92.7 | created:1797213600 | updated:1797228000 | relates:
+@LAT6.6LON-92.7 | created:1797213600 | updated:1797238800 | relates:
 [ew]
 conf:170
 rev:0
-sal:2
-touched:1797228000
+sal:3
+touched:1797238800
 [/ew]
 
 **sing**
@@ -1930,8 +1931,8 @@ touched:1797228000
 class: vector
 lemma: sing
 forms: sings
-seen: 2
-frames: 2 0 | 0 0
+seen: 3
+frames: 3 0 | 0 0
 asked: 0
 ```
 
@@ -1976,8 +1977,8 @@ belief: is_a | verse | + | 1 0 | 170
 [ew]
 conf:128
 rev:0
-sal:1
-touched:1797231600
+sal:0
+touched:1797242400
 [/ew]
 
 **verse**
@@ -2017,8 +2018,8 @@ belief: is_a | bridge | + | 1 0 | 170
 [ew]
 conf:128
 rev:0
-sal:1
-touched:1797231600
+sal:0
+touched:1797242400
 [/ew]
 
 **bridge**
@@ -2050,12 +2051,12 @@ percept: 2 | velvet | is_a | bridge | + | -
 
 ---
 
-@LAT-53.2LON-168.8 | created:1797220800 | updated:1797231600 | relates:
+@LAT-53.2LON-168.8 | created:1797220800 | updated:1797242400 | relates:
 [ew]
 conf:170
 rev:0
-sal:4
-touched:1797231600
+sal:6
+touched:1797242400
 [/ew]
 
 **has**
@@ -2064,8 +2065,8 @@ touched:1797231600
 class: vector
 lemma: has
 forms: has
-seen: 4
-frames: 2 0 | 0 0
+seen: 6
+frames: 3 0 | 0 0
 asked: 0
 ```
 
@@ -2092,8 +2093,8 @@ percept: 2 | lounge | has | bridge | + | -
 [ew]
 conf:170
 rev:2
-sal:4
-touched:1797231600
+sal:2
+touched:1797242400
 [/ew]
 
 **shanty**
@@ -2143,8 +2144,8 @@ percept: 1 | verbalizer | sing | shanty | + | -
 [ew]
 conf:128
 rev:0
-sal:1
-touched:1797231600
+sal:0
+touched:1797242400
 [/ew]
 
 **chorus**
@@ -2163,8 +2164,8 @@ asked: 0
 [ew]
 conf:128
 rev:0
-sal:1
-touched:1797231600
+sal:0
+touched:1797242400
 [/ew]
 
 **storm**
@@ -2192,6 +2193,114 @@ shape: 1 | [shanty] {has} [a chorus].
 shape: 2 | [shanty] {has} [a storm].
 percept: 1 | shanty | has | chorus | + | -
 percept: 2 | shanty | has | storm | + | -
+```
+
+---
+
+@LAT-26.9LON125.4 | created:1797235200 | updated:1797242400 | relates:is_a@LAT-29.1LON128,has@LAT-25.9LON123.2,has@LAT-26LON123.9
+[ew]
+conf:170
+rev:2
+sal:4
+touched:1797242400
+[/ew]
+
+**weave**
+
+```ttdb-term
+class: thing
+lemma: weave
+forms: weave
+seen: 4
+asked: 0
+belief: is_a | song | + | 1 0 | 170
+belief: has | star | + | 1 0 | 170
+belief: has | giant | + | 1 0 | 170
+```
+
+---
+
+@LAT90LON8 | created:1797235200 | updated:1797235200 | relates:perceives@LAT-26.9LON125.4,perceives@LAT2.8LON-84.1,perceives@LAT-29.1LON128
+
+**Episode 8 — typed**
+
+```ttdb-episode
+source: typed
+at: 1797235200
+said: 1 | Weave is a song.
+shape: 1 | [weave] {is} [a song].
+percept: 1 | weave | is_a | song | + | -
+```
+
+---
+
+@LAT90LON9 | created:1797238800 | updated:1797238800 | relates:perceives@LAT-33.2LON124.1,perceives@LAT6.6LON-92.7,perceives@LAT-26.9LON125.4
+
+**Episode 9 — typed**
+
+```ttdb-episode
+source: typed
+at: 1797238800
+said: 1 | The Verbalizer sings Weave.
+shape: 1 | [the verbalizer] {sings} [weave].
+percept: 1 | verbalizer | sing | weave | + | -
+```
+
+---
+
+@LAT-25.9LON123.2 | created:1797242400 | updated:1797242400 | relates:
+[ew]
+conf:128
+rev:0
+sal:1
+touched:1797242400
+[/ew]
+
+**star**
+
+```ttdb-term
+class: thing
+lemma: star
+forms: star
+seen: 1
+asked: 0
+```
+
+---
+
+@LAT-26LON123.9 | created:1797242400 | updated:1797242400 | relates:
+[ew]
+conf:128
+rev:0
+sal:1
+touched:1797242400
+[/ew]
+
+**giant**
+
+```ttdb-term
+class: thing
+lemma: giant
+forms: giant
+seen: 1
+asked: 0
+```
+
+---
+
+@LAT90LON10 | created:1797242400 | updated:1797242400 | relates:perceives@LAT-26.9LON125.4,perceives@LAT-53.2LON-168.8,perceives@LAT-25.9LON123.2,perceives@LAT-26LON123.9
+
+**Episode 10 — typed**
+
+```ttdb-episode
+source: typed
+at: 1797242400
+said: 1 | Weave has a star.
+said: 2 | Weave has a giant.
+shape: 1 | [weave] {has} [a star].
+shape: 2 | [weave] {has} [a giant].
+percept: 1 | weave | has | star | + | -
+percept: 2 | weave | has | giant | + | -
 ```
 
 ---
@@ -3697,7 +3806,884 @@ Sung to [TIDE](lat36lon162). Back to [SHANTY](lat26lon140).
 
 ---
 
-@LAT60LON60 | created:1798329600 | updated:1798329600 | relates:contains@LAT26LON60,contains@LAT26LON140
+@LAT26LON-60 | created:1798416000 | updated:1798416000 | type:scene | relates:part_of@LAT60LON60,sings@LAT44LON-60,sings@LAT36LON-38,sings@LAT16LON-38,sings@LAT8LON-60,sings@LAT16LON-82,sings@LAT36LON-82,played_by@LAT26LON-52,shows@LAT-16LON-110,shows@LAT-23LON-105,shows@LAT-34LON-100,shows@LAT-50LON-92,shows@LAT-42LON-78,shows@LAT-54LON-70,shows@LAT-42LON-60,shows@LAT-28LON-54,shows@LAT-14LON-44,shows@LAT-21LON-32,shows@LAT-33LON-26,shows@LAT-17LON-19,shows@LAT-26LON-8,shows@LAT-36LON-2,shows@LAT-23LON6,shows@LAT-36LON12,shows@LAT-47LON20
+[ew]
+conf:150
+rev:0
+sal:96
+touched:1798416000
+[/ew]
+
+**WEAVE**
+src: engine/song_template.c in the [Verbalizer](https://antfriend.github.io/verbalizer/), arranged here at full length
+
+Press **play the scene** to hear it: four minutes and forty-seven seconds, and the globe turns to
+each part of the song as it is sung. Touch the globe and the song pauses with it; **resume** goes on
+from the same note. You can also [open the recording by itself](../sounds/weave.MP3).
+The other songs are in [the song list](lat60lon60).
+
+It is also a space opera. *The Star in the Leviathan's Eye* is acted in seventeen shots by
+[a cast of eyeballs](lat26lon-52). It has three ways of looking: from outside, face to face, and through
+somebody's own eyes. When it changes from one to another, the globe turns from one record to the next.
+[Toot Toot Toons](https://antfriend.github.io/toot_toot_toons/?toon=star-opera) shows it on a screen of its own.
+
+On the FM-1, WEAVE is eight slow bars with a thread from each of the other songs in them. This version
+goes through all six of its chord sheets and all five of its grooves:
+
+| | Sheet | Groove | Beats a minute | Shots |
+|---|---|---|---|---|
+| 1 | [QUILT](lat36lon-82) | BRAID | 66 | [Star](lat-16lon-110), [Pulling back](lat-23lon-105) |
+| 2 | [WARP](lat44lon-60) | THREAD | 66 | [Down](lat-34lon-100), [The Leviathan](lat-50lon-92) |
+| 3 | [WEFT](lat36lon-38) | BRAID | 66 | [Through the water](lat-42lon-78), [Longing](lat-54lon-70) |
+| 4 | [SHUTTLE](lat16lon-38) | KNOT | 80 | [The rising](lat-42lon-60), [Atop the waves](lat-28lon-54) |
+| 5 | [SKEIN](lat16lon-82) | SWAY | 72 | [The crater](lat-14lon-44), [Astonishment](lat-21lon-32) |
+| 6 | WARP | THREAD | 60 | [The snapshot](lat-33lon-26), [Down the tube](lat-17lon-19) |
+| 7 | [LOOM](lat8lon-60) | SWAY | 72 | [The giant robot](lat-26lon-8), [The laboratory](lat-36lon-2) |
+| 8 | QUILT | LACE | 76 | [The Homunculus](lat-23lon6) |
+| 9 | SKEIN | BRAID | 66 | [The record](lat-36lon12) |
+| 10 | QUILT | THREAD | 66 to 42 | [Into the eye](lat-47lon20) |
+
+Every sound is the Verbalizer's: the four voices of the song, and over them a choir, four themes, the
+sea, the thunder, the telescope, the camera, the toots and the Homunculus. They share one echo, and some
+of the bass was taken out. The score is in [the next record](lat26lon-68).
+
+```ttdb-scene
+advance: hold
+audio_path: ../sounds/weave.MP3
+
+step: star              | do: select | target: @LAT-16LON-110 | hold_ms: 14785 | caption: QUILT, in A major. The Star's theme goes up a chord and stays at the top.
+step: pulling_back      | do: select | target: @LAT-23LON-105 | hold_ms: 14545 | caption: QUILT goes on. The Moon yawns, and the first waves come in under the choir.
+step: down              | do: select | target: @LAT-34LON-100 | hold_ms: 14545 | caption: WARP, in A minor. A splash, bubbles, and a ping that comes back lower.
+step: leviathan         | do: select | target: @LAT-50LON-92  | hold_ms: 14545 | duration_ms: 1400 | caption: The Leviathan's theme, from the sea bed up: a fifth, an octave, and no hurry.
+step: through_the_water | do: select | target: @LAT-42LON-78  | hold_ms: 14545 | duration_ms: 1400 | caption: WEFT turns to the major key. A heart beats twice in every bar, and the Star's theme is a long way off.
+step: longing           | do: select | target: @LAT-54LON-70  | hold_ms: 14545 | duration_ms: 1400 | caption: The Leviathan answers it, an octave and a half down.
+step: the_rising        | do: select | target: @LAT-42LON-60  | hold_ms: 12000 | duration_ms: 1200 | caption: SHUTTLE, faster. The choir charges.
+step: atop_the_waves    | do: select | target: @LAT-28LON-54  | hold_ms: 12000 | duration_ms: 1200 | caption: It breaks the surface. The charge again, louder, and the Leviathan's theme under it.
+step: the_crater        | do: select | target: @LAT-14LON-44  | hold_ms: 13333 | duration_ms: 1400 | caption: SKEIN. Three slides, three clanks, and a moon that would rather not.
+step: astonishment      | do: select | target: @LAT-21LON-32  | hold_ms: 13333 | duration_ms: 1400 | caption: The eye hunts, on a small motor. Then a breath in, and a WOW.
+step: the_snapshot      | do: select | target: @LAT-33LON-26  | hold_ms: 16000 | duration_ms: 1400 | caption: WARP, at a walk. The song falls silent for the camera.
+step: down_the_tube     | do: select | target: @LAT-17LON-19  | hold_ms: 16000 | duration_ms: 1400 | caption: The three slides again, downwards, and rings of brass going by.
+step: the_giant_robot   | do: select | target: @LAT-26LON-8   | hold_ms: 13333 | duration_ms: 1400 | caption: LOOM, up a tone in B. The nearest thing to an organ that a voice can be, and three toots.
+step: the_laboratory    | do: select | target: @LAT-36LON-2   | hold_ms: 13333 | duration_ms: 1400 | caption: LOOM goes on, among flasks, dials and a scratching pen.
+step: the_homunculus    | do: select | target: @LAT-23LON6    | hold_ms: 25263 | duration_ms: 1200 | caption: QUILT again, on LACE. He says what he saw, and then plays both themes, hand over hand.
+step: the_record        | do: select | target: @LAT-36LON12   | hold_ms: 29091 | duration_ms: 1400 | caption: SKEIN, back in A. The globe ticks round, slows and stops.
+step: into_the_eye      | do: select | target: @LAT-47LON20   | hold_ms: 36294 | caption: QUILT, slowing for eight bars, to the chord it started on.
+```
+
+---
+
+@LAT26LON-68 | created:1798416000 | updated:1798416000 | relates:refines@LAT26LON-60
+[ew]
+conf:150
+rev:0
+sal:48
+touched:1798416000
+[/ew]
+
+**WEAVE: the score**
+src: host/verbalize.c in the [Verbalizer's repository](https://github.com/antfriend/MVAVE-FM1-Verbalizer) says what each line does
+
+The song under the opera, line for line, as [SHANTY's](lat26lon132) is. The choir, the themes and the
+effects are lines of speech sounds in [tools/weave_song.mjs](https://github.com/antfriend/antfriend.github.io/blob/master/personal_grimoire/tools/weave_song.mjs),
+which renders all of it and mixes it:
+
+```
+node tools/weave_song.mjs verbalize.wasm
+```
+
+A camera, for one, is `KK 22 ; _ 20 ; SH 30 ; KK 18 ; T 22 ; S 40`: each sound the voice makes, and for how
+many milliseconds.
+
+```verbalizer-score
+wait 240
+
+# 1. Star: QUILT, BRAID
+template weave
+template chords 5
+template groove 1
+template lead 3
+template echo 7
+arrange
+wait 29031
+
+# 2. Down: WARP, THREAD
+template chords 0
+template groove 0
+template lead 2
+wait 29091
+
+# 3. Looking up: WEFT, BRAID
+template chords 1
+template groove 1
+template lead 1
+wait 29091
+
+# 4. The rising: SHUTTLE, KNOT
+template chords 2
+template groove 3
+template lead 2
+template echo 5
+tempo 80
+wait 24000
+
+# 5. The moon: SKEIN, SWAY
+template chords 4
+template groove 2
+template lead 3
+tempo 72
+wait 26666
+
+# 6. The snapshot: WARP, THREAD
+template chords 0
+template groove 0
+template lead 2
+template echo 7
+tempo 60
+wait 32000
+
+# 7. The giant: LOOM, SWAY
+template chords 3
+template groove 2
+template key 11
+template lead 1
+tempo 72
+wait 26667
+
+# 8. The laboratory: QUILT, LACE
+template chords 5
+template groove 4
+template lead 3
+template echo 4
+tempo 76
+wait 25263
+
+# 9. The record: SKEIN, BRAID
+template chords 4
+template groove 1
+template key 9
+template lead 1
+template echo 6
+tempo 66
+wait 29091
+
+# 10. Into the eye: QUILT, THREAD
+template chords 5
+template groove 0
+template lead 3
+template echo 7
+wait 7273
+tempo 64
+wait 3750
+tempo 62
+wait 3871
+tempo 60
+wait 4000
+tempo 56
+wait 4286
+tempo 50
+wait 4800
+tempo 42
+wait 5774
+mute 1 on
+mute 2 on
+mute 3 on
+mute 4 on
+wait 2600
+arrange off
+```
+
+---
+
+@LAT44LON-60 | created:1798416000 | updated:1798416000 | relates:part_of@LAT26LON-60
+[ew]
+conf:150
+rev:0
+sal:64
+touched:1798416000
+[/ew]
+
+**WARP**
+src: engine/song_template.c in the Verbalizer
+
+A chord from each of the other songs. It goes down with the picture in round 2, and stands nearly still in round 6 while the picture is taken.
+
+```
+Am  FM7  C   G
+Am  Dm7  E7  Am
+```
+
+Part of [WEAVE](lat26lon-60).
+
+---
+
+@LAT36LON-38 | created:1798416000 | updated:1798416000 | relates:part_of@LAT26LON-60
+[ew]
+conf:150
+rev:0
+sal:64
+touched:1798416000
+[/ew]
+
+**WEFT**
+src: engine/song_template.c in the Verbalizer
+
+The major key, in round 3: the light, seen from underneath.
+
+```
+AM7  F♯m7  DM7  E7
+AM7  F♯m7  DM7  E7
+```
+
+Part of [WEAVE](lat26lon-60).
+
+---
+
+@LAT16LON-38 | created:1798416000 | updated:1798416000 | relates:part_of@LAT26LON-60
+[ew]
+conf:150
+rev:0
+sal:64
+touched:1798416000
+[/ew]
+
+**SHUTTLE**
+src: engine/song_template.c in the Verbalizer
+
+Four steps down, over and over, while the Leviathan goes up. The choir's charge in round 4 is sung on these chords.
+
+```
+Am  G  F  E
+Am  G  F  E7
+```
+
+Part of [WEAVE](lat26lon-60).
+
+---
+
+@LAT8LON-60 | created:1798416000 | updated:1798416000 | relates:part_of@LAT26LON-60
+[ew]
+conf:150
+rev:0
+sal:64
+touched:1798416000
+[/ew]
+
+**LOOM**
+src: engine/song_template.c in the Verbalizer
+
+Round 7, for the giant, a whole tone higher than it is written here, in B.
+
+```
+A    C♯m  DM7  Dm7
+AM7  Bm7  E7   A
+```
+
+Part of [WEAVE](lat26lon-60).
+
+---
+
+@LAT16LON-82 | created:1798416000 | updated:1798416000 | relates:part_of@LAT26LON-60
+[ew]
+conf:150
+rev:0
+sal:64
+touched:1798416000
+[/ew]
+
+**SKEIN**
+src: engine/song_template.c in the Verbalizer
+
+Sevenths, for things that slide and turn: the telescope in round 5, and the globe in round 9.
+
+```
+Am7  D7  FM7  E7
+Am7  D7  FM7  E7
+```
+
+Part of [WEAVE](lat26lon-60).
+
+---
+
+@LAT36LON-82 | created:1798416000 | updated:1798416000 | relates:part_of@LAT26LON-60
+[ew]
+conf:150
+rev:0
+sal:64
+touched:1798416000
+[/ew]
+
+**QUILT**
+src: engine/song_template.c in the Verbalizer
+
+The Star's own sheet, and the only one that ends at home. It opens the song, plays under the Homunculus in round 8, and closes it.
+
+```
+A   E   F♯m  D
+A   E   D    A
+```
+
+Part of [WEAVE](lat26lon-60).
+
+---
+
+@LAT26LON-52 | created:1798416000 | updated:1798416000 | relates:part_of@LAT26LON-60
+[ew]
+conf:150
+rev:0
+sal:56
+touched:1798416000
+[/ew]
+
+**The Star in the Leviathan's Eye: the cast**
+src: tools/weave_stage.mjs
+
+![The cast: the Star, the Leviathan, the Moon, the Toot Toot Moon Lab Giant Robot and the Homunculus](stage/weave/00-the-cast.svg)
+
+WEAVE is acted by eyeballs, and every iris is red but one:
+
+- **The Star**, the lead. She shines, and that is singing.
+- **The Leviathan**, the bass. It has been in the deep since [The Eye of the Storm](lat26lon148), where it was
+  called Fathom.
+- **The Moon**, who has a crater in its cheek and would like to sleep.
+- **The Toot Toot Moon Lab Giant Robot**, who lives in the Moon. Its head is a cube, and its iris is a
+  window of stained glass. The eye on the telescope is its eye.
+- **The Homunculus**, who lives in the robot, in the Toot Toot Laboratory, and writes everything down.
+
+The story starts at [the Star](lat-16lon-110), or press play on [WEAVE](lat26lon-60).
+
+---
+
+@LAT-16LON-110 | created:1798416000 | updated:1798416000 | relates:part_of@LAT26LON-60,sung_to@LAT36LON-82,then@LAT-23LON-105
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798416000
+[/ew]
+
+**Shot 1: STAR**
+src: tools/weave_stage.mjs
+
+![A star with a great red eye floats in the dark, singing for the joy of giving light](stage/weave/01-star.svg)
+
+```
+EXT. SPACE
+
+Dark. One light in it. STAR.
+
+She sings because she is shining, and shines because
+she is singing. Every note goes out as a ring of light.
+
+    STAR
+        La. La. Doo. La.
+
+Nobody has ever told her that anybody can see it.
+```
+
+Seen facing. Sung to [QUILT](lat36lon-82). Next: [PULLING BACK](lat-23lon-105).
+
+---
+
+@LAT-23LON-105 | created:1798416000 | updated:1798416000 | relates:part_of@LAT26LON-60,sung_to@LAT36LON-82,then@LAT-34LON-100
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798416000
+[/ew]
+
+**Shot 2: PULLING BACK**
+src: tools/weave_stage.mjs
+
+![The picture draws back from the Star: the Moon drifts in, half asleep, and the sea comes up below](stage/weave/02-pulling-back.svg)
+
+```
+EXT. SPACE, FARTHER OFF
+
+We draw back. She does not stop singing.
+
+A great plaster face drifts in from the left. MOON.
+It yawns. It looks across at her. It is not a morning person.
+
+Below, a line of water comes up, and it is the sea.
+```
+
+Seen from outside. Sung to [QUILT](lat36lon-82). Next: [DOWN](lat-34lon-100).
+
+---
+
+@LAT-34LON-100 | created:1798416000 | updated:1798416000 | relates:part_of@LAT26LON-60,sung_to@LAT44LON-60,then@LAT-50LON-92
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798416000
+[/ew]
+
+**Shot 3: DOWN**
+src: tools/weave_stage.mjs
+
+![Down through the waves, past the light and the fish, to where something enormous is asleep](stage/weave/03-down.svg)
+
+```
+EXT. THE SEA. THEN UNDER IT
+
+We do not stop. SPLASH.
+
+Light in long planks. Fish with somewhere to be.
+Then no fish. Then no light. Something goes PING.
+
+At the bottom there is a hill, with weed on it.
+
+The hill is breathing.
+```
+
+Seen from outside. Sung to [WARP](lat44lon-60). Next: [THE LEVIATHAN](lat-50lon-92).
+
+---
+
+@LAT-50LON-92 | created:1798416000 | updated:1798416000 | relates:part_of@LAT26LON-60,sung_to@LAT44LON-60,then@LAT-42LON-78
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798416000
+[/ew]
+
+**Shot 4: THE LEVIATHAN**
+src: tools/weave_stage.mjs
+
+![The Leviathan, face to face. A lid the size of a house drags itself open on a dark red eye](stage/weave/04-leviathan.svg)
+
+```
+THE DEEP. CLOSE
+
+An eyelid. It is the size of a house, and it opens like
+a drawbridge.
+
+BOOM.
+
+LEVIATHAN. It looks left. It looks right. Nothing, as usual.
+
+    LEVIATHAN
+        Mmmmoh.
+
+It looks up.
+```
+
+Seen facing. Sung to [WARP](lat44lon-60). Next: [THROUGH THE WATER](lat-42lon-78).
+
+---
+
+@LAT-42LON-78 | created:1798416000 | updated:1798416000 | relates:part_of@LAT26LON-60,sung_to@LAT36LON-38,then@LAT-54LON-70
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798416000
+[/ew]
+
+**Shot 5: THROUGH THE WATER**
+src: tools/weave_stage.mjs
+
+![Through the Leviathan's own eyes: the underside of the sea, and a star breaking up and joining again in it](stage/weave/05-through-the-water.svg)
+
+```
+THE LEVIATHAN'S OWN EYES
+
+Our own lids, heavy, at the top and the bottom of everything.
+A slow heart.
+
+Up there, on the underside of the sea, there is something in
+pieces. Gold. It breaks up. It joins. It breaks up.
+
+We blink. We keep still. We have been here a long time and
+are good at keeping still.
+
+It is a star.
+```
+
+Seen through the Leviathan's eyes. Sung to [WEFT](lat36lon-38). Next: [LONGING](lat-54lon-70).
+
+---
+
+@LAT-54LON-70 | created:1798416000 | updated:1798416000 | relates:part_of@LAT26LON-60,sung_to@LAT36LON-38,then@LAT-42LON-60
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798416000
+[/ew]
+
+**Shot 6: LONGING**
+src: tools/weave_stage.mjs
+
+![The Leviathan's face, close. It has seen the light, it is moved, and it begins to rise](stage/weave/06-longing.svg)
+
+```
+THE LEVIATHAN'S FACE
+
+Oh.
+
+Its eye fills, which at this depth nobody would notice.
+
+    LEVIATHAN
+        Ohhh. Ohhhhh.
+
+It shuts its eye. It opens it. It has decided.
+```
+
+Seen facing. Sung to [WEFT](lat36lon-38). Next: [THE RISING](lat-42lon-60).
+
+---
+
+@LAT-42LON-60 | created:1798416000 | updated:1798416000 | relates:part_of@LAT26LON-60,sung_to@LAT16LON-38,then@LAT-28LON-54
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798416000
+[/ew]
+
+**Shot 7: THE RISING**
+src: tools/weave_stage.mjs
+
+![From far off: the Leviathan charges up out of the dark with everything it has](stage/weave/07-the-rising.svg)
+
+```
+THE SEA, FROM FAR OFF
+
+    CHOIR
+        Ho-yo-HO! HO! Ho-yo-HO! HO!
+
+Up out of the black, with its whole back in it, fins, tail,
+teeth nobody has seen, eye on fire: THE LEVIATHAN RIDES.
+
+Thunder, for no reason but that it is that kind of song.
+```
+
+Seen from outside. Sung to [SHUTTLE](lat16lon-38). Next: [ATOP THE WAVES](lat-28lon-54).
+
+---
+
+@LAT-28LON-54 | created:1798416000 | updated:1798416000 | relates:part_of@LAT26LON-60,sung_to@LAT16LON-38,then@LAT-14LON-44
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798416000
+[/ew]
+
+**Shot 8: ATOP THE WAVES**
+src: tools/weave_stage.mjs
+
+![It breaks the surface in thunder and spray, and comes to rest atop the waves, with nothing now between it and the Star](stage/weave/08-atop-the-waves.svg)
+
+```
+EXT. THE SEA, NIGHT
+
+The sea goes up in the air, and the Leviathan with it.
+
+    CHOIR
+        HO!
+
+Lightning. It comes down. The waves hold it.
+
+Nothing between them now. No water. No pieces.
+She is whole, and so, for the moment, is it.
+```
+
+Seen from outside. Sung to [SHUTTLE](lat16lon-38). Next: [THE CRATER](lat-14lon-44).
+
+---
+
+@LAT-14LON-44 | created:1798416000 | updated:1798416000 | relates:part_of@LAT26LON-60,sung_to@LAT16LON-82,then@LAT-21LON-32
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798416000
+[/ew]
+
+**Shot 9: THE CRATER**
+src: tools/weave_stage.mjs
+
+![The Moon in close-up. From a crater in its cheek a brass telescope slides out, one tube after another](stage/weave/09-the-crater.svg)
+
+```
+EXT. THE MOON. CLOSE
+
+MOON has nearly gone back to sleep.
+
+In its cheek there is a crater. In the crater there is a
+CLICK. A tube of brass comes out of it.
+
+    MOON
+        Ow.
+
+CLACK. Another tube.
+
+    MOON
+        Ow!
+
+CLUNK. Another.
+
+And on the end of it, on a spring, an eye.
+```
+
+Seen from outside. Sung to [SKEIN](lat16lon-82). Next: [ASTONISHMENT](lat-21lon-32).
+
+---
+
+@LAT-21LON-32 | created:1798416000 | updated:1798416000 | relates:part_of@LAT26LON-60,sung_to@LAT16LON-82,then@LAT-33LON-26
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798416000
+[/ew]
+
+**Shot 10: ASTONISHMENT**
+src: tools/weave_stage.mjs
+
+![The eye at the end of the telescope, face to face: it hunts this way and that, and then it sees](stage/weave/10-astonishment.svg)
+
+```
+THE EYE ON THE END OF THE TELESCOPE
+
+It looks left. Nothing. It looks right. Nothing. It looks
+down, for form's sake.
+
+It blinks.
+
+It has seen the eye of the LEVIATHAN.
+
+    THE EYE
+        (inhales) WOW.
+```
+
+Seen facing. Sung to [SKEIN](lat16lon-82). Next: [THE SNAPSHOT](lat-33lon-26).
+
+---
+
+@LAT-33LON-26 | created:1798416000 | updated:1798416000 | relates:part_of@LAT26LON-60,sung_to@LAT44LON-60,then@LAT-17LON-19
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798416000
+[/ew]
+
+**Shot 11: THE SNAPSHOT**
+src: tools/weave_stage.mjs
+
+![Through the telescope: the Leviathan on the water, gazing at the Star. A click, a blink, and the moment is kept](stage/weave/11-the-snapshot.svg)
+
+```
+THROUGH THE TELESCOPE
+
+A round piece of night. The Star. Down, down, and there:
+the Leviathan on the water, looking at her.
+
+Nobody has seen this before. The song stops to look.
+
+The shutter is wound.
+
+KA-CHICK.
+
+A blink. It lasts for ever.
+```
+
+Seen through the telescope's eye. Sung to [WARP](lat44lon-60). Next: [DOWN THE TUBE](lat-17lon-19).
+
+---
+
+@LAT-17LON-19 | created:1798416000 | updated:1798416000 | relates:part_of@LAT26LON-60,sung_to@LAT44LON-60,then@LAT-26LON-8
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798416000
+[/ew]
+
+**Shot 12: DOWN THE TUBE**
+src: tools/weave_stage.mjs
+
+![The telescope folds back into the Moon, and we go in after it, down the brass, towards coloured light](stage/weave/12-down-the-tube.svg)
+
+```
+EXT. THE MOON. THEN INSIDE IT
+
+CLUNK. CLACK. CLICK. The telescope folds itself away.
+
+    MOON
+        Hmf.
+
+We are not finished with that eye, so we go in after it.
+Ring after ring of brass. At the far end, something coloured.
+```
+
+Seen from outside, then through our own eyes. Sung to [WARP](lat44lon-60). Next: [THE GIANT ROBOT](lat-26lon-8).
+
+---
+
+@LAT-26LON-8 | created:1798416000 | updated:1798416000 | relates:part_of@LAT26LON-60,sung_to@LAT8LON-60,then@LAT-36LON-2
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798416000
+[/ew]
+
+**Shot 13: THE GIANT ROBOT**
+src: tools/weave_stage.mjs
+
+![The tube closes into a head like a great iron cube, its whole face one eye, its iris a stained-glass window. The Toot Toot Moon Lab Giant Robot](stage/weave/13-the-giant-robot.svg)
+
+```
+INT. THE MOON. A CAVERN
+
+The last tube slides home into a head.
+
+CLANG.
+
+The head is a cube of iron. All of its face is one eye, and
+all of the iris is a window of stained glass, and now it is lit.
+
+THE TOOT TOOT MOON LAB GIANT ROBOT.
+
+    ROBOT
+        TOOT. TOOT. TOOOOOT.
+```
+
+Seen facing. Sung to [LOOM](lat8lon-60). Next: [THE LABORATORY](lat-36lon-2).
+
+---
+
+@LAT-36LON-2 | created:1798416000 | updated:1798416000 | relates:part_of@LAT26LON-60,sung_to@LAT8LON-60,then@LAT-23LON6
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798416000
+[/ew]
+
+**Shot 14: THE LABORATORY**
+src: tools/weave_stage.mjs
+
+![Inside the giant: the Toot Toot Laboratory, lit by the back of his great glass eye. The Homunculus writes in a little Personal Grimoire](stage/weave/14-the-laboratory.svg)
+
+```
+INT. THE GIANT
+
+The other side of the window. Its colours go all over the
+floor. Flasks. Dials. A thing that goes bip.
+
+This is THE TOOT TOOT LABORATORY, and everything in the giant
+that thinks is about so high. THE HOMUNCULUS.
+
+He is hopping. He finds a pen. He writes, very fast, in a
+little globe that glows blue. It is a Personal Grimoire.
+```
+
+Seen from outside. Sung to [LOOM](lat8lon-60). Next: [THE HOMUNCULUS](lat-23lon6).
+
+---
+
+@LAT-23LON6 | created:1798416000 | updated:1798416000 | relates:part_of@LAT26LON-60,sung_to@LAT36LON-82,then@LAT-36LON12
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798416000
+[/ew]
+
+**Shot 15: THE HOMUNCULUS**
+src: tools/weave_stage.mjs
+
+![The Homunculus, face to face, tells us what he saw, and plays it on a little Verbalizer](stage/weave/15-the-homunculus.svg)
+
+```
+THE HOMUNCULUS. CLOSE
+
+    HOMUNCULUS
+        I saw star light reflected
+        in the eye of the Leviathan!
+
+He would like to say it better than that. So he turns to his
+little Verbalizer, which also glows blue, and plays it.
+```
+
+Seen facing. Sung to [QUILT](lat36lon-82). Next: [THE RECORD](lat-36lon12).
+
+---
+
+@LAT-36LON12 | created:1798416000 | updated:1798416000 | relates:part_of@LAT26LON-60,sung_to@LAT16LON-82,then@LAT-47LON20
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798416000
+[/ew]
+
+**Shot 16: THE RECORD**
+src: tools/weave_stage.mjs
+
+![Through the Homunculus's own eyes: his hands turn the grimoire, it stops at one record, and the record opens on the picture](stage/weave/16-the-record.svg)
+
+```
+THE HOMUNCULUS'S OWN EYES
+
+Our own white gloves, and the globe between them.
+
+We turn it. Records go by. Tick, tick, tick, and tick, and
+there.
+
+It opens. The note, in red ink. Under the note, the picture.
+We lean in, to see it better.
+```
+
+Seen through the Homunculus's eyes. Sung to [SKEIN](lat16lon-82). Next: [INTO THE EYE](lat-47lon20).
+
+---
+
+@LAT-47LON20 | created:1798416000 | updated:1798416000 | relates:part_of@LAT26LON-60,sung_to@LAT36LON-82
+[ew]
+conf:150
+rev:0
+sal:60
+touched:1798416000
+[/ew]
+
+**Shot 17: INTO THE EYE**
+src: tools/weave_stage.mjs
+
+![The picture comes alive. In a twinkle of the Leviathan's eye the Star is there, singing, and we go in and in until there is nothing else](stage/weave/17-into-the-eye.svg)
+
+```
+THE PICTURE
+
+It is not a picture any more. The waves move.
+
+A twinkle, in the Leviathan's eye.
+
+Closer. There is someone in it. Closer.
+She is singing.
+
+Closer, until there is no eye, and no sea, and no edge.
+
+EXT. SPACE
+
+Dark. One light in it.
+
+                                                       FIN
+```
+
+Seen facing. Sung to [QUILT](lat36lon-82). Back to [WEAVE](lat26lon-60).
+
+---
+
+@LAT60LON60 | created:1798329600 | updated:1798329600 | relates:contains@LAT26LON60,contains@LAT26LON140,contains@LAT26LON-60
 [ew]
 conf:150
 rev:0
@@ -3712,6 +4698,7 @@ and no other sound. Each song is a place on this globe, with its parts in a ring
 
 1. [LOUNGE](lat26lon60): a crooner's tune in seventh chords.
 2. [SHANTY](lat26lon140): a sea shanty, with a crew that answers, acted by eyeballs.
+3. [WEAVE](lat26lon-60): slow threads from the other songs, and a space opera.
 
 To add a song, put its recording in `sounds/` and write its records in `tools/songs_records.md`:
 the song as a scene whose `audio_path` is the recording, with one step for each part, held as long as

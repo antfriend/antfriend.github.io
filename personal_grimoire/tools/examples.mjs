@@ -167,12 +167,15 @@ export const EXAMPLES = [
       "Shanty is a song.",
       "The Verbalizer sings Shanty.",
       "Shanty has a chorus. Shanty has a storm.",
+      "Weave is a song.",
+      "The Verbalizer sings Weave.",
+      "Weave has a star. Weave has a giant.",
     ],
     ask: [
       { q: "Is Lounge a song?", verdict: "affirm" },
       { q: "Who sings Lounge?", terms: "verbalizer" },
       { q: "Is Velvet a bridge?", verdict: "affirm" },
-      { q: "What does the Verbalizer sing?", terms: "lounge shanty" },
+      { q: "What does the Verbalizer sing?", terms: "lounge shanty weave" },
     ],
   },
 ];

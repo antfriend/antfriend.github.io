@@ -31,6 +31,17 @@ Then run `node toot_toot_toons/tools/meta.mjs` and `node toot_toot_toons/tests/t
 somebody from the toon on the shared picture, add them to `PLACES` in `tools/card.mjs` and run it (it
 needs Edge or Chrome, and ffmpeg).
 
+## Turning, and things to click
+
+A film can turn from one drawing to the next the way the home page's globe turns between records. It is set in the
+store, not here: a step with a `duration_ms` swings to its record over that long, in the direction the
+globe goes from the last one, and a step without one cuts straight across.
+
+A drawing can also have things in it to click. It lists them in its `<metadata>`: a name, a label, and a
+circle for each time it moves. The player lays a link over each one, glowing blue, and green under the
+mouse. Clicking opens the page in a new tab and pauses the toon. The names and their pages are `LINKS` in
+`player.js`, so a drawing can only point at pages listed there.
+
 ## Changing the opening or the ending
 
 The drawings and the sounds are both made to `tools/timing.mjs`, so after changing it run both:

@@ -7,33 +7,13 @@
 // speech: steps of [sound, milliseconds to glide there, semitones from the note]. Cues are rendered one
 // by one and laid over each other at the times tools/bumpers.mjs draws to (tools/timing.mjs).
 import fs from "node:fs"; import os from "node:os"; import path from "node:path";
-import { spawnSync, execFileSync } from "node:child_process"; import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process"; import { fileURLToPath } from "node:url";
 import { INTRO, OUTRO } from "./timing.mjs";
+import { RATE, T, TICK, range, ratchet, voices, lay, writeWav } from "../../personal_grimoire/tools/voice.mjs";
 
-const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, "..", "sounds"), RATE = 44100;
-// the sounds' numbers, as engine/phonemes.ttdb.md has them
-const S = { M:0, N:1, NG:2, W:3, Y:4, H:5, F:6, S:7, SH:8, V:9, Z:10, B:11, D:12, G:13, _:14, T:15, EE:16, IH:17, EH:18, AE:19, AH:20, OH:21, OO:22, R:23, L:24, UH:25, AO:26, RR:27, UU:28, PP:29, KK:30, TH:31, DH:32, ZH:33 };
-
-/* A line of steps, "SOUND ms [semitones]", the pitch carrying on until it is given again. A step lasts at
-   most 178 ms, so a longer one is held in pieces, its pitch gliding across them. */
-function steps(line){
-  const out = []; let pitch = 0;
-  for (const part of line.split(/\s*;\s*/).filter(Boolean)){
-    const [name, ms, to] = part.split(/\s+/), n = Math.max(1, Math.ceil(Number(ms) / 170)), from = pitch;
-    if (!(name in S)) throw Error("no sound " + name);
-    if (to !== undefined) pitch = Number(to);
-    for (let i = 1; i <= n; i++) out.push([S[name], Math.round(Number(ms) / n / 1.4), Math.max(0, Math.min(127, Math.round((from + (pitch - from) * i / n) * 4) + 64))]);
-  }
-  return out.concat([[S._, 20, out[out.length - 1][2]]]);
-}
+const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, "..", "sounds");
 const TOOT = (hold, p, fall = p) => `_ 20 ${p} ; T 26 ; H 16 ; OO 34 ; OO ${hold} ${fall} ; _ 26 ; T 24`;
 const TOONS = (hold, p, end = p) => `_ 20 ${p} ; T 26 ; H 16 ; OO 40 ; OO ${hold} ${end} ; N 110 ; Z 120 ; S 50`;
-const T = `_ 10 ; T 16 ; S 14 ; _ 10`;                       // a key struck
-const TICK = `_ 8 ; KK 10 ; _ 8`;                            // a pawl over a ratchet
-const range = (a, b, n) => Array.from({ length:n }, (_, i) => a + (b - a) * i / Math.max(1, n - 1));
-
-// the crank's ratchet: clicks closing up from `a` to `b`
-function ratchet(a, b, first, last){ const out = []; for (let t = a; t < b; t += first + (last - first) * (t - a) / (b - a)) out.push(t); return out; }
 
 // the groove between the notes
 const hiss = (a, b) => [[a, 48, .07, .2, `SH 60 ; ` + `S 500 ; SH 700 ; `.repeat(Math.round((b - a - .3) / 1.2))]];
@@ -73,45 +53,16 @@ const outro = [
 /* ---------- render and mix ---------------------------------------------------- */
 const wasm = process.argv[2];
 if (!wasm){ console.error("usage: node tools/sounds.mjs <verbalize.wasm>"); process.exit(2); }
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), "toons-")), cache = new Map();
-const child = `import { WASI } from "node:wasi"; import { readFileSync } from "node:fs"; const [m, d, ...a] = process.argv.slice(1);
-const mod = new WebAssembly.Module(readFileSync(m)); let bad = 0; for (const n of a){ const w = new WASI({ version:"preview1", args:["x", "w/" + n + ".txt", "w/" + n + ".wav", "44100"], preopens:{ w:d }, returnOnExit:true });
-bad = w.start(new WebAssembly.Instance(mod, w.getImportObject())) || bad; } process.exitCode = bad;`;
-function prepare(cues){
-  const names = [];
-  for (const [, note, , , line] of cues){
-    const key = note + "|" + line; if (cache.has(key)) continue;
-    const st = steps(line), name = "c" + cache.size, ms = st.reduce((n, s) => n + s[1] * 1.4, 0);
-    cache.set(key, name); names.push(name);
-    // echo off and the voice in the middle: the mix places it
-    fs.writeFileSync(path.join(dir, name + ".txt"), `stereo off\nsay ${note} ${st.map(s => s.map(b => b.toString(16).padStart(2, "0")).join("")).join("")}\nwait ${Math.ceil(ms) + 80}\n`);
-  }
-  const r = spawnSync(process.execPath, ["--no-warnings", "--input-type=module", "-e", child, path.resolve(wasm), dir, ...names], { encoding:"utf8" });
-  if (r.status) throw Error("verbalize: " + r.stdout + r.stderr);
-}
-function wav(name){
-  const b = fs.readFileSync(path.join(dir, name + ".wav")), at = b.indexOf("data") + 8, out = new Float64Array((b.length - at) >> 2);
-  for (let i = 0; i < out.length; i++) out[i] = (b.readInt16LE(at + i * 4) + b.readInt16LE(at + i * 4 + 2)) / 65536;
-  return out;
-}
-function mix(cues, seconds, file){
-  prepare(cues);
-  const n = Math.round(seconds * RATE), L = new Float64Array(n), Rr = new Float64Array(n), report = [];
-  for (const [t, note, level, pan, line] of cues){
-    const w = wav(cache.get(note + "|" + line)); let pk = 0; for (const v of w) pk = Math.max(pk, Math.abs(v));
-    if (pk < .001) throw Error("silent: " + line);
-    const k = level * .5 / pk, l = k * Math.cos((pan + 1) * Math.PI / 4) * 1.2, r = k * Math.sin((pan + 1) * Math.PI / 4) * 1.2, o = Math.round(t * RATE);
-    for (let i = 0; i < w.length && o + i < n; i++){ L[o + i] += w[i] * l; Rr[o + i] += w[i] * r; }
-    report.push(t.toFixed(2) + "+" + (w.length / RATE).toFixed(2));
-  }
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), "toons-"));
+async function mix(cues, seconds, file){
+  const n = Math.round(seconds * RATE), L = new Float64Array(n), Rr = new Float64Array(n);
+  lay(cues, await voices(wasm, dir, cues), L, Rr);
   let pk = 0; for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(L[i]), Math.abs(Rr[i]));
-  const b = Buffer.alloc(44 + n * 4); b.write("RIFF", 0); b.writeUInt32LE(36 + n * 4, 4); b.write("WAVEfmt ", 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(2, 22); b.writeUInt32LE(RATE, 24); b.writeUInt32LE(RATE * 4, 28); b.writeUInt16LE(4, 32); b.writeUInt16LE(16, 34); b.write("data", 36); b.writeUInt32LE(n * 4, 40);
-  const soft = v => Math.tanh(v / pk * 1.5) / Math.tanh(1.5) * .84, out = i => Math.min(1, (n - i) / (RATE * .08));
-  for (let i = 0; i < n; i++){ b.writeInt16LE(Math.round(soft(L[i]) * out(i) * 32767), 44 + i * 4); b.writeInt16LE(Math.round(soft(Rr[i]) * out(i) * 32767), 46 + i * 4); }
-  const tmp = path.join(dir, "mix.wav"); fs.writeFileSync(tmp, b); if (process.argv[3]) fs.copyFileSync(tmp, path.join(process.argv[3], file + ".wav"));
+  const soft = (v, i) => Math.tanh(v / pk * 1.5) / Math.tanh(1.5) * .84 * Math.min(1, (n - i) / (RATE * .08));
+  const tmp = path.join(dir, "mix.wav"); writeWav(tmp, L.map(soft), Rr.map(soft)); if (process.argv[3]) fs.copyFileSync(tmp, path.join(process.argv[3], file + ".wav"));
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", tmp, "-c:a", "libmp3lame", "-b:a", "160k", path.join(OUT, file + ".MP3")]);
-  console.log(file + ".MP3", seconds + " s,", cues.length, "cues, peak", pk.toFixed(2)); if (process.env.CUES) console.log(report.join(" "));
+  console.log(file + ".MP3", seconds + " s,", cues.length, "cues, peak", pk.toFixed(2));
 }
 fs.mkdirSync(OUT, { recursive:true });
-mix(intro, I.D, "intro"); mix(outro, O.D, "outro");
+await mix(intro, I.D, "intro"); await mix(outro, O.D, "outro");
 fs.rmSync(dir, { recursive:true });
