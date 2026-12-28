@@ -10,18 +10,18 @@ const clock = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) +
  * Each reads --at (how far in to begin, as a negative time) and --play. It stays an image, so nothing
  * in it can run. The drawing before it is kept until it is ready.                                      */
 let drawn = 0;
-async function picture(svg, s, playing){
-  const blob = URL.createObjectURL(frozen(svg, s, playing)), img = new Image();
+async function picture(svg, s, playing, length){
+  const blob = URL.createObjectURL(frozen(once(svg, length), s, playing)), img = new Image();
   img.alt = (/aria-label="([^"]*)"/.exec(svg) || [, ""])[1].replace(/&quot;/g, "\"").replace(/&amp;/g, "&"); img.src = blob;
   try { await img.decode(); } catch (e){ /* shown when it can be */ }
   URL.revokeObjectURL(blob);
   return img;
 }
 /* `from` is what the globe turns away from to come to this: { url, at, turn, way }. */
-async function draw(url, at, playing, from = null){
+async function draw(url, at, playing, length, from = null){
   const n = ++drawn, t0 = performance.now(), turning = from && at < from.turn && !still.matches, [svg, old] = await Promise.all([text(url), turning ? text(from.url) : null]);
   if (n !== drawn) return;
-  const s = at + (playing ? (performance.now() - t0) / 1000 : 0), [img, gone] = await Promise.all([picture(svg, s, playing), turning ? picture(old, from.at, false) : null]);
+  const s = at + (playing ? (performance.now() - t0) / 1000 : 0), [img, gone] = await Promise.all([picture(svg, s, playing, length), turning ? picture(old, from.at, false) : null]);
   if (n !== drawn) return;
   turn = turning ? { ...from, img, gone } : null; if (gone){ gone.alt = ""; spin(s); }
   sheet.replaceChildren(...(gone ? [gone, img] : [img])); marks(svg); aim(s);
@@ -62,6 +62,9 @@ function aim(t){
   }
 }
 const bare = () => { drawn++; marks(""); turn = null; sheet.classList.remove("turning"); sheet.replaceChildren(); };
+/* A drawing goes round and round. Here whatever takes the whole shot is done once and holds its last moment,
+   so that a shot kept up a little too long, while the next is got ready, does not flash its beginning. */
+const once = (svg, length) => length ? svg.replace(/(animation:\w+ ([\d.]+)s [^;{}]*?)infinite/g, (all, head, d) => Math.abs(d - length) < .02 ? head + "1 both" : all) : svg;
 const frozen = (svg, s, playing) => new Blob([svg.replace(/<\/svg>\s*$/, `<style>:root{--at:-${Math.max(0, s).toFixed(3)}s;--play:${playing ? "running" : "paused"}}</style></svg>`)], { type:"image/svg+xml" });
 
 /* ---------- one part of the programme: a film, or a story in its frame ---------------- */
@@ -84,7 +87,7 @@ class Film {
   }
   pause(){ if (this.mute) this.hold(); audio.pause(); this.show(false); }
   seek(t){ if (this.mute){ const from = performance.now(); this.mute = () => t + (performance.now() - from) / 1000; } else audio.currentTime = t; this.shot = null; }
-  show(playing){ const t = this.time, s = this.shots.find(s => t < s.to) || this.shots[this.shots.length - 1]; this.shot = s; const i = this.shots.indexOf(s), was = this.shots[i - 1], next = this.shots[i + 1]; draw(s.drawing, t - s.from, playing, was && s.turn ? { url:was.drawing, at:was.to - was.from - .03, turn:s.turn, way:s.way } : null); if (next) text(next.drawing).catch(() => {}); }
+  show(playing){ const t = this.time, s = this.shots.find(s => t < s.to) || this.shots[this.shots.length - 1]; this.shot = s; const i = this.shots.indexOf(s), was = this.shots[i - 1], next = this.shots[i + 1]; draw(s.drawing, t - s.from, playing, s.to - s.from, was && s.turn ? { url:was.drawing, at:was.to - was.from - .03, turn:s.turn, way:s.way } : null); if (next) text(next.drawing).catch(() => {}); }
   tick(){ const t = this.time, s = this.shots.find(s => t < s.to); if (s && s !== this.shot) this.show(true); else if (s){ spin(t - s.from); aim(t - s.from); } return t >= this.length - .02 || (!this.mute && audio.ended); }
   stop(){ audio.pause(); }
 }
@@ -118,6 +121,13 @@ class Story {
 }
 const bumper = b => new Film({ sound:b.sound, shots:[{ drawing:b.drawing, from:0, to:b.length }], length:b.length });
 
+/* ---------- the black between a toon and the ending --------------------------------------- *
+ * The toon goes to black over its last moments, by its own clock, and the stage stays empty for a beat. */
+const curtain = $("curtain"), FADE = .8, SHUT = .15, BEAT = 600;
+let shade = 0;
+const draws = v => { if (v !== shade) curtain.style.opacity = shade = v; };
+const darken = () => { const p = parts[now]; draws(now === 1 && p.length ? +Math.min(1, Math.max(0, (p.time - p.length + FADE + SHUT) / FADE)).toFixed(3) : 0); };
+
 /* ---------- the programme ---------------------------------------------------------------- */
 let toon = TOONS[0], parts = null, now = 0, state = "stopped", run = 0;   // stopped | loading | playing | paused
 const before = i => parts.slice(0, i).reduce((n, p) => n + p.length, 0), whole = () => parts ? before(parts.length) : OPENING.length + toon.length + ENDING.length;
@@ -136,13 +146,15 @@ async function play(){
   if (n === run && !document.fullscreenElement) big.blur();
 }
 function pause(){ if (state !== "playing") return; set("paused"); parts[now].pause(); }
-let moving = false;
-async function go(i, at = 0){
-  const n = run; moving = true;
+let moving = false, landing = 0;   // on the way from one part to another, and where in it to begin
+async function go(i, at = 0, ended = false){
+  const n = run; moving = true; landing = at;
   try {
-    if (i !== now){ if (parts[now] instanceof Film) parts[now].stop(); else retire(); }
-    now = i;
+    const cleared = now === 1 && i === 2 && ended;
+    if (i !== now){ bare(); if (parts[now] instanceof Film) parts[now].stop(); else retire(); }
+    now = i; draws(0);
     if (i >= parts.length) return stop();
+    if (cleared){ set("loading"); await new Promise(r => setTimeout(r, BEAT)); if (n !== run) return; set("playing"); }
     if (parts[i].got){ set("loading"); await parts[i].got; if (n !== run) return; set("playing"); }
     await parts[i].start(at);
   } catch (e){ if (n === run){ console.warn(e); stop(); say("This toon would not load. Try it again, or choose another."); } }
@@ -150,7 +162,7 @@ async function go(i, at = 0){
 }
 // a story leaves with its page; if the bar is taken back to it, it is fetched again
 function retire(){ parts[now].stop(); if (toon.kind === "story"){ const s = new Story(toon); s.length = parts[now].length; s.got = Promise.resolve(); parts[now] = s; } }
-function stop(){ run++; moving = false; if (parts) parts.forEach(p => { if (p.frame || p === parts[now]) p.stop(); }); audio.pause(); parts = null; now = 0; set("stopped"); poster(); }
+function stop(){ run++; moving = false; if (parts) parts.forEach(p => { if (p.frame || p === parts[now]) p.stop(); }); audio.pause(); parts = null; now = 0; draws(0); set("stopped"); poster(); }
 async function seek(t){
   if (!parts || moving) return;
   let i = 0; while (i < parts.length - 1 && t >= before(i + 1)) i++;
@@ -168,11 +180,11 @@ function set(s){
 const say = s => { $("said").textContent = s; };
 let dragging = false;
 function time(){
-  const t = parts && now < parts.length ? before(now) + Math.min(parts[now].time || 0, parts[now].length) : 0, w = whole();
+  const t = parts && now < parts.length ? before(now) + Math.min((moving ? landing : parts[now].time) || 0, parts[now].length) : 0, w = whole();
   bar.max = w.toFixed(1); if (!dragging) bar.value = t; bar.style.setProperty("--p", (100 * (dragging ? bar.value : t) / w).toFixed(2) + "%"); bar.disabled = !parts;
   bar.setAttribute("aria-valuetext", clock(t) + " of " + clock(w)); $("time").textContent = clock(dragging ? bar.value : t) + " / " + clock(w);
 }
-function tick(){ if (parts && !moving && (state === "playing" || state === "paused")){ const over = parts[now].tick(); if (over && state === "playing") go(now + 1); } if (parts) time(); }
+function tick(){ if (parts && !moving && (state === "playing" || state === "paused")){ const over = parts[now].tick(); if (over && state === "playing") go(now + 1, 0, true); else darken(); } if (parts) time(); }
 const each = () => { tick(); requestAnimationFrame(each); };
 // before anything plays: the title, as the opening leaves it
 const poster = () => draw(OPENING.drawing, 8.85, false).catch(() => {});
@@ -204,7 +216,7 @@ playBtn.addEventListener("click", play); big.addEventListener("click", play); $(
 sheet.addEventListener("click", play);
 bar.addEventListener("input", () => { dragging = true; time(); }); bar.addEventListener("change", () => { dragging = false; seek(Number(bar.value)); });
 audio.addEventListener("playing", () => { if (parts && parts[now] instanceof Film && state === "playing") parts[now].show(true); });
-audio.addEventListener("waiting", () => { if (parts && parts[now] instanceof Film && state === "playing" && parts[now].shot) draw(parts[now].shot.drawing, audio.currentTime - parts[now].shot.from, false); });
+audio.addEventListener("waiting", () => { if (parts && parts[now] instanceof Film && state === "playing" && parts[now].shot) draw(parts[now].shot.drawing, audio.currentTime - parts[now].shot.from, false, parts[now].shot.to - parts[now].shot.from); });
 document.addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|BUTTON|A)$/.test(e.target.tagName) && (e.key === " " || e.target === bar)) return;
   if (e.key === " " || e.key === "k"){ e.preventDefault(); play(); } else if (e.key === "f") full(); else if (e.key === "ArrowRight" && parts) seek(Number(bar.value) + 10); else if (e.key === "ArrowLeft" && parts) seek(Math.max(0, Number(bar.value) - 10));

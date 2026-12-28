@@ -4,7 +4,8 @@ The home of Toot Toot Engineering's musical cartoons: [open it](https://antfrien
 choose one, press play. `index.html?toon=last-call` opens on a toon by its `slug`.
 
 Every toon plays between the same opening and the same ending. The player adds them, so a toon cannot be
-shown without them. The opening also plays on this folder's card on the home page's globe.
+shown without them. The toon fades to black over its last second, and the stage stays empty for a beat
+before the ending. The opening also plays on this folder's card on the home page's globe.
 
 | File | What it is |
 |---|---|

@@ -189,7 +189,7 @@ const ACTS = {
   const go = (a, b) => drawn(t => { const u = smooth(clamp(t / (D - .6))); const [x, y, s] = a.map((v, i) => i === 2 ? v * (b[i] / v) ** u : v + (b[i] - v) * u); return `transform:translate(${f1(x)}px,${f1(y)}px) scale(${p4(s)})`; });
   const s = sea(262, "#3a3f86", "#2c3274", "#1f2560", 10, .5), b = m.bar;
   return night() + g(go([0, 0, 1], [70, 26, .78]), points()) + g(kf([[0, "opacity:0"], [D * .35, "opacity:0"], [D * .9, "opacity:1"], [D, "opacity:1"]]), `<rect x="-80" y="-80" width="800" height="520" fill="${grad("dusk", "#1b1640", "#3a2360", "#8a3a62", "#e07a52")}"/>` + at(478, 84, starlight(175)) + points()) +
-    g(go([320, 180, 1], [478, 84, .34]), star(0, 0, 58, [[0, STAR0], [b[1], { look:[.3, -.3] }], [b[2], { low:.66, look:[-.5, .4] }]], m)) + g(go([-330, 330, 2.3], [168, 128, .56]), moon(0, 0, 184)) +
+    g(go([320, 180, 1], [478, 84, .34]), star(0, 0, 58, [[0, STAR0], [b[1], { look:[.3, -.3] }], [b[2], { low:.66, look:[-.5, .4] }]], m)) + g(go([-800, 330, 2.3], [168, 128, .56]), moon(0, 0, 184)) +
     g(drawn(t => `transform:translateY(${f1(210 * (1 - smooth(clamp((t - 2.5) / (D - 3.4)))))}px)`), s.join("") + `<path d="M424 318h108M440 334h76M432 302h92" stroke="#ffd98a" stroke-width="4" stroke-linecap="round" opacity=".5"/>`); }],
 
 "down":["Down through the waves, past the light and the fish, to where something enormous is asleep", m => {
@@ -301,8 +301,11 @@ const ACTS = {
   const P = [[0, STAR0], [12, { look:[-.4, -.35], low:.6 }], [18, { look:[.4, -.35], tear:1 }], [24, { lid:.3, low:.74, look:[0, 0], tear:0 }], [z1 - .6, STAR0]];
   // in the pupil, at the eye's own scale: the first picture, whole
   const inEye = g(kf([[0, "opacity:0"], [w, "opacity:0"], [w + .5, "opacity:1"], [D, "opacity:1"]]), `<g transform="scale(${p4(K * 100 / LEVI[2])}) translate(-320 -180)">` + firstPicture({ lead:m.lead.filter(t => t < D - 6) }, P) + "</g>");
+  // there, nothing shows but the first picture, so it is drawn alone: the rest, twelve times its size, is a great deal to draw
+  const until = (a, b) => kf([[0, `visibility:${a ? "hidden" : "visible"}`], ...(a ? [[a, "visibility:visible"]] : []), ...(b < D ? [[b, "visibility:hidden"]] : []), [D, `visibility:${b < D ? "hidden" : "visible"}`]], D, "step-end");
   const zoom = drawn(t => { const u = smooth(clamp((t - z0) / (z1 - z0))), s = (1 / K) ** u, v = (1 - 1 / s) / (1 - K); return look(s, 320 + (px - 320) * v, 180 + (py - 180) * v); }, .12);
-  return `<rect width="640" height="360" fill="${INK}"/>` + g(zoom, portrait({ lead:m.lead.filter(t => t < 14) }, { glint:inEye, gaze:[[0, GAZE], [w + .1, { ...GAZE, low:.36 }]], blinks:[2.4] }) + at(px, py, g(kf([[0, "transform:scale(0) rotate(0deg)"], [w - .1, "transform:scale(0) rotate(0deg)"], [w + .18, "transform:scale(1.5) rotate(30deg)"], [w + .5, "transform:scale(.7) rotate(50deg)"], [w + .8, "transform:scale(1.1) rotate(70deg)"], [w + 1.5, "transform:scale(0) rotate(110deg)"], [D, "transform:scale(0) rotate(110deg)"]]), `<path d="M0-44Q4-4 44 0Q4 4 0 44Q-4 4-44 0Q-4-4 0-44Z" fill="#fff8d8"/>`))); }],
+  return `<rect width="640" height="360" fill="${INK}"/>` + g(until(0, z1 + .15), g(zoom, portrait({ lead:m.lead.filter(t => t < 14) }, { glint:inEye, gaze:[[0, GAZE], [w + .1, { ...GAZE, low:.36 }]], blinks:[2.4] }) + at(px, py, g(kf([[0, "transform:scale(0) rotate(0deg)"], [w - .1, "transform:scale(0) rotate(0deg)"], [w + .18, "transform:scale(1.5) rotate(30deg)"], [w + .5, "transform:scale(.7) rotate(50deg)"], [w + .8, "transform:scale(1.1) rotate(70deg)"], [w + 1.5, "transform:scale(0) rotate(110deg)"], [D, "transform:scale(0) rotate(110deg)"]]), `<path d="M0-44Q4-4 44 0Q4 4 0 44Q-4 4-44 0Q-4-4 0-44Z" fill="#fff8d8"/>`)))) +
+    g(until(z1 + .1, D), night() + firstPicture({ lead:m.lead.filter(t => t < D - 6) }, P)); }],
 };
 function rivetsAt(x, y, r, n){ return rivets(Array.from({ length:n }, (_, i) => [f1(x + cos(i * 360 / n, r)), f1(y + sin(i * 360 / n, r))])); }
 

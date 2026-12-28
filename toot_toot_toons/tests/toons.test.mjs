@@ -24,6 +24,11 @@ console.log("what turns, and what can be clicked");
   const links = f.shots.flatMap(s => { const m = /<metadata>([^<]*)<\/metadata>/.exec(read(s.drawing)); return m ? JSON.parse(m[1]).links.map(l => ({ ...l, D:s.to - s.from })) : []; });
   ok(links.filter(l => l.to === "grimoire").length === 3 && links.filter(l => l.to === "verbalizer").length === 2 && links.every(l => l.label && l.at.every((p, i) => p.length === 4 && p.every(Number.isFinite) && p[0] <= l.D + .1 && (!i || p[0] >= l.at[i - 1][0]))), "the little grimoire and the little Verbalizer say where they are");
   ok(names.length === 2 && names.every(([, , p]) => fs.existsSync(file(p))) && links.every(l => names.some(n => n[1] === l.to)), "and each has a page to open"); }
+console.log("the black before the ending");
+{ const js = read("player.js"), html = read("index.html"), once = Function("return " + /const once = (.*);\n/.exec(js.replace(/\r/g, ""))[1])();
+  ok(html.indexOf('id="curtain"') > html.indexOf('id="links"') && html.indexOf('id="curtain"') < html.indexOf('id="veil"') && /#curtain\{[^}]*background:#050306/.test(read("toons.css")), "there is a curtain over the picture");
+  for (const t of TOONS.filter(t => t.kind === "film")){ const f = filmOf(read(t.store), t.scene, t.store);
+    ok(f.shots.every(s => { const svg = read(s.drawing), D = s.to - s.from; return !svg.includes(`s linear infinite`) || once(svg, D).includes("1 both"); }), t.title + ": no shot starts again if it is kept up too long"); } }
 console.log("what a shared link and a search engine see");
 const page = read("index.html"), card = fs.readFileSync(file("art/card.jpg")), graph = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(page)[1])["@graph"];
 ok(page === pageOf(page), "index.html says what tools/meta.mjs writes"); ok(read("llms.txt") === llms(), "llms.txt too");

@@ -16,7 +16,8 @@ a{color:var(--gold)}header a,footer{font-size:14px}
 .thing:hover,.thing:focus-visible,.thing:active{animation:none;box-shadow:0 0 34px 12px #2bff7dcc,inset 0 0 26px 4px #2bff7d66}.thing:is(:hover,:focus-visible,:active)::after{opacity:1}
 @keyframes thing{from{box-shadow:0 0 16px 3px #3a9bff77}to{box-shadow:0 0 32px 11px #3a9bffbb}}
 @media (prefers-reduced-motion:reduce){.thing{animation:none;box-shadow:0 0 24px 7px #3a9bff99}}
-#veil{position:absolute;inset:0;display:grid;place-items:end;pointer-events:none;padding:2.5%}
+#curtain{position:absolute;inset:0;z-index:1;background:#050306;opacity:0;pointer-events:none}
+#veil{position:absolute;inset:0;z-index:2;display:grid;place-items:end;pointer-events:none;padding:2.5%}
 .story{position:absolute;left:0;top:0;border:0;transform-origin:0 0;opacity:0;pointer-events:none;background:#050306}.story.on{opacity:1;pointer-events:auto}
 #big{pointer-events:auto;width:clamp(58px,10%,92px);aspect-ratio:1;border-radius:50%;border:6px solid var(--cream);background:var(--red);color:var(--cream);font-size:clamp(20px,3vw,32px);line-height:1;padding:0 0 0 .16em;cursor:pointer;box-shadow:0 0 0 4px var(--ink),0 8px 20px #000a}
 #big:hover{transform:scale(1.07)}
