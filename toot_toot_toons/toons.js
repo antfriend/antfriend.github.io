@@ -5,23 +5,38 @@
 //           their order and their times are the scene's own.
 //   story   a walk in model_existence that keeps its own time in Focus mode. It plays in a frame.
 //
+// `note` is the line under the title. `about` is what the toon is about, for search engines and language models:
+// after a change here, run tools/meta.mjs, which writes it into index.html and llms.txt.
+//
 // Paths are relative to this folder. The opening and the ending are added by the player (player.js), to
 // every one of them.
 const SONGS = "../personal_grimoire/examples/songs_ttdb.md", SHOTS = "../personal_grimoire/stage/", ART = "../model_existence/stage/art/";
 
 export const TOONS = [
   { slug:"last-call", title:"Last Call at the Blink", kind:"film", store:SONGS, scene:"LOUNGE", length:262,
-    note:"A crooner, an empty chair, and a jealous coil of smoke. Sung to LOUNGE.", still:SHOTS + "lounge/10-under-one-umbrella.svg", at:20.9 },
+    note:"A crooner, an empty chair, and a jealous coil of smoke. Sung to LOUNGE.",
+    about:"Lash, an eyeball in a bow tie, sings in a night club to an empty chair until Velvet walks in and takes the rose. A jealous coil of smoke steals her away, the rain weeps for him, and they end up dancing under one umbrella.",
+    still:SHOTS + "lounge/10-under-one-umbrella.svg", at:20.9 },
   { slug:"eye-of-the-storm", title:"The Eye of the Storm", kind:"film", store:SONGS, scene:"SHANTY", length:233,
-    note:"Captain Iris and crew sail into a storm that looks back. Sung to SHANTY.", still:SHOTS + "shanty/11-into-the-sun.svg", at:8 },
+    note:"Captain Iris and crew sail into a storm that looks back. Sung to SHANTY.",
+    about:"Captain Iris and two eyeball sailors, Port and Starboard, sing a call-and-answer sea shanty. They meet the eye in the deep, dance a jig in harbor, stare down a storm that has an eye of its own, and sail home by the lighthouse.",
+    still:SHOTS + "shanty/11-into-the-sun.svg", at:8 },
   { slug:"tootle", title:"Tootle and the Lantern Belief", kind:"story", story:"tootle", length:157,
-    note:"A small robot, a big night, and a light that is only believed in. You can choose the way.", still:ART + "tt/tootle.svg", glow:"#3fb7c9" },
+    note:"A small robot, a big night, and a light that is only believed in. You can choose the way.",
+    about:"For young readers. Tootle is a small robot who learns a belief a day and dreams each night to tidy them up. Then comes a belief that will not be settled: You will never be sure of me.",
+    still:ART + "tt/tootle.svg", glow:"#3fb7c9" },
   { slug:"mapmaker", title:"The Mapmaker of the Unfinished Sea", kind:"story", story:"mapmaker", length:219,
-    note:"An atlas with a hole in it, and a boat to go and look. You can choose the way.", still:ART + "ms/isel.svg", glow:"#4f7fd0" },
+    note:"An atlas with a hole in it, and a boat to go and look. You can choose the way.",
+    about:"Isel Varra's grandmother left her an atlas with its last page missing. What Isel writes in it comes true, until she finds an entry in her own hand, dated tomorrow, for an island that is on no chart she will ever draw.",
+    still:ART + "ms/isel.svg", glow:"#4f7fd0" },
   { slug:"weavers", title:"The Two Weavers", kind:"story", story:"weavers", length:378,
-    note:"One cloth, begun from both ends. You can choose the way.", still:ART + "tw/loom_item.svg", glow:"#b765c4" },
+    note:"One cloth, begun from both ends. You can choose the way.",
+    about:"Two sisters are left a loom and one instruction: weave every thread of the world, in any order. Wren begins at the hem and Lark at the collar, and they agree for years, until an orchard that one weaves in blossom and the other bare.",
+    still:ART + "tw/loom_item.svg", glow:"#b765c4" },
   { slug:"hollow-ford", title:"The Census of Hollow Ford", kind:"story", story:"hollow-ford", length:217,
-    note:"A register, a town, and somebody nobody wrote down. You can choose the way.", still:ART + "hf/mara.svg", glow:"#d59a3d" },
+    note:"A register, a town, and somebody nobody wrote down. You can choose the way.",
+    about:"Mara Quill comes to count a town where every resident is a numbered line in a register. The book agrees with her, until she meets a man at the mill whom everybody knows and nobody wrote down.",
+    still:ART + "hf/mara.svg", glow:"#d59a3d" },
 ];
 
 // what every toon begins and ends with

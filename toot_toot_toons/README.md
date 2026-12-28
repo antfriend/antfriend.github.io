@@ -12,6 +12,9 @@ shown without them. The opening also plays on this folder's card on the home pag
 | `player.js`, `index.html`, `toons.css` | The player |
 | `theatre.css` | Laid over a `model_existence` story while it plays here, so its stage fills the screen |
 | `art/`, `sounds/` | The opening and the ending. Generated: do not edit |
+| `llms.txt` | What is here, in plain text for language models. Generated |
+| `tools/meta.mjs` | Writes `llms.txt`, and the metadata and the plain list in `index.html`, from `toons.js` |
+| `tools/card.mjs` | Draws `art/card.jpg`, the picture a shared link shows |
 | `tools/timing.mjs` | When everything in the opening and the ending happens |
 | `tools/bumpers.mjs` | Draws them |
 | `tools/sounds.mjs` | Voices them, on the [Verbalizer](../verbalizer/index.html) |
@@ -24,7 +27,9 @@ Add an entry to `toons.js`. There are two kinds:
   as the songs in the personal grimoire. The drawings and their times are read from the store.
 - `story`: a story in `model_existence` with a score, which plays itself in Focus mode.
 
-Then run `node toot_toot_toons/tests/toons.test.mjs`.
+Then run `node toot_toot_toons/tools/meta.mjs` and `node toot_toot_toons/tests/toons.test.mjs`. To put
+somebody from the toon on the shared picture, add them to `PLACES` in `tools/card.mjs` and run it (it
+needs Edge or Chrome, and ffmpeg).
 
 ## Changing the opening or the ending
 

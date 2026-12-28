@@ -202,6 +202,6 @@ const SHOTS = [
 function wispSmall(){ return [0, 1, 2].map(i => g(loop(`transform:translateX(${i % 2 ? 6 : -6}px)`, `transform:translateX(${i % 2 ? -8 : 8}px)`, 2.4 + i * .5), `<ellipse cx="${i % 2 ? 6 : -4}" cy="${28 - i * 20}" rx="${22 + i * 8}" ry="12" fill="#8a94a0" opacity=".7"/>`)).join(""); }
 
 const drawShot = s => frame(s, SHOTS.indexOf(s), CAST, "tools/lounge_stage.mjs");
-export { SHOTS, drawShot };
+export { SHOTS, drawShot, CAST };
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) run(SHOTS, OUT, drawShot);

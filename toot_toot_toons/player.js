@@ -148,6 +148,7 @@ function fit(){
   const r = screen.getBoundingClientRect(), k = r.width >= 560 ? Math.min(1, r.width / 1180) : 1;
   for (const f of screen.querySelectorAll("iframe")){ f.style.width = r.width / k + "px"; f.style.height = r.height / k + "px"; f.style.transform = `scale(${k})`; }
 }
+bill.replaceChildren();   // the plain list in the page is for a reader that runs no script
 for (const t of TOONS){
   const b = document.createElement("button"), pic = document.createElement("span"), img = new Image(), h = document.createElement("strong"), p = document.createElement("small");
   b.type = "button"; b.dataset.slug = t.slug; pic.className = "still " + t.kind; img.alt = ""; if (t.glow) pic.style.setProperty("--glow", t.glow);

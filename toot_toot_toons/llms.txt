@@ -1,0 +1,92 @@
+# Toot Toot Toons
+
+> Free musical cartoons from Toot Toot Engineering: a lounge ballad and a sea shanty acted by eyeballs, and four storybook tales where you can choose the way. Pick one and press play.
+
+Toot Toot Toons is a web page at https://antfriend.github.io/toot_toot_toons/ that plays animated musical cartoons. It is free, and needs no account and no app. The cartoons are not video files: the page draws them as animated SVG, in time with the music. Every toon begins with the same opening, in which a record's label springs out as an eyeball, and closes with the same "That's all, Toots!" ending.
+
+To link to one toon, use its own address below.
+
+## The toons
+
+### [Last Call at the Blink](https://antfriend.github.io/toot_toot_toons/?toon=last-call)
+
+Lash, an eyeball in a bow tie, sings in a night club to an empty chair until Velvet walks in and takes the rose. A jealous coil of smoke steals her away, the rain weeps for him, and they end up dancing under one umbrella.
+
+- Length: 4:22, and about 18 seconds more for the opening and the ending
+- Kind: film, sung to the song LOUNGE
+- Recording: https://antfriend.github.io/sounds/lounge.MP3
+- Source: https://antfriend.github.io/personal_grimoire/examples/songs_ttdb.md
+- Scenes:
+  1. A city at night. The moon opens its eye, a neon sign stutters on, and a bass player walks to work
+  2. The curtain parts on a single light, a microphone, and an eyeball in a bow tie
+  3. He sings to an empty chair with a rose on the table, and the moon watches through the window
+  4. The door opens on a silhouette. The light comes up: long lashes, a rose, a velvet gown
+  5. Lash sings across the table to Velvet, who looks away, then looks back, and takes the rose
+  6. The sign over the bar opens its eye, the floor lights up, and everybody scats
+  7. An olive with an eye goes round and round a glass, and the whole room begins to lean
+  8. The lights go green. A coil of smoke with a jealous eye winds round Velvet and takes her out of the room
+  9. Lash stands under a street lamp in the rain. The rain cloud weeps for him. Then, an umbrella
+  10. The rain stops. They dance under one umbrella, and at the key change their feet leave the ground
+  11. The whole club sings on a rooftop in front of an enormous moon. Even the smoke has come to say sorry
+  12. The club closes, light by light. Two eyes at table five lean together and shut
+
+### [The Eye of the Storm](https://antfriend.github.io/toot_toot_toons/?toon=eye-of-the-storm)
+
+Captain Iris and two eyeball sailors, Port and Starboard, sing a call-and-answer sea shanty. They meet the eye in the deep, dance a jig in harbor, stare down a storm that has an eye of its own, and sail home by the lighthouse.
+
+- Length: 3:53, and about 18 seconds more for the opening and the ending
+- Kind: film, sung to the song SHANTY
+- Recording: https://antfriend.github.io/sounds/shanty.MP3
+- Source: https://antfriend.github.io/personal_grimoire/examples/songs_ttdb.md
+- Scenes:
+  1. Black water. One enormous blue eye opens, and two sailors pop up in front of it
+  2. On deck at dawn the captain calls the time, and the two sailors shout the answer
+  3. The ship climbs and falls on long waves; the captain is moved, the sailors are seasick
+  4. The captain leans over the rail and meets the eye in the deep; they look at each other
+  5. A lighthouse with an eye for a lamp; the captain and the sailors dance a jig on the quay
+  6. All three haul on one rope, straining, until the anchor breaks the water
+  7. Night watch. The captain sees something past the edge of the picture; the sailors begin to shake
+  8. The storm has an eye. It glares down at the little ship, and the captain glares back
+  9. After the storm, a small flame with an eye keeps watch while the sailors sleep and the captain weeps
+  10. Fireworks over the harbor: the lighthouse sees them home, and the deep one comes to the party
+  11. Sunrise. The captain charges at the camera with the crew at both shoulders
+  12. Sunset. Goodbyes, a long wave, and the picture closes down to the captain's eye, which closes too
+
+### [Tootle and the Lantern Belief](https://antfriend.github.io/toot_toot_toons/?toon=tootle)
+
+For young readers. Tootle is a small robot who learns a belief a day and dreams each night to tidy them up. Then comes a belief that will not be settled: You will never be sure of me.
+
+- Length: 2:37, and about 18 seconds more for the opening and the ending
+- Kind: story with music, which plays itself or lets you choose the way
+- To read it at your own pace: https://antfriend.github.io/model_existence/index.html?story=tootle
+
+### [The Mapmaker of the Unfinished Sea](https://antfriend.github.io/toot_toot_toons/?toon=mapmaker)
+
+Isel Varra's grandmother left her an atlas with its last page missing. What Isel writes in it comes true, until she finds an entry in her own hand, dated tomorrow, for an island that is on no chart she will ever draw.
+
+- Length: 3:39, and about 18 seconds more for the opening and the ending
+- Kind: story with music, which plays itself or lets you choose the way
+- To read it at your own pace: https://antfriend.github.io/model_existence/index.html?story=mapmaker
+
+### [The Two Weavers](https://antfriend.github.io/toot_toot_toons/?toon=weavers)
+
+Two sisters are left a loom and one instruction: weave every thread of the world, in any order. Wren begins at the hem and Lark at the collar, and they agree for years, until an orchard that one weaves in blossom and the other bare.
+
+- Length: 6:18, and about 18 seconds more for the opening and the ending
+- Kind: story with music, which plays itself or lets you choose the way
+- To read it at your own pace: https://antfriend.github.io/model_existence/index.html?story=weavers
+
+### [The Census of Hollow Ford](https://antfriend.github.io/toot_toot_toons/?toon=hollow-ford)
+
+Mara Quill comes to count a town where every resident is a numbered line in a register. The book agrees with her, until she meets a man at the mill whom everybody knows and nobody wrote down.
+
+- Length: 3:37, and about 18 seconds more for the opening and the ending
+- Kind: story with music, which plays itself or lets you choose the way
+- To read it at your own pace: https://antfriend.github.io/model_existence/index.html?story=hollow-ford
+
+## Related
+
+- [Toot Toot Engineering](https://antfriend.github.io/): the site this belongs to
+- [Verbalizer](https://antfriend.github.io/verbalizer/): the synthesizer that voices the opening and the ending
+- [Personal Grimoire](https://antfriend.github.io/personal_grimoire/): where the two sung films are kept, as scenes in a TTDB file
+- [Source code](https://github.com/antfriend/antfriend.github.io/tree/master/toot_toot_toons)

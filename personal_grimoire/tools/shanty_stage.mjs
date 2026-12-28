@@ -181,6 +181,6 @@ const SHOTS = [
 ];
 
 const drawShot = s => frame(s, SHOTS.indexOf(s), CAST, "tools/shanty_stage.mjs");
-export { SHOTS, drawShot };
+export { SHOTS, drawShot, CAST };
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) run(SHOTS, OUT, drawShot);

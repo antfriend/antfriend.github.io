@@ -1,0 +1,61 @@
+// What a shared link, a search engine and a language model are told about Toot Toot Toons, written from
+// toons.js: the metadata and the plain list in index.html, and llms.txt.
+//
+//   node tools/meta.mjs            write them
+//   node tools/meta.mjs --check    exit 1 if either differs from what this would write
+import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
+import { TOONS, filmOf } from "../toons.js";
+
+const HERE = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), read = f => fs.readFileSync(path.join(HERE, f), "utf8").replace(/\r\n?/g, "\n");
+const SITE = "https://antfriend.github.io/", URL_ = SITE + "toot_toot_toons/", ORG = { "@id":SITE + "#org" };
+const TITLE = "Toot Toot Toons: animated musical cartoons to play in your browser", SHORT = "Toot Toot Toons";
+const ABOUT = "Free musical cartoons from Toot Toot Engineering: a lounge ballad and a sea shanty acted by eyeballs, and four storybook tales where you can choose the way. Pick one and press play.";
+const CARD = URL_ + "art/card.jpg", ALT = "Toot Toot Toons in fat cream letters round a red-eyed eyeball on orange rings, with the cast standing by: a sea captain, a crooner and a singer who are eyeballs, a small robot, a mapmaker, a weaver and a census-taker.";
+const esc = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+const at = t => URL_ + "?toon=" + t.slug, abs = f => new URL(f, URL_).href, mins = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+const film = t => t.kind === "film" ? filmOf(read(t.store), t.scene, t.store) : null;
+
+function graph(){
+  const toon = t => ({ "@type":"CreativeWork", "@id":at(t), name:t.title, url:at(t), description:t.about, abstract:t.note,
+    genre:["Animation", "Musical cartoon", ...(t.kind === "story" ? ["Interactive story"] : [])], timeRequired:`PT${Math.floor(t.length / 60)}M${t.length % 60}S`,
+    inLanguage:"en", isAccessibleForFree:true, creator:ORG, isPartOf:{ "@id":URL_ + "#page" },
+    ...(t.kind === "film" ? { audio:{ "@type":"AudioObject", name:t.scene, contentUrl:abs(film(t).sound), encodingFormat:"audio/mpeg" } } : { interactivityType:"mixed" }) });
+  return { "@context":"https://schema.org", "@graph":[
+    { "@type":"CollectionPage", "@id":URL_ + "#page", name:SHORT, headline:TITLE, url:URL_, description:ABOUT, inLanguage:"en", isAccessibleForFree:true, datePublished:"2026-12-27",
+      image:{ "@type":"ImageObject", url:CARD, width:1200, height:630, caption:ALT }, isPartOf:{ "@id":SITE + "#site" }, publisher:ORG, creator:ORG, mainEntity:{ "@id":URL_ + "#toons" } },
+    { "@type":"ItemList", "@id":URL_ + "#toons", name:"The toons", numberOfItems:TOONS.length, itemListElement:TOONS.map((t, i) => ({ "@type":"ListItem", position:i + 1, item:toon(t) })) },
+    { "@type":"WebSite", "@id":SITE + "#site", name:"Toot Toot Engineering", url:SITE, publisher:ORG },
+    { "@type":"Organization", "@id":SITE + "#org", name:"Toot Toot Engineering", url:SITE, sameAs:["https://github.com/antfriend"] },
+  ] };
+}
+function meta(){
+  const name = (k, v) => `<meta name="${k}" content="${esc(v)}">`, prop = (k, v) => `<meta property="${k}" content="${esc(v)}">`;
+  return [`<title>${esc(TITLE)}</title>`, name("description", ABOUT), name("author", "Toot Toot Engineering"), name("robots", "index, follow, max-image-preview:large"), name("theme-color", "#2a0d0d"),
+    `<link rel="canonical" href="${URL_}">`, `<link rel="alternate" type="text/plain" title="${SHORT}, in plain text for language models" href="llms.txt">`,
+    prop("og:type", "website"), prop("og:site_name", "Toot Toot Engineering"), prop("og:locale", "en_US"), prop("og:title", SHORT), prop("og:description", ABOUT), prop("og:url", URL_),
+    prop("og:image", CARD), prop("og:image:type", "image/jpeg"), prop("og:image:width", "1200"), prop("og:image:height", "630"), prop("og:image:alt", ALT),
+    name("twitter:card", "summary_large_image"), name("twitter:title", SHORT), name("twitter:description", ABOUT), name("twitter:image", CARD), name("twitter:image:alt", ALT),
+    `<script type="application/ld+json">\n${JSON.stringify(graph(), null, 1).replace(/</g, "\\u003c")}\n</script>`].map(l => "  " + l).join("\n");
+}
+const bill = () => TOONS.map(t => `\n      <li><a href="?toon=${t.slug}"><strong>${esc(t.title)}</strong></a> <span>(${mins(t.length)}) ${esc(t.about)}</span></li>`).join("") + "\n    ";
+
+export function pageOf(html){
+  const put = (h, k, s) => { const re = new RegExp(`(<!-- ${k}: [^>]*-->)[\\s\\S]*?(<!-- /${k} -->)`); if (!re.test(h)) throw new Error("index.html has no place for " + k); return h.replace(re, (_, a, b) => a + s + b); };
+  return put(put(html, "meta", "\n" + meta() + "\n  "), "bill", bill());
+}
+export function llms(){
+  const label = f => (/aria-label="([^"]*)"/.exec(read(f)) || [, ""])[1].replace(/&quot;/g, "\"").replace(/&amp;/g, "&");
+  const one = t => { const f = film(t);
+    return `### [${t.title}](${at(t)})\n\n${t.about}\n\n- Length: ${mins(t.length)}, and about 18 seconds more for the opening and the ending\n` + (f
+      ? `- Kind: film, sung to the song ${t.scene}\n- Recording: ${abs(f.sound)}\n- Source: ${abs(t.store)}\n- Scenes:\n` + f.shots.map((s, i) => `  ${i + 1}. ${label(s.drawing)}`).join("\n") + "\n"
+      : `- Kind: story with music, which plays itself or lets you choose the way\n- To read it at your own pace: ${SITE}model_existence/index.html?story=${t.story}\n`); };
+  return `# ${SHORT}\n\n> ${ABOUT}\n\nToot Toot Toons is a web page at ${URL_} that plays animated musical cartoons. It is free, and needs no account and no app. The cartoons are not video files: the page draws them as animated SVG, in time with the music. Every toon begins with the same opening, in which a record's label springs out as an eyeball, and closes with the same "That's all, Toots!" ending.\n\nTo link to one toon, use its own address below.\n\n## The toons\n\n${TOONS.map(one).join("\n")}\n## Related\n\n- [Toot Toot Engineering](${SITE}): the site this belongs to\n- [Verbalizer](${SITE}verbalizer/): the synthesizer that voices the opening and the ending\n- [Personal Grimoire](${SITE}personal_grimoire/): where the two sung films are kept, as scenes in a TTDB file\n- [Source code](https://github.com/antfriend/antfriend.github.io/tree/master/toot_toot_toons)\n`;
+}
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)){
+  let stale = 0;
+  for (const [f, text] of [["index.html", pageOf(read("index.html"))], ["llms.txt", llms()]]){
+    if (process.argv.includes("--check")){ if (!fs.existsSync(path.join(HERE, f)) || read(f) !== text){ stale++; console.log("stale  " + f); } }
+    else { fs.writeFileSync(path.join(HERE, f), text); console.log(f); }
+  }
+  process.exit(stale ? 1 : 0);
+}
