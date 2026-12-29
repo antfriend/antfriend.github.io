@@ -10,7 +10,7 @@
 // plain data: it can be saved as JSON, and the same seed and the same taps always give the same lives.
 export const BPM = 90, BEAT = 60 / BPM, DAY = 64, TURN = 2 * DAY, STEP = 1 / 60;   // the sun is up for DAY beats, and then the moon
 export const WAYS = ["up", "along", "down"], GIFTS = ["friend", "ride", "moon", "hungry", "you"], PAGES = 3;
-export const SLOT = 12, GROW = 9, ROUND = 22;                                                 // a dream takes 12 beats, and changes the body at the ninth
+export const SLOT = 12, GROW = 9, SOON = 4, ROUND = 22;                                       // a dream takes 12 beats, and changes the body at the ninth. It nods off 4 beats before
 export const RANGE = 230, CONE = .38, CRUMB = 7, HOLDS = 3;                        // how far and how wide they see; how big a light is; what the feeder holds
 const TAU = Math.PI * 2, UP = -Math.PI / 2, DOWN = Math.PI / 2;
 
@@ -59,6 +59,7 @@ export function current(s, x, y){
 
 export const awake = e => e.mode === "swim" || e.mode === "wind" || e.mode === "jet" || e.mode === "gulp";
 export const wants = e => e.energy < .86;
+const due = (s, e) => s.dreams.some(d => d.id === e.id && !d.done && d.at - beatOf(s) < SOON);      // its dream is on, or about to be
 const set = (s, e, mode, secs = 1e9) => { e.mode = mode; e.since = s.t; e.till = s.t + secs; };
 
 // Something happened to it today. The same thing twice is one memory, and the stronger. `more` is what the story may
@@ -82,7 +83,7 @@ export function feed(s, x, y){
 export function poke(s, id, x, y){
   const e = s.eyes[id], dx = e.x - x, dy = e.y - y, d = Math.hypot(dx, dy), k = d > 3 ? 1 / d : 0;
   if (e.mode === "egg" || e.mode === "cocoon" || e.mode === "out" || e.mode === "emerge"){ e.vx += dx * k * 70; e.vy += dy * k * 70; e.w += (rnd(s) - .5) * 5; return say(s, "knock", { id }); }
-  if (e.mode === "sleep"){ if (s.dream && s.dream.id === id || s.dreams.some(d => d.id === id && !d.done && d.at - beatOf(s) < 2)) return say(s, "murmur", { id }); e.owl = true; set(s, e, "swim"); }
+  if (e.mode === "sleep"){ if (due(s, e)) return say(s, "murmur", { id }); e.owl = true; set(s, e, "swim"); }
   e.vx += (dx * k || Math.cos(e.a) * .7) * 125; e.vy += (dy * k || Math.sin(e.a) * .7) * 125;
   if (!sunUp(s)) e.woken = true;
   e.pokes++; if (e.pokes >= 2) live(s, e, "you", 3.1 + .35 * e.pokes, {});
@@ -140,11 +141,15 @@ function beat(s, n, bt){
   if (bt === DAY + 2){
     const who = s.eyes.filter(e => !e.adult && e.mode !== "cocoon" && e.mode !== "egg").map(e => ({ id:e.id, page:pageFor(s, e), power:0 })).filter(d => d.page || ripe(s.eyes[d.id]));
     who.sort((a, b) => (s.eyes[a.id].pages.length - s.eyes[b.id].pages.length) || (a.page ? a.page.power : 0) - (b.page ? b.page.power : 0));      // those who are about to change come last
+    const calm = who.findIndex(d => ["swim", "sleep", "out"].includes(s.eyes[d.id].mode)); if (calm > 0) who.unshift(...who.splice(calm, 1));                       // and nobody first who is just jumping for a light
     s.dreams = who.map((d, i) => ({ id:d.id, at:n + i * SLOT, done:false }));
   }
   const d = s.dreams.find(d => !d.done && n >= d.at);
   if (d && !s.dream){ const e = s.eyes[d.id], had = pageFor(s, e), page = had && { ...had };      // a page is written once: what happens later does not change it
     s.dream = { id:d.id, page, from:d.at, grown:false }; say(s, "dream", { id:d.id, page }); }
+  // whoever is still up nods off for its dream, and if it is hungry it goes on looking afterwards. Only the moon is seen with an open eye
+  for (const d of s.dreams){ const e = s.eyes[d.id]; if (d.done || e.mode !== "swim" || n < d.at - SOON || n >= d.at + GROW) continue;
+    const page = s.dream && s.dream.id === d.id ? s.dream.page : pageFor(s, e); if (!page || page.kind !== "moon"){ d.nod = true; set(s, e, "sleep"); say(s, "sleep", { id:e.id }); } }
   if (s.dream){
     const at = n - s.dream.from, e = s.eyes[s.dream.id];
     if (at >= GROW && !s.dream.grown){
@@ -152,7 +157,7 @@ function beat(s, n, bt){
       if (p){ delete p.power; p.v = s.told[p.kind] = (s.told[p.kind] ?? Math.abs(s.seed) % 5) + 1; e.pages.push(p); if (p.kind === "friend" && e.friend === null) e.friend = p.who; say(s, "grow", { id:e.id, page:p, n:e.pages.length }); }
       if (ripe(e)){ set(s, e, "cocoon"); say(s, "cocoon", { id:e.id }); }
     }
-    if (at >= SLOT - 1){ s.dreams.find(d => d.id === s.dream.id && !d.done).done = true; say(s, "dreamt", { id:e.id }); s.dream = null; }
+    if (at >= SLOT - 1){ const own = s.dreams.find(d => d.id === e.id && !d.done); own.done = true; say(s, "dreamt", { id:e.id }); if (own.nod && e.mode === "sleep" && e.energy < .3) set(s, e, "swim"); s.dream = null; }
   }
   // the sun lets go of a light every other bar. It forms at the surface first
   if (bt < DAY - 2 && bt % 8 === 4){ const x = clamp(s.W * (.1 + .8 * bt / DAY) + between(s, -60, 60), 40, s.W - 130); s.crumbs.push({ id:s.next++, x, y:s.top + 3, vx:0, vy:0, sun:true, hang:s.t + 2 * BEAT, born:s.t, rest:0 }); say(s, "glint", { x, at:bt / DAY }); }
@@ -175,7 +180,7 @@ function pulse(s, e){
 export const sight = e => RANGE * (e.adult ? 1.2 : 1) * (e.look === "along" ? mix(.6, 1, clamp((e.mind.along - .5) / .3, 0, 1)) : 1);
 const inBeam = (s, e, c) => { const d = Math.hypot(c.x - e.x, c.y - e.y); return d < sight(e) + e.r && Math.abs(turnTo(e.g, Math.atan2(c.y - e.y, c.x - e.x))) < CONE + .4 * e.r / Math.max(d, 1); };
 function seek(s, e){
-  if (!wants(e) || e.look === "you") return;
+  if (!wants(e) || e.look === "you" || due(s, e)) return;
   let best = null, near = 1e9; for (const c of s.crumbs){ if (c.hang) continue; const d = Math.hypot(c.x - e.x, c.y - e.y); if (d < near && inBeam(s, e, c)){ best = c; near = d; } }
   if (!best) return;
   e.crumb = best.id; e.way = WAYS.includes(e.look) ? e.look : "along";

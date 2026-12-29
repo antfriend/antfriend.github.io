@@ -196,7 +196,10 @@ export function makeView(canvas, { calm = false } = {}){
   // ---- the night: the tank goes dim, and one of them dreams
   function dreaming(s, ui, night){
     const d = v.dream, e = s.eyes[d ? d.id : ui.hint.id], n = d ? d.t / BEAT : 0, k = d ? back(min(1, n / 1.4)) * (1 - soft((n - GROW + .5) / .9)) : 1, dim = d ? min(1, n / 1.2) * (1 - soft((n - SLOT + 1.2) / 1.2)) : 1; c.fillStyle = `rgba(6,7,34,${(d ? .42 : .3) * dim})`; c.fillRect(0, 0, s.W, s.H); if (!d) beam(s, e, body(e), 1); draw(s, e, night); if (!d || k <= .001 || !d.page) return;
-    const into = soft((n - GROW + .6) / .9), x = mix(d.x, e.x, into), y = mix(d.y, e.y, into), D = d.D * k, hx = e.x, hy = e.y - body(e).r * .6; for (let i = 0; i < 3; i++){ const u = [.24, .42, .6][i], q = back(clamp(n * 1.6 - i * .35, 0, 1)) * (1 - into); if (q > 0) bubble(c, mix(hx, x, u) + 6 * sin(v.t * 1.4 + i), mix(hy, y, u) + 5 * cos(v.t * 1.7 + i), (5 + i * 5) * q, .95); }
+    const into = soft((n - GROW + .6) / .9), x = mix(d.x, e.x, into), y = mix(d.y, e.y, into), D = d.D * k;
+    // small bubbles lead from its head all the way to the dream, however far that is: so one can see whose dream it is
+    const hx = e.x, hy = e.y - body(e).r * .3, far = Math.hypot(x - hx, y - hy) || 1, from = body(e).r + 14, way = max(0, far - d.D - 22 - from); d.dots ||= clamp(Math.round(way / 80) + 1, 2, 7);
+    for (let i = 0; i < d.dots; i++){ const f = i / (d.dots - 1), u = (from + way * f) / far, q = back(clamp(n * 1.6 - f, 0, 1)) * (1 - into); if (q > 0) bubble(c, mix(hx, x, u) + 4 * sin(v.t * 1.4 + i), mix(hy, y, u) + 4 * cos(v.t * 1.7 + i), (4.5 + 10.5 * f) * q, .95); }
     c.save(); c.translate(x, y + 4 * sin(v.t * 1.2)); c.save(); c.beginPath(); c.arc(0, 0, D, 0, TAU); c.clip(); c.scale(k, k); dream(c, d.D, d.page, d.id, id => body(s.eyes[id]), d.t); c.restore(); const g = c.createRadialGradient(-D * .3, -D * .34, D * .2, 0, 0, D); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(.82, "rgba(226,240,255,.06)"); g.addColorStop(1, "rgba(226,240,255,.55)"); c.beginPath(); c.arc(0, 0, D, 0, TAU); c.fillStyle = g; c.fill(); c.lineWidth = 5; c.strokeStyle = "rgba(235,248,255,.95)"; c.stroke(); c.beginPath(); c.arc(0, 0, D * .86, 3.5, 4.35); c.lineWidth = D * .055; c.strokeStyle = "rgba(255,255,255,.8)"; c.stroke(); c.restore();
   }
   return v;
