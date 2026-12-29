@@ -14,6 +14,7 @@ before the ending. The opening also plays on this folder's card on the home page
 | `player.js`, `index.html`, `toons.css` | The player |
 | `theatre.css` | Laid over a `model_existence` story while it plays here, so its stage fills the screen |
 | `art/`, `sounds/` | The opening and the ending. Generated: do not edit |
+| `ui.js`, `ui-times.js` | The sounds the pages make when something is pressed. The second is generated |
 | `llms.txt` | What is here, in plain text for language models. Generated |
 | `tools/meta.mjs` | Writes `llms.txt`, and the metadata and the plain list in `index.html`, from `toons.js` |
 | `toon-engine/` | The games, and [how they work](toon-engine/README.md) |
@@ -22,6 +23,7 @@ before the ending. The opening also plays on this folder's card on the home page
 | `tools/timing.mjs` | When everything in the opening and the ending happens |
 | `tools/bumpers.mjs` | Draws them |
 | `tools/sounds.mjs` | Voices them, on the [Verbalizer](../verbalizer/index.html) |
+| `tools/ui-sounds.mjs` | Voices the buttons, the bar, the links and everything that can be tapped in the games |
 
 ## Adding a toon
 
@@ -64,3 +66,15 @@ The sounds need ffmpeg, and the Verbalizer's `verbalize` compiled for WASI, from
 [MVAVE-FM1-Verbalizer](https://github.com/antfriend/MVAVE-FM1-Verbalizer): `host/verbalize.c`,
 `host/hostlib.c` and `engine/*.c`. Nothing else is used: the needle, the three keys, the crank, the
 spring and the choir are all its voice, saying lines written in `tools/sounds.mjs`.
+
+## The sounds of the buttons
+
+Every press has a sound, also said by the Verbalizer: "toot!" for play, "shh" for pause, "uh-oh" when a toon will not
+load, and one for each thing that can be tapped in a game. They are lines in `tools/ui-sounds.mjs`. After changing one, run
+
+```
+node tools/ui-sounds.mjs <verbalize.wasm> [folder]
+```
+
+and the tests, which check that everything that can be tapped has a sound. With a folder, each sound is also left there
+to listen to. The ♪ beside the bar turns them off on this page, and in a game "Sound off" does.

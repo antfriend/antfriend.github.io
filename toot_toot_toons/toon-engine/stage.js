@@ -4,6 +4,8 @@
 //   ?seed=7       the first play          ?bar=1     the forecast bar from the first play
 //   ?beat=2500    ms for each turn        ?mind=1    the character's beliefs open from the start
 import { createScene, tap, step, belief, forecast, outcome, actor } from './engine.mjs';
+import { ui, hush, links, hovers, said } from '../ui.js';
+import { TIMES } from '../ui-times.js';
 
 const SCENES = { 'last-call-lesson': 'Last Call at the Blink', 'hollow-ford-lesson': 'The Census of Hollow Ford',
   'mapmaker-lesson': 'The Mapmaker of the Unfinished Sea', 'storm-lesson': 'The Eye of the Storm',
@@ -37,16 +39,8 @@ const go = ([x, y], id = IDS[0], far = .45) => { const [a, b] = one(id).at; move
 const kit = { $, move, go, fx, look };
 
 const song = new Audio(); song.preload = 'none'; song.loop = true; song.volume = .45; song.src = view.song;
-let ears = null;
-function blip(worth) {              // a tap is heard: high when it is heeded, low when they are tired of it
-  if (!sound) return;
-  try {
-    ears ??= new AudioContext(); ears.resume();
-    const o = ears.createOscillator(), g = ears.createGain(), t = ears.currentTime;
-    o.frequency.value = 260 + 420 * worth; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .18);
-    o.connect(g).connect(ears.destination); o.start(t); o.stop(t + .2);
-  } catch { /* no sound */ }
-}
+// Each thing has a sound of its own, said by the Verbalizer: slower and softer when they are tired of being pointed at.
+const blip = (t, heed) => ui(scene.learners[t] ? 'person' : t in TIMES ? t : 'tap', { rate: .7 + .3 * heed, level: .5 + .5 * heed });
 
 function look(t, id = IDS[0]) {     // the eye turns to a thing
   if (!t || t === id) return move(part('iris', id), t ? 0 : 14, 0);
@@ -99,13 +93,13 @@ function mindOf(id) {
 
 function onTap(t) {
   if (document.body.dataset.state !== 'playing') return;
-  if (view.waits && !asking && !scene.alone?.(s)) return;
-  if (scene.alone?.(s)) { $('tapnote').textContent = view.deaf; return; }
+  if (view.waits && !asking && !scene.alone?.(s)) { ui('dud'); return; }
+  if (scene.alone?.(s)) { ui('deaf'); $('tapnote').textContent = view.deaf; return; }
   const id = who(t), { at, name } = one(id), heed = s.learners[id].heed / 255, tired = heed < .4;
   if (!tap(scene, s, t)) return;
   pointed[id] = (pointed[id] ?? []).filter(p => p !== t).concat(t); tuned[id] = tired;
   const [x, y] = view.where(t, s);
-  fx(`<circle class="ring" cx="${x}" cy="${y}"/>`, 700); look(t, id); blip(heed);
+  fx(`<circle class="ring" cx="${x}" cy="${y}"/>`, 700); look(t, id); blip(t, heed);
   $('thought').textContent = tired ? '…' : things[t].icon; $('bubblesize').style.transform = `scale(${.65 + .5 * heed})`;
   move('bubble', at[0] - 34, at[1] - 92); $('bubble').style.opacity = 1;
   $('tapnote').textContent = tired ? `${name} is tired of being pointed at things.` : t === id ? `${name} notices you, and takes a breath.` : `${name} notices ${things[t].name}.`;
@@ -213,16 +207,21 @@ const given = ask.has('seed') ? Number(ask.get('seed')) >>> 0 : null;
 const any = () => 1 + Math.floor(Math.random() * 999999);
 document.body.toggleAttribute('data-calm', !!view.waits);
 $('think').hidden = !!view.waits && ask.get('mind') !== '1';
-$('skip').onclick = () => { if (asking && document.body.dataset.state === 'playing') { choice(false); $('tapnote').textContent = ''; beat(); } };
-$('go').onclick = () => document.body.dataset.state === 'letgo' ? goOn() : start(!played && given !== null ? given : any());
-$('same').onclick = () => start(seed);
-$('pause').onclick = () => pause(document.body.dataset.state === 'playing');
+$('skip').onclick = () => { if (asking && document.body.dataset.state === 'playing') { ui('decide'); choice(false); $('tapnote').textContent = ''; beat(); } };
+$('go').onclick = () => {
+  const at = document.body.dataset.state; ui(at === 'letgo' ? 'letgo' : at === 'over' ? 'again' : 'start');
+  if (at === 'letgo') goOn(); else start(!played && given !== null ? given : any());
+};
+$('same').onclick = () => { ui('same'); start(seed); };
+$('pause').onclick = () => { const on = document.body.dataset.state === 'playing'; ui(on ? 'pause' : 'resume'); pause(on); };
 $('sound').onclick = () => {
-  sound = !sound; $('sound').textContent = sound ? 'Sound on' : 'Sound off'; $('sound').setAttribute('aria-pressed', sound);
+  sound = !sound; hush(false); ui(sound ? 'on' : 'off'); hush(!sound); $('sound').textContent = sound ? 'Sound on' : 'Sound off'; $('sound').setAttribute('aria-pressed', sound);
   if (!sound) song.pause(); else if (document.body.dataset.state === 'playing') song.play().catch(() => {});
 };
 const mind = on => { $('mind').hidden = !on; $('think').setAttribute('aria-expanded', on); $('think').textContent = `${on ? 'Hide' : 'Show'} ${view.minds ?? `${view.name}'s mind`}`; drawMind(); };
-$('think').onclick = () => mind($('mind').hidden);
+$('think').onclick = () => { ui($('mind').hidden ? 'open' : 'close'); mind($('mind').hidden); };
+links(); hovers('button,a,[data-tap]', () => !view.waits || asking || document.body.dataset.state !== 'playing');
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
 mind(ask.get('mind') === '1'); rest(); draw();
+window.stage = { said };                // for the checks
 document.body.dataset.ready = '1';

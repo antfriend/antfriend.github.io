@@ -25,6 +25,7 @@ body[data-state=playing] #big,body[data-state=loading] #big{display:none}
 #controls{display:flex;align-items:center;gap:12px;padding:9px 12px}
 #controls button{width:42px;height:38px;border-radius:9px;border:2px solid #5d4c55;background:#2b2230;color:var(--cream);font-size:15px;cursor:pointer;flex:none}
 #controls button:hover{border-color:var(--gold)}
+#controls button[aria-pressed=false]{color:#8d7a80;text-decoration:line-through 2px}
 #time{font:14px/1 ui-monospace,Consolas,monospace;white-space:nowrap}
 #bar{flex:1;min-width:0;height:22px;margin:0;appearance:none;background:none;cursor:pointer}
 #bar::-webkit-slider-runnable-track{height:7px;border-radius:4px;background:linear-gradient(90deg,var(--red) var(--p,0%),#5d4c55 var(--p,0%))}

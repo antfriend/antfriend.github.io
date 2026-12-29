@@ -23,6 +23,15 @@ ok(new Set(GAMES.map(g => g.scene)).size === GAMES.length, "every game has a nam
 { const stage = read("toon-engine/stage.js"), shown = /const SCENES = \{([\s\S]*?)\};/.exec(stage)[1], html = read("index.html");
   for (const g of GAMES) ok(g.title && g.note && g.about && ["scenes/" + g.scene + ".mjs", "stages/" + g.scene + ".js"].every(f => fs.existsSync(file("toon-engine/" + f))) && shown.includes(g.title) && fs.existsSync(file(gameStill(g))) && html.includes(`href="${gameAt(g)}"`), g.title + ": a scene, a stage, a picture and a link"); 
   ok(html.indexOf('id="games"') > html.indexOf("<!-- /bill -->"), "they are below the toons"); }
+console.log("the sounds of the pages");
+{ const { TIMES, LENGTH } = await import("../ui-times.js"), { SOUNDS, ALIKE } = await import("../tools/ui-sounds.mjs"), all = Object.entries(TIMES).filter(([n]) => !(n in ALIKE)).sort((a, b) => a[1][0] - b[1][0]);
+  ok(Object.keys(TIMES).sort().join() === [...Object.keys(SOUNDS), ...Object.keys(ALIKE)].sort().join(), all.length + " sounds, all those tools/ui-sounds.mjs makes");
+  const s = seconds("sounds/ui.MP3"); ok(s >= LENGTH - .01 && s < LENGTH + .15 && all.every(([, [t, d]], i) => d > .01 && d < 1.2 && t + d < LENGTH && (!i || t > all[i - 1][1][0] + all[i - 1][1][1] + .1)), "each in its own part of the file");
+  const code = read("player.js") + read("toon-engine/stage.js") + read("ui.js"), asked = Object.keys(TIMES).filter(n => new RegExp(`["']${n}["']`).test(code)), direct = [...code.matchAll(/\bui\(["'](\w+)["']/g)].map(m => m[1]);
+  const tapped = fs.readdirSync(file("toon-engine/stages")).flatMap(f => [...read("toon-engine/stages/" + f).matchAll(/data-tap="([a-z_]+)"/g)].map(m => m[1]));
+  ok(direct.length > 10 && direct.every(n => n in TIMES), "every sound the pages ask for is there");
+  ok(tapped.length > 30 && tapped.every(n => n in TIMES), "everything that can be tapped in a game has its own");
+  const idle = Object.keys(SOUNDS).filter(n => !asked.includes(n) && !tapped.includes(n)); ok(!idle.length, "and none is made for nothing " + idle); }
 console.log("what turns, and what can be clicked");
 { const t = TOONS.find(t => t.slug === "star-opera"), f = filmOf(read(t.store), t.scene, t.store), names = [...read("player.js").matchAll(/(\w+):"(\.\.\/\w+\/index\.html)"/g)];
   ok(f.shots.filter(s => s.turn).length === 13 && f.shots.every(s => Math.hypot(...s.way) < 1.001 && s.turn < 2), "the space opera turns to thirteen of its shots, the way the globe goes");

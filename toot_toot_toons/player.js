@@ -1,5 +1,6 @@
 // The player: an opening, a toon and an ending, one after another, on one clock and one bar.
 import { TOONS, OPENING, ENDING, filmOf } from "./toons.js";
+import { ui, hush, links, hovers, said } from "./ui.js";
 
 const $ = id => document.getElementById(id), screen = $("screen"), sheet = $("sheet"), bar = $("bar"), playBtn = $("play"), big = $("big"), bill = $("bill");
 const texts = new Map();
@@ -48,7 +49,7 @@ function marks(svg){
   let found = []; try { found = JSON.parse((/<metadata>([^<]*)<\/metadata>/.exec(svg) || [, "{}"])[1]).links || []; } catch (e){ /* then there are none */ }
   found = found.filter(l => Object.hasOwn(LINKS, l.to) && Array.isArray(l.at) && l.at.length > 1);
   const same = found.length === marked.length && found.every((l, i) => l.to === marked[i].to);   // so that a pause does not take the focus off one
-  marked = found.map((l, i) => { const a = same ? marked[i].a : document.createElement("a"); if (!same){ a.className = "thing"; a.href = LINKS[l.to]; a.target = "_blank"; a.rel = "noopener"; a.hidden = true; a.addEventListener("click", () => pause()); } a.title = String(l.label); a.setAttribute("aria-label", l.label + " (opens in a new tab)"); return { ...l, a }; });
+  marked = found.map((l, i) => { const a = same ? marked[i].a : document.createElement("a"); if (!same){ a.className = "thing"; a.href = LINKS[l.to]; a.target = "_blank"; a.rel = "noopener"; a.hidden = true; a.addEventListener("click", () => { ui("thing"); pause(); }); } a.title = String(l.label); a.setAttribute("aria-label", l.label + " (opens in a new tab)"); return { ...l, a }; });
   if (!same) over.replaceChildren(...marked.map(m => m.a));
 }
 function aim(t){
@@ -106,6 +107,7 @@ class Story {
     const css = this.frame.contentDocument.createElement("link"); css.rel = "stylesheet"; css.href = new URL("theatre.css", import.meta.url).href;
     await new Promise(r => { css.onload = css.onerror = r; this.frame.contentDocument.head.append(css); });
     if (this.dead) return;
+    this.frame.contentDocument.addEventListener("click", e => { if (e.target.closest && e.target.closest("button,a,summary,[role=button]")) ui("choose"); }, true);
     this.was = localStorage.getItem(this.key); this.length = Number(this.m.state.model.score.bars) * this.bars;
     this.m.goToStep(0, { instant:true }); this.m.setFocus(true); this.last = 0; if (at > 0) this.seek(at);
     this.frame.classList.add("on"); this.frame.tabIndex = 0; bare();
@@ -157,7 +159,7 @@ async function go(i, at = 0, ended = false){
     if (cleared){ set("loading"); await new Promise(r => setTimeout(r, BEAT)); if (n !== run) return; set("playing"); }
     if (parts[i].got){ set("loading"); await parts[i].got; if (n !== run) return; set("playing"); }
     await parts[i].start(at);
-  } catch (e){ if (n === run){ console.warn(e); stop(); say("This toon would not load. Try it again, or choose another."); } }
+  } catch (e){ if (n === run){ console.warn(e); stop(); ui("oops"); say("This toon would not load. Try it again, or choose another."); } }
   finally { if (n === run) moving = false; }
 }
 // a story leaves with its page; if the bar is taken back to it, it is fetched again
@@ -207,21 +209,34 @@ bill.replaceChildren();   // the plain list in the page is for a reader that run
 for (const t of TOONS){
   const b = document.createElement("button"), pic = document.createElement("span"), img = new Image(), h = document.createElement("strong"), p = document.createElement("small");
   b.type = "button"; b.dataset.slug = t.slug; pic.className = "still " + t.kind; img.alt = ""; if (t.glow) pic.style.setProperty("--glow", t.glow);
-  h.textContent = t.title; p.textContent = clock(t.length) + (t.kind === "story" ? " · you choose" : ""); pic.append(img); b.append(pic, h, p); b.addEventListener("click", () => choose(t.slug, true));
+  h.textContent = t.title; p.textContent = clock(t.length) + (t.kind === "story" ? " · you choose" : ""); pic.append(img); b.append(pic, h, p); b.addEventListener("click", () => { ui("choose"); choose(t.slug, true); });
   const li = document.createElement("li"); li.append(b); bill.append(li);
   if (t.at == null) img.src = t.still; else text(t.still).then(s => { const u = URL.createObjectURL(frozen(s, t.at, false)); img.onload = () => URL.revokeObjectURL(u); img.src = u; }).catch(() => {});
 }
 const full = () => document.fullscreenElement ? document.exitFullscreen() : $("house").requestFullscreen && $("house").requestFullscreen().catch(() => {});
-playBtn.addEventListener("click", play); big.addEventListener("click", play); $("full").addEventListener("click", full); if (!document.fullscreenEnabled) $("full").hidden = true;
-sheet.addEventListener("click", play);
-bar.addEventListener("input", () => { dragging = true; time(); }); bar.addEventListener("change", () => { dragging = false; seek(Number(bar.value)); });
+const press = () => { ui({ stopped:"play", paused:"resume" }[state] || "pause"); play(); };
+playBtn.addEventListener("click", press); big.addEventListener("click", press); $("full").addEventListener("click", full); if (!document.fullscreenEnabled) $("full").hidden = true;
+sheet.addEventListener("click", press);
+/* The bar is taken hold of, clicks as it is drawn along, higher the further on it is, and is let drop. */
+let notch = -1;
+bar.addEventListener("pointerdown", () => { if (parts) ui("grab"); });
+bar.addEventListener("input", () => { dragging = true; time(); const n = Math.round(60 * bar.value / bar.max); if (n !== notch){ if (notch >= 0) ui("scrub", { rate:.8 + n / 75 }); notch = n; } });
+bar.addEventListener("change", () => { dragging = false; notch = -1; ui("drop"); seek(Number(bar.value)); });
+const skip = by => { if (!parts) return; ui(by > 0 ? "forward" : "back"); seek(Math.max(0, Number(bar.value) + by)); };
 audio.addEventListener("playing", () => { if (parts && parts[now] instanceof Film && state === "playing") parts[now].show(true); });
 audio.addEventListener("waiting", () => { if (parts && parts[now] instanceof Film && state === "playing" && parts[now].shot) draw(parts[now].shot.drawing, audio.currentTime - parts[now].shot.from, false, parts[now].shot.to - parts[now].shot.from); });
 document.addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|BUTTON|A)$/.test(e.target.tagName) && (e.key === " " || e.target === bar)) return;
-  if (e.key === " " || e.key === "k"){ e.preventDefault(); play(); } else if (e.key === "f") full(); else if (e.key === "ArrowRight" && parts) seek(Number(bar.value) + 10); else if (e.key === "ArrowLeft" && parts) seek(Math.max(0, Number(bar.value) - 10));
+  if (e.key === " " || e.key === "k"){ e.preventDefault(); press(); } else if (e.key === "f") full(); else if (e.key === "ArrowRight") skip(10); else if (e.key === "ArrowLeft") skip(-10);
 });
-addEventListener("resize", fit); document.addEventListener("fullscreenchange", fit);
+addEventListener("resize", fit); document.addEventListener("fullscreenchange", () => { ui(document.fullscreenElement ? "grow" : "shrink"); fit(); });
+/* The page's own sounds can be turned off, and it is remembered. While a toon plays, the mouse makes none. */
+const KEEP = "toons:clicks", clicks = $("clicks");
+const clicking = on => { clicks.setAttribute("aria-pressed", String(on)); clicks.title = "Button sounds: " + (on ? "on" : "off"); };
+let heard = true; try { heard = localStorage.getItem(KEEP) !== "off"; } catch (e){ /* then on */ }
+clicking(heard); hush(!heard);
+clicks.addEventListener("click", () => { heard = !heard; clicking(heard); hush(false); ui(heard ? "on" : "off"); hush(!heard); try { localStorage.setItem(KEEP, heard ? "on" : "off"); } catch (e){ /* not kept */ } });
+links(); hovers("button,a,#bar", () => state !== "playing" && state !== "loading");
 choose(new URLSearchParams(location.search).get("toon")); poster(); each(); setInterval(tick, 500);
 // for the checks, and for anyone curious
-window.toons = { get state(){ return { state, now, toon:toon.slug, time:parts && parts[now] ? parts[now].time : null, lengths:parts && parts.map(p => p.length), shot:parts && parts[now] && parts[now].shot && parts[now].shot.drawing }; }, play, choose, seek, audio, get part(){ return parts && parts[now]; } };
+window.toons = { get state(){ return { state, now, toon:toon.slug, time:parts && parts[now] ? parts[now].time : null, lengths:parts && parts.map(p => p.length), shot:parts && parts[now] && parts[now].shot && parts[now].shot.drawing }; }, play, choose, seek, audio, said, get part(){ return parts && parts[now]; } };
