@@ -137,19 +137,21 @@ Each new piece of terrain adds land 12. A current adds 3 to what its action does
 
 ### 5.4 The Eye of the Storm
 
+Built. The rules are in `scenes/eye-of-the-storm.mjs`, and the results are in `FINDINGS.md`.
+
 **Goal:** the crew agrees on a heading and gets home.
 **World:** `home`, `damage`, `accord`, each 0-100. Accord starts at 50.
-**Twist:** each sailor sees only part of the evidence: Port the waves, Starboard the stars, Iris the lighthouse. They take turns acting. After each action the caller shares one belief, and listeners move a quarter of the way toward it.
+**Twist:** each sailor sees only part of the evidence: Port the waves, Starboard the stars, Iris the lighthouse and the crew. They take turns acting. After each turn whoever acted says one belief aloud, and the others move a quarter of the way toward it.
 
 | Tap | Action | Hidden rule |
 |---|---|---|
-| Lighthouse | `steer_light` | home +12 at accord 50 or more, otherwise +4 |
-| Sails | `reef_sails` | damage -8, home +2 |
-| Storm's eye | `steer_eye` | damage -12, home -4 |
-| The deep | `follow_deep` | accord -12, home +6 |
-| Any sailor | `call` | accord +10; a tap makes that sailor's call count double |
+| Lighthouse | `steer_light` | home +10 at accord 40 or more, otherwise +6 |
+| Sails | `reef_sails` | damage -19, home +4 |
+| Storm's eye | `steer_eye` | damage -24, home -4 |
+| The deep | `follow_deep` | accord -11, home +8 |
+| Any sailor | `call` | accord +26; says the belief that sailor trusts most, and puts it on the others' minds, twice as strongly if tapped |
 
-Damage rises 4 every turn.
+Every turn adds damage 10 and takes accord 1. A change of heading takes accord 2 more. Only the sailor at the wheel sees a tap on the scenery.
 
 | Ending | Condition |
 |---|---|
@@ -157,7 +159,9 @@ Damage rises 4 every turn.
 | A split crew | accord 0 after turn 6 |
 | Sheltering in the storm's eye | damage >= 100, or time runs out |
 
-**Watch for:** doubling a call goes beyond raising `sal`. Try it as a pure `sal` boost on the shared belief first. Three learners may also be hard to follow on a phone.
+**Changed from the first card:** damage could not reach 100 before time ran out, and now it can. Accord also wears away, so calling out matters. A tapped call is louder, which raises attention only, and never doubles its effect.
+
+**Watch for:** whether players can tell whose turn it is, and whether they nag the captain.
 
 ### 5.5 The Two Weavers
 
@@ -299,7 +303,7 @@ Repeat the playtest with new people, since earlier testers already know the secr
 | Last Call | yes | 8 of 8, one borderline | yes | | | |
 | Hollow Ford | yes | 8 of 8 | yes | | | |
 | Mapmaker | yes | 8 of 8 | yes | | | |
-| Eye of the Storm | | | | | | |
+| Eye of the Storm | yes | 8 of 8 | yes | | | |
 | Two Weavers | | | | | | |
 | Leviathan's Eye | | | | | | |
 | Tootle | | | | | | |

@@ -1,12 +1,12 @@
 # Learning Scenes: Findings and Handoff
 
-2026-12-28. For anyone picking up the Toot Toot Toons learning scenes, human or AI, with no prior context.
+2026-12-29. For anyone picking up the Toot Toot Toons learning scenes, human or AI, with no prior context.
 
 ## In short
 
 - Toon characters can learn their way through a scene, and a tap that only shifts their attention can steer the ending.
-- The shared engine is built, and three scenes run on it: *Last Call at the Blink*, *The Census of Hollow Ford* and *The Mapmaker of the Unfinished Sea*. All 16 tests pass. All three pass all 8 bot checks on the default seeds, Last Call only just.
-- All three are playable on a rough stage, `play.html`. Nobody has played them yet, and the other four scenes are designs only.
+- The shared engine is built, and four scenes run on it: *Last Call at the Blink*, *The Census of Hollow Ford*, *The Mapmaker of the Unfinished Sea* and *The Eye of the Storm*. All 19 tests pass. All four pass all 8 bot checks on the default seeds, Last Call only just.
+- All four are playable on a rough stage, `play.html`, and listed as games on the toons page. No playtest has been run yet, and the other three scenes are designs only.
 - **Next:** a first look with real people.
 
 ## The idea
@@ -21,6 +21,7 @@ Each character keeps a small set of beliefs of the form "doing X here moves me t
 | `scenes/last-call.mjs` | the first scene, with original and tuned numbers, and the strategies the bots play |
 | `scenes/hollow-ford.mjs` | the second scene, where Mara is told things that contradict each other |
 | `scenes/mapmaker.mjs` | the third scene, where what Isel is sure of becomes real |
+| `scenes/eye-of-the-storm.mjs` | the fourth scene, where three characters take turns and tell each other what they believe |
 | `play.html`, `stage.js` | the rough stage: plain shapes, a line about each tap, beliefs and the forecast bar |
 | `stages/` | how each scene looks and speaks |
 | `bots.mjs` | simulated players and the eight checks |
@@ -136,13 +137,36 @@ A scene can have a `becomes` rule. When a belief first settles, the engine calls
 - **The forecast adds nothing before turn 12.** At turns 0 to 8 it is right 81% of the time, exactly as often as always guessing the small sea. It reaches 91% at turn 12.
 - The best help played every 8th turn still triples the thoughtful ending, to 29%.
 
-**Lesson, from all three scenes:** the forecast check rewards a scene with a strong favourite. It should compare the forecast with always guessing the favourite.
+**Lesson, from every scene so far:** the forecast check rewards a scene with a strong favourite. It should compare the forecast with always guessing the favourite.
+
+### 9. The Eye of the Storm: three characters, one wheel
+
+Two engine features are new. A `shares` rule names a belief that whoever acted says aloud; `share()` then moves each of the others a quarter of the way toward it, right or wrong. A `notices` rule says who sees a tap. In this scene that is the sailor at the wheel, or the sailor being pointed at.
+
+| Player, 2,000 runs | Home | Split crew | Shelter | Turns | Understood |
+|---|---|---|---|---|---|
+| No taps | 18.0% | 6.9% | 75.1% | 21.4 | 64.2% |
+| Best help: the light, sails when battered, a call when at odds, every 2nd turn | 69.5% | 1.4% | 29.2% | 18.5 | 34.5% |
+| Same, every 3rd turn | 34.0% | 5.9% | 60.1% | 20.1 | 54.9% |
+| Only the captain, every turn | 5.9% | 0.0% | 94.1% | 21.1 | 32.8% |
+| Only the deep, every turn | 1.1% | 86.5% | 12.4% | 9.1 | 3.5% |
+| Everything | 19.4% | 0.0% | 80.5% | 16.8 | 6.6% |
+
+- It passes all eight checks on four separate ranges of 2,000 seeds. The closest is spam, at +4.1 points of 5 on one of them.
+- **They grow into their roles.** Each is judged by what they can see, and nothing else tells them apart. Port, who sees the waves, takes in sail and makes for the calm; Starboard, who sees the stars, steers for home; the captain, who sees the crew, calls out.
+- **Everybody must see a tap only when it is theirs.** At first a tap on the lighthouse reached all three and stayed with them. Any steady player then won every time, even by tapping everything.
+- **Share the taps out.** Every 3rd turn always reaches the same sailor, who tires of it, so it works far less well than every 2nd.
+- **Nagging the captain backfires.** A crew that only talks does not get home. New players may well try this first, so watch for it.
+- **Sharing teaches more than it steers.** With it switched off, understanding falls from 64% to 46%, but the endings move by only a few points. About one belief in five still ends with two of the crew on opposite sides.
+- `understoodAt` is 2 here, not 3, because each sailor has at most eight turns to learn in.
+- The forecast is 1 to 2 points better than guessing the favourite at turn 8, and 4 better at turn 12.
+- The first balance passed every check, but each sailor took over 20 turns to get over one tap. No check measures that; it showed up when the scene was played through.
 
 ## What we don't know
 
 - **Whether it is fun.** Every result here is from simulated players.
 - **Whether players can read it.** They must see that a tap was noticed, and why Lash then did something else.
-- **Whether the balance is robust.** Last Call is the tightest of the three. A simulated player who tries every tap on hidden copies before choosing still wins 98% to 100%. No person can do that, but one who learns the rules well may beat 90%.
+- **Whether the balance is robust.** Last Call is the tightest of the four. A simulated player who tries every tap on hidden copies before choosing still wins 98% to 100%. No person can do that, but one who learns the rules well may beat 90%.
 - **Whether the other scenes work.** Their numbers have never been run.
 
 ## Watch out for
@@ -158,16 +182,16 @@ A scene can have a `becomes` rule. When a belief first settles, the engine calls
 
 ## Not built yet
 
-Engine features that later scenes need: sharing beliefs between characters (Eye of the Storm), and the Dream Cycle (Tootle). Several characters taking turns already works and is tested.
+One engine feature that a later scene needs: the Dream Cycle (Tootle).
 
-Two cards in the scenario plan have thresholds their own numbers cannot reach in 24 turns: the Leviathan's `rise` peaks at 96 of 100, and so does the storm's `damage`. Fix them before building.
+One card in the scenario plan has a threshold its own numbers cannot reach in 24 turns: the Leviathan's `rise` peaks at 96 of 100. Fix it before building. The storm's `damage` had the same fault, now fixed.
 
-The engine has not been connected to the toons player (`../player.js`).
+The toons page links to the scenes, but the engine has not been connected to its player (`../player.js`).
 
 ## Next steps
 
 1. **Show the scenes in `play.html` to two or three people.** Do not explain the tap; the page does not either. Ask only "what did your tap do?" If they cannot say, fix that before building more scenes.
-2. **The Eye of the Storm**, following its card in the scenario plan. Its `damage` cannot reach 100 as written, so fix that first.
+2. **The Two Weavers**, following its card in the scenario plan.
 3. Continue in the plan's build order.
 
 ## Decisions

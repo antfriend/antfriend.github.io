@@ -3,14 +3,17 @@
 //   ?scene=hollow-ford   which scene (last-call if left out)
 //   ?seed=7       the first play          ?bar=1     the forecast bar from the first play
 //   ?beat=2500    ms for each turn        ?mind=1    the character's beliefs open from the start
-import { createScene, tap, step, belief, forecast, outcome } from './engine.mjs';
+import { createScene, tap, step, belief, forecast, outcome, actor } from './engine.mjs';
 
 const SCENES = { 'last-call': 'Last Call at the Blink', 'hollow-ford': 'The Census of Hollow Ford',
-  mapmaker: 'The Mapmaker of the Unfinished Sea' };
+  mapmaker: 'The Mapmaker of the Unfinished Sea', 'eye-of-the-storm': 'The Eye of the Storm' };
 const $ = id => document.getElementById(id), ask = new URLSearchParams(location.search);
 const pick = Object.hasOwn(SCENES, ask.get('scene') ?? '') ? ask.get('scene') : 'last-call';
 const view = (await import(`./stages/${pick}.js`)).default, { scene, things } = view;
-const [WHO] = Object.keys(scene.learners), ACTIONS = scene.learners[WHO].actions;
+// Most scenes have one character. A view with a `crew` has several, who take turns: { id: { at, name, he } }.
+const IDS = Object.keys(scene.learners), CREW = !!view.crew, one = id => (CREW ? view.crew[id] : { at: view.hero, name: view.name, he: view.he });
+const part = (p, id) => (CREW ? `${p}-${id}` : p), actionsOf = id => scene.learners[id].actions;
+const up = () => actor(scene, s), who = t => (scene.learners[t] ? t : up());   // whose turn it is, and who sees a tap
 const BEAT = Math.max(200, Number(ask.get('beat')) || 3800), KEEP = 'toon-stage:' + scene.id;
 
 // What has been seen, kept between visits. Private windows may refuse, so it is never needed.
@@ -18,7 +21,8 @@ let kept = { plays: 0, seen: [] };
 try { kept = { ...kept, ...JSON.parse(localStorage.getItem(KEEP)) }; } catch { /* start fresh */ }
 const keep = () => { try { localStorage.setItem(KEEP, JSON.stringify(kept)); } catch { /* not kept */ } };
 
-let s = createScene(scene, 1), played = false, seed = 0, timer = 0, undo = 0, pointed = [], tuned = false, last = null, sound = true;
+let s = createScene(scene, 1), played = false, seed = 0, timer = 0, undo = 0, last = null, sound = true;
+let pointed = {}, tuned = {};       // for each character: what they have been pointed at since they last acted, and if they were tired of it
 
 // What a view may use to move its shapes about.
 const move = (id, x, y, more = '') => { $(id).style.transform = `translate(${x}px,${y}px) ${more}`; };
@@ -26,8 +30,8 @@ const fx = (svg, ms) => {
   const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   g.innerHTML = svg; $('fx').append(g); setTimeout(() => g.remove(), Math.min(ms, BEAT));
 };
-const go = ([x, y]) => move('hero', view.hero[0] + (x - view.hero[0]) * .45, view.hero[1] + (y - view.hero[1]) * .25);
-const kit = { $, move, go, fx };
+const go = ([x, y], id = IDS[0], far = .45) => { const [a, b] = one(id).at; move(part('hero', id), a + (x - a) * far, b + (y - b) * far * .55); };
+const kit = { $, move, go, fx, look };
 
 const song = new Audio(); song.preload = 'none'; song.loop = true; song.volume = .45; song.src = view.song;
 let ears = null;
@@ -41,10 +45,10 @@ function blip(worth) {              // a tap is heard: high when it is heeded, l
   } catch { /* no sound */ }
 }
 
-function look(t) {                  // the eye turns to a thing
-  if (!t) return move('iris', 14, 0);
-  const [x, y] = view.where(t, s), dx = x - view.hero[0], dy = y - view.hero[1], far = Math.hypot(dx, dy) || 1;
-  move('iris', dx / far * 20, dy / far * 20);
+function look(t, id = IDS[0]) {     // the eye turns to a thing
+  if (!t || t === id) return move(part('iris', id), t ? 0 : 14, 0);
+  const [x, y] = view.where(t, s), [a, b] = one(id).at, dx = x - a, dy = y - b, far = Math.hypot(dx, dy) || 1;
+  move(part('iris', id), dx / far * 20, dy / far * 20);
 }
 
 function draw() {
@@ -52,7 +56,7 @@ function draw() {
   [...$('bulbs').children].forEach((b, i) => b.setAttribute('fill', i < scene.turns - s.turn ? '#ffb02e' : '#241a2c'));
   drawHeed(); drawForecast(); drawMind();
 }
-const drawHeed = () => move('lid', 0, 44 * (1 - s.learners[WHO].heed / 255));   // pestered, the eyelid droops
+const drawHeed = () => IDS.forEach(id => move(part('lid', id), 0, 44 * (1 - s.learners[id].heed / 255)));   // pestered, the eyelid droops
 
 function drawForecast() {
   const show = played && (kept.plays > 0 || ask.get('bar') === '1');
@@ -73,55 +77,59 @@ function drawForecast() {
 
 function drawMind() {
   if ($('mind').hidden || !played) return;
-  const L = s.learners[WHO], meter = v => `<span class="meter"><i style="width:${v / 2.55}%"></i></span>`;
+  $('mind').innerHTML = IDS.map(mindOf).join('') + `<p>${worldOf()} · ${view.once} ${seed}, turn ${s.turn} · plays ${kept.plays}, endings ${kept.seen.length} of ${scene.endings.length}</p>`;
+}
+const worldOf = () => Object.entries(s.world).filter(([, v]) => typeof v === 'number').map(([k, v]) => `${k} ${v}`).join(', ');
+function mindOf(id) {
+  const L = s.learners[id], ACTIONS = actionsOf(id), { name } = one(id), meter = v => `<span class="meter"><i style="width:${v / 2.55}%"></i></span>`;
   const rows = Object.keys(ACTIONS).map(a => {
-    const b = belief(scene, s, WHO, a), tried = b.key in L.beliefs;
+    const b = belief(scene, s, id, a), tried = b.key in L.beliefs;
     const thinks = !tried ? 'not tried' : b.eff > 5 ? 'helps a lot' : b.eff > 0 ? 'helps' : b.eff > -3 ? 'does little' : 'a setback';
-    return `<tr class="${last === a ? 'now' : ''}"><td>${view.expects[a]}${view.when[b.context] ?? ''}</td><td>${thinks}${L.real?.includes(b.key) ? ', and it is real' : ''}</td><td>${meter(b.conf)}</td><td>${meter(L.attention[a].sal)}</td></tr>`;
+    return `<tr class="${last === `${id} ${a}` ? 'now' : ''}"><td>${view.expects[a]}${view.when[b.context] ?? ''}</td><td>${thinks}${L.real?.includes(b.key) ? ', and it is real' : ''}</td><td>${meter(b.conf)}</td><td>${meter(L.attention[a].sal)}</td></tr>`;
   }).join('');
   const told = Object.entries(L.claims).map(([k, c]) => `<tr><td>${scene.claims[k].text}</td><td>${meter(c.conf)}</td><td>${c.by.join(', ')}</td></tr>`).join('');
-  const world = Object.entries(s.world).filter(([, v]) => typeof v === 'number').map(([k, v]) => `${k} ${v}`).join(', ');
-  $('mind').innerHTML = `<table><thead><tr><th>${view.name} thinks</th><th></th><th>Sure of it</th><th>In mind</th></tr></thead><tbody>${rows}</tbody></table>
-    ${told && `<table class="told"><thead><tr><th>${view.name} has been told</th><th>Holds it</th><th>By</th></tr></thead><tbody>${told}</tbody></table>`}
-    <p>Heeds a tap: ${meter(L.heed)} · ${world} · ${view.once} ${seed}, turn ${s.turn} · plays ${kept.plays}, endings ${kept.seen.length} of ${scene.endings.length}</p>`;
+  return `<table><thead><tr><th>${name} thinks</th><th></th><th>Sure of it</th><th>In mind</th></tr></thead><tbody>${rows}</tbody></table>
+    ${told && `<table class="told"><thead><tr><th>${name} has been told</th><th>Holds it</th><th>By</th></tr></thead><tbody>${told}</tbody></table>`}
+    <p>Heeds a tap: ${meter(L.heed)}</p>`;
 }
 
 function onTap(t) {
   if (document.body.dataset.state !== 'playing') return;
-  const heed = s.learners[WHO].heed / 255;
+  const id = who(t), { at, name } = one(id), heed = s.learners[id].heed / 255, tired = heed < .4;
   if (!tap(scene, s, t)) return;
-  pointed = pointed.filter(p => p !== t).concat(t); tuned = heed < .4;
+  pointed[id] = (pointed[id] ?? []).filter(p => p !== t).concat(t); tuned[id] = tired;
   const [x, y] = view.where(t, s);
-  fx(`<circle class="ring" cx="${x}" cy="${y}"/>`, 700); look(t); blip(heed);
-  $('thought').textContent = tuned ? '…' : things[t].icon; $('bubblesize').style.transform = `scale(${.65 + .5 * heed})`;
-  move('bubble', view.hero[0] - 34, view.hero[1] - 92); $('bubble').style.opacity = 1;
-  $('tapnote').textContent = tuned ? `${view.name} is tired of being pointed at things.` : `${view.name} notices ${things[t].name}.`;
+  fx(`<circle class="ring" cx="${x}" cy="${y}"/>`, 700); look(t, id); blip(heed);
+  $('thought').textContent = tired ? '…' : things[t].icon; $('bubblesize').style.transform = `scale(${.65 + .5 * heed})`;
+  move('bubble', at[0] - 34, at[1] - 92); $('bubble').style.opacity = 1;
+  $('tapnote').textContent = tired ? `${name} is tired of being pointed at things.` : t === id ? `${name} notices you, and takes a breath.` : `${name} notices ${things[t].name}.`;
   drawHeed(); drawForecast(); drawMind();
 }
 
 // What became of the player's tap. This is the line the playtest is about.
-function tellTap(p, was, before) {
-  const did = ACTIONS[p.action].tap, { he } = view, He = he[0].toUpperCase() + he.slice(1);
+function tellTap(p, was, before, tired) {
+  const did = actionsOf(p.learner)[p.action].tap, { he } = one(p.learner), He = he[0].toUpperCase() + he.slice(1);
+  if (before.includes(did) && did === p.learner) return `You pointed at ${he}, and ${he} spoke up.`;
   if (before.includes(did)) return `You pointed at ${things[did].name}, and ${he} tried it.`;
   if (before.length) {
-    if (tuned) return `You have pointed a lot. This time ${he} did as ${he} liked.`;
-    const t = things[before.at(-1)].name;
-    return was.eff > 0 && was.conf >= 90 ? `${He} noticed ${t}, but ${he} trusts this more.` : `${He} noticed ${t}, but ${he} was curious about this.`;
+    if (tired) return `You have pointed a lot. This time ${he} took no notice.`;
+    const t = before.at(-1) === p.learner ? 'you' : things[before.at(-1)].name;
+    return was.eff > 0 && was.conf >= 90 ? `${He} noticed ${t}, but trusts this more.` : `${He} noticed ${t}, but was curious about this.`;
   }
-  return p.assisted ? `${He} remembered you pointing at ${things[did].name}.` : '';
+  return p.assisted ? `${He} remembered you pointing at ${did === p.learner ? he : things[did].name}.` : '';
 }
 
 function rest() {
-  move('hero', ...view.hero); view.rest(s, kit);
-  if (!pointed.length) look(null);
+  for (const id of IDS) { move(part('hero', id), ...one(id).at); if (!pointed[id]?.length) look(null, id); }
+  view.rest(s, kit);
 }
 
 function beat() {
-  const before = pointed, was = Object.fromEntries(Object.keys(ACTIONS).map(a => [a, belief(scene, s, WHO, a)]));
+  const id = up(), before = pointed[id] ?? [], tired = tuned[id], was = Object.fromEntries(Object.keys(actionsOf(id)).map(a => [a, belief(scene, s, id, a)]));
   const p = step(scene, s);
-  pointed = []; last = p.action; $('bubble').style.opacity = 0;
-  $('caption').textContent = view.tell(p, s); $('tapnote').textContent = tellTap(p, was[p.action], before); tuned = false;
-  look(ACTIONS[p.action].tap); view.perform(p, s, kit);
+  pointed[id] = []; tuned[id] = false; last = `${id} ${p.action}`; $('bubble').style.opacity = 0;
+  $('caption').textContent = view.tell(p, s); $('tapnote').textContent = tellTap(p, was[p.action], before, tired);
+  look(actionsOf(id)[p.action].tap, id); view.perform(p, s, kit);
   clearTimeout(undo); undo = setTimeout(rest, Math.min(1700, BEAT * .5));
   draw();
   timer = setTimeout(s.ending ? finish : beat, BEAT);
@@ -129,7 +137,7 @@ function beat() {
 
 function start(n) {
   clearTimeout(timer); clearTimeout(undo);
-  seed = n; s = createScene(scene, seed); played = true; pointed = []; tuned = false; last = null;
+  seed = n; s = createScene(scene, seed); played = true; pointed = {}; tuned = {}; last = null;
   document.body.dataset.state = 'playing'; $('veil').hidden = true; $('pause').disabled = false; $('pause').textContent = 'Pause';
   $('caption').textContent = view.opening; $('tapnote').textContent = '';
   $('bubble').style.opacity = 0; $('fx').innerHTML = ''; rest(); draw();
@@ -173,7 +181,7 @@ $('sound').onclick = () => {
   sound = !sound; $('sound').textContent = sound ? 'Sound on' : 'Sound off'; $('sound').setAttribute('aria-pressed', sound);
   if (!sound) song.pause(); else if (document.body.dataset.state === 'playing') song.play().catch(() => {});
 };
-const mind = on => { $('mind').hidden = !on; $('think').setAttribute('aria-expanded', on); $('think').textContent = `${on ? 'Hide' : 'Show'} ${view.name}'s mind`; drawMind(); };
+const mind = on => { $('mind').hidden = !on; $('think').setAttribute('aria-expanded', on); $('think').textContent = `${on ? 'Hide' : 'Show'} ${view.minds ?? `${view.name}'s mind`}`; drawMind(); };
 $('think').onclick = () => mind($('mind').hidden);
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
 mind(ask.get('mind') === '1'); rest(); draw();

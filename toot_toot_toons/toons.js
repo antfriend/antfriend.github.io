@@ -54,6 +54,8 @@ export const GAMES = [
     about:"Mara Quill has a register to balance, and a man at the mill who is not in it. Point her at the people who know him, or at the book that does not, and see what she writes. There are three endings." },
   { scene:"mapmaker", title:"The Mapmaker of the Unfinished Sea", note:"Help Isel reach an island that is on no chart.",
     about:"Isel Varra is looking for an island on no chart, and whatever she grows sure of becomes real. Point at the boat, the fog or the blank page, and see what sea she makes. There are three endings." },
+  { scene:"eye-of-the-storm", title:"The Eye of the Storm", note:"Help a crew of three agree on the way home.",
+    about:"Captain Iris, Port and Starboard take turns at the wheel in a storm. Each sees only part of what is happening, and says what they think. Point at the lighthouse, the sails or a sailor, and see whether they get home. There are three endings." },
 ];
 export const gameAt = g => "toon-engine/play.html?scene=" + g.scene, gameStill = g => `art/game-${g.scene}.jpg`;
 

@@ -60,12 +60,14 @@ export function belief(def, s, id, action) {
 
 // The player's only verb. Changes attention (`sal`, `assisted` and `heed`) and nothing else.
 // A learner tapped too often heeds each tap less, until it has been left alone for a while.
+// In a crew, a scene's `notices` rule can say who sees a tap: by default, everyone who has a use for it.
 // Returns true if the target exists, so the stage can show "I noticed that".
 export function tap(def, s, target) {
   const T = tuneOf(def);
   let hit = false;
   if (s.ending) return hit;
   for (const [id, L] of Object.entries(def.learners)) {
+    if (def.notices && !def.notices(s, id, target, actor(def, s))) continue;
     const me = s.learners[id], worth = Math.trunc((T.tapSal * me.heed) / 255);
     let mine = false;
     for (const [a, A] of Object.entries(L.actions)) {
@@ -97,6 +99,20 @@ export function strain(def, s, id) {
   const held = s.learners[id].claims;
   return Math.max(0, ...Object.entries(def.claims ?? {}).map(([k, c]) =>
     Math.min(held[k]?.conf ?? 0, held[c.contradicts]?.conf ?? 0)));
+}
+
+// One learner says a belief aloud, and each of the others moves a quarter of the way toward it, right or wrong.
+// `louder` also puts the action on their minds: attention only, as a tap does.
+export function share(def, s, id, key, louder = 0) {
+  const T = tuneOf(def), said = s.learners[id].beliefs[key], action = key.split('|')[0];
+  if (!said) return;
+  for (const [other, L] of Object.entries(s.learners)) {
+    if (other === id || !L.attention[action]) continue;
+    const b = L.beliefs[key] ?? { eff: 0, conf: T.startConf, rev: 0 };
+    const eff = b.eff + Math.trunc((said.eff - b.eff) / 4);
+    L.beliefs[key] = { eff, conf: clamp(b.conf + Math.trunc((said.conf - b.conf) / 4), 0, 255), rev: b.rev + (eff !== b.eff) };
+    L.attention[action].sal = clamp(L.attention[action].sal + louder, 0, 255);
+  }
 }
 
 export function choose(def, s, id) {
@@ -150,11 +166,14 @@ export function step(def, s) {
   const T = tuneOf(def);
   learn(T, s.learners[id], action, b, delta);
   const became = def.becomes ? realize(def, s, id, action, b) : null;
+  // A crew's `shares` rule says which belief is spoken, and how loudly: { key, louder } or null.
+  const said = def.shares?.(s, id, action, b.key, assisted) ?? null;
+  if (said) share(def, s, id, said.key, said.louder);
   for (const L of Object.values(s.learners)) L.heed = clamp(L.heed + T.tapRest, 0, 255);
   s.turn++;
   s.ending = def.ending(s.world, s.turn) ?? (s.turn >= def.turns ? def.timeout : null);
   const percept = { turn: s.turn, learner: id, action, context: b.context,
-                    before, after, delta, assisted, ...note, ...(became && { became }) };
+                    before, after, delta, assisted, ...note, ...(became && { became }), ...(said && { said }) };
   s.percepts.push(percept);
   return percept;
 }

@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as old from './legacy/toon-core.mjs';
-import { createScene, tap, step, forecast, toTTDB, hear, strain } from '../engine.mjs';
+import { createScene, tap, step, forecast, toTTDB, hear, strain, share, actor } from '../engine.mjs';
 import lastCall, { makeLastCall, withoutContext } from '../scenes/last-call.mjs';
 
 import hollowFord from '../scenes/hollow-ford.mjs';
 import mapmaker from '../scenes/mapmaker.mjs';
+import storm from '../scenes/eye-of-the-storm.mjs';
 
 const plain = withoutContext(makeLastCall());
 const targets = ['velvet', 'rose', 'lamp', 'door', 'umbrella', 'smoke'];
@@ -209,4 +210,52 @@ test('Mapmaker: endings mean what they say, and saved scenes resume', () => {
   while (!a.ending) { step(mapmaker, a); step(mapmaker, b); }
   assert.deepEqual(a, b);
   assert.match(toTTDB(mapmaker, a, 0), /terrain:true/);
+});
+
+test('sharing moves the others a quarter of the way, and the speaker not at all', () => {
+  const s = createScene(storm, 1), { iris, port, starboard } = s.learners;
+  iris.beliefs.reef_sails = { eff: 12, conf: 200, rev: 3 };
+  port.beliefs.reef_sails = { eff: -8, conf: 100, rev: 1 };
+  const said = structuredClone(iris), sal = port.attention.reef_sails.sal;
+  share(storm, s, 'iris', 'reef_sails', 20);
+  assert.deepEqual(iris, said);
+  assert.deepEqual(port.beliefs.reef_sails, { eff: -3, conf: 125, rev: 2 });
+  assert.equal(starboard.beliefs.reef_sails.eff, 3);            // hearsay is enough to start a belief
+  assert.equal(port.attention.reef_sails.sal, sal + 20);
+  assert.equal(port.attention.reef_sails.assisted, false);
+  const before = structuredClone(s);
+  share(storm, s, 'iris', 'steer_eye');                         // nothing to say
+  assert.deepEqual(s, before);
+});
+
+test('in a crew, the scenery is seen from the wheel, and a sailor sees who is pointed at', () => {
+  const s = createScene(storm, 1), heeds = () => Object.values(s.learners).map(L => L.heed < 255);
+  assert.equal(actor(storm, s), 'iris');
+  assert.equal(tap(storm, s, 'sails'), true);
+  assert.deepEqual(heeds(), [true, false, false]);
+  assert.equal(tap(storm, s, 'starboard'), true);
+  assert.deepEqual(heeds(), [true, false, true]);
+  assert.equal(s.learners.starboard.attention.call.assisted, true);
+  assert.equal(tap(storm, s, 'anchor'), false);
+});
+
+test('Eye of the Storm: endings mean what they say, and saved scenes resume', () => {
+  const seen = new Set(), help = storm.strategies['light, and mind the sails'];
+  let battered = 0;
+  for (let i = 1; i <= 800; i++) {
+    const s = finish(storm, i, i % 2 ? () => [] : t => (t.turn % 2 ? [] : [help(t)])), w = s.world;
+    seen.add(s.ending); battered += w.damage >= 100;
+    assert.ok(s.turn <= storm.turns);
+    assert.equal(s.ending === 'lighthouse', w.home >= 100);
+    if (s.ending === 'split_crew') assert.ok(w.accord <= 0 && s.turn > 6);
+    if (s.ending === 'shelter') assert.ok(w.damage >= 100 || s.turn === storm.turns);
+  }
+  assert.ok(battered > 0);                                      // the first card's storm could never do this
+  assert.deepEqual([...seen].sort(), [...storm.endings].sort());
+  const a = createScene(storm, 5);
+  for (let i = 0; i < 6; i++) step(storm, a);
+  const b = JSON.parse(JSON.stringify(a));
+  while (!a.ending) { step(storm, a); step(storm, b); }
+  assert.deepEqual(a, b);
+  assert.match(toTTDB(storm, a, 0), /@LAT82LON1 /);
 });
