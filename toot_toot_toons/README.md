@@ -56,21 +56,40 @@ story made of it. In the words of TTDB-RFC-0008 (narrative metamorphosis), a pag
 the sunrise is eclosion, with one thing turned round: the imaginal seed is not written first and then lived. It is lived
 first, and then read.
 
+They eat only what they look at, and they learn where to look. By day each look carries a hope, and what came of it goes
+into a log. At night they sleep on it, and only then do the hopes move. A plan that fails too often in a row is given up.
+So what is fed becomes what is grown: fins from looking up, a bell from going along with the current, strong arms from
+looking down. [TTDB-RFC-0012](../RFCs/TTDB-RFC-0012-Learning-from-Action.md) is about this, and `node tests/learning.mjs` is its trial.
+
+When all five have grown up, the families begin. Two who have eaten well have a child. It gets its colour and half its name
+from one of them, and its eye and the other half from the other. Each of them tells it one of their own stories, and the
+third it lives itself. The old ones go up and become stars. Now the year turns as well, three days to a season: the
+lights float in summer, hang in the water in autumn and sink in winter, so a body that is good for one is poor for another. Whoever eats well
+has more children, and nobody chooses which stories last.
+
+Three buttons on the stones, or the keys I, S and F: the instruments, which show the same tank as a grid of lamps or as a dial
+for each of them; the sky, with everybody who has ever lived, and the numbers; and a clock that runs four times as fast.
+
 | File | What it is |
 |---|---|
-| `aquarium/sim.mjs` | What happens: the water, the bouncing, looking, eating, learning, dreaming. No drawing and no sound. The same seed and the same taps always give the same lives |
+| `aquarium/sim.mjs` | What happens: the water, the bouncing, looking, eating, dreaming. No drawing and no sound. The same seed and the same taps always give the same lives |
+| `aquarium/learn.mjs` | How a look, what came of it and a night's sleep become a hope and a plan |
+| `aquarium/family.mjs` | Children, what is handed down to them, the seasons, and growing old |
 | `aquarium/story.mjs` | The words of the pages, the titles and the endings. A line may only say what its page knows to be true |
 | `aquarium/caption.mjs` | What is said under the tank, and for how long: at least as long as it takes to read |
 | `aquarium/score.mjs` | What each happening sounds like, and the songs |
 | `aquarium/sound.js` | Plays that, in time with the clockwork |
 | `aquarium/view.js`, `machine.js`, `art.js`, `dream.js` | The tank, the clockwork behind it, the eyeballs, and what they dream |
+| `aquarium/gauges.js` | The instruments. They read the tank, and the tank never reads them |
+| `aquarium/sky.js` | The night sky, the numbers and the chart of a year |
 | `aquarium/main.js`, `index.html`, `aquarium.css` | The page: taps, keys, cards, the round windows and the books |
 | `tests/tank-bots.mjs` | Players that are not people: `node tests/tank-bots.mjs 20` raises 20 tanks with each |
+| `tests/learning.mjs` | What learning is worth to them, measured against others that do not learn |
+| `tests/old-tanks.json` | Tanks that were saved before there were families, to see that they are still taken along |
 
-They eat only what they look at, and they look again where they found something, so what is fed becomes what is grown:
-fins from looking up, a bell from going along with the current, strong arms from looking down. A day and a night are 128
-beats at 90 to the minute. `aquarium/index.html?seed=7` always starts with the same five. To try it before it is live, serve
-the repo's root [the way the toon engine needs it](toon-engine/README.md).
+A day and a night are 128 beats at 90 to the minute. `aquarium/index.html?seed=7` always starts with the same five, and
+`?grown=7` with five that have just grown up, so that the families begin at once. It leaves the player's own tank alone. To try it
+before it is live, serve the repo's root [the way the toon engine needs it](toon-engine/README.md).
 
 There is no music apart from what happens. The clock ticks, the pump is the bass and stops with the sunset, and each
 eyeball swims to a syllable of its own name, in its own time, on a note of the hour's chord. After changing a sound, run

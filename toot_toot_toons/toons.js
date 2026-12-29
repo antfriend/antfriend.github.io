@@ -48,8 +48,8 @@ export const TOONS = [
 // The games, listed below the toons: scenes of toon-engine/, played on its stage. The player only points at
 // things, and the character decides. After a change here, run tools/game-stills.mjs and then tools/meta.mjs.
 export const GAMES = [
-  { scene:"aquarium", page:"aquarium/index.html", title:"The Eyequarium", note:"Raise five eyeballs. What happens to them is what they become.",
-    about:"Five eyeballs hatch in a clockwork aquarium, under a brass sun and moon. Feed one while it looks up and it grows into a climber, or feed it down among the stones and it grows into a diver. Whatever happens to it by day, it dreams at night, and the dream becomes a page of its story. With three pages it wraps itself up in a cocoon, and it comes out as what its story made of it." },
+  { scene:"aquarium", page:"aquarium/index.html", title:"The Eyequarium", note:"Raise five eyeballs, and see which of their stories last.",
+    about:"Five eyeballs hatch in a clockwork aquarium, under a brass sun and moon. Feed one while it looks up and it grows into a climber, or feed it down among the stones and it grows into a diver. Whatever happens to it by day, it dreams at night, and the dream becomes a page of its story. When all five have grown up they have children, and tell them their stories. The lights float in summer and sink in winter, so the climbers do well in the one and the divers in the other, and nobody knows whose stories will last. A button shows what goes on inside them." },
   { scene:"storm-lesson", title:"The Eye of the Storm", note:"Teach the crew, then let go. Can they get home without you?",
     about:"Captain Iris, Port and Starboard are learning to sail. Point at the lighthouse or the sails to show them what to do while the water is calm. Then the storm comes, they cannot hear you, and they have to get home on what they learned." },
   { scene:"last-call-lesson", title:"Last Call at the Blink", note:"Lash is shy. Teach him, then let him ask for the dance.",

@@ -1,9 +1,10 @@
 // The words. A page of the book is something that happened in the tank (sim.mjs): this says it, says what it does
 // to the body, and gives a name to what comes out of the cocoon. A line may only say what the page knows to be true,
-// and a line that knows more is told before one that would do for anybody.
-import { WAYS, CAST } from "./sim.mjs";
+// and a line that knows more is told before one that would do for anybody. A page that was handed down (family.mjs) is
+// still about the one it happened to, but what it does, it does to the one who has it now.
+import { bodyFor } from "./sim.mjs";
 
-export const COLOR = ["rose", "blue", "violet", "green", "orange"];                      // whose ring is which: as in art.js
+export const COLOR = ["rose", "blue", "violet", "green", "orange"];                      // whose ring is which, by `cap`: as in art.js
 const WHEN = { morning:"One morning", noon:"At noon", evening:"As the sun went down", night:"In the night" }, TIMES = ["", "once", "twice", "three times", "four times", "five times", "six times"];
 const has = v => v !== null && v !== undefined;
 
@@ -34,21 +35,31 @@ const GREW = { up:"So N is growing fins.", along:"So N is growing a bell.", down
 const HAS = { up:"fins for the light above", along:"a bell to ride the water", down:"arms to search the stones", friend:"a COLOR ring for O", ride:"three bubbles", moon:"a glow from the moon", hungry:"an eye that misses nothing", you:"a heart in one eye for you" };
 const NOUN = { up:"climber", along:"drifter", down:"diver" }, LIKE = { friend:"faithful", ride:"bubbly", moon:"moonlit", hungry:"wide-eyed", you:"big-hearted" };
 
-const other = p => [p.who, p.saw, p.rival, p.with].find(has), times = n => TIMES[n] || n + " times";
-const fill = (t, e, p) => t.replace(/\b(N|O|P|MISSED|BUMPS|COLOR)\b/g, w => w === "N" ? e.name : w === "O" ? CAST[other(p)].name : w === "P" ? WHEN[p.part] : w === "COLOR" ? COLOR[p.who] : times(w === "MISSED" ? p.missed : p.bumps)).replace(/\ba (?=orange\b)/, "an ");
-const listed = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1];
+export const times = n => TIMES[n] || n + " times", listed = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1];
+const fill = (t, name, p) => t.replace(/\b(N|O|P|MISSED|BUMPS|COLOR)\b/g, w => w === "N" ? name : w === "O" ? p.o.name : w === "P" ? WHEN[p.part] : w === "COLOR" ? COLOR[p.o.cap] : times(w === "MISSED" ? p.missed : p.bumps)).replace(/\ba (?=orange\b)/, "an ");
 
-export const wayOf = e => WAYS.reduce((a, b) => e.mind[b] > e.mind[a] ? b : a);          // how it gets its food, by now
+export const wayOf = bodyFor;          // what its body is made for, or is about to be
 export function linesFor(p){ const all = LINES[p.kind].filter(([is]) => is(p)), top = Math.max(...all.map(l => l[1])); return all.filter(l => l[1] === top).map(l => l[2]); }
-export function lineOf(e, p){ const l = linesFor(p); return fill(l[p.v % l.length], e, p); }        // p.v counts the pages of this kind in the tank, so that no two of them sound the same
-export const grewOf = (e, p) => fill(GREW[p.kind], e, p);
+export function lineOf(p){ const l = linesFor(p); return fill(l[p.v % l.length], p.by.name, p); }        // p.v counts the pages of this kind in the tank, so that no two of them sound the same
+export const grewOf = (e, p) => fill(GREW[p.kind], e.name, p);
 export const titleOf = e => { const like = [...new Set(e.pages.map(p => LIKE[p.kind]).filter(Boolean))].slice(0, 2); return ["the", like.join(", "), NOUN[wayOf(e)]].filter(Boolean).join(" "); };
-export const outOf = e => `Out comes ${e.name}, ${titleOf(e)}, with ${listed([...new Set([...(e.pages.some(p => p.kind === wayOf(e)) ? [] : [HAS[wayOf(e)]]), ...e.pages.map(p => fill(HAS[p.kind], e, p))])])}.`;
+export const outOf = e => `Out comes ${e.name}, ${titleOf(e)}, with ${listed([...new Set([...(e.pages.some(p => p.kind === wayOf(e)) ? [] : [HAS[wayOf(e)]]), ...e.pages.map(p => fill(HAS[p.kind], e.name, p))])])}.`;
 export const wrapOf = e => `That makes a whole story. ${e.name} wraps up in it, to find out how it ends.`;
 export const waitOf = e => `${e.name} has a whole story, but is too hungry to change.`;
 
+// what one of them tells a child, in few words: the whole story is in the book. And whose it is, for the book
+const ABOUT = { up:"the light above", along:"the light in the current", down:"the light below", ride:"the bubbles", moon:"the moon", hungry:"the hungry day", you:"you" };
+export function aboutOf(p, from){ const what = p.kind === "friend" ? p.o.name : ABOUT[p.kind]; return p.by.id === from.id ? what : p.o && p.o.id === from.id && p.kind === "friend" ? p.by.name : `${p.by.name} and ${what}`; }
+export const from = p => !p.told ? "" : p.by.name === p.via ? `Told by ${p.via}` : `${p.by.name}'s story, told by ${p.via}`;
+// the seasons, and who lives in the tank
+export const SEASON = { spring:["Spring", "The lights open anywhere."], summer:["Summer", "The lights open at the top, and float there."], autumn:["Autumn", "The water is almost still, and the lights open halfway down."], winter:["Winter", "The lights sink all the way to the floor before they open."] };
+const NUMBER = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"], number = n => NUMBER[n] || String(n);
+export const big = t => t[0].toUpperCase() + t.slice(1), someOf = n => number(n) + " of them", count = (n, what) => number(n) + " " + what + (n === 1 ? "" : "s");
+export const censusOf = q => big(listed(Object.keys(NOUN).filter(w => q[w]).map(w => count(q[w], NOUN[w]))));
+export { NOUN };
+
 // how one of them is, in a few words, for its button
 export function moodOf(e){
-  if (e.mode === "egg") return "not hatched yet"; if (e.mode === "cocoon") return "in a cocoon"; if (e.mode === "out") return "too weak to move. Drop a light on it"; if (e.mode === "sleep") return "asleep"; if (e.mode === "emerge") return "coming out";
-  const hungry = e.energy < .12 ? "very hungry" : e.energy < .3 ? "hungry" : e.energy > .86 ? "full" : ""; return hungry || (e.adult ? "grown up" : "awake");
+  if (e.mode === "egg") return "not hatched yet"; if (e.mode === "cocoon") return "in a cocoon"; if (e.mode === "out") return "too weak to move. Drop a light on it"; if (e.mode === "sleep") return "asleep"; if (e.mode === "emerge") return "coming out"; if (e.mode === "rise") return "on its way up, to be a star"; if (e.mode === "star") return "a star now";
+  const hungry = e.energy < .12 ? "very hungry" : e.energy < .3 ? "hungry" : e.energy > .86 ? "full" : ""; return hungry || (e.old ? "old" : e.bud >= 1 ? "with something to spare for a child" : e.adult ? "grown up" : e.gen ? "a child" : "awake");
 }

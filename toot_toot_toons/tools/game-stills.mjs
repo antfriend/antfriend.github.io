@@ -21,7 +21,7 @@ function tank(W = 730, H = 547.5){
 }
 
 // the stage and nothing else: the page is served with this added to it
-const BARE = "<style>body{overflow:hidden}#veil{display:none!important}#house,#tank{position:fixed!important;inset:0;z-index:9;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}</style>", only = process.argv[3], kept = !only || only === "aquarium" ? "<script>localStorage.setItem('eyequarium', " + JSON.stringify(tank()).replace(/</g, "\\u003c") + ")</script>" : "";
+const BARE = "<style>body{overflow:hidden}#veil,#panel,#stars,#fast{display:none!important}#house,#tank{position:fixed!important;inset:0;z-index:9;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}</style>", only = process.argv[3], kept = !only || only === "aquarium" ? "<script>localStorage.setItem('eyequarium', " + JSON.stringify(tank()).replace(/</g, "\\u003c") + ")</script>" : "";
 const server = http.createServer((q, r) => {
   const f = path.join(ROOT, decodeURIComponent(new URL(q.url, "http://x").pathname));
   if (!f.startsWith(ROOT + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()){ r.writeHead(404); return r.end(); }

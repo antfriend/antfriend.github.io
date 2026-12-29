@@ -162,7 +162,7 @@ walk that plays five scenes, each slide answered from the store's words when it 
 
 ---
 
-@LAT-32LON90 | created:1789689840 | updated:1797292800 | relates:prev>@LAT-32LON60,next>@LAT-20LON120,specifies>@LAT0LON-150,specifies>@LAT-32LON60,opens>RFCs/index.html
+@LAT-32LON90 | created:1789689840 | updated:1798502400 | relates:prev>@LAT-32LON60,next>@LAT-20LON120,specifies>@LAT0LON-150,specifies>@LAT-32LON60,opens>RFCs/index.html
 
 ## RFCs
 
@@ -171,17 +171,17 @@ walk that plays five scenes, each slide answered from the store's words when it 
 ```
 ╭──────────────────────────────────────────────────────╮
 │  R F C   C O R P U S                                 │
-│  37 documents · 6 series · 1 bundle · 1 globe        │
+│  40 documents · 6 series · 1 bundle · 1 globe        │
 ╰──────────────────────────────────────────────────────╯
 
-  lane    series  subject          lon → 1 . . . . . 11
-  lat 10  TTDB    the file format  ███████████
-  lat 20  TTN     the mesh         ███████████
-  lat 30  TTCP    the reader       ███········
-  lat 40  A32     the $5 device    █████······
-  lat 50  ARC     the game agent   █··········
-  lat 60  TTG     the grammar      ██████·····
-  lat 98  —       spec vs. metal   ▒▒▒▒▒▒▒▒···
+  lane    series  subject          lon → 1 . . . . . 12
+  lat 10  TTDB    the file format  ████████████
+  lat 20  TTN     the mesh         ███████████·
+  lat 30  TTCP    the reader       ███·········
+  lat 40  A32     the $5 device    █████·······
+  lat 50  ARC     the game agent   █···········
+  lat 60  TTG     the grammar      ████████····
+  lat 98  —       spec vs. metal   ▒▒▒▒▒▒▒▒····
 
   █ compressed   ░ pending   ▒ belief, no source RFC
 ```
@@ -204,6 +204,7 @@ back on demand.
 - [`0009`](index_OG.html?ttdb=rfc.ttdb.md&toot=lat10lon9) [Counter-Story and Narrative Morphospace](RFCs/index.html?rfc=TTDB-RFC-0009-Counter-Story-and-Narrative-Morphospace.md)
 - [`0010`](index_OG.html?ttdb=rfc.ttdb.md&toot=lat10lon10) [Stigmergic Fields and Record Identity](RFCs/index.html?rfc=TTDB-RFC-0010-Stigmergic-Fields-and-Record-Identity.md)
 - [`0011`](index_OG.html?ttdb=rfc.ttdb.md&toot=lat10lon11) [Precision Weighting and the Ignition Filter](RFCs/index.html?rfc=TTDB-RFC-0011-Precision-Weighting-and-the-Ignition-Filter.md)
+- [`0012`](index_OG.html?ttdb=rfc.ttdb.md&toot=lat10lon12) [Learning from Action](RFCs/index.html?rfc=TTDB-RFC-0012-Learning-from-Action.md)
 
 **TTN** · `lat 20` · the mesh — packets, delivery, time, belief
 

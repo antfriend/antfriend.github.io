@@ -8,19 +8,22 @@
 import { pathToFileURL } from "node:url"; import { one, some, chord, sprite } from "./sprite.mjs";
 
 // Loola, Beebo, Moowa, Zeezo and Nonny, in the order of CAST in sim.mjs. Each has a note of its own, a name with a tune
-// of its own, the syllable it swims to, a note to sing with, and a hum for the night
+// of its own, the syllable it swims to, a note to sing with, and a hum for the night. A child has the first half of its name,
+// the note and the swimming from one of its parents, and the last half, the singing and the humming from the other: so
+// every first half is said with every last half, and it is written down where the one ends and the other begins
 const WHO = [
-  { at:64, name:`_ 6 0 ; L 44 0 ; OO 170 0 ; L 46 5 ; AH 170 5 ; AH 110 5 ; _ 40`,                    swim:`_ 6 0 ; L 24 0 ; OO 90 0 ; OO 110 0 ; _ 40`,  sing:`_ 6 0 ; L 36 0 ; AH 170 0 ; AH 170 0 ; AH 170 0 ; AH 120 0 ; _ 50`, hum:"OO" },
-  { at:55, name:`_ 6 0 ; B 16 0 ; EE 130 4 ; B 18 4 ; OH 170 0 ; OH 90 0 ; _ 40`,                     swim:`_ 6 0 ; B 14 0 ; OH 80 0 ; OH 110 0 ; _ 40`,  sing:`_ 6 0 ; B 16 0 ; OH 170 0 ; OH 170 0 ; OH 170 0 ; OH 130 0 ; _ 50`, hum:"OH" },
-  { at:48, name:`_ 6 0 ; M 60 0 ; OO 170 0 ; W 50 7 ; AH 170 7 ; AH 130 7 ; _ 40`,                    swim:`_ 6 0 ; M 34 0 ; OO 110 0 ; OO 130 0 ; _ 40`, sing:`_ 6 0 ; M 50 0 ; OO 90 0 ; AH 170 0 ; AH 170 0 ; AH 150 0 ; _ 50`, hum:"M" },
-  { at:67, name:`_ 6 0 ; Z 70 0 ; EE 110 0 ; Z 60 -3 ; OH 150 -5 ; OH 80 -5 ; _ 40`,                  swim:`_ 6 0 ; Z 26 0 ; IH 60 0 ; IH 70 0 ; _ 40`,   sing:`_ 6 0 ; Z 40 0 ; EE 170 0 ; EE 170 0 ; EE 170 0 ; EE 110 0 ; _ 50`, hum:"OO" },
-  { at:60, name:`_ 6 0 ; N 50 0 ; AH 130 0 ; N 46 2 ; EE 150 4 ; EE 80 4 ; _ 40`,                     swim:`_ 6 0 ; N 26 0 ; AH 70 0 ; UH 90 0 ; _ 40`,   sing:`_ 6 0 ; N 40 0 ; AH 170 0 ; AH 170 0 ; AH 170 0 ; AH 120 0 ; _ 50`, hum:"NG" },
-];
-export const NOTE = {}, own = (id, what) => what + id;
-const pitched = (note, line, loud = 1, name) => { NOTE[name] = note; return one(note, line, loud); };
+  { at:64, first:`L 44 0 ; OO 170 0`,  last:`L 46 5 ; AH 170 5 ; AH 110 5`,    swim:`_ 6 0 ; L 24 0 ; OO 90 0 ; OO 110 0 ; _ 40`,  sing:`_ 6 0 ; L 36 0 ; AH 170 0 ; AH 170 0 ; AH 170 0 ; AH 120 0 ; _ 50`, hum:"OO" },
+  { at:55, first:`B 16 0 ; EE 130 4`,  last:`B 18 4 ; OH 170 0 ; OH 90 0`,     swim:`_ 6 0 ; B 14 0 ; OH 80 0 ; OH 110 0 ; _ 40`,  sing:`_ 6 0 ; B 16 0 ; OH 170 0 ; OH 170 0 ; OH 170 0 ; OH 130 0 ; _ 50`, hum:"OH" },
+  { at:48, first:`M 60 0 ; OO 170 0`,  last:`W 50 7 ; AH 170 7 ; AH 130 7`,    swim:`_ 6 0 ; M 34 0 ; OO 110 0 ; OO 130 0 ; _ 40`, sing:`_ 6 0 ; M 50 0 ; OO 90 0 ; AH 170 0 ; AH 170 0 ; AH 150 0 ; _ 50`, hum:"M" },
+  { at:67, first:`Z 70 0 ; EE 110 0`,  last:`Z 60 -3 ; OH 150 -5 ; OH 80 -5`,  swim:`_ 6 0 ; Z 26 0 ; IH 60 0 ; IH 70 0 ; _ 40`,   sing:`_ 6 0 ; Z 40 0 ; EE 170 0 ; EE 170 0 ; EE 170 0 ; EE 110 0 ; _ 50`, hum:"OO" },
+  { at:60, first:`N 50 0 ; OH 140 0`,  last:`N 46 2 ; EE 150 4 ; EE 80 4`,     swim:`_ 6 0 ; N 26 0 ; AH 70 0 ; UH 90 0 ; _ 40`,   sing:`_ 6 0 ; N 40 0 ; AH 170 0 ; AH 170 0 ; AH 170 0 ; AH 120 0 ; _ 50`, hum:"NG" },
+], NONNY = `N 50 0 ; AH 130 0`;              // whose first half is shorter than that of its children
+export const NOTE = {}, SPLIT = {}, own = (id, what) => what + id, called = (cap, iris) => "name" + cap + iris;
+const pitched = (note, line, loud = 1, name) => { NOTE[name] = note; return one(note, line, loud); }, lasts = line => line.split(";").reduce((a, q) => a + Number(q.trim().split(/\s+/)[1]), 0);
 export const SOUNDS = {};
+WHO.forEach((w, cap) => WHO.forEach((z, iris) => { const first = cap === 4 && iris === 4 ? NONNY : w.first, name = called(cap, iris); SOUNDS[name] = pitched(w.at, `_ 6 0 ; ${first} ; ${z.last} ; _ 40`, 1, name); SPLIT[name] = +((6 + lasts(first)) / 1000).toFixed(3); }));
 WHO.forEach((w, i) => {
-  SOUNDS[own(i, "name")] = pitched(w.at, w.name, 1, own(i, "name")); SOUNDS[own(i, "swim")] = pitched(w.at, w.swim, .8, own(i, "swim")); SOUNDS[own(i, "sing")] = pitched(w.at, w.sing, .9, own(i, "sing"));
+  SOUNDS[own(i, "swim")] = pitched(w.at, w.swim, .8, own(i, "swim")); SOUNDS[own(i, "sing")] = pitched(w.at, w.sing, .9, own(i, "sing"));
   NOTE[own(i, "hum")] = w.at - (w.at > 60 ? 12 : 0); SOUNDS[own(i, "hum")] = one(NOTE[own(i, "hum")], `_ 6 0 ; ${w.hum} 900 0 ; ${w.hum} 900 0 ; ${w.hum} 700 0 ; _ 40`, .8);
 });
 const add = (name, note, line, loud = 1) => { SOUNDS[name] = pitched(note, line, loud, name); };
@@ -34,6 +37,8 @@ add("whimper", 62, `_ 6 2 ; M 110 2 ; M 130 -1 ; _ 50 ; M 90 0 ; M 150 -4 ; _ 30
 add("faint", 57, `_ 6 4 ; H 40 ; OO 170 4 ; OO 170 -3 ; OO 170 -9 ; M 120 -12 ; _ 40`, .8);
 add("revive", 57, `_ 6 0 ; H 60 ; AH 90 0 ; AH 170 7 ; _ 30`, .9);
 add("bonk", 50, `_ 6 0 ; B 12 ; AO 30 0 ; NG 40 -3 ; _ 10`, .6);
+add("aha", 57, `_ 6 0 ; AH 70 0 ; _ 24 ; H 34 ; AH 110 5 ; AH 170 9 ; _ 40`, .9);                    // it hoped for this
+add("hmpf", 52, `_ 6 0 ; H 40 ; UH 50 0 ; M 110 -3 ; PP 14 ; F 90 ; _ 20`, .7);                      // enough of that
 // hello
 add("giggle", 64, `_ 6 0 ; H 22 ; IH 40 0 ; H 24 ; IH 42 4 ; H 22 ; IH 50 7 ; _ 20`, .9);
 add("knock", 52, `_ 6 0 ; KK 10 ; UH 30 0 ; B 14 -3 ; _ 10`, .8);
@@ -50,6 +55,7 @@ add("splash", 50, `_ 6 0 ; PP 12 ; SH 60 ; S 50 ; SH 90 ; H 60 ; _ 20`, .6);
 add("whee", 57, `_ 6 0 ; W 50 0 ; EE 170 5 ; EE 170 12 ; EE 170 16 ; EE 150 9 ; _ 40`);
 // things
 add("ting", 72, `_ 6 0 ; D 10 ; IH 24 0 ; NG 170 0 ; NG 170 0 ; NG 120 0 ; _ 60`, .7);           // the sun lets go of a light
+add("open", 72, `_ 6 0 ; PP 12 ; L 18 0 ; IH 36 7 ; NG 130 12 ; NG 150 12 ; _ 50`, .7);            // and one opens
 add("plip", 64, `_ 6 0 ; B 12 ; L 16 3 ; IH 30 10 ; PP 12 ; _ 10`, .8);
 add("tup", 60, `_ 6 0 ; T 12 ; UH 20 0 ; PP 14 ; _ 10`, .8);
 add("servo", 50, `_ 6 0 ; Z 80 0 ; Z 90 9 ; _ 10`, .5);                                          // the feeder's arm
@@ -62,10 +68,11 @@ add("bass", 45, `_ 6 0 ; B 14 0 ; OO 130 0 ; OO 170 0 ; OO 110 0 ; _ 40`);
 SOUNDS.toot = chord(1, `_ 6 0 ; T 20 ; OO 130 0 ; _ 50 ; T 20 ; OO 170 5 ; OO 170 5 ; T 16 ; _ 40`, 55, 59, 62);          // the sun is up
 SOUNDS.stop = some(1, [0, 45, 1, `_ 6 7 ; RR 170 5 ; RR 170 0 ; RR 170 -5 ; RR 170 -11 ; UH 170 -17 ; H 220 ; _ 40`], [.1, 57, .4, `_ 6 7 ; ZH 170 3 ; ZH 170 -4 ; SH 170 -9 ; H 220 ; _ 40`]);   // the pump runs down
 SOUNDS.wrap = some(.9, ...[0, 2, 4, 7, 9].map((n, i) => [i * .15, 55 + n, 1 - i * .1, `_ 6 0 ; W 40 0 ; UH 60 0 ; M 90 0 ; _ 20`]));       // round and round
+SOUNDS.rise = some(.9, ...[0, 4, 7, 11].map((n, i) => [i * .28, 52 + n, 1 - i * .12, `_ 6 0 ; H 50 ; OO 170 0 ; OO 170 2 ; OO 170 5 ; OO 170 9 ; OO 170 12 ; OO 170 12 ; H 160 ; _ 60`]));       // up, and out of the water
 SOUNDS.crack = some(1, [0, 60, 1, `_ 6 0 ; KK 12 ; IH 14 ; KK 12`], [.09, 64, .8, `_ 6 0 ; T 10 ; IH 14 ; KK 12`], [.16, 55, 1, `_ 6 0 ; KK 14 ; AH 30 0 ; SH 160 ; H 90`]);
 SOUNDS.tada = some(1, ...[48, 55, 60, 64, 67].flatMap((n, i) => [[0, n, i ? .6 : 1, `_ 6 0 ; T 18 ; AH 90 0`], [.22, n, i ? .6 : 1, `_ 6 0 ; D 14 ; AH 170 0 ; AH 170 0 ; AH 170 0 ; AH 170 0 ; _ 60`]]));
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href){
   if (!process.argv[2]){ console.error("usage: node tools/aquarium-sounds.mjs <verbalize.wasm> [folder]"); process.exit(2); }
-  await sprite(process.argv[2], { sounds:SOUNDS, mp3:"sounds/aquarium.MP3", js:"aquarium/sound-times.js", by:"tools/aquarium-sounds.mjs", more:n => n in NOTE ? [NOTE[n]] : [], keep:process.argv[3] });
+  await sprite(process.argv[2], { sounds:SOUNDS, mp3:"sounds/aquarium.MP3", js:"aquarium/sound-times.js", by:"tools/aquarium-sounds.mjs", more:n => n in SPLIT ? [NOTE[n], SPLIT[n]] : n in NOTE ? [NOTE[n]] : [], keep:process.argv[3] });
 }

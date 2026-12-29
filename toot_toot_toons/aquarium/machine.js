@@ -10,7 +10,12 @@ const SKY = [[0, "#3f4f9e", "#e88a86", "#ffc27a"], [.05, "#5a86cc", "#ffc3a0", "
 export function skyAt(u){ let i = 0; while (i < SKY.length - 2 && u >= SKY[i + 1][0]) i++; const a = SKY[i], b = SKY[i + 1], k = (u - a[0]) / (b[0] - a[0]); return [1, 2, 3].map(j => blend(a[j], b[j], k)); }
 // and the water in front of it, which takes the colour of the hour: [when, top, middle, deep, and how thick each is]
 const WATER = [[0, "#a08cc8", "#7a7cc0", "#2b3f80", .2, .36, .74], [.05, "#8fb8dc", "#5a94c8", "#1c4c88", .18, .34, .72], [.13, "#46b0ce", "#1674ac", "#0b3c7c", .16, .32, .7], [.38, "#46b0ce", "#1670aa", "#0b3a7a", .16, .32, .7], [.46, "#a88cc0", "#7a62ac", "#2c2c70", .2, .36, .74], [.52, "#5a4696", "#352e78", "#151242", .34, .5, .8], [.6, "#13265f", "#0b174b", "#060c34", .4, .56, .82], [.9, "#13265f", "#0b174b", "#060c34", .4, .56, .82], [1, "#a08cc8", "#7a7cc0", "#2b3f80", .2, .36, .74]];
-export function tint(u){ let i = 0; while (i < WATER.length - 2 && u >= WATER[i + 1][0]) i++; const a = WATER[i], b = WATER[i + 1], k = (u - a[0]) / (b[0] - a[0]); return [1, 2, 3].map(j => blend(a[j], b[j], k).replace("rgb", "rgba").replace(")", "," + mix(a[j + 3], b[j + 3], k).toFixed(3) + ")")); }
+// and of the season: `now` and `old` are seasons, and `k` is how far it has gone from the one to the other
+const TINT = { spring:null, summer:["#58dcb8", "#1ba08c", "#0a5a66", .42], autumn:["#e0a45c", "#94705e", "#3c3049", .5], winter:["#e6f4ff", "#94b8d8", "#3c5c8c", .5] };
+export function tint(u, look){
+  let i = 0; while (i < WATER.length - 2 && u >= WATER[i + 1][0]) i++; const a = WATER[i], b = WATER[i + 1], k = (u - a[0]) / (b[0] - a[0]), by = .3 + .7 * dayLight(u), dyed = (v, j, season) => { const q = TINT[season]; if (!q) return v; const to = hex(q[j - 1]); return v.map((n, m) => mix(n, to[m], q[3] * by)); };
+  return [1, 2, 3].map(j => { const A = hex(a[j]), B = hex(b[j]), v = A.map((n, m) => mix(n, B[m], k)), from = dyed(v, j, look && look.old), to = dyed(v, j, look && look.now), q = look ? look.k : 1; return `rgba(${v.map((_, m) => Math.round(mix(from[m], to[m], q))).join(",")},${mix(a[j + 3], b[j + 3], k).toFixed(3)})`; });
+}
 // how light it is: 1 at noon, 0 in the night
 export const dayLight = u => u < .5 ? smooth(sin(u * TAU) * 2.4) : 0, nightLight = u => u >= .5 ? smooth(sin((u - .5) * TAU) * 2) : 0;
 
@@ -42,12 +47,32 @@ function lamps(c, turn, R, ball, t, night){ for (const [k, what] of [[Math.PI, "
 // the sun and the moon again, as bright as they are: they shine through the water
 export function shine(c, s, b, t){ const u = b / 128, { x, y, R, ball } = place(s), turn = ticked(b) / 128 * TAU, k = u < .5 ? Math.PI : 0, a = clamp(sin((u % .5) * TAU) * 3.2, 0, 1); if (a < .02) return; c.save(); c.translate(x + cos(turn + k) * R, y + sin(turn + k) * R); c.globalAlpha = a * (u < .5 ? .62 : .85); if (u < .5) sun(c, ball, t); else moon(c, ball * .92, 1); c.restore(); }
 
-/* All of it. `b` is the beat within a turn, `t` runs on, `flow` is how hard the pump works */
-export function backdrop(c, s, b, t, flow, drive){
+/* The seasons are paper, and hang on strings: blossoms, butterflies, leaves, and stars of snow */
+const flat = (c, fill, w = 1.8) => { c.fillStyle = fill; c.fill(); c.lineWidth = w; c.strokeStyle = EDGE; c.stroke(); };
+const PAPER = {
+  spring(c, r, i){ for (let n = 0; n < 5; n++){ const a = n * TAU / 5 + i; c.beginPath(); c.ellipse(cos(a) * r * .58, sin(a) * r * .58, r * .5, r * .36, a, 0, TAU); flat(c, i % 3 ? "#ffc4d6" : "#fff4f0"); } c.beginPath(); c.arc(0, 0, r * .28, 0, TAU); flat(c, "#ffd25a"); },
+  summer(c, r, i, t){ const open = .45 + .55 * Math.abs(sin(t * 2.3 + i * 2)), col = ["#ffb03a", "#5fc8e8", "#ff7f97", "#b6e05a"][i % 4]; c.rotate(.3 * sin(i * 3)); for (const e of [-1, 1]){ c.save(); c.scale(e * open, 1); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(r * .3, -r * 1.2, r * 1.4, -r * 1.1, r * 1.15, -r * .2); c.bezierCurveTo(r * 1.1, r * .1, r * .5, r * .1, 0, 0); c.bezierCurveTo(r * .9, r * .1, r * 1.05, r * .95, r * .55, r * .9); c.bezierCurveTo(r * .25, r * .85, r * .1, r * .4, 0, 0); c.closePath(); flat(c, col); c.beginPath(); c.arc(r * .78, -r * .5, r * .18, 0, TAU); c.fillStyle = "#fff6dc"; c.fill(); c.restore(); } c.beginPath(); c.ellipse(0, 0, r * .12, r * .62, 0, 0, TAU); c.fillStyle = EDGE; c.fill(); },
+  autumn(c, r, i){ c.rotate(1.2 * sin(i * 1.7)); c.beginPath(); c.moveTo(0, -r * 1.2); c.bezierCurveTo(r * .95, -r * .7, r * .9, r * .45, 0, r); c.bezierCurveTo(-r * .9, r * .45, -r * .95, -r * .7, 0, -r * 1.2); c.closePath(); flat(c, ["#e2702c", "#d9a033", "#b8402c", "#c98a3a"][i % 4]); c.beginPath(); c.moveTo(0, r * 1.35); c.lineTo(0, -r * .8); for (const y of [-.35, .05, .45]) for (const e of [-1, 1]){ c.moveTo(0, r * (y + .2)); c.lineTo(e * r * .48, r * (y - .12)); } c.lineWidth = 1.5; c.strokeStyle = "rgba(61,36,19,.65)"; c.stroke(); },
+  winter(c, r, i){ c.rotate(i); for (const [w, col] of [[r * .42, EDGE], [r * .2, "#f4fbff"]]){ c.beginPath(); for (let n = 0; n < 6; n++){ const a = n * TAU / 6, x = cos(a), y = sin(a); c.moveTo(0, 0); c.lineTo(x * r * 1.05, y * r * 1.05); for (const e of [-1, 1]){ c.moveTo(x * r * .58, y * r * .58); c.lineTo(x * r * .58 + cos(a + e * .95) * r * .42, y * r * .58 + sin(a + e * .95) * r * .42); } } c.lineWidth = w; c.strokeStyle = col; c.stroke(); } },
+};
+function strings(c, s, t, season, k){
+  if (k < .01) return; const n = max(5, Math.round(s.W / 98)), draw = PAPER[season]; c.save(); c.lineJoin = c.lineCap = "round";
+  for (let i = 0; i < n; i++){
+    const x = (i + .5) / n * s.W + 18 * sin(i * 2.7), len = s.top * .8 + (s.bed - s.top) * (.02 + .26 * ((i * 37 + 11) % 10) / 10), down = smooth(clamp(k * 1.6 - ((i * 29) % 10) / 16, 0, 1)); if (down <= 0) continue; c.save(); c.translate(x, -(len + 40) * (1 - down)); c.rotate(.045 * sin(t * .8 + i * 1.3));
+    c.beginPath(); c.moveTo(0, -30); c.lineTo(0, len); c.lineWidth = 1.3; c.strokeStyle = "rgba(61,36,19,.55)"; c.stroke(); for (let j = 0; j < 3; j++){ const y = len - j * 47; if (y < 14) break; c.save(); c.translate(0, y); draw(c, 12.5 - j * 1.6, i * 3 + j, t); c.restore(); } c.restore();
+  } c.restore();
+}
+/* Those who have gone up. Each has its place in the sky, near the one it has its colour from */
+export const seatAt = (s, [u, v]) => [s.W * (.03 + .94 * u), s.top + 16 + v * (s.bed - s.top) * .66];
+export function gone(c, s, t, night, star5){ if (night < .02 || !s.gone.length) return; for (const g of s.gone){ const [x, y] = seatAt(s, g.seat); star5(x, y, 5.4 + 2.6 * (g.big || 1) + (g.gen ? 0 : 2), g, night * (.72 + .28 * sin(t * (1.1 + g.id % 3 * .4) + g.id * 2))); } }
+
+/* All of it. `b` is the beat within a turn, `t` runs on, `flow` is how hard the pump works, `look` which season it is */
+export function backdrop(c, s, b, t, flow, drive, look){
   const u = b / 128, { x, y, R, ball } = place(s), [a, m, h] = skyAt(u), day = dayLight(u), night = nightLight(u);
   const g = c.createLinearGradient(0, 0, 0, y + 30); g.addColorStop(0, a); g.addColorStop(.6, m); g.addColorStop(1, h); c.fillStyle = g; c.fillRect(0, 0, s.W, s.H);
   if (night > .01){ c.fillStyle = "#fff"; for (let i = 0; i < 70; i++){ const px = (i * 379.7) % s.W, py = 8 + (i * 211.3) % (y - 60), k = .5 + .5 * sin(t * (1 + i % 3) + i); c.globalAlpha = night * (.35 + .55 * k); c.beginPath(); c.arc(px, py, .9 + (i % 4) * .45, 0, TAU); c.fill(); } c.globalAlpha = 1; }
   const wind = drive * 5; for (const [k, py, z] of [[0, .16, 1], [.42, .3, .72], [.75, .1, .85]]) cloud(c, ((k * (s.W + 200) + wind * z) % (s.W + 200)) - 100, s.top + 20 + py * (y - s.top), z, -4, .32 + .6 * day);
+  if (look){ strings(c, s, t, look.old, 1 - look.k * 1.6); strings(c, s, t, look.now, look.k * 1.6 - .6); }
 
   // the wheel: rim, beam, rods and hub, ticking round
   const turn = ticked(b) / 128 * TAU; c.save(); c.translate(x, y); c.lineJoin = c.lineCap = "round";

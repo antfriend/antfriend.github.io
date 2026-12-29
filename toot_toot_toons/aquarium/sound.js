@@ -15,9 +15,9 @@ export function makeSound(){
     return { water:wet, far, air, out };
   }
   function put(c, b, q, when){             // one note, at a time of the context's own clock
-    const T = TIMES[q.s]; if (!T || !file) return null; const [from, length, home] = T, rate = q.n !== undefined && home !== undefined ? 2 ** ((q.n - home) / 12) : 1, src = c.createBufferSource(), g = c.createGain(), pan = c.createStereoPanner(), t = Math.max(c.currentTime, when), secs = Math.min(length / rate, q.cut ?? 99);
+    const T = TIMES[q.s]; if (!T || !file) return null; const [at, all, home, split = 0] = T, from = at + (q.half === 1 ? split : 0), length = q.half === 1 ? all - split : q.half === 0 ? split : all, rate = q.n !== undefined && home !== undefined ? 2 ** ((q.n - home) / 12) : 1, src = c.createBufferSource(), g = c.createGain(), pan = c.createStereoPanner(), t = Math.max(c.currentTime, when), secs = Math.min(length / rate, q.cut ?? 99);
     src.buffer = file; src.playbackRate.value = rate; pan.pan.value = Math.max(-1, Math.min(1, q.x || 0)); g.gain.setValueAtTime(q.slow ? 0 : q.v, t); if (q.slow) g.gain.linearRampToValueAtTime(q.v, t + q.slow);
-    const end = q.slow ? Math.min(.7, secs * .4) : q.cut !== undefined && secs < length / rate ? .07 : 0; if (end){ g.gain.setValueAtTime(q.v, t + secs - end); g.gain.linearRampToValueAtTime(0, t + secs); }
+    const end = q.slow ? Math.min(.7, secs * .4) : q.cut !== undefined && secs < length / rate || q.half === 0 ? .05 : 0; if (end){ g.gain.setValueAtTime(q.v, t + secs - end); g.gain.linearRampToValueAtTime(0, t + secs); }
     src.connect(g).connect(pan).connect(q.air ? b.air : q.far ? b.far : b.water); src.start(t, from, length + .03); src.stop(t + secs + .06); return src;
   }
   const me = {
