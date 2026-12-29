@@ -81,25 +81,30 @@ Built. The rules are in the spec, section 4; the tuned numbers and results are i
 
 ### 5.2 The Census of Hollow Ford
 
-**Goal:** Mara completes the register before the day ends.
-**World:** `entries`, `doubt`, `trust`, each 0-100.
+Built. The rules are in `scenes/hollow-ford.mjs`, and the results are in `FINDINGS.md`.
+
+**Goal:** Mara completes the register before the bell.
+**World:** `entries`, `trust` and `doubt`, each 0-100.
+**Twist:** the register tells her every soul is in it, and the town tells her Tobiah Wren has always lived here. Those claims contradict each other, and she can hold both. `doubt` is how firmly she holds the weaker one.
 
 | Tap | Action | Hidden rule |
 |---|---|---|
-| Register | `check_register` | entries +8; doubt +6 once she has met the man |
-| Door | `knock_door` | entries +10, trust +3 |
-| Townsperson | `ask_townsfolk` | trust +10, doubt +5 |
-| Mill | `visit_mill` | meets the man; doubt +12, trust +5 |
-| Pen | `write_him_in` | needs trust 40; entries +15, but doubt +15 as another unrecorded person appears |
-| Eraser | `strike_him` | entries +12, trust -20 |
+| Register | `check_register` | entries +13 with new names to copy in, otherwise +3; says everyone is here |
+| Door | `knock_door` | entries +5, trust +2, new names to copy in; before she meets him, her own count says everyone is here |
+| Neighbour | `ask_townsfolk` | entries +3, trust +9; says Tobiah lives here, and puts the mill on her mind |
+| Mill | `visit_mill` | meets him; trust +7 the first time, then +2; he says so himself |
+| Pen | `write_him_in` | needs trust 22; entries +8, then +5; the number walks off and the ink stays wet |
+| Eraser | `strike_him` | entries +16, trust -13; the elders say everyone is here |
 
 | Ending | Condition |
 |---|---|
-| Closed as incomplete | doubt >= 80 and trust >= 60 |
-| Added, and another appears | entries >= 100 and he is written in |
-| Erased | entries >= 100, or time runs out |
+| He writes his own line, in the margin | she has met him, doubt >= 63 and trust >= 37 |
+| Line 213, and somebody else is missing | entries >= 100 or the bell, and he is written in |
+| The book balances, without him | entries >= 100 or the bell, and he is not |
 
-**Watch for:** the thoughtful ending needs actions that look like failure to Mara. Taps may be the only way there.
+**Changed from the first card:** doubt comes from what she is told, not a counter. Meeting nobody also erases him. The register pays little unless there are new names, and neighbours supply a few, or she would never listen.
+
+**Watch for:** players need to see that the two voices disagree, and that listening is not wasting the day.
 
 ### 5.3 The Mapmaker of the Unfinished Sea
 
@@ -286,7 +291,7 @@ Repeat the playtest with new people, since earlier testers already know the secr
 | Scene | Rules coded | Bots pass | Rough build | Playtested | Score | Decision |
 |---|---|---|---|---|---|---|
 | Last Call | yes | 8 of 8, one borderline | yes | | | |
-| Hollow Ford | | | | | | |
+| Hollow Ford | yes | 8 of 8 | yes | | | |
 | Mapmaker | | | | | | |
 | Eye of the Storm | | | | | | |
 | Two Weavers | | | | | | |

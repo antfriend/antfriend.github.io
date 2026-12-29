@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Last Call at the Blink: rough stage</title>
+<title>Toot Toot Toons: rough stage</title>
 <link rel="icon" href="data:,">
 <style>
 :root{--ink:#17131c;--cream:#fff3d6;--red:#e2231a;--gold:#ffb02e;--dance:#ffb02e;--smoke:#9b6bd6;--friend:#4fc07a;--unknown:#6b6170;color-scheme:dark}
@@ -48,65 +48,25 @@ button:hover{border-color:var(--gold)}button:focus-visible{outline:3px solid var
 #mind table{border-collapse:collapse;width:100%}#mind th,#mind td{text-align:left;padding:5px 8px 5px 0;border-bottom:1px solid #6b3a38}
 #mind td:nth-child(n+2){white-space:nowrap}
 #mind tr.now{color:var(--gold)}
+#others{margin-top:18px;font-size:14px}
+.say rect{fill:#fff3d6;stroke:#17131c;stroke-width:3}.say.town rect{fill:#ffd27a}.say text{font:700 17px Georgia,serif;fill:#17131c}
+@keyframes turn{to{transform:rotate(360deg)}}#wheel{animation:turn 14s linear infinite}
 .meter{display:inline-block;width:64px;height:8px;border-radius:4px;background:#120d15;overflow:hidden;vertical-align:middle}.meter i{display:block;height:100%;background:var(--cream)}
-@media (prefers-reduced-motion:reduce){.move,.slow,.fade,#fill,#fill i{transition:none}.hit{animation:none;stroke-opacity:.7}.note{animation:none}.ring{animation-duration:.01s}}
+@media (prefers-reduced-motion:reduce){.move,.slow,.fade,#fill,#fill i{transition:none}.hit{animation:none;stroke-opacity:.7}.note,#wheel{animation:none}.ring{animation-duration:.01s}}
 </style>
 </head>
 <body data-state="ready">
 <main>
-<h1>Last Call at the Blink</h1>
+<h1 id="title"></h1>
 <div id="house">
-<svg id="stage" viewBox="0 0 640 480" role="group" aria-label="The Blink, a night club">
-  <rect width="640" height="480" fill="#3a2350"/><rect y="372" width="640" height="108" fill="#5a3328"/>
-  <g id="bulbs"></g>
-  <g data-tap="door" role="button" tabindex="0" aria-label="Door">
-    <rect x="20" y="150" width="92" height="224" fill="#27466e"/>
-    <g id="rain" class="fade" stroke="#a9d2ff" stroke-width="3" opacity="0"><path d="M36 170l-8 26M62 166l-8 26M88 172l-8 26M46 222l-8 26M76 226l-8 26M102 218l-8 26M36 280l-8 26M66 286l-8 26M94 278l-8 26M50 332l-8 26M82 334l-8 26"/></g>
-    <g id="panel" class="move"><rect x="20" y="150" width="92" height="224" fill="#8a4a2c" stroke="#17131c" stroke-width="4"/><circle cx="98" cy="266" r="6" fill="#ffb02e"/></g>
-    <circle class="hit" cx="66" cy="262" r="50"/>
-  </g>
-  <path id="cone" class="slow" d="M215 100L90 480H400Z" fill="#ffe9a0" opacity=".3" pointer-events="none"/>
-  <g id="velvet" class="slow"><g data-tap="velvet" role="button" tabindex="0" aria-label="Velvet">
-    <path d="M0 26L-40 100H40Z" fill="#c2185b" stroke="#17131c" stroke-width="4"/>
-    <path d="M-30-26l-16-14M-14-38l-8-18M8-40l2-20M26-30l14-16" stroke="#17131c" stroke-width="5" stroke-linecap="round"/>
-    <circle r="42" fill="#fff" stroke="#17131c" stroke-width="4"/><circle cx="-14" r="18" fill="#7a3fb0"/><circle cx="-18" r="8" fill="#17131c"/>
-    <circle class="hit" r="50"/>
-  </g></g>
-  <g id="lash" class="move">
-    <rect x="-22" y="34" width="44" height="60" rx="8" fill="#17131c"/><path d="M0 48l-22-11v22zM0 48l22-11v22z" fill="#e2231a"/>
-    <circle r="42" fill="#fff" stroke="#17131c" stroke-width="4"/>
-    <g id="iris" class="move"><circle r="18" fill="#2f7fc1"/><circle r="8" fill="#17131c"/></g>
-    <clipPath id="ball"><circle r="42"/></clipPath><g clip-path="url(#ball)"><rect id="lid" class="move" x="-44" y="-130" width="88" height="88" fill="#e8b48a" stroke="#17131c" stroke-width="4"/></g>
-  </g>
-  <g id="bubble" class="fade" opacity="0" pointer-events="none"><g id="bubblesize"><circle r="33" fill="#fff3d6" stroke="#17131c" stroke-width="4"/><circle cx="18" cy="40" r="7" fill="#fff3d6"/><circle cx="26" cy="55" r="4" fill="#fff3d6"/><text id="thought" y="12" text-anchor="middle" font-size="34">?</text></g></g>
-  <rect id="dim" class="slow" width="640" height="480" fill="#0a0618" opacity="0" pointer-events="none"/>
-  <g data-tap="lamp" role="button" tabindex="0" aria-label="Lamp">
-    <path d="M215 0V62" stroke="#17131c" stroke-width="5"/><path d="M190 62H240L262 104H168Z" fill="#d1542f" stroke="#17131c" stroke-width="4"/>
-    <circle id="bulb" class="slow" cx="215" cy="110" r="13" fill="#fff6c8"/><circle class="hit" cx="215" cy="88" r="50"/>
-  </g>
-  <g data-tap="umbrella" role="button" tabindex="0" aria-label="Umbrella">
-    <g id="umbrella" class="move"><path d="M160 330v82q0 12 12 10" fill="none" stroke="#fff3d6" stroke-width="5"/><path id="brolly" d="M160 312l-13 76h26Z" fill="#2a9d8f" stroke="#17131c" stroke-width="4"/></g>
-    <circle class="hit" cx="160" cy="366" r="50"/>
-  </g>
-  <g data-tap="rose" role="button" tabindex="0" aria-label="Rose">
-    <ellipse cx="330" cy="454" rx="54" ry="14" fill="#17131c"/>
-    <g id="rose" class="move"><path d="M330 418v34M330 436l14-9" stroke="#4fc07a" stroke-width="5"/><circle cx="330" cy="408" r="16" fill="#e2231a" stroke="#17131c" stroke-width="4"/><path d="M323 408q7-9 14 0q-7 8-9 0" fill="none" stroke="#ffb0a8" stroke-width="3"/></g>
-    <circle class="hit" cx="330" cy="424" r="50"/>
-  </g>
-  <g id="wisps" class="slow" fill="#9b6bd6" pointer-events="none"><circle cx="-26" cy="4" r="30"/><circle cx="22" cy="24" r="34"/><circle cx="-12" cy="54" r="30"/><circle cx="26" cy="78" r="24"/></g>
-  <g id="smoke" class="slow"><g data-tap="smoke" role="button" tabindex="0" aria-label="Smoke">
-    <g id="puff" class="slow" fill="#9b6bd6"><circle cx="-24" cy="6" r="28"/><circle cx="22" cy="8" r="30"/><circle cx="0" cy="-16" r="30"/></g>
-    <circle cx="-12" cy="-6" r="7" fill="#fff"/><circle cx="14" cy="-6" r="7" fill="#fff"/><circle cx="-13" cy="-5" r="3" fill="#17131c"/><circle cx="13" cy="-5" r="3" fill="#17131c"/>
-    <path id="mouth" d="M-10 16q10-8 20 0" fill="none" stroke="#17131c" stroke-width="4" stroke-linecap="round"/><circle class="hit" r="50"/>
-  </g></g>
-  <g id="fx" pointer-events="none"></g>
-</svg>
-<div id="veil"><h2 id="vh">One dance before closing</h2><p id="vp">Lash is a crooner at the Blink. Tonight he wants to dance with Velvet, and the smoke wants her too.</p><p id="vq"></p><div class="row"><button class="main" id="go">Play</button><button id="same" hidden>Same night again</button></div></div>
+<svg id="stage" viewBox="0 0 640 480" role="group"></svg>
+<div id="veil"><h2 id="vh"></h2><p id="vp"></p><p id="vq"></p><div class="row"><button class="main" id="go">Play</button><button id="same" hidden></button></div></div>
 </div>
 <div id="words"><p id="caption" aria-live="polite"></p><p id="tapnote" aria-live="polite"></p></div>
 <div id="forecast" hidden><div id="track" role="img" aria-label="Forecast"><div id="fill"></div></div><div id="key"></div></div>
-<div id="controls" class="row"><button id="pause" disabled>Pause</button><button id="sound" aria-pressed="true">Sound on</button><button id="think" aria-expanded="false" aria-controls="mind">Show Lash's mind</button></div>
+<div id="controls" class="row"><button id="pause" disabled>Pause</button><button id="sound" aria-pressed="true">Sound on</button><button id="think" aria-expanded="false" aria-controls="mind"></button></div>
 <div id="mind" hidden></div>
+<p id="others"></p>
 </main>
 <script type="module" src="stage.js"></script>
 </body>

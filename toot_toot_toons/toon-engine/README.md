@@ -3,7 +3,7 @@
 Learning-scene engine for Toot Toot Toons. Node 18 or later for the tools; the engine itself also runs in a browser. No dependencies.
 
 ```
-npm test                 # 12 tests, including an exact match with the original core
+npm test                 # 14 tests, including an exact match with the original core
 npm run bots             # simulated players and pass/fail checks for every scene
 node bots.mjs last-call --runs=500
 npm run bots -- --from=100001            # different seeds
@@ -13,7 +13,8 @@ node bots.mjs last-call --original       # Last Call before tuning
 `npm run bots` exits with an error code if any check fails, so it can gate a commit.
 
 To play it, serve the repo's root (`python -m http.server`, or the live site) and open
-`toot_toot_toons/toon-engine/play.html`. Modules do not load from `file://`. It takes `?seed=7`, `?beat=2500`
+`toot_toot_toons/toon-engine/play.html`. Modules do not load from `file://`. It takes
+`?scene=hollow-ford` (Last Call if left out), `?seed=7`, `?beat=2500`
 (ms per turn), `?bar=1` (forecast bar from the first play) and `?mind=1` (Lash's beliefs open).
 
 ```js
@@ -27,6 +28,8 @@ const f = forecast(scene, s);     // odds, likely, turnsLeft, progress
 if (s.ending) outcome(scene, s);
 ```
 
-To add a scene, copy `scenes/last-call.mjs`. `npm run bots` picks it up automatically.
+To add a scene, copy `scenes/last-call.mjs`. `npm run bots` picks it up automatically. To show it on the rough stage,
+add a view in `stages/` and its name to `SCENES` in `stage.js`. For characters who are told things, see `claims` in
+`scenes/hollow-ford.mjs`, and `hear` and `strain` in the engine.
 
 Start with `docs/FINDINGS.md`.

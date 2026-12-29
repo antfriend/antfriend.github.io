@@ -5,8 +5,8 @@
 ## In short
 
 - Toon characters can learn their way through a scene, and a tap that only shifts their attention can steer the ending.
-- The shared engine is built, and *Last Call at the Blink* runs on it. All 12 tests pass. All 8 bot checks pass on the default seeds, one of them only just.
-- It has a rough playable stage, `play.html`. Nobody has played it yet, and the other six scenes are designs only.
+- The shared engine is built, and two scenes run on it: *Last Call at the Blink* and *The Census of Hollow Ford*. All 14 tests pass. Both pass all 8 bot checks on the default seeds, Last Call only just.
+- Both are playable on a rough stage, `play.html`. Nobody has played them yet, and the other five scenes are designs only.
 - **Next:** a first look with real people.
 
 ## The idea
@@ -19,7 +19,9 @@ Each character keeps a small set of beliefs of the form "doing X here moves me t
 |---|---|
 | `engine.mjs` | shared engine: beliefs, choice, learning, forecast, TTDB export |
 | `scenes/last-call.mjs` | the first scene, with original and tuned numbers, and the strategies the bots play |
+| `scenes/hollow-ford.mjs` | the second scene, where Mara is told things that contradict each other |
 | `play.html`, `stage.js` | the rough stage: plain shapes, a line about each tap, beliefs and the forecast bar |
+| `stages/` | how each scene looks and speaks |
 | `bots.mjs` | simulated players and the eight checks |
 | `test/` | engine tests, plus the original core as a reference |
 | `docs/toot-toot-toons-learning-scenes.md` | design spec |
@@ -97,16 +99,35 @@ Over 1,500 fresh seeds with no taps:
 
 A forecast is faster than it was, since the engine no longer uses `structuredClone`, but it has not been timed on a phone.
 
+### 7. Hollow Ford: testimony, and holding both sides
+
+A character can now be told things. A scene lists `claims`, and `hear()` records who said each one. A new voice counts in full, and the same voice again for a quarter. Hearing one side never lowers the other, so a character can hold both sides of a contradiction. `strain()` measures how hard they pull, and in this scene that is Mara's doubt. `toTTDB()` writes claims in lane 60 with `contradicts` edges.
+
+| Player, 2,000 runs | The margin | Line 213 | The book balances | Turns | Understood |
+|---|---|---|---|---|---|
+| No taps | 13.7% | 10.3% | 76.0% | 18.8 | 81.3% |
+| Best help: mill, neighbours, then register, every 2nd turn | 81.6% | 2.3% | 16.1% | 15.4 | 56.0% |
+| Only the neighbour, every 4th turn | 72.0% | 2.4% | 25.6% | 15.2 | 56.3% |
+| Only the register, every turn | 2.1% | 1.6% | 96.3% | 19.7 | 42.1% |
+| Everything | 4.4% | 2.8% | 92.8% | 19.3 | 0.0% |
+
+- It passes all eight checks on four separate ranges of 2,000 seeds, none of them borderline.
+- Left alone, Mara usually erases Tobiah, because it is the quickest way to finish. The player's part is to get her to listen.
+- Occasional good advice helps here: the best strategy played every 8th turn still reaches the margin 67% of the time.
+- **Line 213 is hard to aim for.** No simulated player gets it more than about 23% of the time, and there is no strategy for it yet.
+- **The forecast adds little here.** At turn 8 it is right 77% of the time, but always guessing "The book balances" would be right about 76%. It passes the check because the scene has a favourite, not because it sees far.
+- Knocking pays the same with or without names waiting, so the context on that action only splits a belief in two. It was left because the balance was measured with it.
+
 ## What we don't know
 
 - **Whether it is fun.** Every result here is from simulated players.
 - **Whether players can read it.** They must see that a tap was noticed, and why Lash then did something else.
-- **Whether the balance is robust.** It was tuned on one scene. A simulated player who tries every tap on hidden copies before choosing still wins 98% to 100%. No person can do that, but one who learns the rules well may beat 90%.
+- **Whether the balance is robust.** Last Call is the tighter of the two. A simulated player who tries every tap on hidden copies before choosing still wins 98% to 100%. No person can do that, but one who learns the rules well may beat 90%.
 - **Whether the other scenes work.** Their numbers have never been run.
 
 ## Watch out for
 
-- **Sparse good advice backfires.** The best strategy played every 8th turn dances only 23% of the time, against 61% with no taps, and every 6th turn 42%. The earlier numbers did this too. A casual player who taps the lamp and waits may feel punished, so look for it in the first playtest.
+- **Sparse good advice backfires in Last Call.** The best strategy played every 8th turn dances only 23% of the time, against 61% with no taps, and every 6th turn 42%. The earlier numbers did this too. A casual player who taps the lamp and waits may feel punished, so look for it in the first playtest.
 - **Lash still rarely learns the key lesson.** "The rose works when the lamp is low" settled in 109 of 2,000 runs without taps.
 - **`context` is a design shortcut.** The scene author says which visible fact matters for each action; Lash does not discover that himself. Giving him every fact at once would split 24 turns across too many beliefs.
 - **Lash looks one step ahead.** He cannot plan "lower the lamp, then offer the rose". The player's tap supplies that link, which is part of its appeal.
@@ -117,7 +138,7 @@ A forecast is faster than it was, since the engine no longer uses `structuredClo
 
 ## Not built yet
 
-Engine features that later scenes need: testimony and `contradicts` edges (Hollow Ford), beliefs that become terrain (Mapmaker), sharing beliefs between characters (Eye of the Storm), and the Dream Cycle (Tootle). Several characters taking turns already works and is tested.
+Engine features that later scenes need: beliefs that become terrain (Mapmaker), sharing beliefs between characters (Eye of the Storm), and the Dream Cycle (Tootle). Several characters taking turns already works and is tested.
 
 Two cards in the scenario plan have thresholds their own numbers cannot reach in 24 turns: the Leviathan's `rise` peaks at 96 of 100, and so does the storm's `damage`. Fix them before building.
 
@@ -125,8 +146,8 @@ The engine has not been connected to the toons player (`../player.js`).
 
 ## Next steps
 
-1. **Show `play.html` to two or three people.** Do not explain the tap; the page does not either. Ask only "what did your tap do?" If they cannot say, fix that before building more scenes.
-2. **Hollow Ford**, following its card in the scenario plan. Expect to rebalance it.
+1. **Show both scenes in `play.html` to two or three people.** Do not explain the tap; the page does not either. Ask only "what did your tap do?" If they cannot say, fix that before building more scenes.
+2. **The Mapmaker**, following its card in the scenario plan. Sailing 13 times reaches the island with no conflict, so its thoughtful ending is too easy as written.
 3. Continue in the plan's build order.
 
 ## Decisions

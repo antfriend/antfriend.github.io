@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as old from './legacy/toon-core.mjs';
-import { createScene, tap, step, forecast, toTTDB } from '../engine.mjs';
+import { createScene, tap, step, forecast, toTTDB, hear, strain } from '../engine.mjs';
 import lastCall, { makeLastCall, withoutContext } from '../scenes/last-call.mjs';
+
+import hollowFord from '../scenes/hollow-ford.mjs';
 
 const plain = withoutContext(makeLastCall());
 const targets = ['velvet', 'rose', 'lamp', 'door', 'umbrella', 'smoke'];
@@ -130,4 +132,42 @@ test('several learners take turns with separate beliefs', () => {
   assert.deepEqual(s.percepts.map(p => p.learner), ['a', 'b', 'a', 'b', 'a', 'b']);
   assert.notDeepEqual(s.learners.a.beliefs, s.learners.b.beliefs);
   assert.match(toTTDB(duo, s, 0), /@LAT81LON1 /);
+});
+
+test('testimony: new voices count for more, and contradictory claims are both held', () => {
+  const s = createScene(hollowFord, 1), L = s.learners.mara, conf = c => L.claims[c].conf;
+  hear(hollowFord, s, 'mara', 'complete', 'the register');
+  const book = conf('complete');
+  assert.equal(strain(hollowFord, s, 'mara'), 0);          // one side only: no contradiction yet
+  hear(hollowFord, s, 'mara', 'tobiah', 'the miller');
+  const one = conf('tobiah');
+  assert.equal(conf('complete'), book);                    // hearing one side does not lower the other
+  assert.equal(strain(hollowFord, s, 'mara'), Math.min(book, one));
+  hear(hollowFord, s, 'mara', 'tobiah', 'the miller');
+  const again = conf('tobiah') - one, rev = L.claims.tobiah.rev;
+  hear(hollowFord, s, 'mara', 'tobiah', 'the baker');
+  assert.ok(conf('tobiah') - one - again > again);
+  assert.equal(rev, 1); assert.equal(L.claims.tobiah.rev, 2);
+  assert.deepEqual(L.claims.tobiah.by, ['the miller', 'the baker']);
+  const out = toTTDB(hollowFord, s, 0);
+  assert.match(out, /@LAT60LON1 .*relates:contradicts@LAT60LON2/);
+  assert.match(out, /@LAT60LON2 .*relates:contradicts@LAT60LON1/);
+});
+
+test('Hollow Ford: endings mean what they say, and saved scenes resume', () => {
+  const seen = new Set(), help = hollowFord.strategies['people, then book'];
+  for (let i = 1; i <= 800; i++) {
+    const s = finish(hollowFord, i, i % 2 ? () => [] : t => (t.turn % 3 ? [] : [help(t)])), w = s.world;
+    seen.add(s.ending);
+    assert.ok(s.turn <= hollowFord.turns);
+    if (s.ending === 'margin') assert.ok(w.met);
+    if (s.ending === 'line_213') assert.ok(w.written && !w.struck);
+    if (s.ending === 'erased') assert.ok(!w.written);
+  }
+  assert.deepEqual([...seen].sort(), [...hollowFord.endings].sort());
+  const a = createScene(hollowFord, 5);
+  for (let i = 0; i < 6; i++) step(hollowFord, a);
+  const b = JSON.parse(JSON.stringify(a));
+  while (!a.ending) { step(hollowFord, a); step(hollowFord, b); }
+  assert.deepEqual(a, b);
 });

@@ -5,6 +5,7 @@ export const TUNE = {
   startSal: 96, startConf: 64, tapSal: 96,
   gainSolo: 72, gainAssisted: 28, surprise: 6,
   settled: 150, understoodAt: 3, noise: 2048,
+  gainHeard: 90, tipSal: 48,
   tapTire: 0, tapRest: 0,   // heed lost per tap, and regained per turn. 0: taps never tire anyone
 };
 
@@ -35,7 +36,7 @@ export function createScene(def, seed = 1, carry = null) {
   for (const [id, L] of Object.entries(def.learners)) {
     const attention = {};
     for (const a of Object.keys(L.actions)) attention[a] = { sal: T.startSal, assisted: false };
-    learners[id] = { heed: 255, attention, beliefs: copy(carry?.[id]?.beliefs ?? {}) };
+    learners[id] = { heed: 255, attention, beliefs: copy(carry?.[id]?.beliefs ?? {}), claims: copy(carry?.[id]?.claims ?? {}) };
   }
   return {
     scene: def.id, rng: seed >>> 0, turn: 0, ending: null,
@@ -77,6 +78,25 @@ export function tap(def, s, target) {
     if (mine) me.heed = clamp(me.heed - T.tapTire, 0, 255);
   }
   return hit;
+}
+
+// Testimony: `by` tells a learner a claim, one of `def.claims`. A new voice counts in full, the same
+// voice again for a quarter. Hearing a claim never lowers the one it contradicts: both can be held.
+// A claim may name an action it `points` to, which is then on the learner's mind.
+export function hear(def, s, id, claim, by) {
+  const T = tuneOf(def), L = s.learners[id];
+  const c = (L.claims[claim] ??= { conf: 0, rev: 0, by: [] }), known = c.by.includes(by);
+  c.conf = clamp(c.conf + Math.trunc(((255 - c.conf) * T.gainHeard) / (known ? 1024 : 256)), 0, 255);
+  if (!known) { c.by.push(by); c.rev++; }
+  const at = L.attention[def.claims[claim].points];
+  if (at && !known) at.sal = clamp(at.sal + T.tipSal, 0, 255);
+}
+
+// How hard a learner's claims pull against each other, 0-255: the weaker side of the worst contradiction.
+export function strain(def, s, id) {
+  const held = s.learners[id].claims;
+  return Math.max(0, ...Object.entries(def.claims ?? {}).map(([k, c]) =>
+    Math.min(held[k]?.conf ?? 0, held[c.contradicts]?.conf ?? 0)));
 }
 
 export function choose(def, s, id) {
@@ -163,7 +183,8 @@ export function forecast(def, s, runs = 200) {
 }
 
 // Belief records only; add mmpdb and cursor blocks for a complete store.
-// Each learner gets its own lane: 80, 81, 82... Up to eight fit below 88.
+// Each learner gets its own lane: 80, 81, 82... Up to eight fit below 88. What it has been told is in
+// lane 60, 61, 62..., where two claims that cannot both be true are joined by `contradicts` edges.
 export function toTTDB(def, s, now) {
   const T = tuneOf(def), out = [];
   Object.entries(s.learners).forEach(([id, L], lane) => {
@@ -181,6 +202,21 @@ touched:${now}
 src: scene:${def.id}
 eff:${b.eff}`);
     });
+    const ids = Object.keys(def.claims ?? {});
+    for (const [k, c] of Object.entries(L.claims)) {
+      const against = def.claims[k].contradicts;
+      const edge = L.claims[against] ? `contradicts@LAT${60 + lane}LON${ids.indexOf(against) + 1}` : '';
+      out.push(`@LAT${60 + lane}LON${ids.indexOf(k) + 1} | created:${now} | updated:${now} | relates:${edge}
+[ew]
+conf:${c.conf}
+rev:${c.rev}
+sal:${T.startSal}
+touched:${now}
+[/ew]
+**${id} was told: ${def.claims[k].text}**
+src: scene:${def.id}
+by: ${c.by.join(', ')}`);
+    }
   });
   return out.join('\n\n---\n\n');
 }
