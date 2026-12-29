@@ -48,6 +48,8 @@ export const TOONS = [
 // The games, listed below the toons: scenes of toon-engine/, played on its stage. The player only points at
 // things, and the character decides. After a change here, run tools/game-stills.mjs and then tools/meta.mjs.
 export const GAMES = [
+  { scene:"aquarium", page:"aquarium/index.html", title:"The Eyequarium", note:"Raise five eyeballs. What happens to them is what they become.",
+    about:"Five eyeballs hatch in a clockwork aquarium, under a brass sun and moon. Feed one while it looks up and it grows into a climber, or feed it down among the stones and it grows into a diver. Whatever happens to it by day, it dreams at night, and the dream becomes a page of its story. With three pages it wraps itself up in a cocoon, and it comes out as what its story made of it." },
   { scene:"storm-lesson", title:"The Eye of the Storm", note:"Teach the crew, then let go. Can they get home without you?",
     about:"Captain Iris, Port and Starboard are learning to sail. Point at the lighthouse or the sails to show them what to do while the water is calm. Then the storm comes, they cannot hear you, and they have to get home on what they learned." },
   { scene:"last-call-lesson", title:"Last Call at the Blink", note:"Lash is shy. Teach him, then let him ask for the dance.",
@@ -57,7 +59,8 @@ export const GAMES = [
   { scene:"mapmaker-lesson", title:"The Mapmaker of the Unfinished Sea", note:"What Isel draws comes true. Teach her when not to draw.",
     about:"Isel Varra has a pen that makes islands, and a lighthouse to reach that is on no chart. Show her when to row, when to draw an island to rest on, and when to leave the page blank. Then she has to cross the sea without you, before the lamp burns out." },
 ];
-export const gameAt = g => "toon-engine/play.html?scene=" + g.scene, gameStill = g => `art/game-${g.scene}.jpg`;
+// a game is a scene of toon-engine/, unless it has a page of its own
+export const gameAt = g => g.page || "toon-engine/play.html?scene=" + g.scene, gameStill = g => `art/game-${g.scene}.jpg`;
 
 // what every toon begins and ends with
 export const OPENING = { drawing:"art/intro.svg", sound:"sounds/intro.MP3", length:10 };

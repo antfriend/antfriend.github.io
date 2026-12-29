@@ -2,7 +2,8 @@
 
 The home of Toot Toot Engineering's musical cartoons: [open it](https://antfriend.github.io/toot_toot_toons/),
 choose one, press play. `index.html?toon=last-call` opens on a toon by its `slug`, and without it on the
-first in `toons.js`. Below the toons are the games: scenes of `toon-engine/`, on its rough stage.
+first in `toons.js`. Below the toons are the games: the Eyequarium, which is a page of its own in `aquarium/`, and
+scenes of `toon-engine/`, on its rough stage.
 
 Every toon plays between the same opening and the same ending. The player adds them, so a toon cannot be
 shown without them. The toon fades to black over its last second, and the stage stays empty for a beat
@@ -18,12 +19,15 @@ before the ending. The opening also plays on this folder's card on the home page
 | `llms.txt` | What is here, in plain text for language models. Generated |
 | `tools/meta.mjs` | Writes `llms.txt`, and the metadata and the plain list in `index.html`, from `toons.js` |
 | `toon-engine/` | The games, and [how they work](toon-engine/README.md) |
+| `aquarium/` | The Eyequarium: see below |
 | `tools/game-stills.mjs` | Takes the games' pictures, `art/game-*.jpg` |
 | `tools/card.mjs` | Draws `art/card.jpg`, the picture a shared link shows |
 | `tools/timing.mjs` | When everything in the opening and the ending happens |
 | `tools/bumpers.mjs` | Draws them |
 | `tools/sounds.mjs` | Voices them, on the [Verbalizer](../verbalizer/index.html) |
 | `tools/ui-sounds.mjs` | Voices the buttons, the bar, the links and everything that can be tapped in the games |
+| `tools/aquarium-sounds.mjs` | Voices the Eyequarium |
+| `tools/sprite.mjs` | Puts many short sounds in one file, for the last two |
 
 ## Adding a toon
 
@@ -41,6 +45,40 @@ needs Edge or Chrome, and ffmpeg).
 
 Build the scene and its stage in `toon-engine/`, add an entry to `GAMES` in `toons.js`, and run
 `node toot_toot_toons/tools/game-stills.mjs` (it needs Edge or Chrome, and ffmpeg), then `meta.mjs` and the tests.
+A game with a page of its own says where in `page`.
+
+## The Eyequarium
+
+Five eyeballs hatch in a clockwork tank, and the player helps them grow up. Nobody writes their stories. Whatever
+happens to one by day is remembered, at night it dreams the strongest thing of the day, and the dream becomes a page of
+its book and changes its body. With three pages it wraps itself up in a cocoon, and at sunrise it comes out as what its
+story made of it. In the words of TTDB-RFC-0008 (narrative metamorphosis), a page is an instar, the cocoon is pupation and
+the sunrise is eclosion, with one thing turned round: the imaginal seed is not written first and then lived. It is lived
+first, and then read.
+
+| File | What it is |
+|---|---|
+| `aquarium/sim.mjs` | What happens: the water, the bouncing, looking, eating, learning, dreaming. No drawing and no sound. The same seed and the same taps always give the same lives |
+| `aquarium/story.mjs` | The words of the pages, the titles and the endings. A line may only say what its page knows to be true |
+| `aquarium/caption.mjs` | What is said under the tank, and for how long: at least as long as it takes to read |
+| `aquarium/score.mjs` | What each happening sounds like, and the songs |
+| `aquarium/sound.js` | Plays that, in time with the clockwork |
+| `aquarium/view.js`, `machine.js`, `art.js`, `dream.js` | The tank, the clockwork behind it, the eyeballs, and what they dream |
+| `aquarium/main.js`, `index.html`, `aquarium.css` | The page: taps, keys, cards, the round windows and the books |
+| `tests/tank-bots.mjs` | Players that are not people: `node tests/tank-bots.mjs 20` raises 20 tanks with each |
+
+They eat only what they look at, and they look again where they found something, so what is fed becomes what is grown:
+fins from looking up, a bell from going along with the current, strong arms from looking down. A day and a night are 128
+beats at 90 to the minute. `aquarium/index.html?seed=7` always starts with the same five. To try it before it is live, serve
+the repo's root [the way the toon engine needs it](toon-engine/README.md).
+
+There is no music apart from what happens. The clock ticks, the pump is the bass and stops with the sunset, and each
+eyeball swims to a syllable of its own name, in its own time, on a note of the hour's chord. After changing a sound, run
+
+```
+node tools/aquarium-sounds.mjs <verbalize.wasm> [folder]
+node tests/aquarium.test.mjs
+```
 
 ## Turning, and things to click
 

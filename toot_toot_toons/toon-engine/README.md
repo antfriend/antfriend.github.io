@@ -12,8 +12,15 @@ node bots.mjs last-call --original       # Last Call before tuning
 
 `npm run bots` exits with an error code if any check fails, so it can gate a commit.
 
-To play it, serve the repo's root (`python -m http.server`, or the live site) and open
-`toot_toot_toons/toon-engine/play.html`. Modules do not load from `file://`. It takes
+To play it, use the live site, or serve the repo's root and open `toot_toot_toons/toon-engine/play.html`. Modules do not
+load from `file://`, and not from a plain `python -m http.server` either where Windows has `.mjs` down as plain text. This
+says what they are:
+
+```
+python -c "import http.server as h; h.SimpleHTTPRequestHandler.extensions_map['.mjs']='text/javascript'; h.test(h.SimpleHTTPRequestHandler, port=8137, bind='127.0.0.1')"
+```
+
+The page takes
 `?scene=hollow-ford`, `?scene=mapmaker`, `?scene=storm-lesson`, `?scene=last-call-lesson`, `?scene=hollow-ford-lesson`, `?scene=mapmaker-lesson` or `?scene=eye-of-the-storm` (Last Call if left out), `?seed=7`, `?beat=2500`
 (ms per turn), `?bar=1` (forecast bar from the first play) and `?mind=1` (the characters' beliefs open).
 

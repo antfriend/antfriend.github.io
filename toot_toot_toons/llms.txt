@@ -1,6 +1,6 @@
 # Toot Toot Toons
 
-> Free musical cartoons from Toot Toot Engineering: a lounge ballad, a sea shanty and a space opera acted by eyeballs, and four storybook tales where you can choose the way. Pick one and press play. Below them are small games, in which you point things out and the characters decide.
+> Free musical cartoons from Toot Toot Engineering: a lounge ballad, a sea shanty and a space opera acted by eyeballs, and four storybook tales where you can choose the way. Pick one and press play. Below them are small games: five eyeballs to raise in a clockwork aquarium, and scenes in which you point things out and the characters decide.
 
 Toot Toot Toons is a web page at https://antfriend.github.io/toot_toot_toons/ that plays animated musical cartoons. It is free, and needs no account and no app. The cartoons are not video files: the page draws them as animated SVG, in time with the music. Every toon begins with the same opening, in which a record's label springs out as an eyeball, and closes with the same "That's all, Toots!" ending.
 
@@ -113,8 +113,9 @@ Mara Quill comes to count a town where every resident is a numbered line in a re
 
 ## The games
 
-Each game is a scene from a toon, played in the browser. The player can only point at things. The character notices, and decides for itself what to try and what it has learned.
+They are all played in the browser. The Eyequarium is a tank of eyeballs to raise: what happens to each one becomes its story, and its story decides what it grows into. Each of the others is a scene from a toon. In those the player can only point at things. The character notices, and decides for itself what to try and what it has learned.
 
+- [The Eyequarium](https://antfriend.github.io/toot_toot_toons/aquarium/index.html): Five eyeballs hatch in a clockwork aquarium, under a brass sun and moon. Feed one while it looks up and it grows into a climber, or feed it down among the stones and it grows into a diver. Whatever happens to it by day, it dreams at night, and the dream becomes a page of its story. With three pages it wraps itself up in a cocoon, and it comes out as what its story made of it.
 - [The Eye of the Storm](https://antfriend.github.io/toot_toot_toons/toon-engine/play.html?scene=storm-lesson): Captain Iris, Port and Starboard are learning to sail. Point at the lighthouse or the sails to show them what to do while the water is calm. Then the storm comes, they cannot hear you, and they have to get home on what they learned.
 - [Last Call at the Blink](https://antfriend.github.io/toot_toot_toons/toon-engine/play.html?scene=last-call-lesson): Lash wants to dance with Velvet, and is too shy to know how. Show him what to do when she looks at him, when she looks away, and when the smoke creeps in. Then the last song starts, and he has to win the dance on his own.
 - [The Census of Hollow Ford](https://antfriend.github.io/toot_toot_toons/toon-engine/play.html?scene=hollow-ford-lesson): Mara Quill is counting a town, and not everybody is in her book. Show her when to tick a name, when to say hello, and when to ask the neighbour. Then comes the last street, and she has to count everybody on it without you, before the sun goes down.

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Eyequarium: raise five eyeballs, and see what their stories turn them into</title>
+<meta name="description" content="A small game about five eyeballs in a clockwork aquarium. Feed them, say hello, and watch. Whatever happens to each one becomes its story, and its story decides what it grows into.">
+<meta name="theme-color" content="#2a0d0d">
+<link rel="canonical" href="https://antfriend.github.io/toot_toot_toons/aquarium/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Eyequarium">
+<meta property="og:description" content="Five eyeballs have hatched in a clockwork aquarium. Help them grow up. Whatever happens to each one becomes its story, and its story decides what it grows into.">
+<meta property="og:url" content="https://antfriend.github.io/toot_toot_toons/aquarium/">
+<meta property="og:image" content="https://antfriend.github.io/toot_toot_toons/art/game-aquarium.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23fffdf4' stroke='%2317142b' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%233fa9d8'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%2317142b'/%3E%3Ccircle cx='13' cy='12.5' r='2.4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="aquarium.css">
+</head>
+<body data-state="ready">
+<main>
+<header>
+  <a id="home" href="../index.html"><span aria-hidden="true">‹</span> Toot Toot Toons</a>
+  <h1>The Eyequarium</h1>
+  <div id="knobs"><span id="day"></span><button id="sound" aria-pressed="true" aria-label="Sound" title="Sound">♪</button><button id="pause" aria-label="Pause" title="Pause" disabled><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z" fill="currentColor"/></svg></button></div>
+</header>
+<div id="tank">
+  <canvas id="water" tabindex="0" role="application" aria-label="The tank. The arrow keys aim, space drops a light, and 1 to 5 say hello to an eyeball."></canvas>
+  <div id="veil"><section id="card" aria-labelledby="ch"><h2 id="ch"></h2><div id="cp"></div><ul id="grown" hidden></ul><div class="row"><button class="main" id="go"></button><button id="new" hidden></button></div></section></div>
+</div>
+<div id="plaque" aria-live="polite"><p id="one"></p><p id="two"></p></div>
+<ul id="eyes" aria-label="The five of them. Press one to open its book."></ul>
+</main>
+<dialog id="book" aria-labelledby="bn">
+  <div id="spread">
+    <div id="who">
+      <canvas id="face"></canvas>
+      <h2 id="bn"></h2><p id="bt"></p>
+      <button id="song"><span aria-hidden="true">♪</span> <span id="songof"></span></button>
+      <div id="looks"><p>Where it looks for food</p><dl><dt>above</dt><dd><i></i></dd><dt>in the current</dt><dd><i></i></dd><dt>below</dt><dd><i></i></dd></dl></div>
+    </div>
+    <div id="story"><ol id="pages"></ol><p id="ends"></p></div>
+  </div>
+  <div class="row"><button id="before"></button><button class="main" id="close">Close the book</button><button id="after"></button></div>
+</dialog>
+<noscript><p>The Eyequarium is a game, and needs JavaScript.</p></noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>

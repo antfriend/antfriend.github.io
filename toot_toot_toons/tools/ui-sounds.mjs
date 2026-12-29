@@ -5,11 +5,8 @@
 //
 // For verbalize.wasm, and how a line is written, see tools/sounds.mjs. Every sound is one or more
 // [when, note, level, line], laid over each other, and all are brought to one loudness, then to the `loud` given here.
-import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { execFileSync } from "node:child_process"; import { fileURLToPath, pathToFileURL } from "node:url";
-import { RATE, TICK, voices, lay, writeWav } from "../../personal_grimoire/tools/voice.mjs";
-
-const one = (note, line, loud = 1) => ({ loud, cues:[[0, note, 1, line]] }), some = (loud, ...cues) => ({ loud, cues });
-const chord = (loud, line, ...notes) => some(loud, ...notes.map((n, i) => [0, n, i ? .6 : 1, line]));
+import { pathToFileURL } from "node:url";
+import { TICK } from "../../personal_grimoire/tools/voice.mjs"; import { one, some, chord, sprite } from "./sprite.mjs";
 
 export const SOUNDS = {
   // the pages
@@ -89,29 +86,7 @@ export const SOUNDS = {
 export const ALIKE = { register:"book" };              // the same thing under another name
 export const GAP = .12;                                // silence after each, so that none is heard at the end of another
 
-async function render(wasm, keep){
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "toons-ui-")), root = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), names = Object.keys(SOUNDS), all = [], times = {};
-  const voice = await voices(wasm, dir, names.flatMap(n => SOUNDS[n].cues.map(([t, note, level, line]) => [t, note, level, 0, line])));
-  let at = GAP;
-  for (const name of names){
-    const L = new Float64Array(RATE * 4), R = new Float64Array(RATE * 4); lay(SOUNDS[name].cues.map(([t, note, level, line]) => [t, note, level, 0, line]), voice, L, R);
-    let peak = 0; for (const v of L) peak = Math.max(peak, Math.abs(v));
-    let a = 0, b = L.length; while (Math.abs(L[a]) < peak * .02) a++; while (Math.abs(L[b - 1]) < peak * .01) b--;
-    const w = L.slice(a, b), n = Math.round(RATE * .05); let loudest = 0;                      // the loudest twentieth of a second
-    for (let i = 0; i < Math.max(1, w.length - n); i += n >> 2){ let e = 0; for (let k = i; k < Math.min(i + n, w.length); k++) e += w[k] * w[k]; loudest = Math.max(loudest, Math.sqrt(e / n)); }
-    const k = Math.min(.2 / loudest, 1.3 / peak) * SOUNDS[name].loud, fade = RATE * .012, out = w.map((v, i) => Math.tanh(v * k) * Math.min(1, (w.length - i) / fade, (i + 1) / 40));
-    if (keep) writeWav(path.join(keep, name + ".wav"), out, out);
-    times[name] = [+at.toFixed(3), +(w.length / RATE).toFixed(3)]; all.push([at, out]); at += w.length / RATE + GAP;
-  }
-  const mix = new Float64Array(Math.ceil(at * RATE)); for (const [t, w] of all) mix.set(w, Math.round(t * RATE));
-  const wav = path.join(dir, "ui.wav"); writeWav(wav, mix, mix);
-  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", wav, "-ac", "1", "-c:a", "libmp3lame", "-b:a", "96k", path.join(root, "sounds", "ui.MP3")]);
-  for (const [n, as] of Object.entries(ALIKE)) times[n] = times[as];
-  fs.writeFileSync(path.join(root, "ui-times.js"), `// Written by tools/ui-sounds.mjs: where each sound is in sounds/ui.MP3, and how long it is, in seconds.\nexport const LENGTH = ${at.toFixed(3)};\nexport const TIMES = {\n${Object.entries(times).map(([n, [t, d]]) => `  ${n}:[${t}, ${d}],`).join("\n")}\n};\n`);
-  fs.rmSync(dir, { recursive:true });
-  console.log(`${names.length} sounds, ${at.toFixed(1)} s, ${Math.round(fs.statSync(path.join(root, "sounds", "ui.MP3")).size / 1024)} KB`);
-}
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href){
   if (!process.argv[2]){ console.error("usage: node tools/ui-sounds.mjs <verbalize.wasm> [folder]"); process.exit(2); }
-  await render(process.argv[2], process.argv[3]);
+  await sprite(process.argv[2], { sounds:SOUNDS, alike:ALIKE, gap:GAP, mp3:"sounds/ui.MP3", js:"ui-times.js", by:"tools/ui-sounds.mjs", keep:process.argv[3] });
 }
