@@ -5,8 +5,8 @@
 ## In short
 
 - Toon characters can learn their way through a scene, and a tap that only shifts their attention can steer the ending.
-- The shared engine is built, and two scenes run on it: *Last Call at the Blink* and *The Census of Hollow Ford*. All 14 tests pass. Both pass all 8 bot checks on the default seeds, Last Call only just.
-- Both are playable on a rough stage, `play.html`. Nobody has played them yet, and the other five scenes are designs only.
+- The shared engine is built, and three scenes run on it: *Last Call at the Blink*, *The Census of Hollow Ford* and *The Mapmaker of the Unfinished Sea*. All 16 tests pass. All three pass all 8 bot checks on the default seeds, Last Call only just.
+- All three are playable on a rough stage, `play.html`. Nobody has played them yet, and the other four scenes are designs only.
 - **Next:** a first look with real people.
 
 ## The idea
@@ -20,6 +20,7 @@ Each character keeps a small set of beliefs of the form "doing X here moves me t
 | `engine.mjs` | shared engine: beliefs, choice, learning, forecast, TTDB export |
 | `scenes/last-call.mjs` | the first scene, with original and tuned numbers, and the strategies the bots play |
 | `scenes/hollow-ford.mjs` | the second scene, where Mara is told things that contradict each other |
+| `scenes/mapmaker.mjs` | the third scene, where what Isel is sure of becomes real |
 | `play.html`, `stage.js` | the rough stage: plain shapes, a line about each tap, beliefs and the forecast bar |
 | `stages/` | how each scene looks and speaks |
 | `bots.mjs` | simulated players and the eight checks |
@@ -118,11 +119,30 @@ A character can now be told things. A scene lists `claims`, and `hear()` records
 - **The forecast adds little here.** At turn 8 it is right 77% of the time, but always guessing "The book balances" would be right about 76%. It passes the check because the scene has a favourite, not because it sees far.
 - Knocking pays the same with or without names waiting, so the context on that action only splits a belief in two. It was left because the balance was measured with it.
 
+### 8. The Mapmaker: beliefs that become terrain
+
+A scene can have a `becomes` rule. When a belief first settles, the engine calls it, and it may change the world. It happens once for each belief, after the learner has seen what its own action did, so the learner never mistakes the terrain for the result. `toTTDB()` marks those records `terrain:true`.
+
+| Player, 2,000 runs | Blank page | Blurred world | Small sea | Turns | Understood |
+|---|---|---|---|---|---|
+| No taps | 10.1% | 8.0% | 82.0% | 16.1 | 54.3% |
+| Best help: boat, then fog, page when it blurs, every 3rd turn | 74.7% | 19.6% | 5.7% | 14.1 | 17.3% |
+| Only the quill, every 2nd turn | 0.0% | 0.0% | 100.0% | 10.6 | 0.0% |
+| Everything | 10.8% | 22.7% | 66.5% | 17.1 | 86.0% |
+
+- It passes all eight checks on four separate ranges of 2,000 seeds.
+- Left alone, Isel makes the world small: naming islands feels like progress, and each certainty takes up room. About 2.6 of her beliefs become real in a voyage, nearly all of them currents.
+- **Contradictions are rare.** Two opposite certainties met in about 7% of voyages without taps, so the most interesting rule is seldom seen.
+- **The forecast adds nothing before turn 12.** At turns 0 to 8 it is right 81% of the time, exactly as often as always guessing the small sea. It reaches 91% at turn 12.
+- The best help played every 8th turn still triples the thoughtful ending, to 29%.
+
+**Lesson, from all three scenes:** the forecast check rewards a scene with a strong favourite. It should compare the forecast with always guessing the favourite.
+
 ## What we don't know
 
 - **Whether it is fun.** Every result here is from simulated players.
 - **Whether players can read it.** They must see that a tap was noticed, and why Lash then did something else.
-- **Whether the balance is robust.** Last Call is the tighter of the two. A simulated player who tries every tap on hidden copies before choosing still wins 98% to 100%. No person can do that, but one who learns the rules well may beat 90%.
+- **Whether the balance is robust.** Last Call is the tightest of the three. A simulated player who tries every tap on hidden copies before choosing still wins 98% to 100%. No person can do that, but one who learns the rules well may beat 90%.
 - **Whether the other scenes work.** Their numbers have never been run.
 
 ## Watch out for
@@ -138,7 +158,7 @@ A character can now be told things. A scene lists `claims`, and `hear()` records
 
 ## Not built yet
 
-Engine features that later scenes need: beliefs that become terrain (Mapmaker), sharing beliefs between characters (Eye of the Storm), and the Dream Cycle (Tootle). Several characters taking turns already works and is tested.
+Engine features that later scenes need: sharing beliefs between characters (Eye of the Storm), and the Dream Cycle (Tootle). Several characters taking turns already works and is tested.
 
 Two cards in the scenario plan have thresholds their own numbers cannot reach in 24 turns: the Leviathan's `rise` peaks at 96 of 100, and so does the storm's `damage`. Fix them before building.
 
@@ -146,8 +166,8 @@ The engine has not been connected to the toons player (`../player.js`).
 
 ## Next steps
 
-1. **Show both scenes in `play.html` to two or three people.** Do not explain the tap; the page does not either. Ask only "what did your tap do?" If they cannot say, fix that before building more scenes.
-2. **The Mapmaker**, following its card in the scenario plan. Sailing 13 times reaches the island with no conflict, so its thoughtful ending is too easy as written.
+1. **Show the scenes in `play.html` to two or three people.** Do not explain the tap; the page does not either. Ask only "what did your tap do?" If they cannot say, fix that before building more scenes.
+2. **The Eye of the Storm**, following its card in the scenario plan. Its `damage` cannot reach 100 as written, so fix that first.
 3. Continue in the plan's build order.
 
 ## Decisions

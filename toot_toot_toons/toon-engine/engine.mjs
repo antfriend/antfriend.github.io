@@ -128,6 +128,15 @@ function learn(T, L, action, b, delta) {
   at.assisted = false;
 }
 
+// A belief that settles can become part of the world, true or not, if the scene has a `becomes` rule.
+// It happens once for each belief, after the learner has seen what its own action did.
+function realize(def, s, id, action, b) {
+  const L = s.learners[id], now = L.beliefs[b.key], real = (L.real ??= []);
+  if (now.conf < tuneOf(def).settled || real.includes(b.key)) return null;
+  real.push(b.key);
+  return def.becomes(s.world, id, action, now, s) ?? null;
+}
+
 // One beat. Returns the percept for the renderer to animate, or null when over.
 export function step(def, s) {
   if (s.ending) return null;
@@ -140,11 +149,12 @@ export function step(def, s) {
   const delta = def.learners[id].progress(before, after);
   const T = tuneOf(def);
   learn(T, s.learners[id], action, b, delta);
+  const became = def.becomes ? realize(def, s, id, action, b) : null;
   for (const L of Object.values(s.learners)) L.heed = clamp(L.heed + T.tapRest, 0, 255);
   s.turn++;
   s.ending = def.ending(s.world, s.turn) ?? (s.turn >= def.turns ? def.timeout : null);
   const percept = { turn: s.turn, learner: id, action, context: b.context,
-                    before, after, delta, assisted, ...note };
+                    before, after, delta, assisted, ...note, ...(became && { became }) };
   s.percepts.push(percept);
   return percept;
 }
@@ -200,7 +210,7 @@ touched:${now}
 [/ew]
 **${id} expects: ${action}${ctx ? ` when ${ctx}` : ''}**
 src: scene:${def.id}
-eff:${b.eff}`);
+eff:${b.eff}${L.real?.includes(key) ? '\nterrain:true' : ''}`);
     });
     const ids = Object.keys(def.claims ?? {});
     for (const [k, c] of Object.entries(L.claims)) {

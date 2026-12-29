@@ -108,26 +108,32 @@ Built. The rules are in `scenes/hollow-ford.mjs`, and the results are in `FINDIN
 
 ### 5.3 The Mapmaker of the Unfinished Sea
 
-**Goal:** Isel reaches the island.
-**World:** `distance` 100 falling to 0, `land`, `conflict`, each 0-100.
-**Twist:** when a belief reaches `conf` 150 it becomes terrain. True or not, it is now real.
+Built. The rules are in `scenes/mapmaker.mjs`, and the results are in `FINDINGS.md`.
+
+**Goal:** Isel reaches the island that is on no chart.
+**World:** `distance` 100 falling to 0, `land` and `blur`, each 0-100, and `terrain`.
+**Twist:** when a belief settles (`conf` 150) it becomes terrain, true or not. If she is sure something helps, it is a current from then on. If she is sure it does not, it is a reef.
 
 | Tap | Action | Hidden rule |
 |---|---|---|
-| Boat | `sail` | distance -8; -3 if land is above 60 |
-| Quill | `draw_coast` | land +12; conflict +8 if it disagrees with a settled belief |
-| Atlas | `read_atlas` | distance -4, land +4 |
-| Fog | `enter_fog` | distance -12 or +6, by seed; conflict +3 |
-| Tomorrow's entry | `follow_entry` | distance -15, conflict +15 |
-| Blank page | `leave_blank` | conflict -10, land -5 |
+| Boat | `sail` | distance -9, or -4 in a crowded sea (land 65 or more), or -1 past the last longitude (distance 52 or less) |
+| Quill | `draw_coast` | land +15, blur +5 |
+| Atlas | `read_atlas` | distance -2, land +8 |
+| Fog | `enter_fog` | past the last longitude, distance -21 or +6, by chance; the odds are far better in a calm sea; blur +5 |
+| Tomorrow's entry | `follow_entry` | distance -12, or -2 if followed twice running; blur +22 |
+| Blank page | `leave_blank` | blur -16, land -6 |
+
+Each new piece of terrain adds land 12. A current adds 3 to what its action does, and a reef takes 3 away. Being sure of two opposite things adds blur 23: naming against leaving blank, and the old atlas against tomorrow's entry.
 
 | Ending | Condition |
 |---|---|
-| The page left blank | distance 0 and conflict < 30 |
-| The vast contradictory world | distance 0 |
-| The safe, tiny world | land >= 100, or time runs out |
+| The page left blank | distance 0 and blur under 25 |
+| A vast, blurred world | distance 0 |
+| A small, safe sea | land >= 100, or time runs out |
 
-**Watch for:** fog must not lower `conf`, which would break the tap rule. Tapping it raises the `sal` of a record that contradicts a settled belief, and Isel does the doubting herself.
+**Changed from the first card:** sailing alone used to win the thoughtful ending. Now boats stall past the last longitude, as they do in the story, and only the fog leads on.
+
+**Watch for:** players need to see that a certainty became real, and that a calm sea makes the fog kinder.
 
 ### 5.4 The Eye of the Storm
 
@@ -292,7 +298,7 @@ Repeat the playtest with new people, since earlier testers already know the secr
 |---|---|---|---|---|---|---|
 | Last Call | yes | 8 of 8, one borderline | yes | | | |
 | Hollow Ford | yes | 8 of 8 | yes | | | |
-| Mapmaker | | | | | | |
+| Mapmaker | yes | 8 of 8 | yes | | | |
 | Eye of the Storm | | | | | | |
 | Two Weavers | | | | | | |
 | Leviathan's Eye | | | | | | |

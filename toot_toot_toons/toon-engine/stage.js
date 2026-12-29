@@ -5,7 +5,8 @@
 //   ?beat=2500    ms for each turn        ?mind=1    the character's beliefs open from the start
 import { createScene, tap, step, belief, forecast, outcome } from './engine.mjs';
 
-const SCENES = { 'last-call': 'Last Call at the Blink', 'hollow-ford': 'The Census of Hollow Ford' };
+const SCENES = { 'last-call': 'Last Call at the Blink', 'hollow-ford': 'The Census of Hollow Ford',
+  mapmaker: 'The Mapmaker of the Unfinished Sea' };
 const $ = id => document.getElementById(id), ask = new URLSearchParams(location.search);
 const pick = Object.hasOwn(SCENES, ask.get('scene') ?? '') ? ask.get('scene') : 'last-call';
 const view = (await import(`./stages/${pick}.js`)).default, { scene, things } = view;
@@ -76,7 +77,7 @@ function drawMind() {
   const rows = Object.keys(ACTIONS).map(a => {
     const b = belief(scene, s, WHO, a), tried = b.key in L.beliefs;
     const thinks = !tried ? 'not tried' : b.eff > 5 ? 'helps a lot' : b.eff > 0 ? 'helps' : b.eff > -3 ? 'does little' : 'a setback';
-    return `<tr class="${last === a ? 'now' : ''}"><td>${view.expects[a]}${view.when[b.context] ?? ''}</td><td>${thinks}</td><td>${meter(b.conf)}</td><td>${meter(L.attention[a].sal)}</td></tr>`;
+    return `<tr class="${last === a ? 'now' : ''}"><td>${view.expects[a]}${view.when[b.context] ?? ''}</td><td>${thinks}${L.real?.includes(b.key) ? ', and it is real' : ''}</td><td>${meter(b.conf)}</td><td>${meter(L.attention[a].sal)}</td></tr>`;
   }).join('');
   const told = Object.entries(L.claims).map(([k, c]) => `<tr><td>${scene.claims[k].text}</td><td>${meter(c.conf)}</td><td>${c.by.join(', ')}</td></tr>`).join('');
   const world = Object.entries(s.world).filter(([, v]) => typeof v === 'number').map(([k, v]) => `${k} ${v}`).join(', ');

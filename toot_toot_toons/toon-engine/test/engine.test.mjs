@@ -5,6 +5,7 @@ import { createScene, tap, step, forecast, toTTDB, hear, strain } from '../engin
 import lastCall, { makeLastCall, withoutContext } from '../scenes/last-call.mjs';
 
 import hollowFord from '../scenes/hollow-ford.mjs';
+import mapmaker from '../scenes/mapmaker.mjs';
 
 const plain = withoutContext(makeLastCall());
 const targets = ['velvet', 'rose', 'lamp', 'door', 'umbrella', 'smoke'];
@@ -170,4 +171,42 @@ test('Hollow Ford: endings mean what they say, and saved scenes resume', () => {
   const b = JSON.parse(JSON.stringify(a));
   while (!a.ending) { step(hollowFord, a); step(hollowFord, b); }
   assert.deepEqual(a, b);
+});
+
+test('a settled belief becomes terrain once, after the act that settled it', () => {
+  let made = 0, clashes = 0;
+  for (let i = 1; i <= 400; i++) {
+    const s = createScene(mapmaker, i);
+    while (!s.ending) {
+      const was = structuredClone(s.learners.isel.real ?? []), p = step(mapmaker, s), L = s.learners.isel;
+      const fresh = (L.real ?? []).filter(k => !was.includes(k));
+      assert.equal(new Set(L.real ?? []).size, (L.real ?? []).length);
+      for (const k of fresh) assert.ok(L.beliefs[k].conf >= mapmaker.tune.settled || L.beliefs[k].conf >= 150);
+      if (!fresh.length) assert.equal(p.became, undefined);
+      if (p.became) {
+        made++; clashes += p.became.clash;
+        assert.ok(p.action in s.world.terrain);
+        assert.ok(!(p.action in p.after.terrain) || p.became.clash);   // the percept is what she saw, before it was real
+      }
+    }
+  }
+  assert.ok(made > 0 && clashes > 0);
+  assert.equal(step(lastCall, createScene(lastCall, 1)).became, undefined);   // only in scenes that ask for it
+});
+
+test('Mapmaker: endings mean what they say, and saved scenes resume', () => {
+  const seen = new Set(), help = mapmaker.strategies['sail, then fog'];
+  for (let i = 1; i <= 800; i++) {
+    const s = finish(mapmaker, i, i % 2 ? () => [] : t => (t.turn % 3 ? [] : [help(t)])), w = s.world;
+    seen.add(s.ending);
+    assert.ok(s.turn <= mapmaker.turns);
+    assert.equal(s.ending === 'tiny_world', w.distance > 0);
+  }
+  assert.deepEqual([...seen].sort(), [...mapmaker.endings].sort());
+  const a = createScene(mapmaker, 5);
+  for (let i = 0; i < 8; i++) step(mapmaker, a);
+  const b = JSON.parse(JSON.stringify(a));
+  while (!a.ending) { step(mapmaker, a); step(mapmaker, b); }
+  assert.deepEqual(a, b);
+  assert.match(toTTDB(mapmaker, a, 0), /terrain:true/);
 });
