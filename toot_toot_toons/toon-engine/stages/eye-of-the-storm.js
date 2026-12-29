@@ -5,18 +5,21 @@ import scene from '../scenes/eye-of-the-storm.mjs';
 const AT = { storm: [96, 104], sails: [320, 112], lighthouse: [556, 116], port: [130, 282], iris: [320, 270], starboard: [510, 282], deep: [320, 424] };
 const ICON = { steer_light: '💡', reef_sails: '⛵', steer_eye: '🌀', follow_deep: '👁', call: '📣' };
 const NOUN = { steer_light: 'the lighthouse', reef_sails: 'the sails', steer_eye: 'the storm’s eye', follow_deep: 'the deep' };
-const NAME = { iris: 'Captain Iris', port: 'Port', starboard: 'Starboard' };
+export const NAME = { iris: 'Captain Iris', port: 'Port', starboard: 'Starboard' };
 
 // One eyeball of the crew. `iris` and `lid` are moved by the stage; tapping the sailor asks them to speak up.
-const sailor = (id, body, eye, hat) => `
-  <g id="hero-${id}" class="move" data-tap="${id}" role="button" tabindex="0" aria-label="${NAME[id]}">
+export const sailor = (id, body, eye, hat, tapped = true, badges = '') => `
+  <g id="hero-${id}" class="move"${tapped ? ` data-tap="${id}" role="button" tabindex="0" aria-label="${NAME[id]}"` : ''}>
     <path d="M-18 30h36l10 52h-56z" fill="${body}" stroke="#17131c" stroke-width="4"/>
     <circle r="40" fill="#fff" stroke="#17131c" stroke-width="4"/>
     <g id="iris-${id}" class="move"><circle r="17" fill="${eye}"/><circle r="8" fill="#17131c"/></g>
     <g clip-path="url(#ball)"><rect id="lid-${id}" class="move" x="-42" y="-128" width="84" height="88" fill="#c98b6b" stroke="#17131c" stroke-width="4"/></g>
-    ${hat}<circle class="hit" r="50"/>
+    ${hat}${badges}${tapped ? '<circle class="hit" r="50"/>' : ''}
   </g>`;
-const bandana = c => `<path d="M-39-12Q-34-46 0-46T39-12Q0-34-39-12Z" fill="${c}" stroke="#17131c" stroke-width="3"/><path d="M36-18l16-6-4 14z" fill="${c}" stroke="#17131c" stroke-width="3"/>`;
+export const bandana = c => `<path d="M-39-12Q-34-46 0-46T39-12Q0-34-39-12Z" fill="${c}" stroke="#17131c" stroke-width="3"/><path d="M36-18l16-6-4 14z" fill="${c}" stroke="#17131c" stroke-width="3"/>`;
+
+export const cap = '<path d="M-44-20Q-50-46-30-50Q0-74 30-50Q50-46 44-20Q0-40-44-20Z" fill="#2b3a6a" stroke="#17131c" stroke-width="4"/><circle cy="-46" r="6" fill="#ffb02e"/>';
+export const wheel = '<path d="M-34 0H34M0-34V34M-24-24L24 24M24-24L-24 24" stroke="#17131c" stroke-width="8" stroke-linecap="round"/><path d="M-32 0H32M0-32V32M-23-23L23 23M23-23L-23 23" stroke="#ffb02e" stroke-width="4" stroke-linecap="round"/><circle r="22" fill="none" stroke="#17131c" stroke-width="11"/><circle r="22" fill="none" stroke="#ffb02e" stroke-width="6"/>';
 
 export default {
   scene, minds: 'the crew’s minds', song: '../../sounds/shanty.MP3',
@@ -83,8 +86,8 @@ export default {
   <path d="M20 326H620L560 402H80Z" fill="#8a4a2c" stroke="#17131c" stroke-width="5"/><path d="M36 346H604M52 366H588" stroke="#5a2f1c" stroke-width="3"/>
   <g pointer-events="none"><path d="M225 218V236" stroke="#17131c" stroke-width="4"/><rect x="207" y="236" width="36" height="46" rx="8" fill="#17131c"/><g id="flame" class="slow"><path d="M0-20Q16 0 0 14Q-16 0 0-20Z" fill="#ffb02e"/></g><path d="M225 282V326" stroke="#17131c" stroke-width="6"/></g>
   ${sailor('port', '#e2574c', '#d03a30', bandana('#e2231a'))}${sailor('starboard', '#3f9d68', '#2f9d58', bandana('#2f9d58'))}
-  ${sailor('iris', '#2b3a6a', '#d98a2b', '<path d="M-44-20Q-50-46-30-50Q0-74 30-50Q50-46 44-20Q0-40-44-20Z" fill="#2b3a6a" stroke="#17131c" stroke-width="4"/><circle cy="-46" r="6" fill="#ffb02e"/>')}
-  <g pointer-events="none"><g id="helm" class="move"><path d="M-34 0H34M0-34V34M-24-24L24 24M24-24L-24 24" stroke="#17131c" stroke-width="8" stroke-linecap="round"/><path d="M-32 0H32M0-32V32M-23-23L23 23M23-23L-23 23" stroke="#ffb02e" stroke-width="4" stroke-linecap="round"/><circle r="22" fill="none" stroke="#17131c" stroke-width="11"/><circle r="22" fill="none" stroke="#ffb02e" stroke-width="6"/></g></g>
+  ${sailor('iris', '#2b3a6a', '#d98a2b', cap)}
+  <g pointer-events="none"><g id="helm" class="move">${wheel}</g></g>
   <path d="M0 384q20-12 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0V480H0Z" fill="#17384f"/>
   <g data-tap="deep" role="button" tabindex="0" aria-label="The eye in the deep"><path d="M236 430Q320 360 404 430Q320 490 236 430Z" fill="#dff3ff" stroke="#17131c" stroke-width="4"/><circle cx="320" cy="428" r="24" fill="#2e7fc0"/><circle cx="320" cy="428" r="11" fill="#17131c"/><circle class="hit" cx="320" cy="424" r="50"/></g>
   <rect id="gloom" class="slow" y="28" width="640" height="452" fill="#0b0710" opacity="0" pointer-events="none"/>

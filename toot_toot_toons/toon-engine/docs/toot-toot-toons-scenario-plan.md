@@ -137,6 +137,8 @@ Each new piece of terrain adds land 12. A current adds 3 to what its action does
 
 ### 5.4 The Eye of the Storm
 
+**Since replaced on the toons page** by `scenes/storm-lesson.mjs`, where the player teaches and then lets go. See `FINDINGS.md`, section 10. This card describes the first version.
+
 Built. The rules are in `scenes/eye-of-the-storm.mjs`, and the results are in `FINDINGS.md`.
 
 **Goal:** the crew agrees on a heading and gets home.

@@ -61,11 +61,12 @@ export function belief(def, s, id, action) {
 // The player's only verb. Changes attention (`sal`, `assisted` and `heed`) and nothing else.
 // A learner tapped too often heeds each tap less, until it has been left alone for a while.
 // In a crew, a scene's `notices` rule can say who sees a tap: by default, everyone who has a use for it.
+// A scene's `alone` rule can end the player's part: from then on nobody notices a tap.
 // Returns true if the target exists, so the stage can show "I noticed that".
 export function tap(def, s, target) {
   const T = tuneOf(def);
   let hit = false;
-  if (s.ending) return hit;
+  if (s.ending || def.alone?.(s)) return hit;
   for (const [id, L] of Object.entries(def.learners)) {
     if (def.notices && !def.notices(s, id, target, actor(def, s))) continue;
     const me = s.learners[id], worth = Math.trunc((T.tapSal * me.heed) / 255);

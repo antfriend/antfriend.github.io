@@ -6,7 +6,8 @@
 import { createScene, tap, step, belief, forecast, outcome, actor } from './engine.mjs';
 
 const SCENES = { 'last-call': 'Last Call at the Blink', 'hollow-ford': 'The Census of Hollow Ford',
-  mapmaker: 'The Mapmaker of the Unfinished Sea', 'eye-of-the-storm': 'The Eye of the Storm' };
+  mapmaker: 'The Mapmaker of the Unfinished Sea', 'storm-lesson': 'The Eye of the Storm',
+  'eye-of-the-storm': 'The Eye of the Storm, first version' };
 const $ = id => document.getElementById(id), ask = new URLSearchParams(location.search);
 const pick = Object.hasOwn(SCENES, ask.get('scene') ?? '') ? ask.get('scene') : 'last-call';
 const view = (await import(`./stages/${pick}.js`)).default, { scene, things } = view;
@@ -53,7 +54,8 @@ function look(t, id = IDS[0]) {     // the eye turns to a thing
 
 function draw() {
   view.draw(s, kit);
-  [...$('bulbs').children].forEach((b, i) => b.setAttribute('fill', i < scene.turns - s.turn ? '#ffb02e' : '#241a2c'));
+  document.body.toggleAttribute('data-alone', !!scene.alone?.(s));   // nobody can hear the player now
+  [...$('bulbs').children].forEach((b, i) => b.setAttribute('fill', i < scene.turns - s.turn ? view.bulb?.(i) ?? '#ffb02e' : '#241a2c'));
   drawHeed(); drawForecast(); drawMind();
 }
 const drawHeed = () => IDS.forEach(id => move(part('lid', id), 0, 44 * (1 - s.learners[id].heed / 255)));   // pestered, the eyelid droops
@@ -95,6 +97,7 @@ function mindOf(id) {
 
 function onTap(t) {
   if (document.body.dataset.state !== 'playing') return;
+  if (scene.alone?.(s)) { $('tapnote').textContent = view.deaf; return; }
   const id = who(t), { at, name } = one(id), heed = s.learners[id].heed / 255, tired = heed < .4;
   if (!tap(scene, s, t)) return;
   pointed[id] = (pointed[id] ?? []).filter(p => p !== t).concat(t); tuned[id] = tired;
@@ -132,7 +135,7 @@ function beat() {
   look(actionsOf(id)[p.action].tap, id); view.perform(p, s, kit);
   clearTimeout(undo); undo = setTimeout(rest, Math.min(1700, BEAT * .5));
   draw();
-  timer = setTimeout(s.ending ? finish : beat, BEAT);
+  timer = setTimeout(s.ending ? finish : beat, p.breaks ? BEAT * 1.8 : BEAT);
 }
 
 function start(n) {
@@ -151,7 +154,7 @@ function finish() {
   document.body.dataset.state = 'over'; $('pause').disabled = true; song.pause();
   $('caption').textContent = $('tapnote').textContent = '';
   $('vh').textContent = e.title; $('vp').textContent = e.text;
-  $('vq').textContent = `${view.learned[o.understood ? 0 : 1]} Endings found: ${kept.seen.length} of ${scene.endings.length}.`;
+  $('vq').textContent = view.lesson?.(s) ?? `${view.learned[o.understood ? 0 : 1]} Endings found: ${kept.seen.length} of ${scene.endings.length}.`;
   $('go').textContent = view.again[0]; $('same').hidden = false; $('veil').hidden = false; $('go').focus({ preventScroll: true });
   drawForecast(); drawMind();
 }
@@ -164,6 +167,7 @@ function pause(on) {
 }
 
 document.title = view.title + ': rough stage'; $('title').textContent = view.title;
+$('goal').textContent = view.goal ?? ''; $('goal').hidden = !view.goal;
 $('stage').setAttribute('aria-label', view.place); $('stage').innerHTML = view.svg;
 [$('vh').textContent, $('vp').textContent] = view.intro; $('same').textContent = view.again[1];
 $('bulbs').innerHTML = Array.from({ length: scene.turns }, (_, i) => `<circle cx="${22 + i * 26}" cy="14" r="7" fill="#ffb02e"/>`).join('');

@@ -16,7 +16,8 @@ export function players(def) {
   for (const [name, f] of Object.entries(def.strategies)) add(name, f, true);
   for (const t of all) add(`only ${t}`, () => t);
   add('scattered', (s, i) => all[(s.turn * 7 + i) % all.length]);
-  out.everything = { tap: () => all };
+  // In a lesson the first tap is heeded most, so nothing may always come first.
+  out.everything = { tap: s => (def.alone ? all.map((_, i) => all[(i + s.turn) % all.length]) : all) };
   return out;
 }
 
@@ -47,7 +48,40 @@ function forecastHit(def, runs, from) {
   return n ? (ok * 100) / n : 0;
 }
 
+// A lesson is a scene where the player's part ends before the scene does (`alone`). What matters is whether
+// teaching pays, so it has checks of its own.
+function lessonReport(def, runs, from) {
+  const who = players(def), rows = Object.fromEntries(Object.entries(who).map(([n, p]) => [n, run(def, p, runs, from)]));
+  const won = n => rows[n].ends[def.best], none = won('no taps'), helpers = Object.keys(who).filter(n => who[n].help);
+  const best = helpers.reduce((a, b) => (won(b) > won(a) ? b : a));
+  const [first] = Object.keys(def.strategies), little = won(`${first} /4`);
+  const wrong = def.distractions.flatMap(t => PACES.map(p => `only ${t} /${p}`)).reduce((a, b) => (won(b) > won(a) ? b : a));
+  const half = def.halves.flatMap(t => PACES.map(p => `only ${t} /${p}`)).reduce((a, b) => (won(b) > won(a) ? b : a));
+  // The badges the player sees must mean something: compare crews that let go with many and with few.
+  const lit = { many: [0, 0], few: [0, 0] };
+  for (let i = from; i < from + runs; i++) {
+    const s = createScene(def, i), p = i % 2 ? who['no taps'] : who[best];
+    while (!def.alone(s)) { for (const t of p.tap(s, i)) tap(def, s, t); step(def, s); }
+    const n = def.badges(s), side = n >= 5 ? lit.many : n <= 2 ? lit.few : null;
+    while (!s.ending) step(def, s);
+    if (side) { side[0]++; side[1] += s.ending === def.best; }
+  }
+  const rate = ([n, k]) => (n ? (k * 100) / n : 0), gap = rate(lit.many) - rate(lit.few);
+  const checks = [
+    ['Always finishes', Object.values(rows).every(r => !r.late), `limit ${def.turns} turns`],
+    ['Untaught, they usually fail (5-35%)', none >= 5 && none <= 35, `${none.toFixed(1)}%`],
+    ['Good teaching wins (75-95%)', won(best) >= 75 && won(best) <= 95, `${won(best).toFixed(1)}%, ${best}`],
+    ['A little teaching helps (>= +10 points)', little - none >= 10, `+${(little - none).toFixed(1)}, ${first} /4`],
+    ['Half the lesson is not enough (<= best - 25)', won(best) - won(half) >= 25, `${won(half).toFixed(1)}%, ${half}`],
+    ['Teaching the wrong thing does not (<= +5)', won(wrong) - none <= 5, `${(won(wrong) - none).toFixed(1)}, ${wrong}`],
+    ['Spamming is poor teaching (<= +10)', won('everything') - none <= 10, `${(won('everything') - none).toFixed(1)}`],
+    ['Badges tell the truth (>= 40 points apart)', gap >= 40, `${rate(lit.many).toFixed(0)}% with 5 or 6, ${rate(lit.few).toFixed(0)}% with 0 to 2`],
+  ];
+  return { rows, checks };
+}
+
 export function report(def, runs = 2000, from = 1) {
+  if (def.alone) return lessonReport(def, runs, from);
   const who = players(def);
   const rows = Object.fromEntries(Object.entries(who).map(([n, p]) => [n, run(def, p, runs, from)]));
   const none = rows['no taps'], all = Object.values(rows);

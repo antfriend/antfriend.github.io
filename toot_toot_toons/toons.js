@@ -48,14 +48,14 @@ export const TOONS = [
 // The games, listed below the toons: scenes of toon-engine/, played on its stage. The player only points at
 // things, and the character decides. After a change here, run tools/game-stills.mjs and then tools/meta.mjs.
 export const GAMES = [
+  { scene:"storm-lesson", title:"The Eye of the Storm", note:"Teach the crew, then let go. Can they get home without you?",
+    about:"Captain Iris, Port and Starboard are learning to sail. Point at the lighthouse or the sails to show them what to do while the water is calm. Then the storm comes, they cannot hear you, and they have to get home on what they learned." },
   { scene:"last-call", title:"Last Call at the Blink", note:"Help Lash win a dance before the smoke closes in.",
     about:"Lash wants one dance with Velvet before the club closes, and a jealous coil of smoke is in the way. Point at the lamp, the rose, the door or the umbrella, and he may try it. There are three endings." },
   { scene:"hollow-ford", title:"The Census of Hollow Ford", note:"Help Mara hear about the man nobody wrote down.",
     about:"Mara Quill has a register to balance, and a man at the mill who is not in it. Point her at the people who know him, or at the book that does not, and see what she writes. There are three endings." },
   { scene:"mapmaker", title:"The Mapmaker of the Unfinished Sea", note:"Help Isel reach an island that is on no chart.",
     about:"Isel Varra is looking for an island on no chart, and whatever she grows sure of becomes real. Point at the boat, the fog or the blank page, and see what sea she makes. There are three endings." },
-  { scene:"eye-of-the-storm", title:"The Eye of the Storm", note:"Help a crew of three agree on the way home.",
-    about:"Captain Iris, Port and Starboard take turns at the wheel in a storm. Each sees only part of what is happening, and says what they think. Point at the lighthouse, the sails or a sailor, and see whether they get home. There are three endings." },
 ];
 export const gameAt = g => "toon-engine/play.html?scene=" + g.scene, gameStill = g => `art/game-${g.scene}.jpg`;
 

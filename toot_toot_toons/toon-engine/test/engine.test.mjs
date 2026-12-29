@@ -7,6 +7,7 @@ import lastCall, { makeLastCall, withoutContext } from '../scenes/last-call.mjs'
 import hollowFord from '../scenes/hollow-ford.mjs';
 import mapmaker from '../scenes/mapmaker.mjs';
 import storm from '../scenes/eye-of-the-storm.mjs';
+import lesson, { LESSON } from '../scenes/storm-lesson.mjs';
 
 const plain = withoutContext(makeLastCall());
 const targets = ['velvet', 'rose', 'lamp', 'door', 'umbrella', 'smoke'];
@@ -258,4 +259,36 @@ test('Eye of the Storm: endings mean what they say, and saved scenes resume', ()
   while (!a.ending) { step(storm, a); step(storm, b); }
   assert.deepEqual(a, b);
   assert.match(toTTDB(storm, a, 0), /@LAT82LON1 /);
+});
+
+test('a lesson: taps work until the storm, then nobody hears, and what was learned is kept', () => {
+  const s = createScene(lesson, 1), teach = lesson.strategies['light when low, sails when high'];
+  while (!s.world.storm) {
+    assert.equal(tap(lesson, s, teach(s)), true);
+    const p = step(lesson, s);
+    assert.equal(!!p.breaks, s.turn === LESSON);
+    assert.equal(s.ending, null);
+  }
+  assert.deepEqual([s.turn, s.world.home, s.world.damage], [LESSON, 0, 0]);
+  assert.ok(Object.values(s.learners).every(L => Object.keys(L.beliefs).length));
+  const before = structuredClone(s);
+  assert.equal(tap(lesson, s, 'lighthouse'), false);
+  assert.deepEqual(s, before);
+});
+
+test('the lesson: teaching decides it, and endings mean what they say', () => {
+  const teach = lesson.strategies['light when low, sails when high'], home = { taught: 0, alone: 0 };
+  for (let i = 1; i <= 400; i++) for (const how of ['taught', 'alone']) {
+    const s = finish(lesson, i, how === 'taught' ? t => [teach(t)] : () => []), w = s.world;
+    home[how] += s.ending === 'home';
+    assert.ok(s.turn <= lesson.turns && s.turn > LESSON);
+    assert.equal(s.ending === 'home', w.home >= 100);
+    if (s.ending === 'adrift') assert.ok(w.damage >= 100 || s.turn === lesson.turns);
+  }
+  assert.ok(home.taught > home.alone * 3, JSON.stringify(home));
+  const a = createScene(lesson, 5);
+  for (let i = 0; i < 13; i++) step(lesson, a);
+  const b = JSON.parse(JSON.stringify(a));
+  while (!a.ending) { step(lesson, a); step(lesson, b); }
+  assert.deepEqual(a, b);
 });

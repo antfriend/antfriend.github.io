@@ -5,8 +5,9 @@
 ## In short
 
 - Toon characters can learn their way through a scene, and a tap that only shifts their attention can steer the ending.
-- The shared engine is built, and four scenes run on it: *Last Call at the Blink*, *The Census of Hollow Ford*, *The Mapmaker of the Unfinished Sea* and *The Eye of the Storm*. All 19 tests pass. All four pass all 8 bot checks on the default seeds, Last Call only just.
+- The shared engine is built, and four scenes run on it: *Last Call at the Blink*, *The Census of Hollow Ford*, *The Mapmaker of the Unfinished Sea* and *The Eye of the Storm*. All 21 tests pass. All four pass all 8 bot checks on the default seeds, Last Call only just.
 - All four are playable on a rough stage, `play.html`, and listed as games on the toons page. No playtest has been run yet, and the other three scenes are designs only.
+- The direction has since changed to **teach, then let go**. The first game of that kind, a new *Eye of the Storm*, is built: see section 10.
 - **Next:** a first look with real people.
 
 ## The idea
@@ -22,6 +23,7 @@ Each character keeps a small set of beliefs of the form "doing X here moves me t
 | `scenes/hollow-ford.mjs` | the second scene, where Mara is told things that contradict each other |
 | `scenes/mapmaker.mjs` | the third scene, where what Isel is sure of becomes real |
 | `scenes/eye-of-the-storm.mjs` | the fourth scene, where three characters take turns and tell each other what they believe |
+| `scenes/storm-lesson.mjs` | the same crew as a lesson: teach, then let go |
 | `play.html`, `stage.js` | the rough stage: plain shapes, a line about each tap, beliefs and the forecast bar |
 | `stages/` | how each scene looks and speaks |
 | `bots.mjs` | simulated players and the eight checks |
@@ -162,6 +164,30 @@ Two engine features are new. A `shares` rule names a belief that whoever acted s
 - The forecast is 1 to 2 points better than guessing the favourite at turn 8, and 4 better at turn 12.
 - The first balance passed every check, but each sailor took over 20 turns to get over one tap. No check measures that; it showed up when the scene was played through.
 
+### 10. A change of direction: teach, then let go
+
+On 2026-12-29 the direction changed. The first four scenes work, but their goals come from the puzzle of incompleteness, and are hard to want by instinct. The new pattern keeps the engine and the tap, and changes the objective: **teach the characters, then watch them manage without you.**
+
+`scenes/storm-lesson.mjs` is the first of these, and is now the storm on the toons page. The first version is still on the stage, for comparison. There are 12 turns of lesson, then 12 of storm, when an `alone` rule means nobody notices a tap. What there is to teach is common sense: steer for the light in low waves, take in sail for a high one, and do not be charmed by the cosy lantern or the eye in the deep.
+
+| Player, 2,000 runs | Home |
+|---|---|
+| No taps | 10.4% |
+| The right thing, every turn or every 2nd | 94.0% |
+| The right thing, every 4th turn | 85.4% |
+| The right thing, every 3rd turn (always the same sailor) | 61.3% |
+| Only ever the lighthouse, at its best | 54.0% |
+| Only the lantern, or only the deep | 0 to 2% |
+| Everything | 5.5% |
+
+- It has eight checks of its own, and passes them all on four separate ranges of 2,000 seeds.
+- **Teaching makes far more difference than steering did:** 10% to 94%, against 18% to 69% in the first version.
+- **Occasional good advice helps a lot here**, where in Last Call it backfired.
+- **The badges can be trusted.** A sailor wears one for each thing learned. Crews that let go with 5 or 6 got home about 94% of the time, and with 0 to 2, about 2%.
+- **Untaught crews fail in a way people know:** the lantern feels nice, so they sit by it.
+- **It may be too easy.** A script that read only the captions, and tapped the obvious thing, won 4 of 4. Once somebody has the idea there is little left to master, so later voyages may need a harder lesson.
+- Nothing is gained by holding back: tapping every turn is as good as every 2nd. "Too much help" is not a rule here.
+
 ## What we don't know
 
 - **Whether it is fun.** Every result here is from simulated players.
@@ -191,8 +217,8 @@ The toons page links to the scenes, but the engine has not been connected to its
 ## Next steps
 
 1. **Show the scenes in `play.html` to two or three people.** Do not explain the tap; the page does not either. Ask only "what did your tap do?" If they cannot say, fix that before building more scenes.
-2. **The Two Weavers**, following its card in the scenario plan.
-3. Continue in the plan's build order.
+2. **If teach, then let go plays well**, bring the pattern to the other scenes before building new ones.
+3. The scenario plan's cards and build order were written for the earlier direction. Rework each card before building it.
 
 ## Decisions
 

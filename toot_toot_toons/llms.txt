@@ -115,10 +115,10 @@ Mara Quill comes to count a town where every resident is a numbered line in a re
 
 Each game is a scene from a toon, played in the browser. The player can only point at things. The character notices, and decides for itself what to try and what it has learned.
 
+- [The Eye of the Storm](https://antfriend.github.io/toot_toot_toons/toon-engine/play.html?scene=storm-lesson): Captain Iris, Port and Starboard are learning to sail. Point at the lighthouse or the sails to show them what to do while the water is calm. Then the storm comes, they cannot hear you, and they have to get home on what they learned.
 - [Last Call at the Blink](https://antfriend.github.io/toot_toot_toons/toon-engine/play.html?scene=last-call): Lash wants one dance with Velvet before the club closes, and a jealous coil of smoke is in the way. Point at the lamp, the rose, the door or the umbrella, and he may try it. There are three endings.
 - [The Census of Hollow Ford](https://antfriend.github.io/toot_toot_toons/toon-engine/play.html?scene=hollow-ford): Mara Quill has a register to balance, and a man at the mill who is not in it. Point her at the people who know him, or at the book that does not, and see what she writes. There are three endings.
 - [The Mapmaker of the Unfinished Sea](https://antfriend.github.io/toot_toot_toons/toon-engine/play.html?scene=mapmaker): Isel Varra is looking for an island on no chart, and whatever she grows sure of becomes real. Point at the boat, the fog or the blank page, and see what sea she makes. There are three endings.
-- [The Eye of the Storm](https://antfriend.github.io/toot_toot_toons/toon-engine/play.html?scene=eye-of-the-storm): Captain Iris, Port and Starboard take turns at the wheel in a storm. Each sees only part of what is happening, and says what they think. Point at the lighthouse, the sails or a sailor, and see whether they get home. There are three endings.
 
 ## Related
 
