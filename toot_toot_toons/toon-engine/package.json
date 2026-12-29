@@ -1,0 +1,10 @@
+{
+  "name": "toon-engine",
+  "version": "0.1.0",
+  "description": "Learning-scene engine for Toot Toot Toons",
+  "type": "module",
+  "private": true,
+  "exports": { ".": "./engine.mjs", "./scenes/last-call": "./scenes/last-call.mjs" },
+  "scripts": { "test": "node --test test/engine.test.mjs", "bots": "node bots.mjs" },
+  "engines": { "node": ">=18" }
+}

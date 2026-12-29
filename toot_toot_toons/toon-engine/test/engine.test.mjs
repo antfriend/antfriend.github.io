@@ -1,0 +1,133 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as old from './legacy/toon-core.mjs';
+import { createScene, tap, step, forecast, toTTDB } from '../engine.mjs';
+import lastCall, { makeLastCall, withoutContext } from '../scenes/last-call.mjs';
+
+const plain = withoutContext(makeLastCall());
+const targets = ['velvet', 'rose', 'lamp', 'door', 'umbrella', 'smoke'];
+const taps = {
+  none: () => [],
+  help: s => (s.turn % 3 ? [] : [s.world.lampLow ? 'rose' : 'lamp']),
+  scattered: (s, i) => (s.turn % 3 ? [] : [targets[(s.turn * 7 + i) % 6]]),
+};
+const finish = (def, seed, f = () => []) => {
+  const s = createScene(def, seed);
+  while (!s.ending) { for (const t of f(s, seed)) tap(def, s, t); step(def, s); }
+  return s;
+};
+
+for (const [name, f] of Object.entries(taps)) {
+  test(`port matches the original core, seeds 1-2000, taps: ${name}`, () => {
+    for (let i = 1; i <= 2000; i++) {
+      const a = old.createScene(i), b = createScene(plain, i);
+      while (!a.ending) {
+        for (const t of f(a, i)) { old.tap(a, t); tap(plain, b, t); }
+        const p = old.step(a);
+        const { learner, context, ...q } = step(plain, b);
+        assert.deepEqual(q, p);
+      }
+      assert.equal(b.ending, a.ending);
+      for (const [k, v] of Object.entries(a.beliefs)) {
+        const n = b.learners.lash.beliefs[k] ?? { eff: 0, conf: 64, rev: 0 };
+        assert.deepEqual({ ...n, ...b.learners.lash.attention[k] }, v);
+      }
+    }
+  });
+}
+
+test('port gives the same forecast as the original core', () => {
+  for (let i = 1; i <= 10; i++) {
+    const a = old.createScene(i), b = createScene(plain, i);
+    while (!a.ending) {
+      assert.deepEqual(forecast(plain, b, 50), old.forecast(a, 50));
+      old.step(a); step(plain, b);
+    }
+  }
+});
+
+test('same seed and taps replay identically', () => {
+  assert.deepEqual(finish(lastCall, 7, taps.help), finish(lastCall, 7, taps.help));
+});
+
+test('every ending is reachable, within the turn limit', () => {
+  const seen = new Set();
+  const smoke = s => (s.turn % 3 ? [] : ['smoke']);
+  for (let i = 1; i <= 1000; i++) for (const s of [finish(lastCall, i), finish(lastCall, i, smoke)]) {
+    assert.ok(s.turn <= lastCall.turns);
+    seen.add(s.ending);
+  }
+  assert.deepEqual([...seen].sort(), [...lastCall.endings].sort());
+});
+
+test('tap changes only attention; unknown targets do nothing', () => {
+  const s = createScene(lastCall, 3); step(lastCall, s);
+  const before = structuredClone(s);
+  assert.equal(tap(lastCall, s, 'chair'), false);
+  assert.deepEqual(s, before);
+  assert.equal(tap(lastCall, s, 'rose'), true);
+  assert.notDeepEqual(s, before);
+  s.learners.lash.attention = before.learners.lash.attention;
+  s.learners.lash.heed = before.learners.lash.heed;
+  assert.deepEqual(s, before);
+});
+
+test('constant tapping counts for less, and rest restores it', () => {
+  const s = createScene(lastCall, 3), at = s.learners.lash.attention;
+  const worth = t => { const a = t === 'rose' ? at.offer_rose : at.turn_lamp, was = a.sal; tap(lastCall, s, t); return a.sal - was; };
+  const first = worth('rose'), second = worth('lamp');
+  assert.ok(first > 0 && second < first);
+  while (!s.ending && s.learners.lash.heed < 255) step(lastCall, s);
+  assert.equal(s.learners.lash.heed, 255);
+  assert.equal(createScene(plain, 3).learners.lash.heed, 255);
+  const p = createScene(plain, 3);
+  for (let i = 0; i < 9; i++) tap(plain, p, 'rose');
+  assert.equal(p.learners.lash.heed, 255);          // off by default
+});
+
+test('ranges hold, and rev changes only with eff', () => {
+  for (let i = 1; i <= 300; i++) {
+    const s = createScene(lastCall, i);
+    while (!s.ending) {
+      for (const t of taps.scattered(s, i)) tap(lastCall, s, t);
+      const was = structuredClone(s.learners.lash.beliefs);
+      step(lastCall, s);
+      for (const [k, b] of Object.entries(s.learners.lash.beliefs)) {
+        const w = was[k] ?? { eff: 0, rev: 0 };
+        assert.ok(b.conf >= 0 && b.conf <= 255);
+        assert.equal(b.rev !== w.rev, b.eff !== w.eff);
+      }
+      for (const a of Object.values(s.learners.lash.attention)) assert.ok(a.sal >= 0 && a.sal <= 255);
+    }
+  }
+});
+
+test('forecast leaves the scene and its future unchanged', () => {
+  const a = createScene(lastCall, 11), b = createScene(lastCall, 11);
+  while (!a.ending) {
+    const before = structuredClone(a);
+    forecast(lastCall, a, 20);
+    assert.deepEqual(a, before);
+    step(lastCall, a); step(lastCall, b);
+  }
+  assert.deepEqual(a, b);
+});
+
+test('a saved scene resumes exactly', () => {
+  const a = createScene(lastCall, 5);
+  for (let i = 0; i < 5; i++) step(lastCall, a);
+  const b = JSON.parse(JSON.stringify(a));
+  while (!a.ending) { step(lastCall, a); step(lastCall, b); }
+  assert.deepEqual(a, b);
+});
+
+test('several learners take turns with separate beliefs', () => {
+  const learner = { actions: { wait: { tap: 'x' } }, progress: (b, a) => a.n - b.n };
+  const duo = { id: 'duo', turns: 6, endings: ['done'], best: 'done', timeout: 'done',
+    world: () => ({ n: 0 }), learners: { a: learner, b: learner },
+    act(w, id) { w.n += id === 'a' ? 2 : 4; }, ending: () => null };
+  const s = finish(duo, 1);
+  assert.deepEqual(s.percepts.map(p => p.learner), ['a', 'b', 'a', 'b', 'a', 'b']);
+  assert.notDeepEqual(s.learners.a.beliefs, s.learners.b.beliefs);
+  assert.match(toTTDB(duo, s, 0), /@LAT81LON1 /);
+});
