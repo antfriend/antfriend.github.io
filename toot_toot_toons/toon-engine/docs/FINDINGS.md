@@ -187,10 +187,30 @@ On 2026-12-29 the direction changed. The first four scenes work, but their goals
 - **Untaught crews fail in a way people know:** the lantern feels nice, so they sit by it.
 - **It may be too easy.** A script that read only the captions, and tapped the obvious thing, won 4 of 4. Once somebody has the idea there is little left to master, so later voyages may need a harder lesson.
 - Nothing is gained by holding back: tapping every turn is as good as every 2nd. "Too much help" is not a rule here.
+- The table was measured before tap fatigue was turned off (section 11). A crew taught right every time still gets home about 93% of the time.
+
+### 11. The first playtest, and what it changed
+
+One person, the project's owner, played the first build of the lesson on 2026-12-29. They could tell that the circles were for tapping, but not why or when. They could not read the messages in time, did not notice the storm arrive, and did not want another go because they did not understand it. What did work was the picture: the sea getting rough made them care about the crew and want to help.
+
+So the rules stayed, and the way the game is told changed:
+
+| Before | Now |
+|---|---|
+| A clock ran all through the lesson | Each turn asks one short question, and waits as long as you like |
+| The player had to work out what to teach | The two rules are on the first card, and each is pointed out the first time it comes up |
+| Two long lines of text each turn | A few words. The sail shrinks, the ship lurches, glides or rides over the wave |
+| The storm came in a caption | Everything stops, and the player presses "Let go" |
+| A tap might be ignored | A sailor who is pointed at something does it: tap fatigue is off here |
+| Lights counting down turns | Lessons learned out of 6, then a small ship on its way home |
+
+With a tap every turn, and a random tap in place of each wrong one, crews get home 10% of the time after random teaching, 61% when half of it is right, 84% at three in four, and 93% when it is all right.
+
+**Lesson:** the bots had passed this game on every check. They read no captions and feel no clock, so they cannot say whether a person can follow it.
 
 ## What we don't know
 
-- **Whether it is fun.** Every result here is from simulated players.
+- **Whether it is fun.** Nearly every result here is from simulated players. One person has played one game (section 11).
 - **Whether players can read it.** They must see that a tap was noticed, and why Lash then did something else.
 - **Whether the balance is robust.** Last Call is the tightest of the four. A simulated player who tries every tap on hidden copies before choosing still wins 98% to 100%. No person can do that, but one who learns the rules well may beat 90%.
 - **Whether the other scenes work.** Their numbers have never been run.

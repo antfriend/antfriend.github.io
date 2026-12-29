@@ -16,8 +16,8 @@ export function players(def) {
   for (const [name, f] of Object.entries(def.strategies)) add(name, f, true);
   for (const t of all) add(`only ${t}`, () => t);
   add('scattered', (s, i) => all[(s.turn * 7 + i) % all.length]);
-  // In a lesson the first tap is heeded most, so nothing may always come first.
-  out.everything = { tap: s => (def.alone ? all.map((_, i) => all[(i + s.turn) % all.length]) : all) };
+  // The stage takes one tap a turn in a lesson, so there it means any old thing, a different one each time.
+  out.everything = { tap: (s, i) => (def.alone ? [all[(Math.imul(i * 31 + s.turn, 0x9e3779b1) >>> 16) % all.length]] : all) };
   return out;
 }
 

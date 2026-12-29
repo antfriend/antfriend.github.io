@@ -23,6 +23,7 @@ try { kept = { ...kept, ...JSON.parse(localStorage.getItem(KEEP)) }; } catch { /
 const keep = () => { try { localStorage.setItem(KEEP, JSON.stringify(kept)); } catch { /* not kept */ } };
 
 let s = createScene(scene, 1), played = false, seed = 0, timer = 0, undo = 0, last = null, sound = true;
+let asking = false, waiting = null;  // a view that `waits` stops at each turn of the lesson until the player chooses; what a pause put off
 let pointed = {}, tuned = {};       // for each character: what they have been pointed at since they last acted, and if they were tired of it
 
 // What a view may use to move its shapes about.
@@ -61,7 +62,7 @@ function draw() {
 const drawHeed = () => IDS.forEach(id => move(part('lid', id), 0, 44 * (1 - s.learners[id].heed / 255)));   // pestered, the eyelid droops
 
 function drawForecast() {
-  const show = played && (kept.plays > 0 || ask.get('bar') === '1');
+  const show = !view.waits && played && (kept.plays > 0 || ask.get('bar') === '1');
   $('forecast').hidden = !show;
   if (!show) return;
   const f = forecast(scene, s, 60), parts = [];
@@ -97,6 +98,7 @@ function mindOf(id) {
 
 function onTap(t) {
   if (document.body.dataset.state !== 'playing') return;
+  if (view.waits && !asking && !scene.alone?.(s)) return;
   if (scene.alone?.(s)) { $('tapnote').textContent = view.deaf; return; }
   const id = who(t), { at, name } = one(id), heed = s.learners[id].heed / 255, tired = heed < .4;
   if (!tap(scene, s, t)) return;
@@ -107,6 +109,7 @@ function onTap(t) {
   move('bubble', at[0] - 34, at[1] - 92); $('bubble').style.opacity = 1;
   $('tapnote').textContent = tired ? `${name} is tired of being pointed at things.` : t === id ? `${name} notices you, and takes a breath.` : `${name} notices ${things[t].name}.`;
   drawHeed(); drawForecast(); drawMind();
+  if (view.waits) { choice(false); $('tapnote').textContent = ''; later(beat, BEAT * .2); }
 }
 
 // What became of the player's tap. This is the line the playtest is about.
@@ -127,13 +130,38 @@ function rest() {
   view.rest(s, kit);
 }
 
+const later = (f, ms) => { waiting = f; timer = setTimeout(() => { waiting = null; f(); }, ms); };
+
+// A turn in a view that waits: first the question, then the answer. In the lesson the player answers it.
+function turn() {
+  if (s.ending) return finish();
+  rest(); draw();
+  $('caption').textContent = view.ask(s); $('tapnote').textContent = '';
+  if (scene.alone(s)) { later(beat, BEAT * .4); return; }
+  choice(true);
+}
+function choice(on) {                 // open or close the choice
+  asking = on; document.body.toggleAttribute('data-asking', on);
+  const hint = on && view.hint(s);
+  for (const g of document.querySelectorAll('[data-tap]')) g.classList.toggle('hint', g.dataset.tap === hint);
+  $('skip').hidden = !on; if (on) { $('skip').textContent = view.skip(s); if (hint) $('tapnote').textContent = view.hinted(s); }
+}
+function letGo() {                  // the player's part is over, and it takes a press of a button to say so
+  document.body.dataset.state = 'letgo'; $('pause').disabled = true;
+  [$('vh').textContent, $('vp').textContent, $('vq').textContent, $('go').textContent] = view.letGo(s); $('same').hidden = true;
+  $('veil').hidden = false; $('go').focus({ preventScroll: true });
+}
+function goOn() { document.body.dataset.state = 'playing'; $('pause').disabled = false; $('veil').hidden = true; turn(); }
+
 function beat() {
   const id = up(), before = pointed[id] ?? [], tired = tuned[id], was = Object.fromEntries(Object.keys(actionsOf(id)).map(a => [a, belief(scene, s, id, a)]));
   const p = step(scene, s);
   pointed[id] = []; tuned[id] = false; last = `${id} ${p.action}`; $('bubble').style.opacity = 0;
   $('caption').textContent = view.tell(p, s); $('tapnote').textContent = tellTap(p, was[p.action], before, tired);
   look(actionsOf(id)[p.action].tap, id); view.perform(p, s, kit);
-  clearTimeout(undo); undo = setTimeout(rest, Math.min(1700, BEAT * .5));
+  clearTimeout(undo);
+  if (view.waits) { $('tapnote').textContent = view.news(p, s, before); draw(); later(p.breaks ? letGo : turn, BEAT * .75); return; }
+  undo = setTimeout(rest, Math.min(1700, BEAT * .5));
   draw();
   timer = setTimeout(s.ending ? finish : beat, p.breaks ? BEAT * 1.8 : BEAT);
 }
@@ -145,7 +173,8 @@ function start(n) {
   $('caption').textContent = view.opening; $('tapnote').textContent = '';
   $('bubble').style.opacity = 0; $('fx').innerHTML = ''; rest(); draw();
   if (sound) { song.currentTime = 0; song.play().catch(() => {}); }
-  timer = setTimeout(beat, BEAT);
+  waiting = null; choice(false);
+  if (view.waits) turn(); else timer = setTimeout(beat, BEAT);
 }
 
 function finish() {
@@ -163,13 +192,16 @@ function pause(on) {
   if (document.body.dataset.state !== (on ? 'playing' : 'paused')) return;
   document.body.dataset.state = on ? 'paused' : 'playing'; $('pause').textContent = on ? 'Go on' : 'Pause';
   clearTimeout(timer);
-  if (on) song.pause(); else { if (sound) song.play().catch(() => {}); timer = setTimeout(s.ending ? finish : beat, BEAT / 2); }
+  if (on) return song.pause();
+  if (sound) song.play().catch(() => {});
+  if (view.waits) { if (waiting) later(waiting, BEAT / 4); }
+  else { timer = setTimeout(s.ending ? finish : beat, BEAT / 2); }
 }
 
 document.title = view.title + ': rough stage'; $('title').textContent = view.title;
 $('goal').textContent = view.goal ?? ''; $('goal').hidden = !view.goal;
 $('stage').setAttribute('aria-label', view.place); $('stage').innerHTML = view.svg;
-[$('vh').textContent, $('vp').textContent] = view.intro; $('same').textContent = view.again[1];
+[$('vh').textContent, $('vp').textContent, $('vq').textContent = ''] = view.intro; $('same').textContent = view.again[1];
 $('bulbs').innerHTML = Array.from({ length: scene.turns }, (_, i) => `<circle cx="${22 + i * 26}" cy="14" r="7" fill="#ffb02e"/>`).join('');
 $('others').innerHTML = 'Also on this stage: ' + Object.entries(SCENES).filter(([id]) => id !== pick).map(([id, t]) => `<a href="?scene=${id}">${t}</a>`).join(', ');
 for (const g of document.querySelectorAll('[data-tap]')) {
@@ -178,7 +210,10 @@ for (const g of document.querySelectorAll('[data-tap]')) {
 }
 const given = ask.has('seed') ? Number(ask.get('seed')) >>> 0 : null;
 const any = () => 1 + Math.floor(Math.random() * 999999);
-$('go').onclick = () => start(!played && given !== null ? given : any());
+document.body.toggleAttribute('data-calm', !!view.waits);
+$('think').hidden = !!view.waits && ask.get('mind') !== '1';
+$('skip').onclick = () => { if (asking && document.body.dataset.state === 'playing') { choice(false); $('tapnote').textContent = ''; beat(); } };
+$('go').onclick = () => document.body.dataset.state === 'letgo' ? goOn() : start(!played && given !== null ? given : any());
 $('same').onclick = () => start(seed);
 $('pause').onclick = () => pause(document.body.dataset.state === 'playing');
 $('sound').onclick = () => {

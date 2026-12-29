@@ -33,6 +33,6 @@ add a view in `stages/` and its name to `SCENES` in `stage.js`. For characters w
 `scenes/hollow-ford.mjs`, and `hear` and `strain` in the engine. For beliefs that change the world, see `becomes` in `scenes/mapmaker.mjs`.
 For several characters who take turns and tell each other things, see `shares` and `notices` in `scenes/eye-of-the-storm.mjs`,
 and `crew` in its view. For a game where the player teaches and then has to let go, see `alone` in `scenes/storm-lesson.mjs`:
-the bots give those scenes checks of their own.
+the bots give those scenes checks of their own. A view with `waits` stops at each turn of the lesson until the player chooses.
 
 Start with `docs/FINDINGS.md`.

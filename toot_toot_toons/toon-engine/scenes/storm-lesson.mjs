@@ -13,7 +13,8 @@ export const RULES = {
   rough: 148,                              // the chance out of 256 that the next wave in the storm is a high one
   sure: 833,                               // how much trust, help times certainty, lights a badge
 };
-export const LEARNING = { tapSal: 138, tapTire: 195, tapRest: 36, gainAssisted: 46, gainSolo: 101,
+// A teacher who points is followed, so nobody tires of it: the stage takes one tap a turn.
+export const LEARNING = { tapSal: 138, tapTire: 0, tapRest: 0, gainAssisted: 46, gainSolo: 101,
   noise: 3241, startSal: 93, startConf: 87, surprise: 11 };
 
 export const LESSON = 12;                  // turns before the player has to let go
