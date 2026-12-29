@@ -18,8 +18,8 @@ export function ui(name, { rate = 1, level = 1 } = {}){
     if (ctx.state !== "running") ctx.resume().catch(() => {});
     const s = ctx.createBufferSource(), g = ctx.createGain(), [at, length] = TIMES[name];
     s.buffer = sound; s.playbackRate.value = rate; g.gain.value = level; s.connect(g).connect(out);
-    if (playing) try { playing.stop(ctx.currentTime + .02); } catch (e){ /* it is over */ }      // one voice says them all
-    playing = s; s.start(0, at, length + .05);
+    if (playing && name !== "hover") try { playing.stop(ctx.currentTime + .02); } catch (e){ /* it is over */ }      // one voice says them all
+    if (name !== "hover") playing = s; s.start(0, at, length + .05);
     if (name !== "hover") pressed = performance.now();
     said.push(name); if (said.length > 50) said.shift();
     return true;

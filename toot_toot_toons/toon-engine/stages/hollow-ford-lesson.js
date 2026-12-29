@@ -43,6 +43,7 @@ export default {
     const n = scene.badges(s);
     return ['The last street', 'Eight people live here, and the sun is going down. Mara is on her own now.', n === 3 ? 'You taught her everything.' : `She has learned ${n} of 3 things.`, 'Let go'];
   },
+  right: p => p.action === RIGHT[p.cue],
   news(p, s, before) {
     const did = scene.learners.mara.actions[p.action].tap, fresh = scene.knows(s, p.cue) && !knew[p.cue];
     for (const c of CUES) knew[c] = scene.knows(s, c);

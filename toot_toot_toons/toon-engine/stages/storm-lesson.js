@@ -27,12 +27,13 @@ export default {
     const n = scene.badges(s);
     return ['The storm is here', 'They cannot hear you any more.', n === 6 ? 'You taught them everything.' : `They have learned ${n} of 6 things.`, 'Let go'];
   },
+  right: p => p.action === RIGHT[p.high ? 'high' : 'low'],
   // The one line under the answer: what somebody has just learned, or that they had an idea of their own.
   news(p, s, before) {
     const n = upper(the(p.learner)), did = scene.learners[p.learner].actions[p.action].tap, wave = p.high ? 'high' : 'low';
     const has = scene.knows(s, p.learner, wave), fresh = has && !knew[p.learner + wave];
     for (const id of IDS) for (const w of ['low', 'high']) knew[id + w] = scene.knows(s, id, w);
-    if (p.breaks || s.world.storm) return p.action === RIGHT[wave] ? `${n} remembered!` : '';
+    if (s.world.storm && !p.breaks) return p.action === RIGHT[wave] ? `${n} remembered!` : '';
     if (before.length && !before.includes(did)) return `${n} had another idea.`;
     return fresh ? `${n} has learned that!` : '';
   },

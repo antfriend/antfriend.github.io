@@ -1,5 +1,5 @@
 // Written by tools/ui-sounds.mjs: where each sound is in sounds/ui.MP3, and how long it is, in seconds.
-export const LENGTH = 20.508;
+export const LENGTH = 37.228;
 export const TIMES = {
   hover:[0.12, 0.039],
   choose:[0.279, 0.157],
@@ -54,5 +54,20 @@ export const TIMES = {
   boat:[19.261, 0.242],
   fog:[19.624, 0.405],
   entry:[20.149, 0.24],
+  right:[20.508, 0.201],
+  wrong:[20.83, 0.332],
+  learned:[21.282, 0.383],
+  remembered:[21.785, 0.274],
+  forgot:[22.179, 0.426],
+  dance:[22.725, 1.619],
+  closing_time:[24.464, 1.211],
+  home:[25.795, 1.663],
+  adrift:[27.578, 1.196],
+  everybody:[28.894, 1.59],
+  left_out:[30.603, 1.082],
+  light_on:[31.806, 1.665],
+  light_out:[33.591, 1.358],
+  win:[35.069, 0.997],
+  end:[36.186, 0.923],
   register:[13.257, 0.198],
 };

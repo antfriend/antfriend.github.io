@@ -68,6 +68,23 @@ export const SOUNDS = {
   boat:     one(43, `_ 6 0 ; B 16 ; OH 70 0 ; W 30 ; SH 110`),
   fog:      chord(1, `_ 6 0 ; B 16 ; OO 170 0 ; OO 150 0 ; M 40 -2`, 36, 43),                 // a horn
   entry:    some(.9, [0, 64, 1, `_ 6 ; T 10 ; IH 20 ; KK 12`], [.17, 57, 1, `_ 6 ; T 10 ; AO 20 ; KK 12`]),    // tick tock
+  // how a turn went, in the games where the player teaches: first with the player there, then alone
+  right:    one(60, `_ 6 0 ; Y 44 0 ; EH 110 4 ; PP 22`, .8),                                 // yep
+  wrong:    one(50, `_ 6 0 ; UH 90 0 ; _ 60 ; H 14 ; UH 150 -3 ; _ 20`, .7),                // uh-uh
+  learned:  chord(1, `_ 6 0 ; AH 70 0 ; _ 26 ; H 20 7 ; AH 230 7 ; _ 40`, 60, 64),          // aha!
+  remembered: chord(.9, `_ 6 0 ; Y 28 0 ; EH 110 5 ; S 110`, 62, 66),                       // yes!
+  forgot:   one(53, `_ 6 3 ; OH 120 3 ; N 50 ; OH 230 -3 ; _ 30`, .8),                      // oh no
+  // how a game ended, each by the name of its ending
+  dance:    some(1, ...[60, 64, 67, 71].map((n, i) => [i * .09, n, i ? .6 : 1, `_ 6 0 ; L 40 0 ; AH 200 0 ; L 30 ; AH 200 2 ; L 30 ; AH 560 0 ; _ 60`]), [1.42, 69, .8, `_ 6 0 ; M 70 0 ; PP 26 ; W 40 7 ; H 40`]),   // la la laa, and a kiss
+  closing_time: some(.85, ...[57, 60, 64].map((n, i) => [0, n, i ? .5 : 1, `_ 6 3 ; AO 240 3 ; AO 460 -2 ; OO 260 -4 ; _ 60`]), [1.12, 38, .9, `_ 6 ; B 16 ; UH 50 -4 ; PP 14`]),   // aww, and the door
+  home:     some(1, ...[48, 55, 60, 64].flatMap((n, i) => [[0, n, i ? .6 : 1, `_ 6 0 ; H 30 0 ; EH 90 5 ; IH 60 5`], [.32, n, i ? .6 : 1, `_ 6 0 ; H 30 0 ; OH 150 0`], [.68, n, i ? .6 : 1, `_ 6 0 ; H 40 0 ; OH 620 0 ; M 260 0 ; _ 60`]])),   // hey! ho! home
+  adrift:   some(.85, [0, 48, .6, `_ 6 ; S 60 ; SH 420 ; H 260`], [.3, 52, 1, `_ 6 3 ; OH 220 3 ; OH 420 -3 ; M 200 -5 ; _ 60`], [.3, 45, .6, `_ 6 3 ; OH 220 3 ; OH 420 -2 ; M 200 -5 ; _ 60`]),   // a wave, and ohh
+  everybody: some(1, ...Array.from({ length:8 }, (_, i) => [i * .085, 55 + i * 2, .5, `_ 6 0 ; T 10 ; IH 20 0 ; PP 10`]), ...[60, 64, 67, 55, 72].map((n, i) => [.74 + i * .014, n, i ? .6 : 1, `_ 6 0 ; H 26 0 ; OO 150 0 ; R 40 5 ; EH 360 5 ; IH 160 5 ; _ 60`])),   // eight counted: hooray!
+  left_out: some(.85, [0, 45, .8, `_ 6 ; F 60 ; TH 40 ; B 18 ; UH 40 -5 ; PP 16`], [.34, 55, 1, `_ 6 2 ; H 30 2 ; EH 150 2 ; L 50 ; OH 460 -2 ; _ 60`]),   // the book shuts: hello?
+  light_on: some(1, [0, 36, .9, `_ 6 0 ; T 18 ; OO 170 0 ; T 14`], [.27, 36, .9, `_ 6 0 ; T 18 ; OO 170 0 ; T 14`], ...[55, 62, 67, 71].map((n, i) => [.52, n, i ? .6 : 1, `_ 6 0 ; OO 170 0 ; AO 170 0 ; AH 330 0 ; EE 420 0 ; _ 60`])),   // toot toot, and the beam opens
+  light_out: some(.8, [0, 50, 1, `_ 6 ; H 90 ; F 200 ; H 120`], [.36, 57, .9, `_ 6 0 ; OO 260 0 ; OO 420 -5 ; M 260 -7 ; _ 60`], [.36, 50, .5, `_ 6 0 ; OO 260 0 ; OO 420 -5 ; M 260 -5 ; _ 60`]),   // a breath, and dark
+  win:      some(1, ...[55, 60, 64, 67].flatMap((n, i) => [[0, n, i ? .6 : 1, `_ 6 0 ; T 18 ; AH 70 0`], [.17, n, i ? .6 : 1, `_ 6 0 ; T 18 ; AH 70 0`], [.36, n, i ? .6 : 1, `_ 6 0 ; T 18 ; AH 560 0 ; _ 60`]])),   // ta ta-daa
+  end:      chord(.8, `_ 6 4 ; M 200 4 ; M 240 2 ; M 420 0 ; _ 60`, 52, 59),                 // hmm
 };
 export const ALIKE = { register:"book" };              // the same thing under another name
 export const GAP = .12;                                // silence after each, so that none is heard at the end of another
@@ -77,7 +94,7 @@ async function render(wasm, keep){
   const voice = await voices(wasm, dir, names.flatMap(n => SOUNDS[n].cues.map(([t, note, level, line]) => [t, note, level, 0, line])));
   let at = GAP;
   for (const name of names){
-    const L = new Float64Array(RATE * 2), R = new Float64Array(RATE * 2); lay(SOUNDS[name].cues.map(([t, note, level, line]) => [t, note, level, 0, line]), voice, L, R);
+    const L = new Float64Array(RATE * 4), R = new Float64Array(RATE * 4); lay(SOUNDS[name].cues.map(([t, note, level, line]) => [t, note, level, 0, line]), voice, L, R);
     let peak = 0; for (const v of L) peak = Math.max(peak, Math.abs(v));
     let a = 0, b = L.length; while (Math.abs(L[a]) < peak * .02) a++; while (Math.abs(L[b - 1]) < peak * .01) b--;
     const w = L.slice(a, b), n = Math.round(RATE * .05); let loudest = 0;                      // the loudest twentieth of a second

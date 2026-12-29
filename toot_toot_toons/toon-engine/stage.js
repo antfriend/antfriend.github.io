@@ -42,6 +42,14 @@ const song = new Audio(); song.preload = 'none'; song.loop = true; song.volume =
 // Each thing has a sound of its own, said by the Verbalizer: slower and softer when they are tired of being pointed at.
 const blip = (t, heed) => ui(scene.learners[t] ? 'person' : t in TIMES ? t : 'tap', { rate: .7 + .3 * heed, level: .5 + .5 * heed });
 
+// How a turn went. The same again and again climbs when it is good, and sinks and softens when it is not.
+let told = '', streak = 0;
+function result(name) {
+  streak = name === told ? Math.min(7, streak + 1) : 0; told = name;
+  const good = name !== 'wrong' && name !== 'forgot';
+  ui(name, good ? { rate: 1 + .035 * streak } : { rate: 1 - .025 * streak, level: 1 - .09 * streak });
+}
+
 function look(t, id = IDS[0]) {     // the eye turns to a thing
   if (!t || t === id) return move(part('iris', id), t ? 0 : 14, 0);
   const [x, y] = view.where(t, s), [a, b] = one(id).at, dx = x - a, dy = y - b, far = Math.hypot(dx, dy) || 1;
@@ -150,12 +158,16 @@ function goOn() { document.body.dataset.state = 'playing'; $('pause').disabled =
 
 function beat() {
   const id = up(), before = pointed[id] ?? [], tired = tuned[id], was = Object.fromEntries(Object.keys(actionsOf(id)).map(a => [a, belief(scene, s, id, a)]));
-  const p = step(scene, s);
+  const badges = scene.badges?.(s), alone = scene.alone?.(s), p = step(scene, s);
   pointed[id] = []; tuned[id] = false; last = `${id} ${p.action}`; $('bubble').style.opacity = 0;
   $('caption').textContent = view.tell(p, s); $('tapnote').textContent = tellTap(p, was[p.action], before, tired);
   look(actionsOf(id)[p.action].tap, id); view.perform(p, s, kit);
   clearTimeout(undo);
-  if (view.waits) { $('tapnote').textContent = view.news(p, s, before); draw(); later(p.breaks ? letGo : turn, BEAT * .75); return; }
+  if (view.waits) {
+    const right = view.right(p);
+    result(alone ? (right ? 'remembered' : 'forgot') : scene.badges(s) > badges ? 'learned' : right ? 'right' : 'wrong');
+    $('tapnote').textContent = view.news(p, s, before); draw(); later(p.breaks ? letGo : turn, BEAT * .75); return;
+  }
   undo = setTimeout(rest, Math.min(1700, BEAT * .5));
   draw();
   timer = setTimeout(s.ending ? finish : beat, p.breaks ? BEAT * 1.8 : BEAT);
@@ -163,7 +175,7 @@ function beat() {
 
 function start(n) {
   clearTimeout(timer); clearTimeout(undo);
-  seed = n; s = createScene(scene, seed); played = true; pointed = {}; tuned = {}; last = null;
+  seed = n; s = createScene(scene, seed); played = true; pointed = {}; tuned = {}; last = null; told = '';
   document.body.dataset.state = 'playing'; $('veil').hidden = true; $('pause').disabled = false; $('pause').textContent = 'Pause';
   $('caption').textContent = view.opening; $('tapnote').textContent = '';
   $('bubble').style.opacity = 0; $('fx').innerHTML = ''; rest(); draw();
@@ -176,6 +188,7 @@ function finish() {
   const o = outcome(scene, s), e = view.endings[o.ending];
   kept.plays++; if (!kept.seen.includes(o.ending)) kept.seen.push(o.ending); keep();
   document.body.dataset.state = 'over'; $('pause').disabled = true; song.pause();
+  ui(o.ending in TIMES ? o.ending : o.ending === scene.best ? 'win' : 'end');
   $('caption').textContent = $('tapnote').textContent = '';
   $('vh').textContent = e.title; $('vp').textContent = e.text;
   $('vq').textContent = view.lesson?.(s) ?? `${view.learned[o.understood ? 0 : 1]} Endings found: ${kept.seen.length} of ${scene.endings.length}.`;
@@ -207,7 +220,7 @@ const given = ask.has('seed') ? Number(ask.get('seed')) >>> 0 : null;
 const any = () => 1 + Math.floor(Math.random() * 999999);
 document.body.toggleAttribute('data-calm', !!view.waits);
 $('think').hidden = !!view.waits && ask.get('mind') !== '1';
-$('skip').onclick = () => { if (asking && document.body.dataset.state === 'playing') { ui('decide'); choice(false); $('tapnote').textContent = ''; beat(); } };
+$('skip').onclick = () => { if (asking && document.body.dataset.state === 'playing') { ui('decide'); choice(false); $('tapnote').textContent = ''; later(beat, BEAT * .1); } };
 $('go').onclick = () => {
   const at = document.body.dataset.state; ui(at === 'letgo' ? 'letgo' : at === 'over' ? 'again' : 'start');
   if (at === 'letgo') goOn(); else start(!played && given !== null ? given : any());

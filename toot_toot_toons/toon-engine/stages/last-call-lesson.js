@@ -26,6 +26,7 @@ export default {
     const n = scene.badges(s);
     return ['The last song', 'Velvet is back at her table. Lash is on his own now.', n === 3 ? 'You taught him everything.' : `He has learned ${n} of 3 things.`, 'Let go'];
   },
+  right: p => p.action === RIGHT[p.cue],
   news(p, s, before) {
     const did = scene.learners.lash.actions[p.action].tap, fresh = scene.knows(s, p.cue) && !knew[p.cue];
     for (const c of CUES) knew[c] = scene.knows(s, c);

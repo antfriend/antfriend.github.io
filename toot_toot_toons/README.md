@@ -70,7 +70,8 @@ spring and the choir are all its voice, saying lines written in `tools/sounds.mj
 ## The sounds of the buttons
 
 Every press has a sound, also said by the Verbalizer: "toot!" for play, "shh" for pause, "uh-oh" when a toon will not
-load, and one for each thing that can be tapped in a game. They are lines in `tools/ui-sounds.mjs`. After changing one, run
+load, and one for each thing that can be tapped in a game. The games also say how a turn went ("yep", "uh-uh", "aha!"),
+and every game listed here has a sound of its own, by the ending's name, for each way it can end. They are lines in `tools/ui-sounds.mjs`. After changing one, run
 
 ```
 node tools/ui-sounds.mjs <verbalize.wasm> [folder]

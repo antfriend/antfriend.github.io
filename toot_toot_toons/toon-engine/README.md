@@ -30,7 +30,8 @@ if (s.ending) outcome(scene, s);
 
 To add a scene, copy `scenes/last-call.mjs`. `npm run bots` picks it up automatically. To show it on the rough stage,
 add a view in `stages/` and its name to `SCENES` in `stage.js`. Everything that can be tapped needs a sound of the same
-name in `../tools/ui-sounds.mjs`; `../tests/toons.test.mjs` checks. For characters who are told things, see `claims` in
+name in `../tools/ui-sounds.mjs`, and so does each ending of a game on the toons page; `../tests/toons.test.mjs` checks.
+A view with `waits` also says whether a turn went `right`. For characters who are told things, see `claims` in
 `scenes/hollow-ford.mjs`, and `hear` and `strain` in the engine. For beliefs that change the world, see `becomes` in `scenes/mapmaker.mjs`.
 For several characters who take turns and tell each other things, see `shares` and `notices` in `scenes/eye-of-the-storm.mjs`,
 and `crew` in its view. For a game where the player teaches and then has to let go, see `alone` in `scenes/storm-lesson.mjs`, `scenes/last-call-lesson.mjs`, `scenes/hollow-ford-lesson.mjs` and `scenes/mapmaker-lesson.mjs`:
