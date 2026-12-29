@@ -52,8 +52,8 @@ export const GAMES = [
     about:"Captain Iris, Port and Starboard are learning to sail. Point at the lighthouse or the sails to show them what to do while the water is calm. Then the storm comes, they cannot hear you, and they have to get home on what they learned." },
   { scene:"last-call-lesson", title:"Last Call at the Blink", note:"Lash is shy. Teach him, then let him ask for the dance.",
     about:"Lash wants to dance with Velvet, and is too shy to know how. Show him what to do when she looks at him, when she looks away, and when the smoke creeps in. Then the last song starts, and he has to win the dance on his own." },
-  { scene:"hollow-ford", title:"The Census of Hollow Ford", note:"Help Mara hear about the man nobody wrote down.",
-    about:"Mara Quill has a register to balance, and a man at the mill who is not in it. Point her at the people who know him, or at the book that does not, and see what she writes. There are three endings." },
+  { scene:"hollow-ford-lesson", title:"The Census of Hollow Ford", note:"Mara trusts the book too much. Teach her to look up.",
+    about:"Mara Quill is counting a town, and not everybody is in her book. Show her when to tick a name, when to say hello, and when to ask the neighbour. Then comes the last street, and she has to count everybody on it without you, before the sun goes down." },
   { scene:"mapmaker", title:"The Mapmaker of the Unfinished Sea", note:"Help Isel reach an island that is on no chart.",
     about:"Isel Varra is looking for an island on no chart, and whatever she grows sure of becomes real. Point at the boat, the fog or the blank page, and see what sea she makes. There are three endings." },
 ];

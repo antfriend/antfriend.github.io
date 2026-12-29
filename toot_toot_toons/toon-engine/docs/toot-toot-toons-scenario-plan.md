@@ -81,6 +81,8 @@ Built. The rules are in the spec, section 4; the tuned numbers and results are i
 
 ### 5.2 The Census of Hollow Ford
 
+**Since replaced on the toons page** by `scenes/hollow-ford-lesson.mjs`, where the player teaches and then lets go. See `FINDINGS.md`, section 13. This card describes the first version.
+
 Built. The rules are in `scenes/hollow-ford.mjs`, and the results are in `FINDINGS.md`.
 
 **Goal:** Mara completes the register before the bell.

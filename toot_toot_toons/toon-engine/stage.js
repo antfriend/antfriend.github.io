@@ -5,9 +5,10 @@
 //   ?beat=2500    ms for each turn        ?mind=1    the character's beliefs open from the start
 import { createScene, tap, step, belief, forecast, outcome, actor } from './engine.mjs';
 
-const SCENES = { 'last-call-lesson': 'Last Call at the Blink', 'hollow-ford': 'The Census of Hollow Ford',
+const SCENES = { 'last-call-lesson': 'Last Call at the Blink', 'hollow-ford-lesson': 'The Census of Hollow Ford',
   mapmaker: 'The Mapmaker of the Unfinished Sea', 'storm-lesson': 'The Eye of the Storm',
-  'eye-of-the-storm': 'The Eye of the Storm, first version', 'last-call': 'Last Call at the Blink, first version' };
+  'eye-of-the-storm': 'The Eye of the Storm, first version', 'last-call': 'Last Call at the Blink, first version',
+  'hollow-ford': 'The Census of Hollow Ford, first version' };
 const $ = id => document.getElementById(id), ask = new URLSearchParams(location.search);
 const pick = Object.hasOwn(SCENES, ask.get('scene') ?? '') ? ask.get('scene') : 'last-call';
 const view = (await import(`./stages/${pick}.js`)).default, { scene, things } = view;

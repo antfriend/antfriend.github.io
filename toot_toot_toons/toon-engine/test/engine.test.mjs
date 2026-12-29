@@ -9,6 +9,7 @@ import mapmaker from '../scenes/mapmaker.mjs';
 import storm from '../scenes/eye-of-the-storm.mjs';
 import lesson, { LESSON } from '../scenes/storm-lesson.mjs';
 import song, { LESSON as SONGS, RIGHT as CUES } from '../scenes/last-call-lesson.mjs';
+import street, { LESSON as DOORS, RIGHT as DOES, RULES as TOWN, STREET } from '../scenes/hollow-ford-lesson.mjs';
 
 const plain = withoutContext(makeLastCall());
 const targets = ['velvet', 'rose', 'lamp', 'door', 'umbrella', 'smoke'];
@@ -325,6 +326,49 @@ test('Last Call as a lesson: a badge takes two good tries, not one and not three
       if (step(song, s).action !== CUES[cue]) break;           // he had another idea: not this test's business
       tries[cue] = (tries[cue] ?? 0) + 1;
       assert.equal(song.knows(s, cue), tries[cue] >= 2, `seed ${i}: ${cue}, try ${tries[cue]}`);
+    }
+  }
+});
+
+test('Hollow Ford as a lesson: every kind of door is taught, each one matters, and the last is Tobiah', () => {
+  const teach = street.strategies['the right thing at the door'], won = f => {
+    let n = 0;
+    for (let i = 1; i <= 400; i++) {
+      const s = finish(street, i, f), w = s.world;
+      n += s.ending === 'everybody';
+      assert.equal(s.ending === 'everybody', w.counted === STREET);
+      if (s.ending === 'left_out') assert.equal(s.turn, DOORS + TOWN.sun);
+    }
+    return n / 4;
+  };
+  const all = won(s => [teach(s)]), none = won(() => []);
+  assert.ok(all > 85 && none < 20, `${all} ${none}`);
+  for (const cue of Object.keys(DOES)) assert.ok(won(s => (s.world.cue === cue ? [] : [teach(s)])) < all - 10, cue);
+  for (let i = 1; i <= 50; i++) {
+    const s = createScene(street, i);
+    while (!street.alone(s)) { assert.equal(tap(street, s, teach(s)), true); step(street, s); }
+    assert.deepEqual([s.turn, s.world.counted, s.world.door, street.badges(s)], [DOORS, 0, DOORS, 3]);
+    assert.equal(tap(street, s, 'pen'), false);
+    assert.deepEqual([s.world.street.length, s.world.street.at(-1)], [STREET, [DOORS + STREET - 1, 'missing']]);   // Tobiah
+    while (!s.ending) {                                         // whoever is not counted is visited again, after the others
+      const { counted, street: [at, ...rest] } = s.world;
+      assert.deepEqual(at, [s.world.door, s.world.cue]);
+      const { right } = step(street, s);
+      assert.deepEqual([s.world.street, s.world.counted], right ? [rest, counted + 1] : [[...rest, at], counted]);
+    }
+  }
+});
+
+test('Hollow Ford as a lesson: a badge takes two good tries, not one and not three', () => {
+  const teach = street.strategies['the right thing at the door'];
+  for (let i = 1; i <= 100; i++) {
+    const s = createScene(street, i), tries = {};
+    while (!street.alone(s)) {
+      const { cue } = s.world;
+      tap(street, s, teach(s));
+      if (step(street, s).action !== DOES[cue]) break;          // she had another idea: not this test's business
+      tries[cue] = (tries[cue] ?? 0) + 1;
+      assert.equal(street.knows(s, cue), tries[cue] >= 2, `seed ${i}: ${cue}, try ${tries[cue]}`);
     }
   }
 });

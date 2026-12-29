@@ -29,7 +29,7 @@ export default {
   news(p, s, before) {
     const did = scene.learners.lash.actions[p.action].tap, fresh = scene.knows(s, p.cue) && !knew[p.cue];
     for (const c of CUES) knew[c] = scene.knows(s, c);
-    if (p.breaks || s.world.last) return p.action === RIGHT[p.cue] ? 'Lash remembered!' : '';
+    if (s.world.last && !p.breaks) return p.action === RIGHT[p.cue] ? 'Lash remembered!' : '';
     if (before.length && !before.includes(did)) return 'Lash had another idea.';
     return fresh ? 'Lash has learned that!' : '';
   },

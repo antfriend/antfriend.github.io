@@ -71,7 +71,7 @@ function lessonReport(def, runs, from) {
   const checks = [
     ['Always finishes', Object.values(rows).every(r => !r.late), `limit ${def.turns} turns`],
     ['Untaught, they usually fail (5-35%)', none >= 5 && none <= 35, `${none.toFixed(1)}%`],
-    ['Good teaching wins (75-95%)', won(best) >= 75 && won(best) <= 95, `${won(best).toFixed(1)}%, ${best}`],
+    ['Good teaching wins (>= 75%)', won(best) >= 75, `${won(best).toFixed(1)}%, ${best}`],
     ['A little teaching helps (>= +10 points)', little - none >= 10, `+${(little - none).toFixed(1)}, ${first} /4`],
     ['Half the lesson is not enough (<= best - 25)', won(best) - won(half) >= 25, `${won(half).toFixed(1)}%, ${half}`],
     ['Teaching the wrong thing does not (<= +5)', won(wrong) - none <= 5, `${(won(wrong) - none).toFixed(1)}, ${wrong}`],

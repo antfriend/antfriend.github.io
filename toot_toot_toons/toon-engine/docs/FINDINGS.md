@@ -5,9 +5,9 @@
 ## In short
 
 - Toon characters can learn their way through a scene, and a tap that only shifts their attention can steer the ending.
-- The shared engine is built, and four scenes run on it: *Last Call at the Blink*, *The Census of Hollow Ford*, *The Mapmaker of the Unfinished Sea* and *The Eye of the Storm*. All 23 tests pass. All four pass all 8 bot checks on the default seeds, Last Call only just.
+- The shared engine is built, and four scenes run on it: *Last Call at the Blink*, *The Census of Hollow Ford*, *The Mapmaker of the Unfinished Sea* and *The Eye of the Storm*. All 25 tests pass. All four pass all 8 bot checks on the default seeds, Last Call only just.
 - All four are playable on a rough stage, `play.html`, and listed as games on the toons page. No playtest has been run yet, and the other three scenes are designs only.
-- The direction has since changed to **teach, then let go**. The first game of that kind, a new *Eye of the Storm*, is built, and so is a new *Last Call at the Blink*: see sections 10 to 12.
+- The direction has since changed to **teach, then let go**. The first game of that kind, a new *Eye of the Storm*, is built, and so are a new *Last Call at the Blink* and a new *Census of Hollow Ford*: see sections 10 to 13.
 - **Next:** a first look with real people.
 
 ## The idea
@@ -25,6 +25,7 @@ Each character keeps a small set of beliefs of the form "doing X here moves me t
 | `scenes/eye-of-the-storm.mjs` | the fourth scene, where three characters take turns and tell each other what they believe |
 | `scenes/storm-lesson.mjs` | the same crew as a lesson: teach, then let go |
 | `scenes/last-call-lesson.mjs` | Lash as a pupil: teach, then let go |
+| `scenes/hollow-ford-lesson.mjs` | Mara as a pupil: teach, then let go |
 | `play.html`, `stage.js` | the rough stage: plain shapes, a line about each tap, beliefs and the forecast bar |
 | `stages/` | how each scene looks and speaks |
 | `bots.mjs` | simulated players and the eight checks |
@@ -227,6 +228,24 @@ The same person played the waiting version of the storm the same day. They knew 
 - A badge takes two good tries. At first it took one, so the player had taught him everything just by following the three hints.
 - Nobody has played it yet.
 
+### 13. Hollow Ford as a lesson
+
+`scenes/hollow-ford-lesson.mjs` follows the same pattern. Mara trusts the book too much. When somebody is home and in the book, tick the name; when they are not in the book, say hello; when they are not at home, ask the neighbour. Left alone, she rubs the page neat or reads it again, because it feels sure. After nine doors comes the last street: eight people, twelve turns of daylight, and Tobiah at the mill, whom nobody wrote down. Whoever she gets wrong, she has to visit again.
+
+| Player, 2,000 runs | Everybody is counted |
+|---|---|
+| No taps | about 10% |
+| The right thing every turn | 100% |
+| Right three times in four, otherwise a random tap | 96% |
+| One of the three things never taught | 33% to 39% |
+| Only one of the three taught | about 10% |
+| Only the eraser, or only the book | 0% |
+
+- **The check on good teaching changed.** It was 75% to 95%, and is now 75% or more, for every lesson. Nothing on the street is left to luck, so a Mara who knows all three things always finishes. Bad luck could have brought that under 95%, but then a player who taught her everything could still lose, and the game says the opposite.
+- It is the most forgiving of the three lessons. If it turns out too easy, take away daylight (`sun`) first.
+- In the first build she stayed at a door until she got it right. Untaught, she made the same mistake twelve times at one house, and the player never saw what else she did not know. Now she moves on and comes back.
+- It passes all eight lesson checks on four separate ranges of 2,000 seeds. Nobody has played it yet.
+
 ## What we don't know
 
 - **Whether it is fun.** Nearly every result here is from simulated players. One person has played one game (section 11).
@@ -256,7 +275,7 @@ The toons page links to the scenes, but the engine has not been connected to its
 ## Next steps
 
 1. **Show the scenes in `play.html` to two or three people.** Do not explain the tap; the page does not either. Ask only "what did your tap do?" If they cannot say, fix that before building more scenes.
-2. **Bring teach, then let go to Hollow Ford and the Mapmaker** before building new scenes. The storm and Last Call are done.
+2. **Bring teach, then let go to the Mapmaker** before building new scenes. The storm, Last Call and Hollow Ford are done.
 3. The scenario plan's cards and build order were written for the earlier direction. Rework each card before building it.
 
 ## Decisions
