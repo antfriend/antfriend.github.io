@@ -8,6 +8,7 @@ import hollowFord from '../scenes/hollow-ford.mjs';
 import mapmaker from '../scenes/mapmaker.mjs';
 import storm from '../scenes/eye-of-the-storm.mjs';
 import lesson, { LESSON } from '../scenes/storm-lesson.mjs';
+import song, { LESSON as SONGS, RIGHT as CUES } from '../scenes/last-call-lesson.mjs';
 
 const plain = withoutContext(makeLastCall());
 const targets = ['velvet', 'rose', 'lamp', 'door', 'umbrella', 'smoke'];
@@ -291,4 +292,39 @@ test('the lesson: teaching decides it, and endings mean what they say', () => {
   const b = JSON.parse(JSON.stringify(a));
   while (!a.ending) { step(lesson, a); step(lesson, b); }
   assert.deepEqual(a, b);
+});
+
+test('Last Call as a lesson: every kind of moment is taught, and each one matters', () => {
+  const teach = song.strategies['the right thing at the moment'], won = f => {
+    let n = 0;
+    for (let i = 1; i <= 400; i++) {
+      const s = finish(song, i, f), w = s.world;
+      n += s.ending === 'dance';
+      assert.ok(s.turn > SONGS && s.turn <= song.turns);
+      assert.equal(s.ending === 'dance', w.warmth >= 100);
+      if (s.ending === 'closing_time') assert.ok(w.smoke >= 100 || s.turn === song.turns);
+    }
+    return n / 4;
+  };
+  const all = won(s => [teach(s)]), none = won(() => []);
+  assert.ok(all > 85 && none < 20, `${all} ${none}`);
+  for (const cue of Object.keys(CUES)) assert.ok(won(s => (s.world.cue === cue ? [] : [teach(s)])) < all - 10, cue);
+  const s = createScene(song, 1);
+  while (!song.alone(s)) { assert.equal(tap(song, s, teach(s)), true); step(song, s); }
+  assert.deepEqual([s.turn, s.world.warmth, s.world.smoke, song.badges(s)], [SONGS, 0, 0, 3]);
+  assert.equal(tap(song, s, 'rose'), false);
+});
+
+test('Last Call as a lesson: a badge takes two good tries, not one and not three', () => {
+  const teach = song.strategies['the right thing at the moment'];
+  for (let i = 1; i <= 100; i++) {
+    const s = createScene(song, i), tries = {};
+    while (!song.alone(s)) {
+      const { cue } = s.world;
+      tap(song, s, teach(s));
+      if (step(song, s).action !== CUES[cue]) break;           // he had another idea: not this test's business
+      tries[cue] = (tries[cue] ?? 0) + 1;
+      assert.equal(song.knows(s, cue), tries[cue] >= 2, `seed ${i}: ${cue}, try ${tries[cue]}`);
+    }
+  }
 });

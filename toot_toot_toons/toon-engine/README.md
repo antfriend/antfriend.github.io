@@ -3,7 +3,7 @@
 Learning-scene engine for Toot Toot Toons. Node 18 or later for the tools; the engine itself also runs in a browser. No dependencies.
 
 ```
-npm test                 # 21 tests, including an exact match with the original core
+npm test                 # 23 tests, including an exact match with the original core
 npm run bots             # simulated players and pass/fail checks for every scene
 node bots.mjs last-call --runs=500
 npm run bots -- --from=100001            # different seeds
@@ -14,7 +14,7 @@ node bots.mjs last-call --original       # Last Call before tuning
 
 To play it, serve the repo's root (`python -m http.server`, or the live site) and open
 `toot_toot_toons/toon-engine/play.html`. Modules do not load from `file://`. It takes
-`?scene=hollow-ford`, `?scene=mapmaker`, `?scene=storm-lesson` or `?scene=eye-of-the-storm` (Last Call if left out), `?seed=7`, `?beat=2500`
+`?scene=hollow-ford`, `?scene=mapmaker`, `?scene=storm-lesson`, `?scene=last-call-lesson` or `?scene=eye-of-the-storm` (Last Call if left out), `?seed=7`, `?beat=2500`
 (ms per turn), `?bar=1` (forecast bar from the first play) and `?mind=1` (the characters' beliefs open).
 
 ```js
@@ -32,7 +32,7 @@ To add a scene, copy `scenes/last-call.mjs`. `npm run bots` picks it up automati
 add a view in `stages/` and its name to `SCENES` in `stage.js`. For characters who are told things, see `claims` in
 `scenes/hollow-ford.mjs`, and `hear` and `strain` in the engine. For beliefs that change the world, see `becomes` in `scenes/mapmaker.mjs`.
 For several characters who take turns and tell each other things, see `shares` and `notices` in `scenes/eye-of-the-storm.mjs`,
-and `crew` in its view. For a game where the player teaches and then has to let go, see `alone` in `scenes/storm-lesson.mjs`:
+and `crew` in its view. For a game where the player teaches and then has to let go, see `alone` in `scenes/storm-lesson.mjs` and `scenes/last-call-lesson.mjs`:
 the bots give those scenes checks of their own. A view with `waits` stops at each turn of the lesson until the player chooses.
 
 Start with `docs/FINDINGS.md`.

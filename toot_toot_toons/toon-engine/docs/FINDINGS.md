@@ -5,9 +5,9 @@
 ## In short
 
 - Toon characters can learn their way through a scene, and a tap that only shifts their attention can steer the ending.
-- The shared engine is built, and four scenes run on it: *Last Call at the Blink*, *The Census of Hollow Ford*, *The Mapmaker of the Unfinished Sea* and *The Eye of the Storm*. All 21 tests pass. All four pass all 8 bot checks on the default seeds, Last Call only just.
+- The shared engine is built, and four scenes run on it: *Last Call at the Blink*, *The Census of Hollow Ford*, *The Mapmaker of the Unfinished Sea* and *The Eye of the Storm*. All 23 tests pass. All four pass all 8 bot checks on the default seeds, Last Call only just.
 - All four are playable on a rough stage, `play.html`, and listed as games on the toons page. No playtest has been run yet, and the other three scenes are designs only.
-- The direction has since changed to **teach, then let go**. The first game of that kind, a new *Eye of the Storm*, is built: see section 10.
+- The direction has since changed to **teach, then let go**. The first game of that kind, a new *Eye of the Storm*, is built, and so is a new *Last Call at the Blink*: see sections 10 to 12.
 - **Next:** a first look with real people.
 
 ## The idea
@@ -24,6 +24,7 @@ Each character keeps a small set of beliefs of the form "doing X here moves me t
 | `scenes/mapmaker.mjs` | the third scene, where what Isel is sure of becomes real |
 | `scenes/eye-of-the-storm.mjs` | the fourth scene, where three characters take turns and tell each other what they believe |
 | `scenes/storm-lesson.mjs` | the same crew as a lesson: teach, then let go |
+| `scenes/last-call-lesson.mjs` | Lash as a pupil: teach, then let go |
 | `play.html`, `stage.js` | the rough stage: plain shapes, a line about each tap, beliefs and the forecast bar |
 | `stages/` | how each scene looks and speaks |
 | `bots.mjs` | simulated players and the eight checks |
@@ -208,6 +209,24 @@ With a tap every turn, and a random tap in place of each wrong one, crews get ho
 
 **Lesson:** the bots had passed this game on every check. They read no captions and feel no clock, so they cannot say whether a person can follow it.
 
+### 12. The second playtest, and Last Call as a lesson
+
+The same person played the waiting version of the storm the same day. They knew what to tap and why, cared about the storm, and wanted another go: "it was great!" They knew the game by then, so somebody new is still the better test. The pattern to copy is: the rules on the first card, one short question a turn with no clock, results in the picture, and a full stop before letting go.
+
+`scenes/last-call-lesson.mjs` follows it, with one pupil and three things to teach. When Velvet looks at him, offer the rose; when she looks away, sing; when the smoke creeps in, open the door. Left alone, Lash hides under the umbrella or dims the lamp, because it feels safe. The first version of Last Call is still on the stage.
+
+| Player, 2,000 runs | They dance |
+|---|---|
+| No taps | 6.8% |
+| The right thing every turn | 92.7% |
+| Only one of the three, at its best | about 30% |
+| Only the umbrella, or only the lamp | 0% |
+
+- It passes all eight lesson checks on four separate ranges of 2,000 seeds.
+- Leaving out any one of the three rules costs more than 10 points. The rose and the song matter most, and the door least.
+- A badge takes two good tries. At first it took one, so the player had taught him everything just by following the three hints.
+- Nobody has played it yet.
+
 ## What we don't know
 
 - **Whether it is fun.** Nearly every result here is from simulated players. One person has played one game (section 11).
@@ -237,7 +256,7 @@ The toons page links to the scenes, but the engine has not been connected to its
 ## Next steps
 
 1. **Show the scenes in `play.html` to two or three people.** Do not explain the tap; the page does not either. Ask only "what did your tap do?" If they cannot say, fix that before building more scenes.
-2. **If teach, then let go plays well**, bring the pattern to the other scenes before building new ones.
+2. **Bring teach, then let go to Hollow Ford and the Mapmaker** before building new scenes. The storm and Last Call are done.
 3. The scenario plan's cards and build order were written for the earlier direction. Rework each card before building it.
 
 ## Decisions

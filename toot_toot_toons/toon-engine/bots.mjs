@@ -58,11 +58,12 @@ function lessonReport(def, runs, from) {
   const wrong = def.distractions.flatMap(t => PACES.map(p => `only ${t} /${p}`)).reduce((a, b) => (won(b) > won(a) ? b : a));
   const half = def.halves.flatMap(t => PACES.map(p => `only ${t} /${p}`)).reduce((a, b) => (won(b) > won(a) ? b : a));
   // The badges the player sees must mean something: compare crews that let go with many and with few.
+  const many = def.lessons - (def.lessons > 3), few = Math.floor(def.lessons / 3);
   const lit = { many: [0, 0], few: [0, 0] };
   for (let i = from; i < from + runs; i++) {
     const s = createScene(def, i), p = i % 2 ? who['no taps'] : who[best];
     while (!def.alone(s)) { for (const t of p.tap(s, i)) tap(def, s, t); step(def, s); }
-    const n = def.badges(s), side = n >= 5 ? lit.many : n <= 2 ? lit.few : null;
+    const n = def.badges(s), side = n >= many ? lit.many : n <= few ? lit.few : null;
     while (!s.ending) step(def, s);
     if (side) { side[0]++; side[1] += s.ending === def.best; }
   }
@@ -75,7 +76,7 @@ function lessonReport(def, runs, from) {
     ['Half the lesson is not enough (<= best - 25)', won(best) - won(half) >= 25, `${won(half).toFixed(1)}%, ${half}`],
     ['Teaching the wrong thing does not (<= +5)', won(wrong) - none <= 5, `${(won(wrong) - none).toFixed(1)}, ${wrong}`],
     ['Spamming is poor teaching (<= +10)', won('everything') - none <= 10, `${(won('everything') - none).toFixed(1)}`],
-    ['Badges tell the truth (>= 40 points apart)', gap >= 40, `${rate(lit.many).toFixed(0)}% with 5 or 6, ${rate(lit.few).toFixed(0)}% with 0 to 2`],
+    ['Badges tell the truth (>= 40 points apart)', gap >= 40, `${rate(lit.many).toFixed(0)}% with ${many} or more, ${rate(lit.few).toFixed(0)}% with ${few} or fewer`],
   ];
   return { rows, checks };
 }

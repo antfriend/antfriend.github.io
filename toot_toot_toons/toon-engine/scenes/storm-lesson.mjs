@@ -79,6 +79,7 @@ export function makeStormLesson(R = RULES, tune = LEARNING) {
     const right = trust(RIGHT[wave]);
     return right >= R.sure && Object.keys(actions).every(a => a === RIGHT[wave] || trust(a) < right);
   },
+  lessons: 6,
   badges: s => Object.keys(def.learners).flatMap(id => ['low', 'high'].filter(w => def.knows(s, id, w))).length,
 
   distractions: ['lantern', 'deep'],

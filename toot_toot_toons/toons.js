@@ -50,8 +50,8 @@ export const TOONS = [
 export const GAMES = [
   { scene:"storm-lesson", title:"The Eye of the Storm", note:"Teach the crew, then let go. Can they get home without you?",
     about:"Captain Iris, Port and Starboard are learning to sail. Point at the lighthouse or the sails to show them what to do while the water is calm. Then the storm comes, they cannot hear you, and they have to get home on what they learned." },
-  { scene:"last-call", title:"Last Call at the Blink", note:"Help Lash win a dance before the smoke closes in.",
-    about:"Lash wants one dance with Velvet before the club closes, and a jealous coil of smoke is in the way. Point at the lamp, the rose, the door or the umbrella, and he may try it. There are three endings." },
+  { scene:"last-call-lesson", title:"Last Call at the Blink", note:"Lash is shy. Teach him, then let him ask for the dance.",
+    about:"Lash wants to dance with Velvet, and is too shy to know how. Show him what to do when she looks at him, when she looks away, and when the smoke creeps in. Then the last song starts, and he has to win the dance on his own." },
   { scene:"hollow-ford", title:"The Census of Hollow Ford", note:"Help Mara hear about the man nobody wrote down.",
     about:"Mara Quill has a register to balance, and a man at the mill who is not in it. Point her at the people who know him, or at the book that does not, and see what she writes. There are three endings." },
   { scene:"mapmaker", title:"The Mapmaker of the Unfinished Sea", note:"Help Isel reach an island that is on no chart.",
