@@ -6,9 +6,9 @@
 import { createScene, tap, step, belief, forecast, outcome, actor } from './engine.mjs';
 
 const SCENES = { 'last-call-lesson': 'Last Call at the Blink', 'hollow-ford-lesson': 'The Census of Hollow Ford',
-  mapmaker: 'The Mapmaker of the Unfinished Sea', 'storm-lesson': 'The Eye of the Storm',
+  'mapmaker-lesson': 'The Mapmaker of the Unfinished Sea', 'storm-lesson': 'The Eye of the Storm',
   'eye-of-the-storm': 'The Eye of the Storm, first version', 'last-call': 'Last Call at the Blink, first version',
-  'hollow-ford': 'The Census of Hollow Ford, first version' };
+  'hollow-ford': 'The Census of Hollow Ford, first version', mapmaker: 'The Mapmaker of the Unfinished Sea, first version' };
 const $ = id => document.getElementById(id), ask = new URLSearchParams(location.search);
 const pick = Object.hasOwn(SCENES, ask.get('scene') ?? '') ? ask.get('scene') : 'last-call';
 const view = (await import(`./stages/${pick}.js`)).default, { scene, things } = view;

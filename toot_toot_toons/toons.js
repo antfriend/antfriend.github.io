@@ -54,8 +54,8 @@ export const GAMES = [
     about:"Lash wants to dance with Velvet, and is too shy to know how. Show him what to do when she looks at him, when she looks away, and when the smoke creeps in. Then the last song starts, and he has to win the dance on his own." },
   { scene:"hollow-ford-lesson", title:"The Census of Hollow Ford", note:"Mara trusts the book too much. Teach her to look up.",
     about:"Mara Quill is counting a town, and not everybody is in her book. Show her when to tick a name, when to say hello, and when to ask the neighbour. Then comes the last street, and she has to count everybody on it without you, before the sun goes down." },
-  { scene:"mapmaker", title:"The Mapmaker of the Unfinished Sea", note:"Help Isel reach an island that is on no chart.",
-    about:"Isel Varra is looking for an island on no chart, and whatever she grows sure of becomes real. Point at the boat, the fog or the blank page, and see what sea she makes. There are three endings." },
+  { scene:"mapmaker-lesson", title:"The Mapmaker of the Unfinished Sea", note:"What Isel draws comes true. Teach her when not to draw.",
+    about:"Isel Varra has a pen that makes islands, and a lighthouse to reach that is on no chart. Show her when to row, when to draw an island to rest on, and when to leave the page blank. Then she has to cross the sea without you, before the lamp burns out." },
 ];
 export const gameAt = g => "toon-engine/play.html?scene=" + g.scene, gameStill = g => `art/game-${g.scene}.jpg`;
 

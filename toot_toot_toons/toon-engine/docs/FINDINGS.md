@@ -5,9 +5,9 @@
 ## In short
 
 - Toon characters can learn their way through a scene, and a tap that only shifts their attention can steer the ending.
-- The shared engine is built, and four scenes run on it: *Last Call at the Blink*, *The Census of Hollow Ford*, *The Mapmaker of the Unfinished Sea* and *The Eye of the Storm*. All 25 tests pass. All four pass all 8 bot checks on the default seeds, Last Call only just.
+- The shared engine is built, and four scenes run on it: *Last Call at the Blink*, *The Census of Hollow Ford*, *The Mapmaker of the Unfinished Sea* and *The Eye of the Storm*. All 27 tests pass. All four pass all 8 bot checks on the default seeds, Last Call only just.
 - All four are playable on a rough stage, `play.html`, and listed as games on the toons page. No playtest has been run yet, and the other three scenes are designs only.
-- The direction has since changed to **teach, then let go**. The first game of that kind, a new *Eye of the Storm*, is built, and so are a new *Last Call at the Blink* and a new *Census of Hollow Ford*: see sections 10 to 13.
+- The direction has since changed to **teach, then let go**. The first game of that kind, a new *Eye of the Storm*, is built, and the other three have been rebuilt the same way: see sections 10 to 14.
 - **Next:** a first look with real people.
 
 ## The idea
@@ -26,6 +26,7 @@ Each character keeps a small set of beliefs of the form "doing X here moves me t
 | `scenes/storm-lesson.mjs` | the same crew as a lesson: teach, then let go |
 | `scenes/last-call-lesson.mjs` | Lash as a pupil: teach, then let go |
 | `scenes/hollow-ford-lesson.mjs` | Mara as a pupil: teach, then let go |
+| `scenes/mapmaker-lesson.mjs` | Isel as a pupil: teach, then let go |
 | `play.html`, `stage.js` | the rough stage: plain shapes, a line about each tap, beliefs and the forecast bar |
 | `stages/` | how each scene looks and speaks |
 | `bots.mjs` | simulated players and the eight checks |
@@ -246,6 +247,22 @@ The same person played the waiting version of the storm the same day. They knew 
 - In the first build she stayed at a door until she got it right. Untaught, she made the same mistake twelve times at one house, and the player never saw what else she did not know. Now she moves on and comes back.
 - It passes all eight lesson checks on four separate ranges of 2,000 seeds. Nobody has played it yet.
 
+### 14. The Mapmaker as a lesson
+
+`scenes/mapmaker-lesson.mjs` keeps the best idea of the first version, that what Isel draws comes true, and gives it a purpose: Ash's lighthouse is on no chart, its lamp is burning low, and Isel has the oil. In a clear sea, row; when she is tired, draw an island to rest on; in fog, leave the page blank, because she should never draw what she cannot see. Left alone, she drops the anchor or reads the old atlas, because it feels safe. The crossing is eight miles on eleven turns of oil, and a mistake costs a mile.
+
+| Player, 2,000 runs | The light stays on |
+|---|---|
+| No taps | about 10% |
+| The right thing every turn | 100% |
+| Right three times in four, otherwise a random tap | 96% |
+| One of the three things never taught | 40% to 48% |
+| Only one of the three taught | 11% to 14% |
+| Only the anchor, or only the atlas | 0% |
+
+- The islands she draws stay in the sea behind her, in the lesson and on the crossing, so the player can see what they taught.
+- It passes all eight lesson checks on four separate ranges of 2,000 seeds. Nobody has played it yet.
+
 ## What we don't know
 
 - **Whether it is fun.** Nearly every result here is from simulated players. One person has played one game (section 11).
@@ -275,7 +292,7 @@ The toons page links to the scenes, but the engine has not been connected to its
 ## Next steps
 
 1. **Show the scenes in `play.html` to two or three people.** Do not explain the tap; the page does not either. Ask only "what did your tap do?" If they cannot say, fix that before building more scenes.
-2. **Bring teach, then let go to the Mapmaker** before building new scenes. The storm, Last Call and Hollow Ford are done.
+2. All four games now teach, then let go. Have somebody play Last Call, Hollow Ford and the Mapmaker before building new scenes.
 3. The scenario plan's cards and build order were written for the earlier direction. Rework each card before building it.
 
 ## Decisions

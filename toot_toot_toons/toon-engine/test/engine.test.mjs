@@ -9,6 +9,7 @@ import mapmaker from '../scenes/mapmaker.mjs';
 import storm from '../scenes/eye-of-the-storm.mjs';
 import lesson, { LESSON } from '../scenes/storm-lesson.mjs';
 import song, { LESSON as SONGS, RIGHT as CUES } from '../scenes/last-call-lesson.mjs';
+import crossing, { LESSON as LEAGUES, RIGHT as AIMS, RULES as SEA, MILES } from '../scenes/mapmaker-lesson.mjs';
 import street, { LESSON as DOORS, RIGHT as DOES, RULES as TOWN, STREET } from '../scenes/hollow-ford-lesson.mjs';
 
 const plain = withoutContext(makeLastCall());
@@ -369,6 +370,48 @@ test('Hollow Ford as a lesson: a badge takes two good tries, not one and not thr
       if (step(street, s).action !== DOES[cue]) break;          // she had another idea: not this test's business
       tries[cue] = (tries[cue] ?? 0) + 1;
       assert.equal(street.knows(s, cue), tries[cue] >= 2, `seed ${i}: ${cue}, try ${tries[cue]}`);
+    }
+  }
+});
+
+test('The Mapmaker as a lesson: every kind of mile is taught, each one matters, and a mistake costs a mile', () => {
+  const teach = crossing.strategies['the right thing at sea'], won = f => {
+    let n = 0;
+    for (let i = 1; i <= 400; i++) {
+      const s = finish(crossing, i, f), w = s.world;
+      n += s.ending === 'light_on';
+      assert.equal(s.ending === 'light_on', w.miles === MILES);
+      if (s.ending === 'light_out') assert.equal(s.turn, LEAGUES + SEA.oil);
+    }
+    return n / 4;
+  };
+  const all = won(s => [teach(s)]), none = won(() => []);
+  assert.ok(all > 85 && none < 20, `${all} ${none}`);
+  for (const cue of Object.keys(AIMS)) assert.ok(won(s => (s.world.cue === cue ? [] : [teach(s)])) < all - 10, cue);
+  for (let i = 1; i <= 50; i++) {
+    const s = createScene(crossing, i), taught = i % 2;
+    while (!crossing.alone(s)) { if (taught) assert.equal(tap(crossing, s, teach(s)), true); step(crossing, s); }
+    assert.deepEqual([s.turn, s.world.miles], [LEAGUES, 0]);
+    if (taught) assert.deepEqual([crossing.badges(s), s.world.drawn], [3, 3]);          // the islands stay in the sea
+    assert.equal(tap(crossing, s, 'oars'), false);
+    while (!s.ending) {
+      const { miles } = s.world, { right, drift } = step(crossing, s);
+      assert.equal(s.world.miles, right ? miles + 1 : Math.max(0, miles - 1));
+      assert.equal(drift, !right && miles > 0);
+    }
+  }
+});
+
+test('The Mapmaker as a lesson: a badge takes two good tries, not one and not three', () => {
+  const teach = crossing.strategies['the right thing at sea'];
+  for (let i = 1; i <= 100; i++) {
+    const s = createScene(crossing, i), tries = {};
+    while (!crossing.alone(s)) {
+      const { cue } = s.world;
+      tap(crossing, s, teach(s));
+      if (step(crossing, s).action !== AIMS[cue]) break;        // she had another idea: not this test's business
+      tries[cue] = (tries[cue] ?? 0) + 1;
+      assert.equal(crossing.knows(s, cue), tries[cue] >= 2, `seed ${i}: ${cue}, try ${tries[cue]}`);
     }
   }
 });

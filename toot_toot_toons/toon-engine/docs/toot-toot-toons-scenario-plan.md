@@ -110,6 +110,8 @@ Built. The rules are in `scenes/hollow-ford.mjs`, and the results are in `FINDIN
 
 ### 5.3 The Mapmaker of the Unfinished Sea
 
+**Since replaced on the toons page** by `scenes/mapmaker-lesson.mjs`, where the player teaches and then lets go. See `FINDINGS.md`, section 14. This card describes the first version.
+
 Built. The rules are in `scenes/mapmaker.mjs`, and the results are in `FINDINGS.md`.
 
 **Goal:** Isel reaches the island that is on no chart.
