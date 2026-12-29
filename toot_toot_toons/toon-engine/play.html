@@ -48,7 +48,7 @@ button:hover{border-color:var(--gold)}button:focus-visible{outline:3px solid var
 #mind table{border-collapse:collapse;width:100%}#mind th,#mind td{text-align:left;padding:5px 8px 5px 0;border-bottom:1px solid #6b3a38}
 #mind td:nth-child(n+2){white-space:nowrap}
 #mind tr.now{color:var(--gold)}
-#others{margin-top:18px;font-size:14px}
+#others{margin-top:18px}#others,#home{font-size:14px}
 .say rect{fill:#fff3d6;stroke:#17131c;stroke-width:3}.say.town rect{fill:#ffd27a}.say text{font:700 17px Georgia,serif;fill:#17131c}
 @keyframes turn{to{transform:rotate(360deg)}}#wheel{animation:turn 14s linear infinite}
 .meter{display:inline-block;width:64px;height:8px;border-radius:4px;background:#120d15;overflow:hidden;vertical-align:middle}.meter i{display:block;height:100%;background:var(--cream)}
@@ -67,6 +67,7 @@ button:hover{border-color:var(--gold)}button:focus-visible{outline:3px solid var
 <div id="controls" class="row"><button id="pause" disabled>Pause</button><button id="sound" aria-pressed="true">Sound on</button><button id="think" aria-expanded="false" aria-controls="mind"></button></div>
 <div id="mind" hidden></div>
 <p id="others"></p>
+<p id="home"><a href="../index.html">Back to Toot Toot Toons</a></p>
 </main>
 <script type="module" src="stage.js"></script>
 </body>

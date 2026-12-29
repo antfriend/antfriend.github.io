@@ -1,15 +1,15 @@
 // What a shared link, a search engine and a language model are told about Toot Toot Toons, written from
-// toons.js: the metadata and the plain list in index.html, and llms.txt.
+// toons.js: the metadata, the plain list of toons and the games in index.html, and llms.txt.
 //
 //   node tools/meta.mjs            write them
 //   node tools/meta.mjs --check    exit 1 if either differs from what this would write
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
-import { TOONS, filmOf } from "../toons.js";
+import { TOONS, GAMES, gameAt, gameStill, filmOf } from "../toons.js";
 
 const HERE = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), read = f => fs.readFileSync(path.join(HERE, f), "utf8").replace(/\r\n?/g, "\n");
 const SITE = "https://antfriend.github.io/", URL_ = SITE + "toot_toot_toons/", ORG = { "@id":SITE + "#org" };
 const TITLE = "Toot Toot Toons: animated musical cartoons to play in your browser", SHORT = "Toot Toot Toons";
-const ABOUT = "Free musical cartoons from Toot Toot Engineering: a lounge ballad, a sea shanty and a space opera acted by eyeballs, and four storybook tales where you can choose the way. Pick one and press play.";
+const ABOUT = "Free musical cartoons from Toot Toot Engineering: a lounge ballad, a sea shanty and a space opera acted by eyeballs, and four storybook tales where you can choose the way. Pick one and press play. Below them are small games, in which you point things out and the characters decide.";
 const CARD = URL_ + "art/card.jpg", ALT = "Toot Toot Toons in fat cream letters round a red-eyed eyeball on orange rings, with the cast standing by: a sea captain, a crooner and a singer who are eyeballs, a star, a small robot, a mapmaker, a weaver and a census-taker.";
 const esc = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const at = t => URL_ + "?toon=" + t.slug, abs = f => new URL(f, URL_).href, mins = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
@@ -24,6 +24,7 @@ function graph(){
     { "@type":"CollectionPage", "@id":URL_ + "#page", name:SHORT, headline:TITLE, url:URL_, description:ABOUT, inLanguage:"en", isAccessibleForFree:true, datePublished:"2026-12-27",
       image:{ "@type":"ImageObject", url:CARD, width:1200, height:630, caption:ALT }, isPartOf:{ "@id":SITE + "#site" }, publisher:ORG, creator:ORG, mainEntity:{ "@id":URL_ + "#toons" } },
     { "@type":"ItemList", "@id":URL_ + "#toons", name:"The toons", numberOfItems:TOONS.length, itemListElement:TOONS.map((t, i) => ({ "@type":"ListItem", position:i + 1, item:toon(t) })) },
+    { "@type":"ItemList", "@id":URL_ + "#games", name:"The games", numberOfItems:GAMES.length, itemListElement:GAMES.map((g, i) => ({ "@type":"ListItem", position:i + 1, item:{ "@type":"VideoGame", "@id":abs(gameAt(g)), name:g.title, url:abs(gameAt(g)), description:g.about, image:abs(gameStill(g)), inLanguage:"en", isAccessibleForFree:true, gamePlatform:"Web browser", creator:ORG, isPartOf:{ "@id":URL_ + "#page" } } })) },
     { "@type":"WebSite", "@id":SITE + "#site", name:"Toot Toot Engineering", url:SITE, publisher:ORG },
     { "@type":"Organization", "@id":SITE + "#org", name:"Toot Toot Engineering", url:SITE, sameAs:["https://github.com/antfriend"] },
   ] };
@@ -38,10 +39,11 @@ function meta(){
     `<script type="application/ld+json">\n${JSON.stringify(graph(), null, 1).replace(/</g, "\\u003c")}\n</script>`].map(l => "  " + l).join("\n");
 }
 const bill = () => TOONS.map(t => `\n      <li><a href="?toon=${t.slug}"><strong>${esc(t.title)}</strong></a> <span>(${mins(t.length)}) ${esc(t.about)}</span></li>`).join("") + "\n    ";
+const games = () => GAMES.map(g => `\n      <li><a href="${gameAt(g)}"><img src="${gameStill(g)}" alt="" width="640" height="480" loading="lazy"><strong>${esc(g.title)}</strong> <small>${esc(g.note)}</small></a></li>`).join("") + "\n    ";
 
 export function pageOf(html){
   const put = (h, k, s) => { const re = new RegExp(`(<!-- ${k}: [^>]*-->)[\\s\\S]*?(<!-- /${k} -->)`); if (!re.test(h)) throw new Error("index.html has no place for " + k); return h.replace(re, (_, a, b) => a + s + b); };
-  return put(put(html, "meta", "\n" + meta() + "\n  "), "bill", bill());
+  return put(put(put(html, "meta", "\n" + meta() + "\n  "), "bill", bill()), "games", games());
 }
 export function llms(){
   const label = f => (/aria-label="([^"]*)"/.exec(read(f)) || [, ""])[1].replace(/&quot;/g, "\"").replace(/&amp;/g, "&");
@@ -49,7 +51,7 @@ export function llms(){
     return `### [${t.title}](${at(t)})\n\n${t.about}\n\n- Length: ${mins(t.length)}, and about 18 seconds more for the opening and the ending\n` + (f
       ? `- Kind: film, sung to the song ${t.scene}\n- Recording: ${abs(f.sound)}\n- Source: ${abs(t.store)}\n- Scenes:\n` + f.shots.map((s, i) => `  ${i + 1}. ${label(s.drawing)}`).join("\n") + "\n"
       : `- Kind: story with music, which plays itself or lets you choose the way\n- To read it at your own pace: ${SITE}model_existence/index.html?story=${t.story}\n`); };
-  return `# ${SHORT}\n\n> ${ABOUT}\n\nToot Toot Toons is a web page at ${URL_} that plays animated musical cartoons. It is free, and needs no account and no app. The cartoons are not video files: the page draws them as animated SVG, in time with the music. Every toon begins with the same opening, in which a record's label springs out as an eyeball, and closes with the same "That's all, Toots!" ending.\n\nTo link to one toon, use its own address below.\n\n## The toons\n\n${TOONS.map(one).join("\n")}\n## Related\n\n- [Toot Toot Engineering](${SITE}): the site this belongs to\n- [Verbalizer](${SITE}verbalizer/): the synthesizer that voices the opening and the ending\n- [Personal Grimoire](${SITE}personal_grimoire/): where the sung films are kept, as scenes in a TTDB file\n- [Source code](https://github.com/antfriend/antfriend.github.io/tree/master/toot_toot_toons)\n`;
+  return `# ${SHORT}\n\n> ${ABOUT}\n\nToot Toot Toons is a web page at ${URL_} that plays animated musical cartoons. It is free, and needs no account and no app. The cartoons are not video files: the page draws them as animated SVG, in time with the music. Every toon begins with the same opening, in which a record's label springs out as an eyeball, and closes with the same "That's all, Toots!" ending.\n\nTo link to one toon, use its own address below.\n\n## The toons\n\n${TOONS.map(one).join("\n")}\n## The games\n\nEach game is a scene from a toon, played in the browser. The player can only point at things. The character notices, and decides for itself what to try and what it has learned.\n\n${GAMES.map(g => `- [${g.title}](${abs(gameAt(g))}): ${g.about}`).join("\n")}\n\n## Related\n\n- [Toot Toot Engineering](${SITE}): the site this belongs to\n- [Verbalizer](${SITE}verbalizer/): the synthesizer that voices the opening and the ending\n- [Personal Grimoire](${SITE}personal_grimoire/): where the sung films are kept, as scenes in a TTDB file\n- [Source code](https://github.com/antfriend/antfriend.github.io/tree/master/toot_toot_toons)\n`;
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)){
   let stale = 0;

@@ -1,6 +1,6 @@
 // node toot_toot_toons/tests/toons.test.mjs
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
-import { TOONS, OPENING, ENDING, filmOf } from "../toons.js"; import { SHOTS, drawShot } from "../tools/bumpers.mjs"; import { INTRO, OUTRO } from "../tools/timing.mjs"; import { pageOf, llms } from "../tools/meta.mjs"; import { BOOKS, STORY_SLUGS } from "../../model_existence/books.js";
+import { TOONS, GAMES, gameAt, gameStill, OPENING, ENDING, filmOf } from "../toons.js"; import { SHOTS, drawShot } from "../tools/bumpers.mjs"; import { INTRO, OUTRO } from "../tools/timing.mjs"; import { pageOf, llms } from "../tools/meta.mjs"; import { BOOKS, STORY_SLUGS } from "../../model_existence/books.js";
 const HERE = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), file = f => path.join(HERE, f), read = f => fs.readFileSync(file(f), "utf8").replace(/\r\n?/g, "\n");
 let bad = 0; const ok = (is, what) => { if (!is) bad++; console.log((is ? "  ok   " : "  FAIL ") + what); };
 // an MP3's length, from its frames
@@ -17,6 +17,12 @@ for (const t of TOONS){
   if (t.kind === "film"){ const f = filmOf(read(t.store), t.scene, t.store); ok(f.shots.every(s => fs.existsSync(file(s.drawing)) && /var\(--at/.test(read(s.drawing))), `${t.title}: ${f.shots.length} drawings that keep to the sound`); ok(Math.abs(f.length - t.length) < 1.5 && Math.abs(seconds(f.sound) - f.length) < 1.5, t.title + ": its length is its recording's"); }
   else { const b = BOOKS[t.story], n = read("../model_existence/" + b.dir + b.narrative), v = k => Number(new RegExp("^  " + k + ":\\s*([\\d.]+)", "m").exec(n)[1]); ok(STORY_SLUGS.includes(t.story), t.title + ": a story open to everybody"); ok(Math.abs(v("bars") * 60 / v("bpm") * v("beats_per_bar") - t.length) < 1.5, t.title + ": its length is its score's"); }
 }
+console.log("the games");
+ok(TOONS[0].slug === "star-opera", "the page opens on the space opera");
+ok(new Set(GAMES.map(g => g.scene)).size === GAMES.length, "every game has a name of its own");
+{ const stage = read("toon-engine/stage.js"), shown = /const SCENES = \{([\s\S]*?)\};/.exec(stage)[1], html = read("index.html");
+  for (const g of GAMES) ok(g.title && g.note && g.about && ["scenes/" + g.scene + ".mjs", "stages/" + g.scene + ".js"].every(f => fs.existsSync(file("toon-engine/" + f))) && shown.includes(g.title) && fs.existsSync(file(gameStill(g))) && html.includes(`href="${gameAt(g)}"`), g.title + ": a scene, a stage, a picture and a link"); 
+  ok(html.indexOf('id="games"') > html.indexOf("<!-- /bill -->"), "they are below the toons"); }
 console.log("what turns, and what can be clicked");
 { const t = TOONS.find(t => t.slug === "star-opera"), f = filmOf(read(t.store), t.scene, t.store), names = [...read("player.js").matchAll(/(\w+):"(\.\.\/\w+\/index\.html)"/g)];
   ok(f.shots.filter(s => s.turn).length === 13 && f.shots.every(s => Math.hypot(...s.way) < 1.001 && s.turn < 2), "the space opera turns to thirteen of its shots, the way the globe goes");
@@ -32,7 +38,7 @@ console.log("the black before the ending");
 console.log("what a shared link and a search engine see");
 const page = read("index.html"), card = fs.readFileSync(file("art/card.jpg")), graph = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(page)[1])["@graph"];
 ok(page === pageOf(page), "index.html says what tools/meta.mjs writes"); ok(read("llms.txt") === llms(), "llms.txt too");
-ok(graph.find(n => n["@type"] === "ItemList").itemListElement.length === TOONS.length && TOONS.every(t => t.about), "every toon is described");
+ok(graph.find(n => String(n["@id"]).endsWith("#games")).itemListElement.length === GAMES.length && graph.find(n => String(n["@id"]).endsWith("#toons")).itemListElement.length === TOONS.length && TOONS.every(t => t.about), "every toon and every game is described");
 let i = 2; while (card[i + 1] < 0xc0 || card[i + 1] > 0xc2) i += 2 + card.readUInt16BE(i + 2);
 ok(card.readUInt16BE(i + 7) === 1200 && card.readUInt16BE(i + 5) === 630 && page.includes("/toot_toot_toons/art/card.jpg"), "the picture is 1200 by 630, and the page names it");
 console.log("the home globe's card");

@@ -1,7 +1,8 @@
 # Toot Toot Toons
 
 The home of Toot Toot Engineering's musical cartoons: [open it](https://antfriend.github.io/toot_toot_toons/),
-choose one, press play. `index.html?toon=last-call` opens on a toon by its `slug`.
+choose one, press play. `index.html?toon=last-call` opens on a toon by its `slug`, and without it on the
+first in `toons.js`. Below the toons are the games: scenes of `toon-engine/`, on its rough stage.
 
 Every toon plays between the same opening and the same ending. The player adds them, so a toon cannot be
 shown without them. The toon fades to black over its last second, and the stage stays empty for a beat
@@ -9,12 +10,14 @@ before the ending. The opening also plays on this folder's card on the home page
 
 | File | What it is |
 |---|---|
-| `toons.js` | What is on: one entry for each toon |
+| `toons.js` | What is on: one entry for each toon, and one for each game |
 | `player.js`, `index.html`, `toons.css` | The player |
 | `theatre.css` | Laid over a `model_existence` story while it plays here, so its stage fills the screen |
 | `art/`, `sounds/` | The opening and the ending. Generated: do not edit |
 | `llms.txt` | What is here, in plain text for language models. Generated |
 | `tools/meta.mjs` | Writes `llms.txt`, and the metadata and the plain list in `index.html`, from `toons.js` |
+| `toon-engine/` | The games, and [how they work](toon-engine/README.md) |
+| `tools/game-stills.mjs` | Takes the games' pictures, `art/game-*.jpg` |
 | `tools/card.mjs` | Draws `art/card.jpg`, the picture a shared link shows |
 | `tools/timing.mjs` | When everything in the opening and the ending happens |
 | `tools/bumpers.mjs` | Draws them |
@@ -31,6 +34,11 @@ Add an entry to `toons.js`. There are two kinds:
 Then run `node toot_toot_toons/tools/meta.mjs` and `node toot_toot_toons/tests/toons.test.mjs`. To put
 somebody from the toon on the shared picture, add them to `PLACES` in `tools/card.mjs` and run it (it
 needs Edge or Chrome, and ffmpeg).
+
+## Adding a game
+
+Build the scene and its stage in `toon-engine/`, add an entry to `GAMES` in `toons.js`, and run
+`node toot_toot_toons/tools/game-stills.mjs` (it needs Edge or Chrome, and ffmpeg), then `meta.mjs` and the tests.
 
 ## Turning, and things to click
 

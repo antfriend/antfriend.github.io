@@ -1,4 +1,4 @@
-// What is on at Toot Toot Toons. A new toon is one more entry here.
+// What is on at Toot Toot Toons. A new toon is one more entry here. The first is the one the page opens on.
 //
 //   film    a scene in a TTDB store that plays a recording (type:scene, with an audio_path) and turns to
 //           records that each show a drawing. The store is read when the toon is chosen, so the drawings,
@@ -15,6 +15,10 @@
 const SONGS = "../personal_grimoire/examples/songs_ttdb.md", SHOTS = "../personal_grimoire/stage/", ART = "../model_existence/stage/art/";
 
 export const TOONS = [
+  { slug:"star-opera", title:"The Star in the Leviathan's Eye", kind:"film", store:SONGS, scene:"WEAVE", length:287,
+    note:"A space opera, from a star to the sea bed to the inside of the Moon. Sung to WEAVE.",
+    about:"A star sings for the joy of shining. In the deep, the Leviathan sees her through the water and rises to look, and a telescope slides out of a crater in the Moon and takes its picture. The telescope belongs to the Toot Toot Moon Lab Giant Robot, whose one eye is a stained-glass window, and inside it a Homunculus writes down what he saw: star light, reflected in the eye of the Leviathan.",
+    still:SHOTS + "weave/08-atop-the-waves.svg", at:10.6 },
   { slug:"last-call", title:"Last Call at the Blink", kind:"film", store:SONGS, scene:"LOUNGE", length:262,
     note:"A crooner, an empty chair, and a jealous coil of smoke. Sung to LOUNGE.",
     about:"Lash, an eyeball in a bow tie, sings in a night club to an empty chair until Velvet walks in and takes the rose. A jealous coil of smoke steals her away, the rain weeps for him, and they end up dancing under one umbrella.",
@@ -23,10 +27,6 @@ export const TOONS = [
     note:"Captain Iris and crew sail into a storm that looks back. Sung to SHANTY.",
     about:"Captain Iris and two eyeball sailors, Port and Starboard, sing a call-and-answer sea shanty. They meet the eye in the deep, dance a jig in harbor, stare down a storm that has an eye of its own, and sail home by the lighthouse.",
     still:SHOTS + "shanty/11-into-the-sun.svg", at:8 },
-  { slug:"star-opera", title:"The Star in the Leviathan's Eye", kind:"film", store:SONGS, scene:"WEAVE", length:287,
-    note:"A space opera, from a star to the sea bed to the inside of the Moon. Sung to WEAVE.",
-    about:"A star sings for the joy of shining. In the deep, the Leviathan sees her through the water and rises to look, and a telescope slides out of a crater in the Moon and takes its picture. The telescope belongs to the Toot Toot Moon Lab Giant Robot, whose one eye is a stained-glass window, and inside it a Homunculus writes down what he saw: star light, reflected in the eye of the Leviathan.",
-    still:SHOTS + "weave/08-atop-the-waves.svg", at:10.6 },
   { slug:"tootle", title:"Tootle and the Lantern Belief", kind:"story", story:"tootle", length:157,
     note:"A small robot, a big night, and a light that is only believed in. You can choose the way.",
     about:"For young readers. Tootle is a small robot who learns a belief a day and dreams each night to tidy them up. Then comes a belief that will not be settled: You will never be sure of me.",
@@ -44,6 +44,18 @@ export const TOONS = [
     about:"Mara Quill comes to count a town where every resident is a numbered line in a register. The book agrees with her, until she meets a man at the mill whom everybody knows and nobody wrote down.",
     still:ART + "hf/mara.svg", glow:"#d59a3d" },
 ];
+
+// The games, listed below the toons: scenes of toon-engine/, played on its stage. The player only points at
+// things, and the character decides. After a change here, run tools/game-stills.mjs and then tools/meta.mjs.
+export const GAMES = [
+  { scene:"last-call", title:"Last Call at the Blink", note:"Help Lash win a dance before the smoke closes in.",
+    about:"Lash wants one dance with Velvet before the club closes, and a jealous coil of smoke is in the way. Point at the lamp, the rose, the door or the umbrella, and he may try it. There are three endings." },
+  { scene:"hollow-ford", title:"The Census of Hollow Ford", note:"Help Mara hear about the man nobody wrote down.",
+    about:"Mara Quill has a register to balance, and a man at the mill who is not in it. Point her at the people who know him, or at the book that does not, and see what she writes. There are three endings." },
+  { scene:"mapmaker", title:"The Mapmaker of the Unfinished Sea", note:"Help Isel reach an island that is on no chart.",
+    about:"Isel Varra is looking for an island on no chart, and whatever she grows sure of becomes real. Point at the boat, the fog or the blank page, and see what sea she makes. There are three endings." },
+];
+export const gameAt = g => "toon-engine/play.html?scene=" + g.scene, gameStill = g => `art/game-${g.scene}.jpg`;
 
 // what every toon begins and ends with
 export const OPENING = { drawing:"art/intro.svg", sound:"sounds/intro.MP3", length:10 };
