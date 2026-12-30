@@ -24,13 +24,16 @@ const CARD_SCALE_MIN = 0.44;
 const CARD_SCALE_MAX = 2.35;
 
 const THEMES = {
-  // The banjo deck's own banjo card, face 01 of banjo_taro. It is already a
-  // card, so it needs no badge; glyph stays as the face if the poster goes.
-  banjo: {
-    accent: "#f2c14d",
-    glyph: "strings",
-    poster: "banjo/banjo_taro_01.png",
-    tag: "TARO DECK",
+  // The first card, and so the one the page opens on: three of the
+  // Eyequarium's eyeballs, swimming. An animated SVG that carries its own
+  // title (toot_toot_toons/tools/eyequarium-card.mjs). The tour waits for one
+  // whole round of it. glyph stays as the face if the film goes.
+  "The Eyequarium": {
+    accent: "#ffd84d",
+    glyph: "orbits",
+    film: "toot_toot_toons/art/eyequarium-card.svg",
+    tag: "LIVING TANK",
+    dwell: 10500,
   },
   // The ICU2 deck opens on Dread vs ICU2, so the door wears that fight's
   // still. Thumbnails are stable per video id; this one is fNIpPwDtRdI.
@@ -40,7 +43,15 @@ const THEMES = {
     badge: "play",
     tag: "SIX FIGHTS",
   },
-  games: { accent: "#7cc7ff", glyph: "grid" },
+  // banjo and the older games behind one door, so the card is a hand of three
+  // of theirs: face 01 of banjo_taro in front of one card each of Epistemic
+  // Weight and Resonance. glyph stays as the face if the poster goes.
+  games: {
+    accent: "#f2c14d",
+    glyph: "grid",
+    poster: "games/older-games.jpg",
+    tag: "BANJO + STORIED",
+  },
   // The Toot Toot Engineering eye, the one the Verbalizer firmware draws in
   // its header: drawn into the card, and its iris glances to a new spot every
   // 1.5 to 3 seconds as it does on the device. glyph stays as the face if the
@@ -571,7 +582,7 @@ function drawRibbon(cx, cy, radius, front) {
   ctx.strokeStyle = front ? "rgba(143, 230, 210, 0.78)" : "rgba(143, 230, 210, 0.2)";
   strokeDepthPath(forward, cx, cy, radius, front);
 
-  // Closing arc: OG back to banjo, around the far side along the equator.
+  // Closing arc: OG back to the Eyequarium, around the far side along the equator.
   const ret = ribbonPoints(RIBBON.lonEnd, RIBBON.lonStart + 360, function () { return 0; });
   ctx.setLineDash([5, 6]);
   ctx.lineWidth = front ? 1.6 : 1.1;
@@ -716,8 +727,8 @@ function legTo(id) {
 /* How far the globe has turned along a leg: 0 at its start, 1 on arrival.
    The globe eases lat and lon by the same factor every frame, so an eased
    leg is a straight line in rotation space and this fraction is exact. Lon
-   is unwrapped about the leg's midpoint, so a half-turn leg (banjo to
-   personal_grimoire) cannot flip sign as it crosses the far side. */
+   is unwrapped about the leg's midpoint, so a half-turn leg (Eyequarium
+   to personal_grimoire) cannot flip sign as it crosses the far side. */
 function legProgress(leg) {
   const len2 = leg.lat * leg.lat + leg.lon * leg.lon;
   if (len2 < LEG_MIN * LEG_MIN) return null;
@@ -1094,9 +1105,22 @@ function tourStep() {
 
 function startTour() {
   if (state.touring || !tourEnabled() || !state.records.length) return;
+  // A page in the record panel keeps its clicks and keys to itself, so while
+  // one has the focus the visitor is in there, perhaps in the middle of a
+  // game: do not slide it away from under them. Look again later.
+  if (visitorInFrame()) {
+    clearTimeout(state.idleTimer);
+    state.idleTimer = setTimeout(startTour, IDLE_MS);
+    return;
+  }
   state.touring = true;
   els.tourFlag.classList.add("is-on");
   tourStep();
+}
+
+function visitorInFrame() {
+  const active = document.activeElement;
+  return !!active && active.tagName === "IFRAME" && els.record.contains(active);
 }
 
 function noteInteraction() {

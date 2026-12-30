@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>storied — games from the Feelings TTDB</title>
+  <title>Banjo and the STORIED games — the older games of Toot Toot Engineering</title>
+  <meta name="description" content="Banjo's thirteen taro cards and two story games, Epistemic Weight and Resonance: free, in the browser.">
   <style>
     * { box-sizing: border-box; margin: 0; }
     :root {
@@ -39,13 +40,38 @@
     .game .play { margin-left: auto; color: var(--gold-soft); white-space: nowrap; font-size: 14px; }
     .links { font-size: 13px; margin-top: 6px; }
     .links a { color: var(--gold-soft); }
+    .group { width: min(760px, 100%); margin-bottom: 40px; }
+    .group .tag { margin: 8px auto 20px; }
+    .group h2.name { letter-spacing: 6px; color: var(--gold); font-size: 24px; text-align: center; }
+    @media (max-width: 480px) { .game { flex-wrap: wrap; } .game > span:not(.noart) { flex: 1 1 60%; } }
     footer { margin-top: auto; padding-top: 36px; color: var(--dim); font-size: 12px; text-align: center; }
     footer a { color: var(--gold-soft); }
   </style>
  
 </head>
 <body>
-  <h1>STORIED</h1>
+  <h1>THE OLDER GAMES</h1>
+  <p class="tag">Banjo's cards, and the story games that came after them. The newest game is
+    <a style="color:var(--gold-soft)" href="../toot_toot_toons/aquarium/index.html" target="_top">The Eyequarium</a>.</p>
+
+  <section class="group">
+  <h2 class="name">BANJO</h2>
+  <p class="tag">Thirteen cards, one globe, no rules worth defending.</p>
+  <div class="games">
+    <div class="game">
+      <img src="../banjo/banjo_taro_01.png" alt="The first Banjo Taro card: an old television with a smiling face">
+      <span>
+        <h2><a href="../banjo/banjo.html">BANJO TARO</a></h2>
+        <p>Your story in 3 parts: the globe rolls and deals you a past, a present and a possible conclusion.</p>
+        <span class="links">also: <a href="../index_OG.html?ttdb=banjo_ttdb.md" target="_top">the cards as a TTDB</a></span>
+      </span>
+      <a class="play" href="../banjo/banjo.html">open the deck →</a>
+    </div>
+  </div>
+  </section>
+
+  <section class="group">
+  <h2 class="name">STORIED</h2>
   <p class="tag">Story games grounded in the Toot Toot Engineering Locus Framework —
     every deck, board, and rule generated from the Feelings TTDB.</p>
 
@@ -57,7 +83,6 @@
         <p>Carry your beliefs through the story — Suns and Eclipses judge them at the
           Testament. Cooperative, 2–5 players. A digital table: the app moves the pieces,
           the players keep the rules.</p>
-        <span class="links">also: <a href="games/epistemic-weight/Epistemic-Weight-Print-and-Play.md">print &amp; play</a></span>
       </span>
       <a class="play" href="games/epistemic-weight/">play in browser →</a>
     </div>
@@ -69,7 +94,6 @@
         <p>Grow the affective field one printed edge at a time and lay a marker-chain
           from the story's Opening to its destination. Cooperative, 1–5 players.
           Rules-enforced: every placement is a real TTDB edge.</p>
-        <span class="links">also: <a href="games/resonance/Resonance-Print-and-Play.md">print &amp; play</a></span>
       </span>
       <a class="play" href="games/resonance/">play in browser →</a>
     </div>
@@ -78,8 +102,7 @@
       <span class="noart">♫</span>
       <span>
         <h2>PULSE</h2>
-        <p>The rhythm sibling — print &amp; play only, for now.</p>
-        <span class="links"><a href="games/pulse/">the box</a></span>
+        <p>The rhythm sibling — a print &amp; play game, not on this site yet.</p>
       </span>
     </div>
 
@@ -87,17 +110,15 @@
       <span class="noart">⋔</span>
       <span>
         <h2>METAMORPHOSIS</h2>
-        <p>The transformation sibling — print &amp; play only, for now.</p>
-        <span class="links"><a href="games/metamorphosis/">the box</a></span>
+        <p>The transformation sibling — a print &amp; play game, not on this site yet.</p>
       </span>
     </div>
   </div>
+  </section>
 
   <footer>
     dependency-free HTML / CSS / JS ·
-    <a href="games/IDEAS.md">the game catalog</a> ·
-    <a href="reference/feelings_ttdb.md">the Feelings TTDB</a> ·
-    serve locally with <code>python service.py</code>
+    <a href="../index_OG.html?ttdb=feelings_ttdb.md" target="_top">the Feelings TTDB</a>
   </footer>
 </body>
 </html>

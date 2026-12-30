@@ -17,13 +17,14 @@ before the ending. The opening also plays on this folder's card on the home page
 | `art/`, `sounds/` | The opening and the ending. Generated: do not edit |
 | `ui.js`, `ui-times.js` | The sounds the pages make when something is pressed. The second is generated |
 | `llms.txt` | What is here, in plain text for language models. Generated |
-| `tools/meta.mjs` | Writes `llms.txt`, and the metadata and the plain list in `index.html`, from `toons.js` |
+| `tools/meta.mjs` | Writes `llms.txt`, the metadata and the plain list in `index.html`, and the metadata of `aquarium/index.html`, from `toons.js` |
 | `toon-engine/` | The games, and [how they work](toon-engine/README.md) |
 | `aquarium/` | The Eyequarium: see below |
-| `tools/game-stills.mjs` | Takes the games' pictures, `art/game-*.jpg` |
+| `tools/game-stills.mjs` | Takes the games' pictures, `art/game-*.jpg`, and the Eyequarium's card for shared links and its icon |
 | `tools/card.mjs` | Draws `art/card.jpg`, the picture a shared link shows |
 | `tools/timing.mjs` | When everything in the opening and the ending happens |
 | `tools/bumpers.mjs` | Draws them |
+| `tools/eyequarium-card.mjs` | Draws `art/eyequarium-card.svg`, the Eyequarium's animated card on the home globe |
 | `tools/sounds.mjs` | Voices them, on the [Verbalizer](../verbalizer/index.html) |
 | `tools/ui-sounds.mjs` | Voices the buttons, the bar, the links and everything that can be tapped in the games |
 | `tools/aquarium-sounds.mjs` | Voices the Eyequarium |
@@ -104,6 +105,9 @@ A day and a night are 128 beats at 90 to the minute. `aquarium/index.html?seed=7
 `?grown=7` with five that have just grown up, so that the families begin at once. With `?together=7` they have a year behind them,
 and can share from the next sunrise. The last two leave the player's own tank alone. To try it before it is live, serve the
 repo's root [the way the toon engine needs it](toon-engine/README.md).
+
+Below the tank the page says in plain words what the game is, for whoever finds it by a search. That text and the metadata do not tell
+what five of them can become. That is for the player to find out.
 
 There is no music apart from what happens. The clock ticks, the pump is the bass and stops with the sunset, and each
 eyeball swims to a syllable of its own name, in its own time, on a note of the hour's chord. After changing a sound, run

@@ -1,14 +1,17 @@
 # Index TTDB
 
 The front-door deck for Toot Toot Engineering. Twelve records, one per
-top-level topic plus one for TTDB itself, eleven of them laid out on a sine-wave ribbon
+top-level topic plus one for TTDB itself and one for the Eyequarium, eleven of them laid out on a sine-wave ribbon
 that wraps the globe once and a fifth
 (`lat = 34 · sin((lon + 150) · 1.2°)`, `lon ∈ [-150, 150]`), then closes back
 on itself along the equator, where the twelfth, Toot Toot Toons, stands on the
-way home. Three records are still placeholder cards:
+way home. The deck opens on the Eyequarium, the newest game here, which lives in
+the toons' directory and has a card of its own. The older games share one: banjo's
+thirteen cards and the STORIED games are behind a single door, games.
+Two records are still placeholder cards:
 draft copy, a generated SVG face, and one link out to the topic it stands for.
-A topic that has a picture of its own wears it instead: banjo shows the banjo
-card from its own deck, ICU2 the still from the fight its deck opens on,
+A topic that has a picture of its own wears it instead: the Eyequarium shows
+three of its eyeballs swimming, games three of its cards with banjo's in front, ICU2 the still from the fight its deck opens on,
 personal_grimoire the photographed book its name is taken from, verbalizer the
 Toot Toot Engineering eye its firmware draws, glancing about, model_existence
 the same eye, the map that names itself looking back, RFCs the lane
@@ -32,14 +35,14 @@ umwelt:
   perspective: "A visitor arriving with no prior context, deciding where to go."
   scope: "One record per top-level directory of antfriend.github.io. No content, only doorways."
   constraints:
-    - "One record per topic directory, plus one for TTDB, whose home is the single page TTDB.html."
-    - "Every record's body is a single toot frame pointing at its topic."
+    - "One record per topic directory, plus one for TTDB, whose home is the single page TTDB.html, and one for the Eyequarium, a page of toot_toot_toons. banjo and games are two directories behind one record."
+    - "Every record's body leads with a toot frame pointing at its topic."
     - "Card art is a generated placeholder unless the topic supplies a poster."
   globe:
     frame: "ribbon"
-    origin: "banjo at (0, -150); the ribbon runs west to east."
+    origin: "The Eyequarium at (0, -150); the ribbon runs west to east."
     mapping: "lat = 34 * sin((lon + 150) * 1.2deg), sampled every 60deg of lon, plus half-steps at lon -120 for ICU2, lon -60 for verbalizer, lon 0 for model_existence, lon 60 for TTDB, and lon 120 for github."
-    note: "A single closed circuit: eleven cards forward along the sine, and one, Toot Toot Toons, at lon 180 on the dashed return arc along the equator. Newer records were put at half-steps and on the return arc rather than respacing the ribbon, so every other record kept its coordinate and its id."
+    note: "A single closed circuit: eleven cards forward along the sine, and one, Toot Toot Toons, at lon 180 on the dashed return arc along the equator. Newer records were put at half-steps and on the return arc rather than respacing the ribbon, so every other record kept its coordinate and its id. One coordinate changed hands: (0, -150) was banjo's until 2026-12-30, when banjo moved in with games at (32, -90)."
 cursor_policy:
   max_preview_chars: 260
   max_nodes: 12
@@ -62,22 +65,26 @@ librarian:
 selected:
   - @LAT0LON-150
 preview:
-  @LAT0LON-150: "Thirteen cards, one globe, no rules worth defending. Start here because it is the least serious door."
+  @LAT0LON-150: "Five eyeballs in a tank. What they do becomes their story, and their story becomes what they are. Start here because they are looking at you."
 ```
 
 ---
 
-@LAT0LON-150 | created:1789689600 | updated:1789689600 | relates:next>@LAT20LON-120,prev>@LAT0LON180,opens>banjo/banjo.html
+@LAT0LON-150 | created:1798588800 | updated:1798588800 | relates:next>@LAT20LON-120,prev>@LAT0LON180,sibling_of>@LAT0LON180,opens>toot_toot_toons/aquarium/index.html
 
-## banjo
+## The Eyequarium
 
-### thirteen cards, one globe, no rules worth defending
+### five eyeballs whose days become their stories
 
-![banjo](banjo/banjo.html)
+![The Eyequarium](toot_toot_toons/aquarium/index.html)
+
+A virtual aquarium to look after. Light sinks from the brass sun, the eyeballs find out for
+themselves how to reach it, and each night they dream the day into the story that shapes them.
+Nothing is lost by looking away: the tank waits, and is kept in this browser.
 
 ---
 
-@LAT20LON-120 | created:1789776000 | updated:1789776000 | relates:prev>@LAT0LON-150,next>@LAT32LON-90,sibling_of>@LAT0LON-150,opens>ICU2/index.html
+@LAT20LON-120 | created:1789776000 | updated:1789776000 | relates:prev>@LAT0LON-150,next>@LAT32LON-90,sibling_of>@LAT32LON-90,opens>ICU2/index.html
 
 ## ICU2
 
@@ -87,13 +94,17 @@ preview:
 
 ---
 
-@LAT32LON-90 | created:1789689660 | updated:1789689660 | relates:prev>@LAT20LON-120,next>@LAT32LON-60,opens>games/index.html
+@LAT32LON-90 | created:1789689660 | updated:1798588800 | relates:prev>@LAT20LON-120,next>@LAT32LON-60,opens>games/index.html
 
 ## games
 
-### storied, played from a feelings database
+### banjo and the older games, behind one door
 
 ![games](games/index.html)
+
+- [Banjo](banjo/banjo.html): thirteen cards, one globe, no rules worth defending
+- [Epistemic Weight](games/games/epistemic-weight/index.html): carry your beliefs through the story, 2 to 5 players
+- [Resonance](games/games/resonance/index.html): lay a chain from a story's opening to its end, 1 to 5 players
 
 ---
 
@@ -162,7 +173,7 @@ walk that plays five scenes, each slide answered from the store's words when it 
 
 ---
 
-@LAT-32LON90 | created:1789689840 | updated:1798502400 | relates:prev>@LAT-32LON60,next>@LAT-20LON120,specifies>@LAT0LON-150,specifies>@LAT-32LON60,opens>RFCs/index.html
+@LAT-32LON90 | created:1789689840 | updated:1798502400 | relates:prev>@LAT-32LON60,next>@LAT-20LON120,specifies>@LAT0LON-150,specifies>@LAT32LON-90,specifies>@LAT-32LON60,opens>RFCs/index.html
 
 ## RFCs
 
@@ -269,7 +280,7 @@ disagrees with the spec — starting at
 
 ---
 
-@LAT0LON150 | created:1789689900 | updated:1789689900 | relates:prev>@LAT-20LON120,next>@LAT0LON180,supersedes>@LAT0LON-150,opens>index_OG.html
+@LAT0LON150 | created:1789689900 | updated:1789689900 | relates:prev>@LAT-20LON120,next>@LAT0LON180,opens>index_OG.html
 
 ## OG
 
@@ -279,7 +290,7 @@ disagrees with the spec — starting at
 
 ---
 
-@LAT0LON180 | created:1798329600 | updated:1798329600 | relates:prev>@LAT0LON150,next>@LAT0LON-150,sibling_of>@LAT0LON0,sibling_of>@LAT32LON-60,opens>toot_toot_toons/index.html
+@LAT0LON180 | created:1798329600 | updated:1798329600 | relates:prev>@LAT0LON150,next>@LAT0LON-150,sibling_of>@LAT0LON-150,sibling_of>@LAT0LON0,sibling_of>@LAT32LON-60,opens>toot_toot_toons/index.html
 
 ## Toot Toot Toons
 

@@ -1,6 +1,6 @@
 // node toot_toot_toons/tests/toons.test.mjs
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
-import { TOONS, GAMES, gameAt, gameStill, OPENING, ENDING, filmOf } from "../toons.js"; import { SHOTS, drawShot } from "../tools/bumpers.mjs"; import { INTRO, OUTRO } from "../tools/timing.mjs"; import { pageOf, llms } from "../tools/meta.mjs"; import { BOOKS, STORY_SLUGS } from "../../model_existence/books.js";
+import { TOONS, GAMES, gameAt, gameStill, OPENING, ENDING, filmOf } from "../toons.js"; import { SHOTS, drawShot } from "../tools/bumpers.mjs"; import { draw as drawTank, D as TANK_D } from "../tools/eyequarium-card.mjs"; import { INTRO, OUTRO } from "../tools/timing.mjs"; import { pageOf, tankPage, llms } from "../tools/meta.mjs"; import { BOOKS, STORY_SLUGS } from "../../model_existence/books.js";
 const HERE = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), file = f => path.join(HERE, f), read = f => fs.readFileSync(file(f), "utf8").replace(/\r\n?/g, "\n");
 let bad = 0; const ok = (is, what) => { if (!is) bad++; console.log((is ? "  ok   " : "  FAIL ") + what); };
 // an MP3's length, from its frames
@@ -48,11 +48,20 @@ console.log("the black before the ending");
 console.log("what a shared link and a search engine see");
 const page = read("index.html"), card = fs.readFileSync(file("art/card.jpg")), graph = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(page)[1])["@graph"];
 ok(page === pageOf(page), "index.html says what tools/meta.mjs writes"); ok(read("llms.txt") === llms(), "llms.txt too");
+{ const p = read("aquarium/index.html"), c = fs.readFileSync(file("art/eyequarium-card.jpg")); let i = 2; while (c[i + 1] < 0xc0 || c[i + 1] > 0xc2) i += 2 + c.readUInt16BE(i + 2); ok(p === tankPage(p) && JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(p)[1])["@graph"].length === 3, "and the Eyequarium's page"); ok(c.readUInt16BE(i + 7) === 1200 && c.readUInt16BE(i + 5) === 630 && c.length < 3e5 && p.includes("/art/eyequarium-card.jpg") && fs.existsSync(file("art/eyequarium-icon.png")), "with a picture of its own, 1200 by 630");
+  const [, t] = /<title>([^<]*)</.exec(p), [, d] = /name="description" content="([^"]*)"/.exec(p); ok(t.length <= 60 && d.length <= 155, "its title and what is said about it are not cut short: " + t.length + ", " + d.length); }
 ok(graph.find(n => String(n["@id"]).endsWith("#games")).itemListElement.length === GAMES.length && graph.find(n => String(n["@id"]).endsWith("#toons")).itemListElement.length === TOONS.length && TOONS.every(t => t.about), "every toon and every game is described");
 let i = 2; while (card[i + 1] < 0xc0 || card[i + 1] > 0xc2) i += 2 + card.readUInt16BE(i + 2);
 ok(card.readUInt16BE(i + 7) === 1200 && card.readUInt16BE(i + 5) === 630 && page.includes("/toot_toot_toons/art/card.jpg"), "the picture is 1200 by 630, and the page names it");
 console.log("the home globe's card");
 const home = read("../js/index-ttdb.js"), deck = read("../index_ttdb.md");
-ok(home.includes('film: "toot_toot_toons/art/intro-card.svg"') && Number(/dwell: (\d+)/.exec(home)[1]) >= INTRO.D * 1000, "it plays the opening, and the tour waits for all of it");
+ok(Number(/film: "toot_toot_toons\/art\/intro-card\.svg"[^}]*dwell: (\d+)/.exec(home)?.[1]) >= INTRO.D * 1000, "it plays the opening, and the tour waits for all of it");
 ok(/^@LAT0LON180 .*opens>toot_toot_toons\/index\.html$/m.test(deck) && deck.includes("## Toot Toot Toons"), "it opens the player");
+const first = /^@LAT.*$/m.exec(deck)[0], tankCard = drawTank(), dwell = Number(/film: "toot_toot_toons\/art\/eyequarium-card\.svg"[^}]*dwell: (\d+)/.exec(home)?.[1]);
+ok(/^@LAT0LON-150 .*opens>toot_toot_toons\/aquarium\/index\.html$/.test(first) && /^## (.*)$/m.exec(deck.slice(deck.indexOf(first)))[1] === "The Eyequarium", "the Eyequarium is the first card, and so the one the page opens on");
+ok(read("art/eyequarium-card.svg").replace(/\r\n/g, "\n") === tankCard && dwell >= TANK_D * 1000, "its card is as tools/eyequarium-card.mjs draws it, and the tour waits for a whole round");
+ok(!/<script|https?:\/\/(?!www\.w3\.org)|font-family|NaN|undefined/.test(tankCard) && tankCard.includes("prefers-reduced-motion"), "the card needs no script, font or other file, and stands still when asked to");
+{ const ids = new Set([...deck.matchAll(/^@(LAT-?\d+LON-?\d+) \|/gm)].map(m => m[1])), to = [...deck.matchAll(/^@LAT\S+ \|.*$/gm)].flatMap(m => [...m[0].matchAll(/>@(LAT-?\d+LON-?\d+)/g)].map(x => x[1])), next = new Map([...deck.matchAll(/^@(LAT\S+) \|.*next>@(LAT-?\d+LON-?\d+)/gm)].map(m => [m[1], m[2]])), seen = new Set(); let id = "LAT0LON-150"; while (id && !seen.has(id)){ seen.add(id); id = next.get(id); }
+  ok(to.every(i => ids.has(i)) && seen.size === ids.size && id === "LAT0LON-150", "every edge of the deck leads to a card, and the tour passes all of them and comes home"); }
+{ const games = read("../games/index.html"); ok(!/^## banjo$/m.test(deck) && /^@LAT32LON-90 .*opens>games\/index\.html$/m.test(deck) && deck.includes("](banjo/banjo.html)") && games.includes('href="../banjo/banjo.html"'), "banjo is behind the older games' card, and on their page"); }
 console.log(bad ? `\n${bad} failed` : "\nall passed"); process.exit(bad ? 1 : 0);
