@@ -9,14 +9,10 @@
 // player may make a link of says where it is in <metadata>: { links:[{ to, label, at:[[t, x, y, r], ...] }] }.
 import path from "node:path"; import { fileURLToPath } from "node:url";
 import { W, H, INK, f, f1, music, D, defs, R, kf, g, at, snap, glide, shown, pulse, loop, starPath, HEART, eye, grad, sky, sea, stars, focus, streaks, shout, flash, jolt, camera, frame, run } from "./stage.mjs";
-import { PAINT } from "../../toot_toot_toons/aquarium/art.js";
+import { PAINT } from "../../toot_toot_toons/aquarium/art.js"; import { ink, sin, cos, many, SEA, HULL, BELLY, frill, body, tentacle, arms, foreArms, rise, DIVER } from "./diver.mjs";
 import { ROUNDS, SHOTS as TIMES, CUE as Q } from "./weave_times.mjs";
 
-const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "stage", "weave");
-const ink = (w = 6) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
-const cos = (a, r = 1) => r * Math.cos(a * Math.PI / 180), sin = (a, r = 1) => r * Math.sin(a * Math.PI / 180);
-const SEA = PAINT[1], LAB = PAINT[3];
-const many = (n, fn) => Array.from({ length:n }, (_, i) => fn(i)).join("");
+const LAB = PAINT[3], OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "stage", "weave");
 
 /* ---------- the glass ------------------------------------------------------------- */
 const PANES = ["#e8344a", "#ffb52e", "#2f7de0", "#25b07a", "#8b45d6", "#ff7a2e", "#22b8cf", "#f0508f"];
@@ -29,19 +25,6 @@ function rose(r, lead = r * .055){
 }
 
 /* ---------- the cast -------------------------------------------------------------- */
-// The Leviathan is an eyeball of the Eyequarium, a diver grown as big as it gets, in that game's own paint
-const HULL = SEA.skin, BELLY = SEA.dark, CUP = SEA.light;
-/* The frill round the neck of a ball of 100, `S` degrees to each side of straight down, in `n` scallops. */
-function frill(P, n, S){
-  const out = (a, k) => `${f1(sin(a, 100 * k))} ${f1(cos(a, 100 * k))}`, scallops = many(n, i => { const z = -S + 2 * S * (i + 1) / n; return `Q${out(z - S / n, 1.44)} ${out(z, 1.21)}`; });
-  return g(loop("transform:scale(1)", "transform:scale(1.035)", 1.8), `<path d="M${out(-S - 5, .8)}L${out(-S, 1.21)}${scallops}L${out(S + 5, .8)}Z" fill="${P.skin}" ${ink(8)}/><path d="${many(n - 1, i => { const a = -S + 2 * S * (i + 1) / n; return `M${out(a, 1.05)}L${out(a, 1.17)}`; })}" ${ink(5)} style="stroke:${P.dark}"/>`);
-}
-/* What is behind its ball of 100: the ears it swims with, up, and the frill round its neck, down. As in
-   toot_toot_toons/aquarium/art.js, but the frill goes further round, for here one looks it in the face. */
-function body(turn = 0){
-  const ear = s => `<g transform="translate(${s * 66} -58) scale(${s} 1)">` + g(loop("transform:rotate(12deg)", "transform:rotate(34deg)", 1.25), `<path d="M-8 18C16-56 88-88 112-50C126-16 80 34-8 36Z" fill="${HULL}" ${ink(8)}/><path d="M22 0Q46-42 86-44" fill="none" stroke="${CUP}" stroke-width="9" stroke-linecap="round" opacity=".75"/>`) + "</g>";
-  return `<g transform="rotate(${turn})">` + ear(-1) + ear(1) + frill(SEA, 8, 112) + "</g>";
-}
 // the Homunculus is one too, a small one, green like one of its parents and with the eye of the other. Two of its arms are for work, and the rest hang down
 const hang = () => [[-38, 40], [38, -40], [-20, 20], [20, -20], [0, 0]].map(([x, a], i) => at(x, 92, tentacle(5, 13, 26, 8, a > 0 ? -7 : a < 0 ? 7 : 0, 9, 2.4, i * .21, i % 2 ? 1 : -1, i < 2 ? LAB.dark : LAB.skin, LAB), ` rotate(${90 + a})`)).join("");
 const WORKS = `<path d="M-6-17C30-14 54-2 80-14C92-20 88-34 102-34C118-33 118-10 100 3C70 24 30 20-6 17Z" fill="${LAB.skin}" ${ink(8)}/>` + [[36, 5, 6], [56, 5, 5], [76, 1, 4.2], [93, -8, 3.4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${LAB.light}" stroke="${LAB.dark}" stroke-width="1.8"/>`).join("");
@@ -49,12 +32,11 @@ const SCOPE = { iris:["#fff", "#fff", "#fff", INK], irisR:60, art:rose(60), skin
 const CAST = {
   STAR:{ iris:["#fff2e2", "#ff8d6e", "#ee3a2a", "#8a0f14"], skin:"#ffdc6a", hair:"#c8791a", limbs:false, brow:false,
     behind:`<path d="${starPath(5, 212, 128)}" fill="#ffe27a" stroke="#ffe27a" stroke-width="46" stroke-linejoin="round"/><path d="${starPath(5, 212, 128)}" fill="#ffc53d" stroke="#ffc53d" stroke-width="22" stroke-linejoin="round"/>` },
-  LEVIATHAN:{ iris:SEA.iris, irisR:58, skin:HULL, hair:BELLY, limbs:false, brow:false, behind:() => body() },
+  LEVIATHAN:DIVER,
   SIDE:{ iris:SEA.iris, irisR:58, skin:HULL, hair:BELLY, limbs:false, brow:false, behind:() => body(90) },
   SCOPE, ROBOT:{ ...SCOPE, skin:"#8f9bb0" },
-  HOMUNCULUS:{ iris:SEA.iris, skin:LAB.skin, hair:"#e9e4f5", browY:-70, legs:false, arm:WORKS,
-    behind:() => hang() + frill(LAB, 5, 60),
-    wear:`<path d="M-92-46Q-134-60-128-96Q-150-120-112-134Q-104-170-66-150Q-44-186-14-158Q18-190 42-156Q80-172 92-136Q138-132 122-96Q138-62 92-46Q84-78 52-92Q0-112-52-92Q-84-78-92-46Z" fill="#e9e4f5" ${ink(7)}/><path d="M-78-112Q-60-134-36-122M14-132Q40-140 60-120" fill="none" stroke="#b9aede" stroke-width="7" stroke-linecap="round"/><path d="M-42 94L0 110L42 94Q48 116 40 138L0 120L-40 138Q-48 116-42 94Z" fill="#e2293f" ${ink(6)}/><circle cy="115" r="10" fill="#e2293f" ${ink(5)}/>` },
+  HOMUNCULUS:{ iris:SEA.iris, skin:LAB.skin, hair:LAB.dark, brow:false, legs:false, arm:WORKS,
+    behind:() => hang() + frill(LAB, 5, 60) },
 };
 
 /* ---------- time ------------------------------------------------------------------ */
@@ -125,26 +107,10 @@ const bubbles = (n, tint = "#ffd9cc", lo = 3, hi = 9) => many(n, () => { const d
   const wrap = d * (1 - p); fr.push([wrap - .01, `transform:translate(0px,${f1(y(1))}px);opacity:0`], [wrap, `transform:translate(0px,${f1(y(0))}px);opacity:0`]); return at(x, 0, g(kf(fr.sort((a, b) => a[0] - b[0]), d), `<circle r="${f1(R(lo, hi))}" fill="none" stroke="${tint}" stroke-width="2.5"/>`)); });
 const spray = (x, y, t0, n, power = 1) => many(n, i => { const a = -90 + (i / (n - 1) - .5) * 120 + R(-5, 5), v = R(150, 330) * power, r = R(4, 13), fr = [[0, "transform:translate(0,0) scale(0)"], [t0, "transform:translate(0,0) scale(0)"]]; for (let k = 1; k <= 8; k++){ const q = k * .2; fr.push([t0 + q, `transform:translate(${f1(cos(a, v) * q)}px,${f1(sin(a, v) * q + 190 * q * q)}px) scale(${f(k > 7 ? 0 : 1)})`]); } fr.push([D, "transform:translate(0,0) scale(0)"]); return at(x + R(-60, 60), y, g(kf(fr), `<circle r="${f1(r)}" fill="#e8f7ff" stroke="${INK}" stroke-width="3"/>`)); });
 const bolt = (x, times) => g(shown(times.map(t => [t, t + .34]), "opacity:1", "opacity:0", .03), `<path d="M${x} -20L${x - 34} 62L${x - 6} 58L${x - 44} 140L${x + 34} 44L${x + 8} 48L${x + 40} -20Z" fill="#fff2b0" ${ink(4)}/>`);
-/* A tentacle from (0, 0) towards +x: `n` joints, each bending `bend` degrees more than the last and swaying
-   `sway` about that, a wave going down it once in `T` seconds. Ink, then skin, then suckers, so that no
-   joint shows. The suckers are along the side `side` (1 or -1). */
-function tentacle(n, len, w0, w1, bend, sway, T, phase, side = 1, fill = HULL, P = SEA){
-  const w = i => w0 + (w1 - w0) * i / n, moves = Array.from({ length:n }, (_, i) => kf(Array.from({ length:13 }, (_, j) => [T * j / 12, `transform:rotate(${f1((typeof bend === "function" ? bend(i) : bend) + sway * Math.sin((j / 12 - phase - i * .11) * 2 * Math.PI))}deg)`]), T));
-  const limb = pass => { const e = pass ? 0 : 5.5, us = len > 26 ? [.2, .7] : [.5], piece = i => { const a = w(i) / 2 + e, b = w(i + 1) / 2 + e;
-    return g(moves[i], (pass < 2 ? `<path d="M0 ${f1(-a)}L${len} ${f1(-b)}A${f1(b)} ${f1(b)} 0 0 1 ${len} ${f1(b)}L0 ${f1(a)}A${f1(a)} ${f1(a)} 0 0 1 0 ${f1(-a)}Z" fill="${pass ? fill : INK}"/>` : us.map(u => `<circle cx="${f1(len * u)}" cy="${f1(side * w(i + u) * .24)}" r="${f1(w(i + u) * .18)}" fill="${P.light}" stroke="${P.dark}" stroke-width="1.6"/>`).join("")) + (i + 1 < n ? `<g transform="translate(${len} 0)">${piece(i + 1)}</g>` : "")); }; return piece(0); };
-  return limb(0) + limb(1) + limb(2);
-}
 /* The Leviathan from the side, jetting to the right, ears first, with its tentacles streaming out behind it. */
 const swimmer = (poses, o = {}) => { const arm = (y, a, i, back) => at(-64 - (i % 3) * 8, y, tentacle(8, 36 - (i % 3) * 3, 40, 7, a > 0 ? 1.5 : -1.5, 11, 1.6, i * .17, i % 2 ? 1 : -1, back ? BELLY : HULL), ` rotate(${180 + a})`);
   return g(loop("transform:rotate(3deg)", "transform:rotate(-3deg)", 1.6), [[-46, 24], [-14, 10], [22, -8], [52, -24]].map(([y, a], i) => arm(y, a, i, true)).join("") + [[-58, 34], [-30, 15], [6, 1], [40, -16], [62, -36]].map(([y, a], i) => arm(y, a, i + 4)).join("") +
     eye("SIDE", 12, -4, 84, poses, { hop:2, ...o })); };
-/* Its tentacles from the front, round a head whose ball is 100: some behind it, and some in front, which come
-   up at both sides of the eye and curl over. */
-const curl = (x, y, a, side, i, k = 1, T = 4.8) => at(x, y, tentacle(16, 17, 50, 8, j => side * (j < 5 ? -3 : 15), 2.8, T, i * .23, side), ` rotate(${a}) scale(${k})`);
-const arms = (T = 4.8) => curl(-262, 130, -100, -1, 0, 1.05, T) + curl(290, 120, -72, 1, 1, .9, T);
-const foreArms = (T = 4.8) => curl(-172, 120, -106, -1, 2, .92, T) + curl(182, 122, -76, 1, 3, .9, T);
-const rise = (x, y, r, inner) => at(x, y, inner, ` scale(${f(r / 100)})`);
-
 /* The picture the telescope takes: the Leviathan atop the waves, gazing at the Star. */
 const GAZE = { lid:.1, low:.3, look:[.55, -.6], pupil:1.3 }, LEVI = [262, 214, 100], PUPIL = [LEVI[0] + 22, LEVI[1] - 20.4];
 function portrait(m, o = {}){

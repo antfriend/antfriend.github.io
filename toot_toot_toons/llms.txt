@@ -66,7 +66,7 @@ Captain Iris and two eyeball sailors, Port and Starboard, sing a call-and-answer
 - Recording: https://antfriend.github.io/sounds/shanty.MP3
 - Source: https://antfriend.github.io/personal_grimoire/examples/songs_ttdb.md
 - Scenes:
-  1. Black water. One enormous blue eye opens, and two sailors pop up in front of it
+  1. Black water. One enormous orange eye opens, and two sailors pop up in front of it
   2. On deck at dawn the captain calls the time, and the two sailors shout the answer
   3. The ship climbs and falls on long waves; the captain is moved, the sailors are seasick
   4. The captain leans over the rail and meets the eye in the deep; they look at each other

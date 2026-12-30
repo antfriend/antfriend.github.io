@@ -6,18 +6,16 @@
 //   node tools/shanty_stage.mjs --check    exit 1 if any file differs from what this would write
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { W, H, INK, f1, music, D, defs, R, kf, g, at, glide, shown, pulse, loop, HEART, DROP, eye, sky, waves, sea, stars, cloud, focus, streaks, sun, shout, flash, jolt, camera, cutIn, deck, rail, ship, notesUp, rain, fireflies, firework, frame, run } from "./stage.mjs";
+import { W, H, INK, f1, music, D, defs, R, kf, g, at, glide, shown, pulse, loop, HEART, DROP, eye, sky, waves, sea, stars, cloud, focus, streaks, sun, shout, flash, jolt, camera, cutIn, deck, rail, ship, notesUp, rain, fireflies, firework, frame, run } from "./stage.mjs"; import { DIVER, arms, foreArms, rise as size } from "./diver.mjs";
 
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "stage", "shanty");
 const bandana = (a, b) => `<path d="M-97 -34A103 103 0 0 1 97 -34Q0 -84-97 -34Z" fill="${a}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><g fill="${b}"><circle cx="-46" cy="-72" r="7"/><circle cx="0" cy="-84" r="7"/><circle cx="46" cy="-72" r="7"/></g><path d="M92-38Q132-52 138-26Q118-22 94-32Q124-12 118 10Q98-4 90-30Z" fill="${a}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
-const barnacle = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#a9b9c9" stroke="${INK}" stroke-width="4"/><circle cx="${x}" cy="${y}" r="${r * .4}" fill="#43566e"/>`;
 const CAST = {
   IRIS:{ iris:["#ffe08a", "#ff9a2e", "#d6411e", "#7a1a12"], skin:"#f08a6c", hair:"#5a1f2e", boot:"#2b2352",
     wear:`<path d="M-104 -70Q-112 -96-88 -98Q-50 -168 0 -172Q50 -168 88 -98Q112 -96 104 -70Q0 -122-104 -70Z" fill="#2b3a8c" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/><path d="M-98 -76Q0 -126 98 -76" fill="none" stroke="#ffd34d" stroke-width="8"/><g transform="translate(0 -134)" stroke="#ffd34d" stroke-width="6" fill="none" stroke-linecap="round"><circle cy="-15" r="5"/><path d="M0-9V17M-10-2H10M-16 6Q-12 18 0 18Q12 18 16 6"/></g>` },
   PORT:{ iris:["#ffb3a0", "#ff4d4d", "#b3122e", "#5e0a1c"], skin:"#ffb08f", hair:"#7a2a1a", browY:-56, wear:bandana("#e2293f", "#fff") },
   STARBOARD:{ iris:["#d8ff9e", "#4fd36a", "#0f8a55", "#064a35"], skin:"#d9a06f", hair:"#3a2a1a", browY:-56, wear:bandana("#17a05e", "#fff") },
-  FATHOM:{ iris:["#b8fff4", "#38c6e8", "#1b5bbd", "#0a2260"], irisR:58, slit:[34, 20], skin:"#33508a", hair:"#1a2c58", limbs:false, brow:false,
-    behind:`<path d="M-250 160C-240 -20-150 -150 0 -150C150 -150 240 -20 250 160Z" fill="#33508a" stroke="${INK}" stroke-width="8"/><path d="M-128 -20Q-96 -120 0 -124Q96 -120 128 -20" fill="none" stroke="#22386a" stroke-width="10" stroke-linecap="round"/>` + barnacle(-168, 30, 15) + barnacle(-150, 66, 10) + barnacle(172, 20, 13) + barnacle(150, -40, 9) },
+  FATHOM:DIVER,
   GALE:{ iris:["#fffbd0", "#ffe23d", "#e08a00", "#5a2c00"], irisR:58, slit:[11, 46], skin:"#3b3560", hair:"#1d1838", limbs:false, brow:false },
   LANTERN:{ iris:["#fff8d8", "#ffd873", "#e8973a", "#8a4a10"], skin:"#f7d9a8", hair:"#8a5a20", limbs:false, brow:false },
   HARBOR:{ iris:["#e8fbff", "#7fd4ff", "#3a8fe0", "#123f80"], skin:"#f4f4f8", hair:"#d8344a", limbs:false, browY:-84 },
@@ -38,13 +36,13 @@ const dancers = (m, night) => { const b = m.bar, up = [-60, -60], q = BAR / 4;
     eye("IRIS", 285, 222, 58, swing(1, { lid:0, low:.5, blush:1, look:[0, -.1] }), { sing:m.lead, hop:24, jig:q, move:loop("transform:rotate(-5deg)", "transform:rotate(5deg)", BAR) }); };
 
 const SHOTS = [
-{ file:"01-cold-open", label:"Black water. One enormous blue eye opens, and two sailors pop up in front of it", D:19.44, draw(){
+{ file:"01-cold-open", label:"Black water. One enormous orange eye opens, and two sailors pop up in front of it", D:19.44, draw(){
   const m = music("BOSUN", "DRIFT", 100, false, .24), b = m.bar, crew = m.crew.filter(t => t >= b[4] - .01);
   let bub = ""; for (let i = 0; i < 16; i++){ const d = R(4, 8); bub += at(R(20, 620), 380, g(kf([[0, "transform:translateY(0);opacity:0"], [d * .2, "transform:translateY(-70px);opacity:.8"], [d, "transform:translateY(-400px);opacity:0"]], d), `<circle r="${f1(R(3, 9))}" fill="none" stroke="#bff4ff" stroke-width="2.5"/>`)); }
   const pop = (x0, t) => kf([[0, "transform:translateY(230px)"], [t, "transform:translateY(230px)"], [t + .2, "transform:translateY(-22px)"], [t + .34, "transform:translateY(0)"], [D, "transform:translateY(0)"]]);
   return camera([[0, [1.18, 0, 0]], [b[4], [1, 0, 0]], [b[7], [1, 0, 0]], [b[7] + 1, [1.07, 0, 0]]],
     sky("#0b2a52", "#071a38", "#030a1c") + g(loop("opacity:.12", "opacity:.3", 5), `<path d="M120-20L40 380H190L230-20ZM330-20L300 380H430L400-20ZM520-20L560 380H680L590-20Z" fill="#7fd8ff"/>`) +
-    eye("FATHOM", 320, 196, 142, [[0, { lid:1, low:.6 }], [b[1], { lid:.72, low:.2 }], [b[2], { lid:.45, low:0, look:[-.7, 0] }], [b[2] + 1.2, { look:[.7, 0] }], [b[3], { lid:.1, look:[0, 0], pupil:1.25 }], [b[4] + .5, { look:[-.7, .5], pupil:.8 }], [b[5], { look:[.7, .5] }], [b[6], { look:[0, .5], low:.25 }], [b[7] + .55, { lid:0, low:0, pupil:1.6 }]], { sing:m.bass, hop:5, blinks:[b[5] - .3, b[6] + 1.1] }) + bub +
+    eye("FATHOM", 320, 196, 142, [[0, { lid:1, low:.6 }], [b[1], { lid:.72, low:.2 }], [b[2], { lid:.45, low:0, look:[-.7, 0] }], [b[2] + 1.2, { look:[.7, 0] }], [b[3], { lid:.1, look:[0, 0], pupil:1.25 }], [b[4] + .5, { look:[-.7, .5], pupil:.8 }], [b[5], { look:[.7, .5] }], [b[6], { look:[0, .5], low:.25 }], [b[7] + .55, { lid:0, low:0, pupil:1.6 }]], { sing:m.bass, hop:5, blinks:[b[5] - .3, b[6] + 1.1] }) + size(320, 196, 132, foreArms(D / 4)) + bub +
     eye("PORT", 112, 292, 50, [[0, { look:[.8, -.5], arms:[30, 30] }], [b[5], { look:[1, 0] }], [b[6], { look:[.6, -1], sweat:1, mood:-14 }], [b[7] + .6, { lid:0, pupil:.35, arms:[-65, -65], sweat:1 }]], { sing:crew, hop:26, move:pop(0, b[4] - .12) }) +
     eye("STARBOARD", 528, 292, 50, [[0, { look:[-.8, -.5], arms:[30, 30] }], [b[5], { look:[-1, 0] }], [b[6], { look:[-.6, -1], sweat:1, mood:-14 }], [b[7] + .6, { lid:0, pupil:.35, arms:[-65, -65], sweat:1 }]], { sing:crew, hop:26, move:pop(0, b[4] + .05) })) +
     focus(320, 180, 210, "#fff", [[b[7] + .55, D]], .5) + shout(320, 74, .8, "!!", [b[7] + .6], 1.6, "#fff36b") + flash([b[3], b[7] + .55], "#bff4ff", .5); } },
@@ -75,7 +73,7 @@ const SHOTS = [
   let hearts = ""; for (let i = 0; i < 9; i++) hearts += at(R(230, 420), R(150, 230), g(kf([[0, "transform:translateY(0) scale(0);opacity:0"], [b[5] + i * .35, "transform:translateY(0) scale(0);opacity:1"], [b[5] + i * .35 + .6, "transform:translateY(-34px) scale(.6);opacity:1"], [Math.min(D, b[5] + i * .35 + 2.6), "transform:translateY(-150px) scale(.8);opacity:0"], [D, "transform:translateY(-150px) scale(0);opacity:0"]]), `<path d="${HEART}" fill="#ff6f9c" stroke="#fff" stroke-width="4"/>`));
   return camera([[0, [1, 0, 0]], [b[3], [1.06, 10, 0]], [b[4], [1.18, 0, -8]], [D, [1.24, 0, -10]]],
     sky("#f7a9c4", "#ffd0b8", "#ffeccd") + cloud(330, 70, 1, "#fff2ee", 30) + s[0] +
-    eye("FATHOM", 468, 214, 100, [[0, { lid:.6, look:[-.6, -.2] }], [b[2], { lid:.2, look:[-1, -.35] }], [h[0], { lid:0, pupil:1.5 }], [b[4], { look:[-1, -.3], pupil:1.3, lid:.15, low:.15 }], [b[5] + 1.2, { fx:"heart", low:.4 }], [h[1], { lid:.1, low:.66 }]], { sing:m.bass, hop:6, move:rise, blinks:[b[2] + 1.2, b[4] + 1.25] }) + s[1] +
+    g(rise, size(468, 214, 100, arms(D / 4))) + eye("FATHOM", 468, 214, 100, [[0, { lid:.6, look:[-.6, -.2] }], [b[2], { lid:.2, look:[-1, -.35] }], [h[0], { lid:0, pupil:1.5 }], [b[4], { look:[-1, -.3], pupil:1.3, lid:.15, low:.15 }], [b[5] + 1.2, { fx:"heart", low:.4 }], [h[1], { lid:.1, low:.66 }]], { sing:m.bass, hop:6, move:rise, blinks:[b[2] + 1.2, b[4] + 1.25] }) + g(rise, size(468, 214, 100, foreArms(D / 4))) + s[1] +
     `<g transform="translate(-30 26) rotate(-3)"><path d="M-60 208H210Q230 300 190 400H-60Z" fill="#9c5a30" stroke="${INK}" stroke-width="7"/><path d="M-60 232H214" stroke="#ffd34d" stroke-width="8"/></g>` +
     eye("IRIS", 156, 168, 68, [[0, { look:[-.4, -.3], arms:[35, 35] }], [b[0] + 1.2, { look:[.9, .5], lid:.05 }], [b[1], { mood:-8, pupil:.8 }], [b[2], { lid:0, pupil:.4, sweat:1, arms:[-60, -60] }], [h[0], { pupil:.9, sweat:0, arms:[20, -40], look:[1, .3] }], [b[4], { pupil:1.35, mood:-14, tear:1, arms:[45, 0], look:[1, .25] }], [b[5] + .6, { fx:"heart", blush:1, tear:0, mood:0, low:.3 }], [h[1], { low:.66, arms:[-50, -50] }]], { sing:m.lead, hop:11, blinks:[b[4] + 1.25] }) + s[2] + hearts) +
     focus(320, 180, 240, "#fff", [[b[2], b[2] + 1.1]], .7) + shout(262, 66, .7, "?!", [b[2]], 1.3, "#fff36b"); } },
@@ -140,7 +138,7 @@ const SHOTS = [
   const m = music("HARBOR", "JIG", 100), b = m.bar, h = m.ho, s = sea(226, "#24407e", "#1c3368", "#15274f", 8);
   return camera([[0, [1, 0, 0]], [b[3], [1.08, -10, 0]], [b[5], [1.16, -30, 0]], [b[7], [1, 0, 0]]],
     sky("#0f1440", "#2c2a72", "#7a4a8c") + stars(40) + firework(90, 84, "#ff6f9c", [b[0] + .1, b[3], b[6]]) + firework(250, 62, "#7fe0ff", [b[1], b[4], b[7]]) + firework(420, 88, "#fff36b", [b[2], b[5], h[1]]) + firework(330, 120, "#9cff9e", [h[0], b[6] + 1.2]) + s[0] +
-    eye("FATHOM", 60, 238, 60, [[0, { look:[.8, -.2], low:.3 }], [h[0], { fx:"star" }], [b[4], { fx:"", low:.55 }], [h[1], { fx:"heart", low:.3 }]], { sing:m.bass, hop:16 }) + s[1] +
+    eye("FATHOM", 60, 238, 60, [[0, { look:[.8, -.2], low:.3 }], [h[0], { fx:"star" }], [b[4], { fx:"", low:.55 }], [h[1], { fx:"heart", low:.3 }]], { sing:m.bass, hop:16 }) + size(60, 238, 60, foreArms(D / 4)) + s[1] +
     lighthouse(558, 104, 1, [[0, { lid:0, tear:1, pupil:1.3, look:[-.8, .4] }], [b[2], { low:.4, tear:0, blush:1 }], [h[0], { fx:"heart", low:.2 }], [b[4], { fx:"", low:.5 }], [h[1], { fx:"star", low:.1 }]], m, true) +
     `<path d="M-80 292H720V440H-80Z" fill="#6f6a8c" stroke="${INK}" stroke-width="6"/><path d="M-80 318H720M40 292V318M170 292V318M300 292V318M430 292V318M560 292V318M100 318V360M240 318V360M380 318V360M500 318V360" stroke="#524d70" stroke-width="4"/>` + dancers(m, true)) +
     notesUp(12, ["#ff9ab0", "#a8ffce", "#bcd0ff", "#ffe58a"]) + shout(150, 100, .7, "HO!", h, 1.5) + shout(420, 100, .7, "HO!", h.map(t => t + .07), 1.45, "#fff", "#17a05e", 8); } },
@@ -165,7 +163,7 @@ const SHOTS = [
   defs.push(`<mask id="out"><rect width="${W}" height="${H}" fill="#fff"/><g transform="translate(320 186)">${g(kf([[0, "transform:scale(1)"], [b[6], "transform:scale(1)"], [h[1], "transform:scale(.24)"], [end - .7, "transform:scale(.2)"], [end - .15, "transform:scale(0)"], [D, "transform:scale(0)"]], D, "ease-in-out"), `<circle r="400" fill="#000"/>`)}</g></mask>`);
   return camera([[0, [1, 0, 0]], [b[3], [1, 0, 0]], [b[5], [1.16, 0, 0]], [D, [1.3, 0, 4]]],
     sky("#5a3a8c", "#e8688c", "#ffc46b") + sun(320, 232, 74, "#fff0b8", "#ffd98a", 60) + cloud(120, 90, 1, "#f7a9b8", 30) + cloud(520, 72, 1.2, "#f7a9b8", 26) + s[0] +
-    eye("FATHOM", 556, 220, 62, [[0, { look:[-.8, 0], low:.2 }], [b[2], { tear:1, low:.35 }], [b[3], { lid:.3 }]], { sing:m.bass, hop:8, move:glide([[0, 0], [b[3], 0], [b[5], 190], [D, 190]], y => `transform:translateY(${y}px)`) }) + s[1] + rail(238) + deck(284) +
+    eye("FATHOM", 556, 220, 62, [[0, { look:[-.8, 0], low:.2 }], [b[2], { tear:1, low:.35 }], [b[3], { lid:.3 }]], { sing:m.bass, hop:8, move:glide([[0, 0], [b[3], 0], [b[5], 190], [D, 190]], y => `transform:translateY(${y}px)`) }) + g(glide([[0, 0], [b[3], 0], [b[5], 190], [D, 190]], y => `transform:translateY(${y}px)`), size(556, 220, 62, foreArms(D / 4))) + s[1] + rail(238) + deck(284) +
     eye("PORT", 142, 246, 46, bye(1), { sing:m.crew, hop:14 }) + eye("STARBOARD", 498, 246, 46, bye(-1), { sing:m.crew, hop:14 }) +
     eye("IRIS", 320, 206, 74, [[0, { look:[.9, .1], mood:-12, pupil:1.2 }], ...wave, [b[3], { arms:[40, 40], tear:1, low:.3 }], [b[4], { look:[0, 0], tear:0, low:.2, mood:0 }], [b[5], { low:.45, blush:1, lid:.15 }], [b[6], { low:.2, lid:.4 }], [h[1], { lid:.66, low:.35 }], [h[1] + 1.3, { lid:1, low:.55 }]], { sing:m.lead, hop:10, blinks:[b[0] + 1, b[4] + .5] })) +
     `<rect width="${W}" height="${H}" fill="#0b0716" mask="url(#out)"/>` + g(kf([[0, "opacity:0"], [end - .2, "opacity:0"], [end + .1, "opacity:1"], [D, "opacity:1"]]), `<text x="320" y="196" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="40" fill="#fff0d0">fin</text>`); } },
@@ -177,7 +175,7 @@ const SHOTS = [
     eye("GALE", 70, 86, 44, mix({ mood:28, lid:.3, low:.2 }, { look:[.8, .4] }, { lid:0, low:0, pupil:1.4 }), { sing:beats, hop:5 }) + eye("FATHOM", 212, 92, 32, mix({ lid:.4 }, { lid:.1, look:[-.8, .3] }, { fx:"heart", low:.4 }), { sing:beats, hop:5 }) + eye("LANTERN", 468, 86, 40, mix({ lid:.35, low:.2 }, { low:.6, blush:1 }, { lid:.1, tear:1 }), { sing:beats, hop:5 }) + eye("HARBOR", 574, 86, 40, mix({ look:[-.8, 0] }, { fx:"star" }, { fx:"", low:.5, blush:1 }), { sing:beats, hop:5 }) +
     eye("PORT", 150, 240, 50, mix({ look:[.8, 0], mood:8 }, { fx:"swirl", mood:-18, sweat:1 }, { fx:"star", mood:0, sweat:0, arms:[-65, -65] }), { sing:beats, hop:18 }) + eye("STARBOARD", 490, 240, 50, mix({ look:[-.8, 0], mood:8 }, { pupil:.35, lid:0, sweat:1, mood:-20 }, { pupil:1, fx:"star", mood:0, sweat:0, arms:[-65, -65] }), { sing:beats, hop:18 }) +
     eye("IRIS", 320, 228, 66, mix({ mood:20, lid:.25, arms:[30, -55] }, { fx:"flame", mood:30, vein:1 }, { fx:"", vein:0, mood:-20, tear:1, pupil:1.35 }), { sing:beats, hop:14 }) +
-    name(70, 152, "GALE", "#ffe23d") + name(212, 160, "FATHOM", "#b8fff4") + name(468, 152, "LANTERN", "#fff2c0") + name(574, 152, "HARBOR", "#e8fbff") + name(150, 336, "PORT", "#ff9a9a") + name(320, 336, "CAPTAIN IRIS", "#ffe08a") + name(490, 336, "STARBOARD", "#a8ffb0"); } },
+    name(70, 152, "GALE", "#ffe23d") + name(212, 160, "FATHOM", "#a9d6ff") + name(468, 152, "LANTERN", "#fff2c0") + name(574, 152, "HARBOR", "#e8fbff") + name(150, 336, "PORT", "#ff9a9a") + name(320, 336, "CAPTAIN IRIS", "#ffe08a") + name(490, 336, "STARBOARD", "#a8ffb0"); } },
 ];
 
 const drawShot = s => frame(s, SHOTS.indexOf(s), CAST, "tools/shanty_stage.mjs");

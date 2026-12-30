@@ -1083,7 +1083,8 @@ SHANTY is acted, in twelve shots, by eyeballs. Each one belongs to a voice or a 
 - **Captain Iris**, the lead: brave, loud, and easily moved.
 - **Port** and **Starboard**, the crew: the two backing voices, sung on the left and on the right, with
   a red eye and a green one, as a ship's lamps are.
-- **Fathom**, the bass, who lives underneath everything.
+- **Fathom**, the bass, who lives underneath everything: an eyeball of
+  [the Eyequarium](../toot_toot_toons/aquarium/index.html), grown as big as a harbor. In WEAVE it is the Leviathan.
 - **Harbor**, a lighthouse. **Gale**, a storm. **Lantern**, a lantern.
 
 They move with the notes. The captain's pupil widens on every note of the tune, the crew hop when
@@ -1104,7 +1105,7 @@ touched:1798329600
 **Shot 1: COLD OPEN**
 src: tools/shanty_stage.mjs
 
-![Black water. One enormous blue eye opens, and two sailors pop up in front of it](stage/shanty/01-cold-open.svg)
+![Black water. One enormous orange eye opens, and two sailors pop up in front of it](stage/shanty/01-cold-open.svg)
 
 ```
 EXT. THE DEEP, BEFORE DAWN
