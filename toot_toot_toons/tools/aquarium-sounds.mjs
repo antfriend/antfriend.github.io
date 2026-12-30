@@ -53,6 +53,12 @@ add("tunk", 55, `_ 6 0 ; T 10 ; UH 26 0 ; NG 80 -1 ; _ 20`, .8);                
 add("dunk", 43, `_ 6 0 ; D 14 ; AO 40 -2 ; M 60 -5 ; _ 20`, .8);                                 // the floor
 add("splash", 50, `_ 6 0 ; PP 12 ; SH 60 ; S 50 ; SH 90 ; H 60 ; _ 20`, .6);
 add("whee", 57, `_ 6 0 ; W 50 0 ; EE 170 5 ; EE 170 12 ; EE 170 16 ; EE 150 9 ; _ 40`);
+// what they are to each other
+add("please", 60, `_ 6 0 ; PP 14 ; L 24 0 ; EE 90 2 ; EE 90 6 ; Z 46 7 ; _ 20`, .8);                  // may I?
+add("here", 57, `_ 6 0 ; H 26 ; IH 60 0 ; Y 30 4 ; UH 90 4 ; _ 20`, .8);                               // here you are
+add("mwah", 60, `_ 6 0 ; M 80 0 ; W 24 2 ; AH 120 7 ; H 50 ; _ 20`, .9);                              // and thank you
+add("plop", 60, `_ 6 0 ; PP 14 ; L 16 9 ; AO 60 2 ; PP 14 ; _ 10`, .9);                               // an egg
+add("whoom", 48, `_ 6 0 ; W 60 -5 ; OO 130 0 ; OO 160 0 ; M 150 -2 ; _ 60`);                          // the great one swims
 // things
 add("ting", 72, `_ 6 0 ; D 10 ; IH 24 0 ; NG 170 0 ; NG 170 0 ; NG 120 0 ; _ 60`, .7);           // the sun lets go of a light
 add("open", 72, `_ 6 0 ; PP 12 ; L 18 0 ; IH 36 7 ; NG 130 12 ; NG 150 12 ; _ 50`, .7);            // and one opens
@@ -71,6 +77,9 @@ SOUNDS.wrap = some(.9, ...[0, 2, 4, 7, 9].map((n, i) => [i * .15, 55 + n, 1 - i 
 SOUNDS.rise = some(.9, ...[0, 4, 7, 11].map((n, i) => [i * .28, 52 + n, 1 - i * .12, `_ 6 0 ; H 50 ; OO 170 0 ; OO 170 2 ; OO 170 5 ; OO 170 9 ; OO 170 12 ; OO 170 12 ; H 160 ; _ 60`]));       // up, and out of the water
 SOUNDS.crack = some(1, [0, 60, 1, `_ 6 0 ; KK 12 ; IH 14 ; KK 12`], [.09, 64, .8, `_ 6 0 ; T 10 ; IH 14 ; KK 12`], [.16, 55, 1, `_ 6 0 ; KK 14 ; AH 30 0 ; SH 160 ; H 90`]);
 SOUNDS.tada = some(1, ...[48, 55, 60, 64, 67].flatMap((n, i) => [[0, n, i ? .6 : 1, `_ 6 0 ; T 18 ; AH 90 0`], [.22, n, i ? .6 : 1, `_ 6 0 ; D 14 ; AH 170 0 ; AH 170 0 ; AH 170 0 ; AH 170 0 ; _ 60`]]));
+// something has come out that was never there before; and there was nothing left to hold it together
+SOUNDS.grand = some(1, ...[36, 43, 48, 52, 55, 60, 64, 67].flatMap((n, i) => [[0, n - 5, .7, `_ 6 0 ; T 18 ; AH 120 0 ; _ 20`], [.26, n - 3, .75, `_ 6 0 ; D 14 ; AH 130 0 ; _ 20`], [.54 + i * .012, n, 1 - i * .06, `_ 6 0 ; D 16 ; AH 170 0 ; AH 170 0 ; AH 170 0 ; OH 170 0 ; OH 170 0 ; OH 170 0 ; M 170 0 ; _ 90`]]));
+SOUNDS.apart = some(.9, ...[64, 60, 55, 52, 48].map((n, i) => [i * .11, n, 1 - i * .1, `_ 6 0 ; AO 130 0 ; AO 150 -2 ; AO 150 -5 ; OO 140 -9 ; _ 40`]));
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href){
   if (!process.argv[2]){ console.error("usage: node tools/aquarium-sounds.mjs <verbalize.wasm> [folder]"); process.exit(2); }

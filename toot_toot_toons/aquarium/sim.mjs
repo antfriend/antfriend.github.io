@@ -7,11 +7,12 @@
 // seed first. It is what happened.)
 //
 // Where it looks for its food it learns from its own looking (learn.mjs): by day it hopes, looks, and keeps count,
-// and at night it sleeps on it. When all five have grown up they have children (family.mjs).
+// and at night it sleeps on it. When all five have grown up they have children (family.mjs), and when they have lived
+// through a year they find out what they can be to each other (together.mjs).
 //
 // advance(s, seconds) moves the tank on in steps of 1/60 s and returns what happened, in order. The state is
 // plain data: it can be saved as JSON, and the same seed and the same taps always give the same lives.
-import { UNSURE, testimony, fold, doubts, planOf, shares } from "./learn.mjs"; import { BIRTH, BUD, CALM, CAP, FULL, LIFE, SEED, SINK, SPARE, bear, founder, gift, hand, leaving, opens, pairs, settle, star, sunrise } from "./family.mjs";
+import { UNSURE, testimony, fold, doubts, planOf, shares } from "./learn.mjs"; import { BIRTH, BUD, CALM, CAP, FULL, LIFE, SEED, SINK, SPARE, bear, founder, gift, hand, leaving, opens, pairs, settle, star, sunrise } from "./family.mjs"; import { asks, busy, carry, closes, cradle, dreamOfAll, feast, fresh, greet, hatches, hello, lead, part, social, throbs, together, tonight } from "./together.mjs";
 export const BPM = 90, BEAT = 60 / BPM, DAY = 64, TURN = 2 * DAY, STEP = 1 / 60;   // the sun is up for DAY beats, and then the moon
 export const WAYS = ["up", "along", "down"], GIFTS = ["friend", "ride", "moon", "hungry", "you"], PAGES = 3;
 export const SLOT = 12, GROW = 9, SOON = 4, ROUND = 22;                                       // a dream takes 12 beats, and changes the body at the ninth. It nods off 4 beats before
@@ -41,11 +42,11 @@ export const snap = e => ({ id:e.id, name:e.name, cap:e.cap, iris:e.iris }), oth
 export const sprout = (id, more) => ({ id, name:"", cap:0, iris:0, mark:0, big:1, gen:0, from:null, kids:[], born:1, every:8, off:0, seat:[.5, .5], x:0, y:0, vx:0, vy:0, r:27, a:UP, w:0, g:UP, side:1,
   nature:{ keen:1, strong:1, social:1, owl:0, patient:8 }, bias:{ up:.28, along:.44, down:.28 }, hope:{ up:UNSURE, along:UNSURE, down:UNSURE }, doubt:{}, plan:null, vain:0, act:null, log:[], last:[], tally:{ up:[0, 0, 0], along:[0, 0, 0], down:[0, 0, 0] }, learnt:null,
   aim:.3, energy:.55, meals:0, mode:"egg", since:0, till:0, look:"up", at:null, tilt:0, next:0, crumb:null, way:null, today:[], pages:[], ate:{ up:0, along:0, down:0 }, bumps:{}, pokes:0, friend:null, rise:0, rode:0, low:false, owl:false, woken:false, missed:0, saw:null,
-  adult:false, form:null, grew:0, leave:null, old:false, bud:0, mate:null, call:0, back:0, caller:null, ...more });
+  adult:false, form:null, grew:0, leave:null, old:false, bud:0, mate:null, call:0, back:0, caller:null, trust:{}, favours:[], asked:0, ...more });
 
 function shape(s, W, H){ s.W = W; s.H = H; s.top = 96; s.bed = H - 58; s.wall = 12; s.horn = W - 66; }
 export function newTank({ seed = 1, W = 960, H = 600 } = {}){
-  const s = { v:2, seed, r:seed | 0, t:0, k:-1, flow:0, over:0, next:1, ids:CAST.length, no:0, said:[], eyes:[], gone:[], crumbs:[], feeder:{ have:HOLDS, drops:[] }, births:[], dreams:[], dream:null, sure:null, told:{}, names:Object.fromEntries(CAST.map(c => [c.name, 1])), season:"spring", fam:null, past:[], done:false, party:0 };
+  const s = { v:3, seed, r:seed | 0, t:0, k:-1, flow:0, over:0, next:1, ids:CAST.length, no:0, said:[], eyes:[], gone:[], crumbs:[], feeder:{ have:HOLDS, drops:[] }, births:[], dreams:[], dream:null, sure:null, told:{}, names:Object.fromEntries(CAST.map(c => [c.name, 1])), season:"spring", fam:null, past:[], done:false, party:0, ...fresh() };
   shape(s, W, H);
   CAST.forEach((c, id) => {
     const nature = { keen:between(s, .8, 1.25), strong:between(s, .88, 1.14), social:between(s, .5, 1.5), owl:between(s, 0, .16), patient:Math.floor(between(s, 6, 11)) }, lean = [rnd(s), rnd(s), rnd(s)];
@@ -57,7 +58,7 @@ export function even(m){ const all = m.up + m.along + m.down; for (const w of WA
 // the window changed: everybody keeps their place in the water
 export function fit(s, W, H){
   if (s.W === W && s.H === H) return; const { W:w, top, bed } = s; shape(s, W, H);
-  for (const o of [...s.eyes, ...s.crumbs]){ o.x *= W / w; o.y = s.top + (o.y - top) * (s.bed - s.top) / (bed - top); }
+  for (const o of [...s.eyes, ...s.crumbs, ...s.eggs, ...(s.one ? [s.one] : [])]){ if (o.x === undefined) continue; if (o.to) o.to *= W / w; o.x *= W / w; o.y = s.top + (o.y - top) * (s.bed - s.top) / (bed - top); }
 }
 
 /* The water, driven by the bubbles on the right: up there, along the top to the left, down, and back along the
@@ -110,7 +111,7 @@ export function feed(s, x, y){
 }
 // a tap on one of them: hello, and a small shove
 export function poke(s, id, x, y){
-  const e = who(s, id); if (!e || e.mode === "rise") return; const dx = e.x - x, dy = e.y - y, d = Math.hypot(dx, dy), k = d > 3 ? 1 / d : 0;
+  const e = who(s, id); if (!e || e.mode === "rise") return; if (awake(e) || e.mode === "out" || e.mode === "one") hello(s, e); if (e.mode === "one") return greet(s, e, x, y); const dx = e.x - x, dy = e.y - y, d = Math.hypot(dx, dy), k = d > 3 ? 1 / d : 0;
   if (e.mode === "egg" || e.mode === "cocoon" || e.mode === "out" || e.mode === "emerge"){ e.vx += dx * k * 70; e.vy += dy * k * 70; e.w += (rnd(s) - .5) * 5; return say(s, "knock", { id }); }
   if (e.mode === "sleep"){ if (due(s, e)) return say(s, "murmur", { id }); e.owl = true; set(s, e, "swim"); }
   e.vx += (dx * k || Math.cos(e.a) * .7) * 125; e.vy += (dy * k || Math.sin(e.a) * .7) * 125;
@@ -122,7 +123,7 @@ export function poke(s, id, x, y){
 
 /* ---- each eighth of a bar ---- */
 function choose(s, e, n){                  // where to look next
-  close(s, e); if (e.mate !== null){ e.look = "at"; e.at = e.mate; e.next = n + 2; return; }
+  close(s, e); if (e.mate !== null){ e.look = "at"; e.at = e.mate; e.next = n + 2; return; } if (s.share && asks(s, e, n)) return;
   const o = e.friend !== null && who(s, e.friend), near = o && awake(o) && Math.hypot(o.x - e.x, o.y - e.y) < 330;
   if (near && rnd(s) < .16){ e.look = "at"; e.at = o.id; e.next = n + 2; return; }
   const part = shares(e.plan, e.bias), was = e.look; let r = rnd(s); const w = WAYS.find(w => (r -= part[w]) < 0) || "along";
@@ -149,9 +150,9 @@ function pageFor(s, e){                    // the strongest thing of the day tha
 function write(s, e){ const had = pageFor(s, e); if (!had) return null; const o = other(had), q = o === undefined ? null : known(s, o); return { ...had, by:snap(e), o:q ? snap(q) : null, told:0 }; }
 function eighth(s, k){
   const n = k / 2, bt = n % TURN, whole = k % 2 === 0;
-  if (whole) beat(s, n, bt);
+  if (whole) beat(s, n, bt); if (s.one) throbs(s, k);
   for (const e of s.eyes){
-    if (e.mode === "swim" && (k - e.off) % e.every === 0) pulse(s, e);
+    const q = s.hands.length ? lead(s, e) : e; if (e.mode === "swim" && (k - q.off) % q.every === 0) pulse(s, e);      // those who hold hands swim to one beat
     if (whole && e.mode === "swim" && n >= e.next) choose(s, e, n);
     if (whole && e.call && n >= e.call){ e.call = 0; if (awake(e)){ say(s, "name", { id:e.id }); const o = e.friend !== null && who(s, e.friend); if (o && awake(o) && !o.call){ o.back = n + 1; o.caller = e.id; } } }
     if (whole && e.back && n >= e.back){ e.back = 0; if (awake(e)) say(s, "answer", { id:e.id, to:e.caller }); }
@@ -162,13 +163,13 @@ function beat(s, n, bt){
   const day = dayOf(s);
   if (bt === 0){
     if (n) for (const e of s.eyes){ sleepOn(s, e); e.today = []; e.pokes = 0; e.bumps = {}; e.rode = 0; e.low = e.energy < .16; e.owl = e.woken = false; e.mate = null; e.plan = e.form || planOf(e.hope, e.doubt); e.vain = 0; if (e.mode === "out"){ e.energy = .14; set(s, e, "swim"); say(s, "revive", { id:e.id }); } }
-    s.eyes.filter(e => e.mode === "cocoon").forEach((e, i) => { e.till = s.t + (8 + 12 * i) * BEAT; });    // one at a time, so that each can be seen and read about
-    s.dream = null; s.dreams = []; s.births = []; if (s.done && !s.fam) settle(s); if (s.fam) sunrise(s, day); say(s, "sunrise", { day });
+    const all = s.one && s.one.mode === "cocoon" ? 20 : 0; s.eyes.filter(e => e.mode === "cocoon").forEach((e, i) => { e.till = s.t + (8 + all + 12 * i) * BEAT; }); if (n) hatches(s);    // one at a time, so that each can be seen and read about
+    s.dream = null; s.dreams = []; s.births = []; if (s.done && !s.fam) settle(s); if (s.fam) sunrise(s, day); if (s.fam && s.fam.years && !s.share) s.share = day; say(s, "sunrise", { day });
   }
   if (bt > 0 && bt < 8) s.eyes.forEach((e, i) => { if (e.mode === "sleep" && bt >= 1 + i % 7){ set(s, e, "swim"); e.next = n; say(s, "wake", { id:e.id }); } });
   // in the evening the old go, and those who have something to spare find each other
-  if (s.fam && (bt === DAY - 17 || bt === DAY - 8)) leaving(s, bt === DAY - 8);
-  if (s.fam && bt === DAY - 7){ const here = s.eyes.filter(e => e.mode !== "rise"), dreamers = here.filter(e => !e.adult && e.mode !== "cocoon").length; s.births = pairs(s, Math.min(2, CAP - here.length, Math.floor((DAY - 2 - SLOT * dreamers) / BIRTH))); s.births.forEach((p, i) => { p.at = n + 9 + i * BIRTH; }); }
+  const what = tonight(s); if (what === "ring" && bt === DAY - 7) closes(s, n); if (s.fam && !what && (bt === DAY - 17 || bt === DAY - 8)) leaving(s, bt === DAY - 8);
+  if (s.fam && !what && bt === DAY - 7){ const here = s.eyes.filter(e => e.mode !== "rise"), dreamers = here.filter(e => !e.adult && e.mode !== "cocoon").length + (s.one ? 1 : 0); s.births = pairs(s, Math.min(2, CAP - here.length, Math.floor((DAY - 2 - SLOT * dreamers) / BIRTH))); s.births.forEach((p, i) => { p.at = n + 9 + i * BIRTH; }); }
   if (bt === DAY){ for (const e of s.eyes) e.owl = e.energy >= .3 && rnd(s) < e.nature.owl + .5 * gift(e, "moon"); say(s, "moonrise", { day }); }
   // to bed, all but the hungry and those who cannot sleep. And nobody, while there is something to sing about
   const grown = s.eyes.every(e => e.adult);
@@ -177,11 +178,12 @@ function beat(s, n, bt){
     const list = s.eyes.filter(e => !e.adult && e.mode !== "cocoon" && e.mode !== "egg").map(e => ({ id:e.id, page:pageFor(s, e), power:0 })).filter(d => d.page || ripe(who(s, d.id)));
     list.sort((a, b) => (who(s, a.id).pages.length - who(s, b.id).pages.length) || (a.page ? a.page.power : 0) - (b.page ? b.page.power : 0));      // those who are about to change come last
     const calm = list.findIndex(d => ["swim", "sleep", "out"].includes(who(s, d.id).mode)); if (calm > 0) list.unshift(...list.splice(calm, 1));                       // and nobody first who is just jumping for a light
-    s.dreams = list.map((d, i) => ({ id:d.id, at:n + s.births.length * BIRTH + i * SLOT, done:false }));
+    const all = s.one && dreamOfAll(s), wait = !s.one ? 0 : s.one.mode === "ring" ? 14 : s.one.mode === "rise" ? 20 : 0; if (all) list.push(all);
+    s.dreams = list.map((d, i) => ({ id:d.id, at:n + wait + s.births.length * BIRTH + i * SLOT, done:false, ...(d.all ? { all:true, page:d.page, caught:d.caught, most:d.most } : {}) }));
   }
   const p = s.births.find(p => !p.done && n >= p.at); if (p) birth(s, p, n - p.at, n);
   const d = s.dreams.find(d => !d.done && n >= d.at);
-  if (d && !s.dream){ const e = who(s, d.id), page = write(s, e); s.dream = { id:d.id, page, from:d.at, grown:false }; say(s, "dream", { id:d.id, page }); }
+  if (d && !s.dream){ const e = who(s, d.id), page = d.all ? d.page : write(s, e); s.dream = { id:d.id, page, from:d.at, grown:false, ...(d.all ? { all:true } : {}) }; say(s, "dream", { id:d.id, page, ...(d.all ? { all:true, caught:d.caught } : {}) }); }
   // whoever is still up nods off for its dream, and if it is hungry it goes on looking afterwards. Only the moon is seen with an open eye
   for (const d of s.dreams){ const e = who(s, d.id); if (d.done || e.mode !== "swim" || n < d.at - SOON || n >= d.at + GROW) continue;
     const page = s.dream && s.dream.id === d.id ? s.dream.page : pageFor(s, e); if (!page || page.kind !== "moon"){ d.nod = true; toBed(s, e); } }
@@ -189,7 +191,7 @@ function beat(s, n, bt){
     const at = n - s.dream.from, e = who(s, s.dream.id);
     if (at >= GROW && !s.dream.grown){
       s.dream.grown = true; const p = s.dream.page;
-      if (p){ delete p.power; p.no = ++s.no; p.v = s.told[p.kind] = (s.told[p.kind] ?? Math.abs(s.seed) % 5) + 1; e.pages.push(p); if (p.kind === "friend") e.friend = p.who; say(s, "grow", { id:e.id, page:p, n:e.pages.length }); }
+      if (s.dream.all) carry(s, s.dream); else if (p){ delete p.power; p.no = ++s.no; p.v = s.told[p.kind] = (s.told[p.kind] ?? Math.abs(s.seed) % 5) + 1; e.pages.push(p); if (p.kind === "friend") e.friend = p.who; say(s, "grow", { id:e.id, page:p, n:e.pages.length }); }
       if (ripe(e)){ sleepOn(s, e); set(s, e, "cocoon"); say(s, "cocoon", { id:e.id }); }
     }
     if (at >= SLOT - 1){ const own = s.dreams.find(d => d.id === e.id && !d.done); own.done = true; say(s, "dreamt", { id:e.id }); if (own.nod && e.mode === "sleep" && e.energy < .3) set(s, e, "swim"); s.dream = null; }
@@ -203,13 +205,14 @@ function beat(s, n, bt){
     if (e.mode === "sleep" && (n + e.id) % 8 === 0) say(s, "hum", { id:e.id });
   }
   if (!s.done && grown && s.eyes.every(e => e.mode === "swim") && n >= s.party && bt % 4 === 0){ s.done = true; s.party = n + ROUND; say(s, "all", { day }); }
+  if (s.share) social(s, n, bt);
 }
 // Two of them, and then three: one says the first half of the name and the other the second, the child says all of it, and is told a story by each
 function birth(s, p, q, n){
   const a = who(s, p.a), b = who(s, p.b), c = p.child === null ? null : who(s, p.child), end = () => { p.done = true; for (const e of [a, b, c]) if (e){ e.mate = null; e.next = n; } };
   if (!a || !b || !c && (!awake(a) || !awake(b))) return end();
   if (q === 1 || q === 2) say(s, "half", { id:q === 1 ? p.first : p.last, part:q - 1, cap:who(s, p.first).cap, iris:who(s, p.last).iris });
-  if (q === 3 && !c){ const c = bear(s, p, a, b); say(s, "born", { id:c.id, a:p.first, b:p.last }); }
+  if (q === 3 && !c){ const c = bear(s, p, a, b); cradle(s, c, a, b); say(s, "born", { id:c.id, a:p.first, b:p.last }); }
   if (c && (q === 9 || q === 14)){ const from = who(s, q === 9 ? p.first : p.last), page = hand(s, from, c); if (page) say(s, "tell", { id:from.id, to:c.id, page }); }
   if (q >= BIRTH - 1) end();
 }
@@ -226,7 +229,7 @@ const heeds = e => clamp((e.hope.along - UNSURE) / 64, 0, 1);
 export const sight = (e, still = false, heed = heeds(e)) => RANGE * (e.adult ? 1.2 : 1) * (e.look === "along" && !still ? mix(.6, 1, heed) : 1) * (e.form ? e.form === e.look ? 1.25 : .8 : 1) * (1 + .18 * gift(e, "hungry")) * mix(1, e.big, .5);
 const inBeam = (s, e, c) => { const d = Math.hypot(c.x - e.x, c.y - e.y); return d < sight(e, s.season === "autumn", s.trial ? 0 : undefined) + e.r && Math.abs(turnTo(e.g, Math.atan2(c.y - e.y, c.x - e.x))) < CONE + .4 * e.r / Math.max(d, 1); };
 function seek(s, e){
-  const hungry = wants(e); if (e.look === "you" || e.mate !== null || due(s, e) || !hungry && (!e.act || e.act.saw)) return;
+  const hungry = wants(e); if (e.look === "you" || e.mate !== null || s.share && busy(s, e.id) || due(s, e) || !hungry && (!e.act || e.act.saw)) return;
   let best = null, near = 1e9; for (const c of s.crumbs){ if (c.hang || c.shut) continue; const d = Math.hypot(c.x - e.x, c.y - e.y); if (d < near && inBeam(s, e, c)){ best = c; near = d; } }
   if (!best) return; if (e.act) e.act.saw = true; if (!hungry) return;
   e.crumb = best.id; e.way = WAYS.includes(e.look) ? e.look : "along";
@@ -254,7 +257,7 @@ function eat(s, e, c){
 }
 function move(s, e){
   const c = e.crumb && s.crumbs.find(c => c.id === e.crumb), now = s.t;
-  if (e.mode === "rise") return away(s, e, now);
+  if (e.mode === "rise") return away(s, e, now); if (e.mode === "one") return part(s, e);
   if (e.mode === "egg" && now >= e.till){ set(s, e, "swim"); e.look = "you"; e.next = Math.ceil(beatOf(s)) + 3; e.vy = -95; say(s, "hatch", { id:e.id }); }
   if (e.mode === "cocoon" && now >= e.till){ e.plan = e.form = bodyFor(e); e.adult = true; e.grew = beatOf(s); e.leave = s.fam ? dayOf(s) + LIFE : null; e.aim = Math.max(e.aim, .8); if (!e.gen) e.r += 7; set(s, e, "emerge", 3 * BEAT); s.party = Math.round(beatOf(s)) + SLOT; say(s, "emerge", { id:e.id }); }
   if (e.mode === "emerge" && now >= e.till){ set(s, e, "swim"); e.look = "you"; e.next = Math.ceil(beatOf(s)) + 3; }
@@ -296,7 +299,7 @@ function toward(s, e, o){ if (!o) return; const dx = o.x - e.x, dy = o.y - e.y, 
 // an old one goes up: out of the water, past the wheel, and in among the stars
 function away(s, e, now){ e.vx *= 1 - STEP; e.vy += (-(e.y + 120) / Math.max(.3, e.till - now) - e.vy) * STEP * 3; e.x += e.vx * STEP + Math.sin((now - e.since) * 1.7) * 14 * STEP; e.y += e.vy * STEP; e.w += (turnTo(e.a, UP) * 15 - e.w * 6) * STEP; e.a += e.w * STEP; e.g += clamp(turnTo(e.g, UP), -9 * STEP, 9 * STEP); if (now >= e.till) star(s, e); }
 function meet(s, a, b){                    // like balls on a table
-  const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, gap = a.r + b.r - d; if (gap <= 0 || a.mode === "rise" || b.mode === "rise") return;
+  const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, gap = a.r + b.r - d; if (gap <= 0 || a.mode === "rise" || b.mode === "rise" || a.mode === "one" && b.mode === "one") return;
   const nx = dx / d, ny = dy / d, ma = a.r * a.r, mb = b.r * b.r, all = ma + mb; a.x -= nx * gap * mb / all; a.y -= ny * gap * mb / all; b.x += nx * gap * ma / all; b.y += ny * gap * ma / all;
   const v = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny; if (v <= 0) return;
   const j = v * 1.92 / all; a.vx -= j * mb * nx; a.vy -= j * mb * ny; b.vx += j * ma * nx; b.vy += j * ma * ny;
@@ -320,10 +323,11 @@ function step(s){
     c.x = clamp(c.x + c.vx * STEP, s.wall + CRUMB, s.W - s.wall - CRUMB); c.y = Math.max(s.top + 4, c.y + c.vy * STEP);
   }
   const old = s.crumbs.filter(c => c.rest && s.t - c.rest > 60 * BEAT || s.t - c.born > 150 * BEAT); if (old.length){ s.crumbs = s.crumbs.filter(c => !old.includes(c)); for (const c of old) say(s, "fade", { x:c.x, y:c.y }); }
-  for (const e of [...s.eyes]) move(s, e);
+  if (s.share) together(s); for (const e of [...s.eyes]) move(s, e);
   for (let i = 0; i < s.eyes.length; i++) for (let j = i + 1; j < s.eyes.length; j++) meet(s, s.eyes[i], s.eyes[j]);
   for (const e of s.eyes) for (const c of [...s.crumbs]){
     if (c.hang || e.mode === "rise") continue; const dx = c.x - e.x, dy = c.y - e.y, d = Math.hypot(dx, dy) || .01; if (d > e.r + CRUMB) continue;
+    if (e.mode === "one" && feast(s, e, c)) continue;
     // it only eats what it looks at. Anything else bounces off the side of its head
     if (!c.shut && (e.mode === "out" || awake(e) && e.mate === null && (c.id === e.crumb || wants(e) && e.look !== "you" && Math.abs(turnTo(e.g, Math.atan2(dy, dx))) < .95))){ eat(s, e, c); continue; }
     const nx = dx / d, ny = dy / d, v = (c.vx - e.vx) * nx + (c.vy - e.vy) * ny; c.x = e.x + nx * (e.r + CRUMB); c.y = Math.min(s.bed - CRUMB, e.y + ny * (e.r + CRUMB)); if (v < 0){ c.vx -= 1.6 * v * nx; c.vy -= 1.6 * v * ny; if (v < -14) say(s, "bonk", { id:e.id, v:-v }); }

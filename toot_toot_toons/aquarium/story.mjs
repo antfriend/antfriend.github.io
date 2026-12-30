@@ -57,9 +57,11 @@ const NUMBER = ["no", "one", "two", "three", "four", "five", "six", "seven", "ei
 export const big = t => t[0].toUpperCase() + t.slice(1), someOf = n => number(n) + " of them", count = (n, what) => number(n) + " " + what + (n === 1 ? "" : "s");
 export const censusOf = q => big(listed(Object.keys(NOUN).filter(w => q[w]).map(w => count(q[w], NOUN[w]))));
 export { NOUN };
+// the great one: how many of what it is made of, and which egg this is
+export const madeOf = list => censusOf(list.reduce((a, e) => (a[wayOf(e)]++, a), { up:0, along:0, down:0 })) + ", all in one", nth = n => ["", "first", "second", "third", "fourth", "fifth"][n], eyes = n => count(n, "eye");
 
 // how one of them is, in a few words, for its button
-export function moodOf(e){
-  if (e.mode === "egg") return "not hatched yet"; if (e.mode === "cocoon") return "in a cocoon"; if (e.mode === "out") return "too weak to move. Drop a light on it"; if (e.mode === "sleep") return "asleep"; if (e.mode === "emerge") return "coming out"; if (e.mode === "rise") return "on its way up, to be a star"; if (e.mode === "star") return "a star now";
+export function moodOf(e, s = null){
+  if (e.mode === "one") return "part of " + (s && s.one ? s.one.name : "a great one"); if (e.mode === "egg") return "not hatched yet"; if (e.mode === "cocoon") return "in a cocoon"; if (e.mode === "out") return "too weak to move. Drop a light on it"; if (e.mode === "sleep") return "asleep"; if (e.mode === "emerge") return "coming out"; if (e.mode === "rise") return "on its way up, to be a star"; if (e.mode === "star") return "a star now";
   const hungry = e.energy < .12 ? "very hungry" : e.energy < .3 ? "hungry" : e.energy > .86 ? "full" : ""; return hungry || (e.old ? "old" : e.bud >= 1 ? "with something to spare for a child" : e.adult ? "grown up" : e.gen ? "a child" : "awake");
 }

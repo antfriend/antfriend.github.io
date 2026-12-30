@@ -1,20 +1,21 @@
 // The page of the Eyequarium: what can be pressed, what is written where, and the clock. What happens in the tank is
 // sim.mjs, how it looks is view.js, what is heard is score.mjs and sound.js, and what is said is caption.mjs and story.mjs.
-import { newTank, advance, feed, poke, fit, lookAngle, turnTo, beatOf, dayOf, inTurn, clamp, known, BEAT, CAST, PAGES, ROUND, TURN, WAYS } from "./sim.mjs"; import { CAP, lasting, told, upgrade } from "./family.mjs";
-import { makeView } from "./view.js"; import { creature, cocoon, shapeOf, pagePaint, PAINT, PAGE, INK } from "./art.js"; import { dream } from "./dream.js"; import { dayLight } from "./machine.js"; import { chart, everybody, lifeOf, make, numbers, skyMap } from "./sky.js";
-import { hear, beat, bloop, songOf } from "./score.mjs"; import { makeSound } from "./sound.js"; import { makeTeller, soonOf, lookLine } from "./caption.mjs"; import { big, count, from, lineOf, grewOf, titleOf, outOf, moodOf, someOf } from "./story.mjs";
+import { newTank, advance, feed, poke, fit, lookAngle, turnTo, beatOf, dayOf, inTurn, clamp, known, BEAT, CAST, PAGES, ROUND, TURN, WAYS } from "./sim.mjs"; import { CAP, lasting, settle, told, upgrade } from "./family.mjs";
+import { makeView } from "./view.js"; import { creature, cocoon, shapeOf, pagePaint, PAINT, PAGE, INK } from "./art.js"; import { dream } from "./dream.js"; import { dayLight } from "./machine.js"; import { chart, lifeOf, make, numbers, skyMap, trusts } from "./sky.js";
+import { hear, beat, bloop, songOf } from "./score.mjs"; import { makeSound } from "./sound.js"; import { makeTeller, soonOf, lookLine } from "./caption.mjs"; import { big, count, eyes, from, lineOf, listed, grewOf, madeOf, nth, titleOf, outOf, moodOf, someOf } from "./story.mjs";
+import { EGGS, WHOLE, holds, turns } from "./together.mjs"; import { portrait } from "./company.js";
 import { ui, hush, links, hovers } from "../ui.js";
 
-// ?seed=7 is the tank that 7 makes, and ?grown=7 is for trying what comes after the finale: a tank that has been looked after until
-// all five were grown. It is kept apart from your own
-const $ = q => document.querySelector(q), asked = new URLSearchParams(location.search), older = asked.get("grown"), KEY = "eyequarium" + (older ? "-grown" : ""), body = document.body, water = $("#water"), book = $("#book"), sky = $("#sky"), TAU = Math.PI * 2;
+// ?seed=7 is the tank that 7 makes. ?grown=7 is for trying what comes after the finale: a tank that has been looked after until all
+// five were grown. And ?together=7 is for what comes a year later, when they can share. Each is kept apart from your own
+const $ = q => document.querySelector(q), asked = new URLSearchParams(location.search), later = asked.get("together"), older = later || asked.get("grown"), KEY = "eyequarium" + (later ? "-together" : older ? "-grown" : ""), body = document.body, water = $("#water"), book = $("#book"), sky = $("#sky"), TAU = Math.PI * 2;
 const remember = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e){ /* it will have to do without */ } return null; };
 const view = makeView(water, { calm:matchMedia("(prefers-reduced-motion: reduce)").matches }), sound = makeSound(), RATE = 4;
 // mode: ready (a card is up, and nothing has begun), play, hint (it waits for the first light), pause, book (or the sky), end (a card is up, and the tank waits)
 let s = null, teller = makeTeller(), mode = "ready", last = 0, counted = -1, aim = null, hint = null, taught = !!older || remember(KEY + "-taught") === "yes", endAt = Infinity, savedAt = 0, came = "ready", open = 0, singing = null, slow = 0, rate = 1, due = null, chosen = 0, tab = "map", shown = [];
 
 /* ---- a tank, new or as it was left ---- */
-const whole = q => q && q.t > 0 && q.W > 0 && Array.isArray(q.crumbs) && Array.isArray(q.eyes) && q.eyes.length > 0 && q.eyes.every(e => e && [e.x, e.y, e.r, e.energy].every(Number.isFinite) && Array.isArray(e.pages)) && (q.v === 1 ? q.eyes.length === CAST.length : q.v === 2 && Array.isArray(q.gone) && Array.isArray(q.past) && q.eyes.every(e => e.hope && Array.isArray(e.log)));
+const whole = q => q && q.t > 0 && q.W > 0 && Array.isArray(q.crumbs) && Array.isArray(q.eyes) && q.eyes.length > 0 && q.eyes.every(e => e && [e.x, e.y, e.r, e.energy].every(Number.isFinite) && Array.isArray(e.pages)) && (q.v === 1 ? q.eyes.length === CAST.length : (q.v === 2 || q.v === 3 && ["deals", "hands", "eggs", "great", "cards"].every(k => Array.isArray(q[k])) && (!q.one || ["x", "y", "R", "energy"].every(k => Number.isFinite(q.one[k])))) && Array.isArray(q.gone) && Array.isArray(q.past) && q.eyes.every(e => e.hope && Array.isArray(e.log)));
 function kept(){ try { const q = JSON.parse(remember(KEY)); if (whole(q)) return upgrade(q); } catch (e){ /* there is none, or it cannot be read */ } return null; }
 function save(){ if (!s || !s.t) return; savedAt = s.t; remember(KEY, JSON.stringify(s)); }
 function use(tank){ s = tank; teller = makeTeller(); view.clear(s); counted = Math.floor(beatOf(s) + 1e-6); if (!s.t) counted = -1; hint = due = null; savedAt = s.t; endAt = s.done && !s.seen ? s.t + 1 : Infinity; speed(1); layout(); words(); windows(true); }
@@ -25,7 +26,7 @@ function raised(seed){                     // somebody who has time drops a ligh
     if (q.t > at && q.feeder.have){ const e = q.eyes.filter(e => e.mode === "swim" && e.energy < .7 && WAYS.includes(e.look) && Math.abs(turnTo(e.g, lookAngle(q, e))) < .3).sort((a, b) => a.energy - b.energy)[0]; if (e){ feed(q, e.x + Math.cos(e.g) * (e.r + 85), e.y + Math.sin(e.g) * (e.r + 85)); at = q.t + 4; } }
     advance(q, .1);
   }
-  q.seen = true; return q;
+  q.seen = true; if (later){ settle(q); q.fam.years = 1; q.said = []; } return q;       // and for a tank in which they can share, the year is taken as read
 }
 function layout(){                         // the tank is as wide and as high as its place on the page, in its own units
   const r = water.getBoundingClientRect(); if (r.width < 20 || r.height < 20) return;
@@ -40,9 +41,9 @@ function turn(dt, now){                    // `now` is when this frame is, in se
   const n = Math.floor(beatOf(s) + 1e-6); if (now !== null && n > counted) sound.play(beat(n, s).slice(0, rate === 1 ? 9 : 1), when(n * BEAT)); counted = n; teller.at(s);
 }
 function after(e){
-  if (e.type === "eat" && e.way && !e.alone) learnt(); if (e.type === "all"){ endAt = s.t + ROUND * BEAT; save(); } if (e.type === "families" || e.type === "year") due = e; if (e.type === "sunrise" || e.type === "dreamt" || e.type === "emerge" || e.type === "born" || e.type === "star") save();
+  if (e.type === "eat" && e.way && !e.alone) learnt(); if (e.type === "all"){ endAt = s.t + ROUND * BEAT; save(); } if (e.type === "families" || e.type === "year") due = e; if (e.type === "sunrise" || e.type === "dreamt" || e.type === "emerge" || e.type === "born" || e.type === "star" || e.type === "hands" || e.type === "whole" || e.type === "egg") save();
 }
-const cards = () => { if (s.t >= endAt) ending(); else if (due){ const e = due; due = null; if (e.type === "year") yearly(e.n); else families(); } };
+const cards = () => { if (s.t >= endAt) ending(); else if (due){ const e = due; due = null; if (e.type === "year") yearly(e.n); else families(); } else if (s.share) sharing(); };
 function frame(ms){
   requestAnimationFrame(frame); const dt = clamp((ms - last) / 1000, 0, .1); last = ms; if (document.hidden || !s) return;
   if (mode === "play"){ turn(dt * rate, ms / 1000); if (mode === "play" && !taught) teach(); words(); cards(); if (mode === "play" && s.t - savedAt > 12 * rate) save(); keepUp(dt); }
@@ -65,7 +66,8 @@ function teach(){
 function learnt(){ if (!taught){ taught = true; remember(KEY + "-taught", "yes"); } }
 
 /* ---- the water ---- */
-const under = (x, y) => s.eyes.filter(e => e.mode !== "rise" && Math.hypot(e.x - x, e.y - y) < e.r + 7).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
+const under = (x, y) => s.eyes.filter(e => e.mode !== "rise" && Math.hypot(e.x - x, e.y - y) < e.r + 7).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0] || inBell(x, y);
+function inBell(x, y){ const o = s.one; if (!o || o.mode === "ring" || o.mode === "rise") return; const R = o.R, dx = (x - o.x) / (R * 1.4), dy = (y - o.y + R * .45) / (R * 1.2); if (dx * dx + dy * dy < 1) return o.ids.map(id => known(s, id)).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0]; }
 function tap(x, y){
   if (mode === "hint"){ const e = under(x, y); if (Math.hypot(x - hint.x, y - hint.y) > 62 || e && e.id === hint.id && Math.hypot(x - hint.x, y - hint.y) > 40) return void ui("dud"); feed(s, hint.x, hint.y); s.sure = hint.id; hint = null; learnt(); teller.still(s, 4); return go("play"); }
   if (mode !== "play") return; const e = under(x, y); if (e && (e.mode !== "out" || !s.feeder.have)) return poke(s, e.id, x, y); feed(s, x, clamp(y, s.top + 14, s.bed - 9));
@@ -77,7 +79,7 @@ water.addEventListener("keydown", e => {
   if (mode !== "play" && mode !== "hint" || e.ctrlKey || e.metaKey || e.altKey) return; const step = { ArrowLeft:[-1, 0], ArrowRight:[1, 0], ArrowUp:[0, -1], ArrowDown:[0, 1] }[e.key];
   if (step){ aim ||= { x:s.W / 2, y:(s.top + s.bed) / 2 }; aim = { x:clamp(aim.x + step[0] * 26, 24, s.W - 24), y:clamp(aim.y + step[1] * 26, s.top + 14, s.bed - 10) }; }
   else if (e.key === " " || e.key === "Enter"){ if (mode === "hint") tap(hint.x, hint.y); else if (aim){ if (!e.repeat) feed(s, aim.x, aim.y); } else aim = { x:s.W / 2, y:(s.top + s.bed) / 2 }; }
-  else if (mode === "play" && /^[1-8]$/.test(e.key) && !e.repeat){ const q = s.eyes[e.key - 1]; if (q) poke(s, q.id, q.x, q.y + q.r * .5); } else return; sound.wake(); e.preventDefault();
+  else if (mode === "play" && /^[1-8]$/.test(e.key) && !e.repeat){ const f = folk()[e.key - 1], q = f && (f.all ? known(s, s.one.lead) : f); if (q) poke(s, q.id, q.x, q.y + q.r * .5); } else return; sound.wake(); e.preventDefault();
 });
 view.onBubble = (x, r) => { if (mode === "play" && rate === 1) sound.play([bloop(x, r)], performance.now() / 1000); };
 
@@ -100,21 +102,29 @@ function face(c, e, r, t, o = {}){         // as it is in the tank just now, or 
   const b = view.body(e), lean = clamp(turnTo(0, (e.a ?? -Math.PI / 2) + Math.PI / 2), -.7, .7); if (e.mode === "cocoon") return cocoon(c, { r, cap:e.cap, t, pages:e.pages, night:o.night || 0 });
   creature(c, { cap:e.cap, iris:e.iris, mark:e.mark, bud:0, old:e.old, r, t:t + e.id * 3, turn:lean, gaze:e.g ?? 0, out:b.out, lid:b.lid, low:b.low, sad:b.sad, pupil:b.pupil, con:clamp(b.con, -.4, 1), shape:shapeOf(b.form), gifts:b.gifts, night:o.night || 0, glow:0, ...o });
 }
+const folk = () => s.one && s.one.mode !== "ring" ? [{ all:true, id:"g" + s.one.no, name:s.one.name }, ...s.eyes.filter(e => e.mode !== "one")] : s.eyes, great = id => typeof id !== "string" ? null : s.one && "g" + s.one.no === id ? s.one : s.great.find(g => "g" + g.no === id) || null;
 const rows = new Map(); let whose = 0, saidAt = 0;
 function row(e){
-  const [name, no] = e.name.split(" "), c = make("canvas", { "aria-hidden":"true" }), m = make("span", { class:"marks" }, ...Array.from({ length:PAGES }, () => make("i"))), b = make("button", { on:{ click:() => read(e.id) } }, c, make("b", {}, name, no ? make("small", {}, " " + no) : ""), m), li = make("li", {}, b); b.disabled = mode === "ready"; return { li, b, c, m, said:"" };
+  const [name, no] = e.name.split(" "), c = make("canvas", { "aria-hidden":"true" }), m = make("span", { class:"marks" }, ...Array.from({ length:e.all ? EGGS : PAGES }, () => make("i"))), b = make("button", { on:{ click:() => read(e.id) } }, c, make("b", {}, name, no ? make("small", {}, " " + no) : ""), m), li = make("li", { class:e.all ? "all" : null }, b); b.disabled = mode === "ready"; return { li, b, c, m, said:"" };
 }
 function seats(){                          // one for everybody who is in the tank
-  const ul = $("#eyes"); for (const [id, q] of rows) if (!s.eyes.some(e => e.id === id) || rows.tank !== s.seed){ q.li.remove(); rows.delete(id); } rows.tank = s.seed;
-  for (const e of s.eyes) if (!rows.has(e.id)){ const q = row(e); rows.set(e.id, q); ul.append(q.li); } ul.style.setProperty("--n", s.eyes.length); ul.classList.toggle("many", s.eyes.length > 6);
+  const ul = $("#eyes"), all = folk(); for (const [id, q] of rows) if (!all.some(e => e.id === id) || rows.tank !== s.seed){ q.li.remove(); rows.delete(id); } rows.tank = s.seed;
+  for (const e of all) if (!rows.has(e.id)){ const q = row(e); rows.set(e.id, q); ul[e.all ? "prepend" : "append"](q.li); } ul.style.setProperty("--n", all.length); ul.classList.toggle("many", all.length > 6);
 }
 function windows(all = false){
-  if (all || rows.size !== s.eyes.length || s.eyes.some(e => !rows.has(e.id))){ seats(); all = true; }
-  const u = inTurn(s) / TURN, day = dayLight(u), now = performance.now() / 1000, list = all ? s.eyes : [s.eyes[whose = (whose + 1) % s.eyes.length]];
-  for (const e of list){ const { c } = rows.get(e.id), x = sized(c, 76); x.save(); x.beginPath(); x.arc(50, 50, 41, 0, TAU); sea(x, day); x.fill(); x.clip(); x.translate(50, 47); face(x, e, 21 * (e.gen ? clamp(e.r / 32, .62, 1.12) : 1), mode === "play" || mode === "ready" ? now : s.t, { night:1 - day }); x.restore();
-    const food = e.mode === "cocoon" || e.adult && !s.fam && e.energy > .3 ? 1 : e.energy, low = food < .3, beatIn = low ? .5 + .5 * Math.sin(now * 5) : 1; x.lineWidth = 11; x.strokeStyle = INK; x.beginPath(); x.arc(50, 50, 43.5, 0, TAU); x.stroke(); x.lineWidth = 6.4; x.strokeStyle = low ? `rgb(${110 + 90 * beatIn},40,30)` : "#7a5420"; x.beginPath(); x.arc(50, 50, 43.5, 0, TAU); x.stroke(); x.strokeStyle = low ? "#ff7a4d" : "#ffcf5a"; x.lineCap = "round"; x.beginPath(); x.arc(50, 50, 43.5, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(food, .02, .999)); x.stroke(); }
+  const here = folk(); if (all || rows.size !== here.length || here.some(e => !rows.has(e.id))){ seats(); all = true; }
+  const u = inTurn(s) / TURN, day = dayLight(u), now = performance.now() / 1000, list = all ? here : [here[whose = (whose + 1) % here.length]];
+  for (const e of list){ const { c } = rows.get(e.id), x = sized(c, 76), at = mode === "play" || mode === "ready" ? now : s.t; x.save(); x.beginPath(); x.arc(50, 50, 41, 0, TAU); sea(x, day); x.fill(); x.clip(); x.translate(50, 47); if (e.all) whole_(x, s.one, 92, at, { night:1 - day }); else face(x, e, 21 * (e.gen ? clamp(e.r / 32, .62, 1.12) : 1), at, { night:1 - day }); x.restore();
+    const food = e.all ? s.one.mode === "cocoon" ? 1 : s.one.energy : e.mode === "cocoon" || e.adult && !s.fam && e.energy > .3 ? 1 : e.energy, low = food < .3, beatIn = low ? .5 + .5 * Math.sin(now * 5) : 1; x.lineWidth = 11; x.strokeStyle = INK; x.beginPath(); x.arc(50, 50, 43.5, 0, TAU); x.stroke(); x.lineWidth = 6.4; x.strokeStyle = low ? `rgb(${110 + 90 * beatIn},40,30)` : "#7a5420"; x.beginPath(); x.arc(50, 50, 43.5, 0, TAU); x.stroke(); x.strokeStyle = low ? "#ff7a4d" : "#ffcf5a"; x.lineCap = "round"; x.beginPath(); x.arc(50, 50, 43.5, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(food, .02, .999)); x.stroke(); }
   if (!all && now - saidAt < .4) return; saidAt = now;
-  for (const e of s.eyes){ const q = rows.get(e.id), t = `${e.name}, ${moodOf(e)}. ${e.adult ? "Its story is told." : `${e.pages.length} of ${PAGES} pages.`} Open its book.`; if (q.said === t) continue; q.said = t; q.b.setAttribute("aria-label", t); [...q.m.children].forEach((i, n) => { i.style.background = e.pages[n] ? pagePaint(e.pages[n]) : ""; }); }
+  if (s.one && here[0].all){ const o = s.one, q = rows.get(here[0].id), n = s.eggs.length, t = `${o.name}, ${o.mode === "cocoon" ? "in a cocoon" : eyes(o.ids.length)}, ${o.energy < .3 ? "hungry, " : ""}with ${count(n, "egg")} of five. Open its book.`; if (q.said !== t){ q.said = t; q.b.setAttribute("aria-label", t); [...q.m.children].forEach((i, k) => { i.style.background = s.eggs[k] ? PAINT[s.eggs[k].cap].skin : ""; }); } }
+  for (const e of here){ if (e.all) continue; const q = rows.get(e.id), t = `${e.name}, ${moodOf(e, s)}. ${e.adult ? "Its story is told." : `${e.pages.length} of ${PAGES} pages.`} Open its book.`; if (q.said === t) continue; q.said = t; q.b.setAttribute("aria-label", t); [...q.m.children].forEach((i, n) => { i.style.background = e.pages[n] ? pagePaint(e.pages[n]) : ""; }); }
+}
+
+// the great one, `wide` across: a cocoon of all their colours, or what has come out of it
+function whole_(c, o, wide, t, more = {}){
+  const list = o.ids.map(id => known(s, id)).filter(Boolean), asleep = o.mode === "sleep"; if (o.mode === "cocoon") return cocoon(c, { r:wide * .27, cap:list[0].cap, t, pages:list.map(e => ({ kind:"friend", o:e })), night:more.night || 0 });
+  c.save(); c.scale(wide, wide); portrait(c, s, o, t, { energy:o.energy ?? .9, con:.1 + .1 * Math.sin(t * 1.6), eggs:o === s.one ? s.eggs.filter(q => q.to === undefined) : [], look:(e, i) => asleep ? { lid:1 } : { gaze:e.g ?? Math.sin(t * .5 + i * 2) * 3, out:.35, lid:(t + i * .7) % 4.3 < .13 ? 1 : .14 }, ...more }); c.restore();
 }
 
 /* ---- the books and the sky lie on top of the tank, which waits ---- */
@@ -127,38 +137,52 @@ const COUNT = ["Its story has not begun.", "One page of three.", "Two pages of t
 const tallyOf = (e, w) => { const log = (e.log || []).filter(q => q.way === w && q.v >= 0 && q.of === undefined); return [e.tally[w][0] + log.length, e.tally[w][1] + log.filter(q => q.v).length]; };
 function kin(e){                           // whose child it is, and whose parent, each a way to another book
   const box = $("#kin"), way = id => { const q = known(s, id); return q ? make("button", { class:"name", on:{ click:() => read(id) } }, q.name) : null; }, list = (t, ids) => { const l = ids.map(way).filter(Boolean); return l.length ? make("p", {}, t + " ", ...l.flatMap((b, i) => i ? [" ", b] : [b])) : null; };
-  box.replaceChildren(...[make("p", {}, lifeOf(s, e).filter(t => !/^(Child of|Has )/.test(t)).join(" ")), e.from && list("Child of", e.from), e.kids.length && list(e.kids.length > 1 ? "Children:" : "Child:", e.kids)].filter(Boolean)); box.hidden = !s.fam;
+  box.replaceChildren(...[make("p", {}, lifeOf(s, e).filter(t => !/^(Child of|Has |Holds|Part of|Went up)/.test(t)).join(" ")), e.from && list("Child of", e.from), e.kids.length && list(e.kids.length > 1 ? "Children:" : "Child:", e.kids), holds(s, e.id).length && list("Holds hands with", holds(s, e.id)), partOf(e)].filter(Boolean)); box.hidden = !s.fam;
+}
+const greatOf = e => e.mode === "one" ? s.one : e.one ? s.great.find(g => g.no === e.one) : null, book_ = g => make("button", { class:"name", on:{ click:() => read("g" + g.no) } }, g.name), partOf = e => { const g = greatOf(e); return g && g.mode !== "ring" ? make("p", {}, e.mode === "one" ? "Part of " : "Went up as part of ", book_(g)) : null; };
+// the way to the books before and after this one
+function around(id, all){ const at = all.findIndex(q => q.id === id), n = all.length, a = all[(at + n - 1) % n], z = all[(at + 1) % n]; for (const [q, o, t] of [["#before", a, "‹ " + a.name], ["#after", z, z.name + " ›"]]){ $(q).textContent = t; $(q).onclick = () => read(o.id); $(q).style.display = n > 1 && at >= 0 ? "" : "none"; } $("#spread").scrollTop = 0; book.scrollTop = 0; }
+const title = name => { const h = $("#bn"); h.textContent = name; h.style.setProperty("--l", name.length); };             // a long name in smaller letters
+const hearing = (id, p) => () => { singing = null; sound.wake(); sound.hush(); const cut = 1.5 * BEAT; sound.play(hear({ type:"dream", id, page:p }, s).filter(q => q.t >= cut).map(q => ({ ...q, t:q.t - cut, v:q.v * 1.7 })), performance.now() / 1000); };
+// the book of the great one: its pages are its eggs, and each egg has a story of one of them in it
+function tome(g){
+  const now = g === s.one, list = g.ids.map(id => known(s, id)).filter(Boolean), eggs = now ? s.eggs : g.kids.map(id => { const k = known(s, id); return k && { cap:k.cap, iris:k.iris, name:k.name, out:k.mode !== "egg", page:k.pages[0], first:k.from[0], last:k.from[1] }; }).filter(Boolean), box = $("#kin"), name = id => (known(s, id) || {}).name;
+  book.style.setProperty("--c", "#ffe9a8"); title(g.name); $("#bt").textContent = madeOf(list) + "."; $("#songof").textContent = "Hear all of them"; $("#looks").hidden = true; box.hidden = false;
+  box.replaceChildren(make("p", {}, now ? g.day ? `It came out on day ${g.day}.` : "Nobody has seen it yet." : `Lived from day ${g.from} to day ${g.to}. A constellation now.`), make("p", {}, "It is made of ", ...list.flatMap((e, i) => [i ? " " : "", make("button", { class:"name", on:{ click:() => read(e.id) } }, e.name)])));
+  const ul = $("#pages"); ul.textContent = ""; for (let i = 0; i < Math.max(EGGS, eggs.length); i++){ const q = eggs[i], li = make("li", { class:q ? null : "empty" }), text = make("div"), pic = q ? make("button", { "aria-label":"Hear this story", title:"Hear this story", on:{ click:hearing(q.first, q.page) } }, make("canvas")) : make("span"); pic.classList.add("pic"); pic.style.display = "block";
+    if (q) text.append(make("small", {}, `The ${nth(i + 1)} egg`), make("p", {}, lineOf(q.page)), make("p", { class:"so" }, `So this story ${q.out ? "has hatched" : "will hatch"} with ${q.name}, who has ${q.page.by.name}'s colour and ${name(q.page.by.id === q.first ? q.last : q.first)}'s eye.`));
+    else if (now && i === eggs.length){ const best = turns(s)[0]; text.append(make("p", {}, !g.day ? "It comes out in the morning." : g.energy < WHOLE ? `${g.name} is too hungry to dream. Every light feeds all of it.` : `Tonight it dreams a story of whoever has caught the most${eggs.length ? " and has no egg yet" : ""}.${g.fed[best] ? ` So far that is ${name(best)}, with ${count(g.fed[best], "light")}.` : ""}`)); } li.append(pic, text); ul.append(li); }
+  $("#ends").textContent = now ? eggs.length >= EGGS ? "It has all its eggs. As the sun goes down it lays them on the stones, and then it goes up to the stars." : "When it has five eggs, it lays them on the stones, and goes up to the stars." : `It left ${eggs.length === EGGS ? "five eggs" : count(eggs.length, "egg")} on the stones, and went up to the stars.`; around(open, now ? folk() : s.great.map(g => ({ id:"g" + g.no, name:g.name })));
 }
 function read(id){
-  open = id; const e = known(s, id), gone = e.mode === "star"; singing = null; sound.hush(); if (!book.open){ lay(book, "open"); $("#close").focus(); } else ui("page");
-  book.style.setProperty("--c", PAINT[e.cap].light); $("#bn").textContent = e.name; $("#bt").textContent = gone ? `${titleOf(e)}. A star now.` : e.adult ? titleOf(e) : COUNT[e.pages.length] || "A whole story."; $("#songof").textContent = e.pages.length ? "Hear its song" : "Hear its name"; kin(e);
+  open = id; if (great(id)){ singing = null; sound.hush(); if (!book.open){ lay(book, "open"); $("#close").focus(); } else ui("page"); return tome(great(id)); } $("#looks").hidden = false; const e = known(s, id), gone = e.mode === "star"; singing = null; sound.hush(); if (!book.open){ lay(book, "open"); $("#close").focus(); } else ui("page");
+  book.style.setProperty("--c", PAINT[e.cap].light); title(e.name); $("#bt").textContent = gone ? `${titleOf(e)}. A star now.` : e.adult ? titleOf(e) : COUNT[e.pages.length] || "A whole story."; $("#songof").textContent = e.pages.length ? "Hear its song" : "Hear its name"; kin(e);
   [...document.querySelectorAll("#looks dd")].forEach((d, n) => { const w = WAYS[n], [looks, came] = tallyOf(e, w), i = d.querySelector("i"); i.style.width = Math.round(100 * e.hope[w] / 255) + "%"; i.style.background = PAGE[w]; d.querySelector("span").textContent = looks ? `${looks} look${looks > 1 ? "s" : ""}, ${came || "no"} light${came === 1 ? "" : "s"}` : "not looked yet"; });
   $("#learnt").textContent = e.learnt ? `On day ${e.learnt.day} it hoped for a light ${WHERE[e.learnt.way]}, looked, and there it was.` : "";
   const list = $("#pages"); list.textContent = ""; for (let i = 0; i < Math.max(PAGES, e.pages.length); i++){
-    const p = e.pages[i], li = document.createElement("li"), text = document.createElement("div"); let pic; if (p){ pic = make("button", { "aria-label":"Hear this page", title:"Hear this page", on:{ click:() => { singing = null; sound.wake(); sound.hush(); const cut = 1.5 * BEAT; sound.play(hear({ type:"dream", id, page:p }, s).filter(q => q.t >= cut).map(q => ({ ...q, t:q.t - cut, v:q.v * 1.7 })), performance.now() / 1000); } } }, make("canvas")); }
+    const p = e.pages[i], li = document.createElement("li"), text = document.createElement("div"); let pic; if (p){ pic = make("button", { "aria-label":"Hear this page", title:"Hear this page", on:{ click:hearing(id, p) } }, make("canvas")); }
     else { pic = document.createElement("span"); li.className = "empty"; } pic.classList.add("pic"); pic.style.display = "block";
     const line = (t, c, tag = "p") => { if (t) text.append(make(tag, { class:c || null }, t)); }; if (p){ line(p.told ? from(p) : "Day " + p.day, "", "small"); line(lineOf(p)); line(grewOf(e, p), "so"); } else if (i === e.pages.length) line(soonOf(s, e)); li.append(pic, text); list.append(li);
   }
-  $("#ends").textContent = e.adult ? outOf(e) : e.pages.length >= PAGES ? soonOf(s, e) : ""; const all = (gone ? s.gone : s.eyes).map(q => q.id), at = all.indexOf(id), n = all.length, a = known(s, all[(at + n - 1) % n]), z = known(s, all[(at + 1) % n]);
-  for (const [q, o, t] of [["#before", a, "‹ " + a.name], ["#after", z, z.name + " ›"]]){ $(q).textContent = t; $(q).onclick = () => read(o.id); $(q).style.visibility = n > 1 ? "" : "hidden"; } $("#spread").scrollTop = 0; book.scrollTop = 0;
+  $("#ends").textContent = e.adult ? outOf(e) : e.pages.length >= PAGES ? soonOf(s, e) : ""; around(id, gone ? s.gone : s.eyes);
 }
 let pointer = null; book.addEventListener("pointermove", e => { pointer = [e.clientX, e.clientY]; });
 function reading(now){                     // the big face looks at the mouse, and each page goes round and round
-  const e = known(s, open), c = $("#face"), day = e.mode === "star" ? 0 : dayLight(inTurn(s) / TURN), x = sized(c, c.clientWidth || 200), r = c.getBoundingClientRect(), dx = pointer ? pointer[0] - r.x - r.width / 2 : 40, dy = pointer ? pointer[1] - r.y - r.height * .42 : 30, sung = singing ? (now - singing.at) / BEAT : -1; if (singing && sung > singing.beats + 2) singing = null;
-  sea(x, day); x.fillRect(0, 0, 100, 100); x.save(); x.translate(50, 43 + 1.6 * Math.sin(now * 1.3)); const shut = e.mode === "sleep" || e.mode === "egg", push = singing ? .5 + .5 * Math.cos(sung * TAU) : .25 + .25 * Math.sin(now * 2.1); face(x, e, 20 * (e.gen ? clamp(e.r / 32, .7, 1.1) : 1), now, { turn:.08 * Math.sin(now * .9), night:1 - day, ...(shut ? {} : { gaze:Math.atan2(dy, dx), out:1 - Math.min(.62, Math.hypot(dx, dy) / 500), lid:now % 4.1 < .14 ? 1 : .14, low:singing ? .7 : .25, con:push }) }); x.restore();
-  const looks = view.looks(s); document.querySelectorAll("#pages li:not(.empty)").forEach((li, i) => { const q = li.querySelector("canvas"), D = 50, y = sized(q, li.firstChild.clientWidth || 104); y.translate(50, 50); dream(y, D, e.pages[i], looks, now + i); li.classList.toggle("on", !!singing && sung >= 2 * i && sung < 2 * i + 2 && i < PAGES); });
+  const g = great(open), e = g || known(s, open), c = $("#face"), day = e.mode === "star" || g && g !== s.one ? 0 : dayLight(inTurn(s) / TURN), x = sized(c, c.clientWidth || 200), r = c.getBoundingClientRect(), dx = pointer ? pointer[0] - r.x - r.width / 2 : 40, dy = pointer ? pointer[1] - r.y - r.height * .42 : 30, sung = singing ? (now - singing.at) / BEAT : -1; if (singing && sung > singing.beats + 2) singing = null;
+  sea(x, day); x.fillRect(0, 0, 100, 100); x.save(); x.translate(50, 43 + 1.6 * Math.sin(now * 1.3)); const shut = e.mode === "sleep" || e.mode === "egg", push = singing ? .5 + .5 * Math.cos(sung * TAU) : .25 + .25 * Math.sin(now * 2.1); if (g) whole_(x, g, 88, now, { night:1 - day, con:push * .6, ...(shut ? {} : { look:(q, i) => ({ gaze:Math.atan2(dy, dx), out:1 - Math.min(.62, Math.hypot(dx, dy) / 500), lid:(now + i * .6) % 4.1 < .14 ? 1 : .14, low:singing ? .7 : .25 }) }) }); else face(x, e, 20 * (e.gen ? clamp(e.r / 32, .7, 1.1) : 1), now, { turn:.08 * Math.sin(now * .9), night:1 - day, ...(shut ? {} : { gaze:Math.atan2(dy, dx), out:1 - Math.min(.62, Math.hypot(dx, dy) / 500), lid:now % 4.1 < .14 ? 1 : .14, low:singing ? .7 : .25, con:push }) }); x.restore();
+  const looks = view.looks(s); document.querySelectorAll("#pages li:not(.empty)").forEach((li, i) => { const q = li.querySelector("canvas"), D = 50, y = sized(q, li.firstChild.clientWidth || 104); y.translate(50, 50); const p = g ? g === s.one ? (s.eggs[i] || {}).page : (known(s, g.kids[i]) || { pages:[] }).pages[0] : e.pages[i]; if (p) dream(y, D, p, looks, now + i); li.classList.toggle("on", !!singing && sung >= 2 * i && sung < 2 * i + 2 && i < PAGES); });
 }
-$("#song").addEventListener("click", () => { const e = known(s, open), now = performance.now() / 1000; sound.wake(); sound.hush(); singing = { at:now + .1, beats:songOf(e).beats }; sound.play(hear({ type:"song", id:open }, s).map(q => ({ ...q, v:q.v * 1.9, x:0 })), now + .1); });
+$("#song").addEventListener("click", () => { const g = great(open), e = known(s, open), now = performance.now() / 1000; sound.wake(); sound.hush(); if (g){ singing = { at:now + .1, beats:g.ids.length / 2 + 11 }; return sound.play(hear({ type:"called", ids:g.ids.filter(id => known(s, id)) }, s), now + .1); } singing = { at:now + .1, beats:songOf(e).beats }; sound.play(hear({ type:"song", id:open }, s).map(q => ({ ...q, v:q.v * 1.9, x:0 })), now + .1); });
 
 /* ---- the sky, and the numbers ---- */
 function heaven(){ if (!known(s, chosen)) chosen = s.eyes[0].id; lay(sky, "open"); above(tab); $("#tab-" + tab).focus(); }
 function above(to){                        // which of the two
   tab = to; for (const t of ["map", "numbers"]){ $("#tab-" + t).setAttribute("aria-selected", String(t === to)); $("#tab-" + t).tabIndex = t === to ? 0 : -1; $("#" + t).hidden = t !== to; } sky.scrollTop = 0;
-  if (to === "map") return heavens(); const room = $("#numbers"), wide = room.clientWidth; room.replaceChildren(make("h3", {}, "How they are now"), ...numbers(s, read), ...(s.past.length > 1 ? [chart(s, wide)] : []));
+  if (to === "map") return heavens(); const room = $("#numbers"), wide = room.clientWidth; room.replaceChildren(make("h3", {}, "How they are now"), ...numbers(s, read), ...trusts(s, read), ...(s.past.length > 1 ? [chart(s, wide)] : []));
 }
 function heavens(focus = false){
   const room = $("#heaven"), W = room.clientWidth, H = clamp(Math.min(W * .6, innerHeight - 300), 210, 520), e = known(s, chosen), pick = (id, keys, into) => { if (into){ return read(id); } if (id !== chosen) ui("page"); chosen = id; heavens(keys); };
-  room.replaceChildren(skyMap(s, W, H, chosen, pick)); $("#star").replaceChildren(make("h3", {}, e.name), make("p", { class:"title" }, e.adult ? titleOf(e) : moodOf(e)), make("p", {}, lifeOf(s, e).join(" "))); $("#read").onclick = () => read(chosen); if (focus) room.querySelector(`[data-id="${chosen}"]`).focus();
+  room.replaceChildren(skyMap(s, W, H, chosen, pick)); $("#figures").hidden = !s.great.length; $("#star").replaceChildren(make("h3", {}, e.name), make("p", { class:"title" }, e.adult ? titleOf(e) : moodOf(e)), make("p", {}, lifeOf(s, e).join(" "))); $("#read").onclick = () => read(chosen); const g = greatOf(e), b = $("#whole"); b.hidden = !g || g.mode === "ring"; if (g){ b.textContent = "Open the book of " + g.name; b.onclick = () => read("g" + g.no); } if (focus) room.querySelector(`[data-id="${chosen}"]`).focus();
 }
 for (const t of ["map", "numbers"]) $("#tab-" + t).addEventListener("click", () => { ui("page"); above(t); });
 $("#tabs").addEventListener("keydown", e => { if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; e.preventDefault(); ui("page"); above(tab === "map" ? "numbers" : "map"); $("#tab-" + tab).focus(); });
@@ -170,11 +194,18 @@ function card(title, lines, yes, no, on, more = null){
   let sure = false; b.onclick = () => { if (!sure && !(s.done && !s.fam)){ sure = true; ui("tap"); b.textContent = "Yes, leave this one"; $("#cp").append(make("p", {}, "This tank and its stories will be gone.")); return; } remember(KEY, ""); ui("again"); use(fresh()); begin(); }; a.focus({ preventScroll:true });
 }
 function begin(){ sound.wake(); $("#veil").hidden = true; last = performance.now(); go("play"); water.focus({ preventScroll:true }); }
-const onward = () => { ui("resume"); begin(); }, NEW = "Start a new tank", HOW = ["Tap the water to drop a light. They only eat what they look at, and where they find food, they look again.", "What happens to one by day, it dreams at night, and the dream becomes a page of its story. Three pages make a cocoon.", "Tap an eyeball to say hello. The round windows open their books."], THEN = ["Tap the water to drop a light. They only eat what they look at.", "Whoever eats more than it needs grows a bud. Two of those can have a child, and each of them tells it a story.", "Every three days the season changes, and the lights open somewhere else."];
-function rest(){ if (mode !== "play" && mode !== "hint") return; const was = mode; sound.hush(); sound.sleep(); save(); go("pause"); card("Paused", s.fam ? THEN : HOW, "Go on", NEW, () => { ui("resume"); begin(); if (was === "hint" && hint) go("hint"); }); }
+const onward = () => { ui("resume"); begin(); }, NEW = "Start a new tank", HOW = ["Tap the water to drop a light. They only eat what they look at, and where they find food, they look again.", "What happens to one by day, it dreams at night, and the dream becomes a page of its story. Three pages make a cocoon.", "Tap an eyeball to say hello. The round windows open their books."], THEN = ["Tap the water to drop a light. They only eat what they look at.", "Whoever eats more than it needs grows a bud. Two of those can have a child, and each of them tells it a story.", "Every three days the season changes, and the lights open somewhere else."], BOTH = ["Tap the water to drop a light. They only eat what they look at.", "Tap two of them, one after the other, and they come together. Those who hold hands share what they catch, and do not grow old.", "When five who are grown hold hands, something new begins."], ONE = ["Tap the water to drop a light. What one of its eyes sees, all of it goes after.", "Every night it dreams a story of one of them, and there is an egg with that story in it. Whoever caught the most comes first.", "When it has five eggs, it lays them on the stones, and goes up to the stars."];
+function rest(){ if (mode !== "play" && mode !== "hint") return; const was = mode; sound.hush(); sound.sleep(); save(); go("pause"); card("Paused", s.one ? ONE : s.share ? BOTH : s.fam ? THEN : HOW, "Go on", NEW, () => { ui("resume"); begin(); if (was === "hint" && hint) go("hint"); }); }
 $("#pause").addEventListener("click", () => { if (mode === "pause") return $("#go").click(); ui("pause"); rest(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !book.open && !sky.open && (mode === "play" || mode === "hint")){ ui("pause"); rest(); } });
-function faces(ids, say){ shown = ids; const ul = $("#grown"); ul.replaceChildren(...ids.map(id => make("li", {}, make("canvas", { "aria-hidden":"true" }), make("b", {}, known(s, id).name), say(known(s, id))))); ul.hidden = false; }
+function faces(ids, say){ shown = ids; const ul = $("#grown"); ul.classList.toggle("small", ids.length > 5); ul.replaceChildren(...ids.map(id => { const g = great(id), e = g || known(s, id); return make("li", { class:g ? "all" : null }, make("canvas", { "aria-hidden":"true" }), g ? "" : make("b", {}, e.name), say(e)); })); ul.hidden = false; }
+// what is new is said when it has just been seen, and only once
+function sharing(){
+  const g = s.great[s.great.length - 1], first = k => !s.cards.includes(k) && s.cards.push(k), o = s.one, name = id => (known(s, id) || { name:"one of them" }).name;
+  if (s.gave && s.t - s.gaveAt > 2.4 && first("share") && s.gift && !o && !g){ stop(); ui("win"); card("They can share", [`${name(s.gift[0])} has just given ${name(s.gift[1])} a light. Until today, each of them ate for itself.`, "Tap two of them, one after the other. They come together and hold hands, and whoever is held does not grow old.", "Get five of them to hold hands, and see what they become."], "Go on", "", onward); }
+  else if (o && o.out && s.t - o.out > 9 * BEAT && ["swim", "gulp"].includes(o.mode) && first("one")){ stop(); ui("win"); card(`This is ${o.name}`, [`It was ${someOf(o.ids.length)}, and now it is one. It has ${eyes(o.ids.length)}, and what one of them catches feeds it all.`, "Every night it dreams a story of one of them, and there is an egg with that story in it. Whoever caught the most comes first.", "Keep it fed until it has five eggs."], "Go on", "", onward, () => faces(["g" + o.no], () => "")); }
+  else if (g && !g.seen && s.t - g.at > 8 * BEAT){ g.seen = true; stop(); ui("win"); card(`${g.name} has gone up`, [`All ${someOf(g.ids.length)} are stars now, side by side. Look for them in the sky.`, "And there are five eggs on the stones, each with a story in it."], "Go on", "", onward, () => faces(g.ids, () => "")); }
+}
 function stop(){ speed(1); save(); go("end"); sound.hush(); }
 function ending(){ endAt = Infinity; s.seen = true; stop(); ui("win"); card("All five have grown up", ["Nobody wrote these stories. They are what happened in your tank.", ...(s.fam ? [] : ["Stay until the morning, and they will be old enough to have children."])], "Keep watching", NEW, onward, () => faces(s.eyes.map(e => e.id), titleOf)); }
 function families(){ stop(); ui("win"); card("From now on they have children", ["Whoever eats more than it needs grows a bud. Two of those can have a child, and each of them tells it one of its stories.", "So the stories of those who eat well go on, and the others are forgotten. Feed the ones whose stories you want to last.", "And from now on there are seasons. In each of them the lights open somewhere else."], "Go on", "", onward); }
@@ -182,7 +213,7 @@ function yearly(n){                        // which stories have lasted
   stop(); ui("win"); const best = told(s), here = s.eyes.length, left = lasting(s), lost = left.filter(q => !q.n).length, more = () => { $("#veil").classList.add("big"); faces(left.map(q => q.id), e => { const q = left[e.id]; return q.n ? `in ${q.n} of ${here}` : "told no more"; }); if (s.past.length > 1) $("#more").append(chart(s, $("#more").clientWidth)); };
   card(n > 1 ? `${big(count(n, "year"))} have gone by` : "A whole year has gone by", [...(best ? [`The best known story is in ${best.n} of ${here}: “${lineOf(best.page)}”`] : []), lost ? "The first five, and who still has their stories:" : "The first five, and all of their stories are still told:"], "Go on", "", onward, more);
 }
-function party(now){ document.querySelectorAll("#grown canvas").forEach((c, i) => { const e = known(s, shown[i]), k = Math.min(2, devicePixelRatio || 1), w = Math.round((c.clientWidth || 80) * k), h = Math.round(w * 1.05); if (!e) return; if (c.width !== w || c.height !== h){ c.width = w; c.height = h; } const x = c.getContext("2d"); x.setTransform(w / 100, 0, 0, w / 100, 0, 0); x.clearRect(0, 0, 100, 105); x.translate(50, 42 + 2.5 * Math.sin(now * 2 + i)); face(x, e, 16, now, { turn:.12 * Math.sin(now * 1.7 + i), gaze:Math.sin(now * .7 + i) > 0 ? .4 : 2.7, out:.7, lid:(now + i) % 3.7 < .14 ? 1 : .12, low:.5, con:.4 + .4 * Math.sin(now * 4.2 + i) }); }); }
+function party(now){ document.querySelectorAll("#grown canvas").forEach((c, i) => { const g = great(shown[i]), e = g || known(s, shown[i]), k = Math.min(2, devicePixelRatio || 1), w = Math.round((c.clientWidth || 80) * k), h = Math.round(w * 1.05); if (!e) return; if (c.width !== w || c.height !== h){ c.width = w; c.height = h; } const x = c.getContext("2d"); x.setTransform(w / 100, 0, 0, w / 100, 0, 0); x.clearRect(0, 0, 100, 110); x.translate(50, (g ? 47 : 42) + 2.5 * Math.sin(now * 2 + i)); if (g) whole_(x, g, 86, now, { con:.3 + .3 * Math.sin(now * 2.6) }); else face(x, e, 16, now, { turn:.12 * Math.sin(now * 1.7 + i), gaze:Math.sin(now * .7 + i) > 0 ? .4 : 2.7, out:.7, lid:(now + i) % 3.7 < .14 ? 1 : .12, low:.5, con:.4 + .4 * Math.sin(now * 4.2 + i) }); }); }
 
 /* ---- sound, and coming and going ---- */
 function voice(on){ sound.set(on); hush(!on); $("#sound").setAttribute("aria-pressed", String(on)); remember(KEY + "-quiet", on ? "" : "yes"); }
@@ -193,8 +224,8 @@ new ResizeObserver(() => { if (s) layout(); }).observe(water);
 
 const was = kept(); voice(remember(KEY + "-quiet") !== "yes"); use(was || fresh()); go("ready"); if (!was && !older) write("Once there was a tank, with five eggs at the bottom of it.");
 const MORNING = "In the morning they will be old enough to have children.", start = () => { ui("start"); begin(); };
-if (was) card("Welcome back", [was.fam ? `It is day ${dayOf(was)} in the tank, and ${someOf(was.eyes.length)} live here. The clock waited for you.` : was.done ? "All five have grown up, and they are still here. " + MORNING : `It is day ${dayOf(was)} in the tank. The clock waited for you.`], "Go on", NEW, start);
-else if (older) card("All five have grown up", [MORNING], "Start", "", start);
+if (was) card("Welcome back", [was.one ? `It is day ${dayOf(was)} in the tank, and ${was.one.name} ${was.one.day ? "lives here" : "is in its cocoon"}. The clock waited for you.` : was.fam ? `It is day ${dayOf(was)} in the tank, and ${someOf(was.eyes.length)} live here. The clock waited for you.` : was.done ? "All five have grown up, and they are still here. " + MORNING : `It is day ${dayOf(was)} in the tank. The clock waited for you.`], "Go on", NEW, start);
+else if (later) card("They have lived through a year", ["Today they will find out that they can share."], "Start", "", start); else if (older) card("All five have grown up", [MORNING], "Start", "", start);
 else card("Five eyeballs are about to hatch", ["Help them grow up. Whatever happens to them by day, they dream at night, and the dream changes them.", "Tap the water in front of an eye to feed it. Tap an eyeball to say hello."], "Start", "", start);
 requestAnimationFrame(frame);
 

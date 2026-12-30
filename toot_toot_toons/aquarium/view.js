@@ -1,7 +1,7 @@
 // The tank, drawn. sim.mjs says what is there and what happens; everything that only the eye needs is made here:
 // arms that trail in the water, lids, bubbles, ripples, light, and the feeder's arm.
 import { creature, cocoon, light, seed, bubble, star, heart, shapeOf, hang, rootOf, lengthOf, PAINT, INK, ARMS, NODES, pagePaint } from "./art.js";
-import { backdrop, tint, shine, pump, horn, dayLight, nightLight, place, gone } from "./machine.js"; import { dream } from "./dream.js"; import { makeGauges } from "./gauges.js";
+import { backdrop, tint, shine, pump, horn, dayLight, nightLight, place, gone } from "./machine.js"; import { dream } from "./dream.js"; import { makeGauges } from "./gauges.js"; import { HUNTS, makeCompany } from "./company.js"; import { as } from "./together.mjs";
 import { BEAT, SLOT, GROW, CONE, CRUMB, HOLDS, WAYS, current, sight, turnTo, inTurn, awake, who, known } from "./sim.mjs"; import { wayOf } from "./story.mjs";
 const TAU = Math.PI * 2, UP = -Math.PI / 2, { sin, cos, abs, min, max, hypot, floor, exp, PI } = Math, mix = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => max(a, min(b, v)), soft = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
 const back = u => { u = clamp(u, 0, 1) - 1; return 1 + 2.7 * u ** 3 + 1.7 * u * u; }, any = (a, b) => a + (b - a) * Math.random(), FONT = `"Cooper Black","Rockwell Extra Bold",Rockwell,Georgia,serif`, GIFTS = ["friend", "ride", "moon", "hungry", "you"];
@@ -27,8 +27,10 @@ export function makeView(canvas, { calm = false } = {}){
   const ring = (x, y, from, to, secs, col, w = 3) => v.rings.push({ x, y, from, to, secs, age:0, col, w });
   const splash = (x, p, s) => { const i = clamp(Math.round(x / s.W * 79), 1, 78); v.hv[i] -= p; v.hv[i - 1] -= p * .6; v.hv[i + 1] -= p * .6; };
   const squeeze = (b, a, k) => { b.sv[0] = clamp(b.sv[0] + cos(2 * a) * k, -7, 7); b.sv[1] = clamp(b.sv[1] + sin(2 * a) * k, -7, 7); };
+  const puff = (x, y, r, vx = 0, vy = 0) => ({ x, y, r, vx, vy, w:any(0, 9), up:42 + r * 9 });
+  const company = v.company = makeCompany(c, v, { body, spark, ring, puff, splash, squeeze, text:(...q) => text(...q) });
   v.hear = (e, s) => {
-    const o = e.id !== undefined && known(s, e.id), b = o && body(o); gauges.hear(e, s);
+    const o = e.id !== undefined && known(s, e.id), b = o && body(o); gauges.hear(e, s); company.hear(e, s);
     switch (e.type){
       case "pulse": b.pulsed = 0; b.push = .55 + .3 * e.power; break;
       case "jet": b.pulsed = 0; b.push = 1.15; squeeze(b, o.g, 3.4); for (let i = 0; i < 5; i++) v.bubbles.push(puff(o.x - cos(o.g) * o.r, o.y - sin(o.g) * o.r, any(1.6, 4), -cos(o.g) * 60, -sin(o.g) * 60)); break;
@@ -36,7 +38,7 @@ export function makeView(canvas, { calm = false } = {}){
       case "tunk": squeeze(b, e.side === "floor" ? PI / 2 : 0, -min(5, e.v * .04)); if (e.side === "floor" && e.v > 60) spark(o.x, s.bed - 4, 5, "#d8bd95", 40); break;
       case "splash": squeeze(b, PI / 2, -2); splash(o.x, min(9, e.v * .06), s); break;
       case "poke": case "knock": case "murmur": squeeze(b, PI / 2, -4); ring(o.x, o.y, o.r, o.r * 2, .5, "rgba(255,255,255,.75)"); b.label = 1.8; b.read = 6; break;
-      case "eat": b.pleased = 1.7; b.gulp = 0; b.beads = 0; spark(e.x, e.y, 10, "#ffe27a", 110); ring(e.x, e.y, 5, 34, .4, "rgba(255,226,130,.9)"); break;
+      case "eat": for (const q of e.all && s.one ? s.one.ids : [e.id]) body(who(s, q) || o).pleased = 1.7; b.gulp = 0; if (!e.all) b.beads = 0; spark(e.x, e.y, 10, "#ffe27a", 110); ring(e.x, e.y, 5, 34, .4, "rgba(255,226,130,.9)"); break;
       case "hatch": b.unfurl = .3; b.label = 3.4; spark(o.x, o.y, 8, "#fff", 80); ring(o.x, o.y, o.r, o.r * 2.4, .6, "rgba(255,255,255,.8)"); splashDust(o, s); break;
       case "name": b.says = { t:0, far:44 }; break;
       case "answer": b.says = { t:0, far:30 }; break;
@@ -64,46 +66,48 @@ export function makeView(canvas, { calm = false } = {}){
     }
   };
   // the dream is the tank's own: here is only where its bubble goes
-  const asleep = s => { const d = s.dream; if (d && (!v.dream || v.dream.from !== d.from)){ const o = who(s, d.id), D = min(150, s.W * .27, (s.bed - s.top) * .32), wide = s.W > s.H; v.dream = { id:d.id, page:d.page, from:d.from, D, x:wide ? (o.x < s.W / 2 ? s.W * .66 : s.W * .34) : s.W / 2, y:wide ? s.top + (s.bed - s.top) * .43 : o.y > (s.top + s.bed) / 2 ? s.top + D + 40 : s.bed - D - 30 }; }
+  const asleep = s => { const d = s.dream; if (d && (!v.dream || v.dream.from !== d.from)){ const o = who(s, d.id), D = min(150, s.W * .27, (s.bed - s.top) * .32), wide = s.W > s.H; v.dream = { id:d.id, page:d.page, from:d.from, all:d.all, egg:s.eggs.length, D, x:wide ? (o.x < s.W / 2 ? s.W * (d.all ? .7 : .66) : s.W * (d.all ? .3 : .34)) : s.W / 2, y:wide ? s.top + (s.bed - s.top) * .43 : d.all || o.y > (s.top + s.bed) / 2 ? s.top + D + 40 : s.bed - D - 30 }; }
     if (v.dream){ v.dream.t = s.t - v.dream.from * BEAT; if (!d && v.dream.t > SLOT * BEAT - .04) v.dream = null; } };
-  v.clear = s => { v.bodies.clear(); v.bubbles = []; v.sparks = []; v.rings = []; v.dream = null; v.tale = null; gauges.clear(); const season = s ? s.season : "spring"; v.look = { now:season, old:season, k:1 }; v.feeder.drop = null; v.h.fill(0); v.hv.fill(0); };
+  v.clear = s => { v.bodies.clear(); v.bubbles = []; v.sparks = []; v.rings = []; v.dream = null; v.tale = null; gauges.clear(); company.clear(); const season = s ? s.season : "spring"; v.look = { now:season, old:season, k:1 }; v.feeder.drop = null; v.h.fill(0); v.hv.fill(0); };
   const splashDust = (o, s) => spark(o.x, s.bed - 4, 7, "#d8bd95", 60);
-  const puff = (x, y, r, vx = 0, vy = 0) => ({ x, y, r, vx, vy, w:any(0, 9), up:42 + r * 9 });
 
   // ---- each frame
   v.frame = (s, dt, ui = {}) => {
     const b = inTurn(s), u = b / 128, day = dayLight(u), night = nightLight(u); v.t += dt; v.drive += dt / BEAT * .5 * s.flow; v.night = night; asleep(s); v.look.k = min(1, v.look.k + dt / 3.2); if (v.tale && (v.tale.t += dt) > 3.3) v.tale = null;
-    if (dt > 0) live(s, dt, night, ui); else for (const e of s.eyes) if (!body(e).arms) arms(s, e, body(e), 1);
+    if (dt > 0) live(s, dt, night, ui); else for (const e of s.eyes) if (!body(e).arms) arms(s, e, body(e), 1); company.live(s, dt, night);
     if (v.show) return instruments(s, dt, night, ui, b);
     if (v.odd++ % 2 === 0 || dt === 0){ fc.setTransform(v.k / 2, 0, 0, v.k / 2, 0, 0); backdrop(fc, s, b, v.t, s.flow, v.drive, v.look); }
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.drawImage(far, 0, 0, canvas.width, canvas.height); c.setTransform(v.k, 0, 0, v.k, 0, 0); c.lineJoin = c.lineCap = "round";
     const H = i => s.top + v.h[i] + (1.2 + 2.2 * s.flow) * sin(i * .52 + v.t * 1.7) + .8 * sin(i * .23 - v.t * 1.1), shore = () => { c.beginPath(); c.moveTo(0, H(0)); for (let i = 1; i < 80; i++) c.lineTo(i / 79 * s.W, H(i)); };
 
     // the water over the sky
-    shore(); c.lineTo(s.W, s.H); c.lineTo(0, s.H); c.closePath(); let g = c.createLinearGradient(0, s.top, 0, s.bed + 20); { const [a, m, z] = tint(u, v.look); g.addColorStop(0, a); g.addColorStop(.55, m); g.addColorStop(1, z); } c.fillStyle = g; c.fill(); shine(c, s, b, v.t); gone(c, s, v.t, night, starOf);
+    shore(); c.lineTo(s.W, s.H); c.lineTo(0, s.H); c.closePath(); let g = c.createLinearGradient(0, s.top, 0, s.bed + 20); { const [a, m, z] = tint(u, v.look); g.addColorStop(0, a); g.addColorStop(.55, m); g.addColorStop(1, z); } c.fillStyle = g; c.fill(); shine(c, s, b, v.t); company.sky(s, night); gone(c, s, v.t, night, starOf);
     rays(s, u, day, night); streaks(s, day); for (const p of v.plants) if (!p.front) weed(s, p, day);
     horn(c, s, s.flow * (.5 + .5 * sin(v.drive * TAU * 2))); for (const q of v.bubbles) if (q.r < 5) bubble(c, q.x, q.y, q.r, .6);
     for (const e of s.eyes) beam(s, e, body(e), night);
     for (const q of s.crumbs){ const k = q.hang ? soft(1 - (q.hang - s.t) / (2 * BEAT)) : q.rest ? clamp((60 * BEAT - (s.t - q.rest)) / 4, .15, 1) : min(1, (s.t - q.born) * 6 + .3); (q.shut && s.fam ? seed : light)(c, q.x, q.y + (q.hang ? 3 * k : 0), CRUMB, v.t + q.id, k); }
-    const order = inOrder(s); for (const e of order) if (e.mode !== "rise") draw(s, e, night);
+    everybody(s, night);
     for (const q of v.bubbles) if (q.r >= 5) bubble(c, q.x, q.y, q.r, .8);
     bits(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(floorArt, 0, Math.round(s.H * v.k) - floorArt.height); c.setTransform(v.k, 0, 0, v.k, 0, 0); const shade = 1 - day; if (shade > .02){ c.fillStyle = `rgba(8,10,46,${.5 * shade})`; c.beginPath(); ground(c, s); c.fill(); } snow(s, day); for (const p of v.plants) if (p.front) weed(s, p, day);
     if (v.dream || ui.hint) dreaming(s, ui, night);
 
     // the top of the water, and what is above it
     shore(); c.lineWidth = 9; c.strokeStyle = `rgba(200,240,255,${.16 + .14 * day})`; c.stroke(); shore(); c.lineWidth = 3; c.strokeStyle = `rgba(240,252,255,${.55 + .35 * day})`; c.stroke(); rail(s, night); pump(c, s.W - 66, 44, b, v.drive, s.flow); glass(s, day);
-    for (const e of s.eyes) if (e.mode === "rise"){ glowing(e, night); draw(s, e, night); } for (const e of s.eyes) names(s, e); if (v.tale && !v.dream) telling(s, night); if (ui.aim && !ui.hint && !v.dream) aim(ui.aim, s); if (ui.hint) pointer(s, ui.hint);
+    rising(s, night); for (const e of s.eyes) names(s, e); company.name(s); company.words(); if (v.tale && !v.dream) telling(s, night); if (ui.aim && !ui.hint && !v.dream) aim(ui.aim, s); if (ui.hint) pointer(s, ui.hint);
   };
 
   // the small ones behind the big ones: but a child that is being told a story is what everybody should see
   const inOrder = s => { const first = e => e.mate !== null && !e.adult; return [...s.eyes].sort((x, y) => first(x) - first(y) || x.r - y.r || x.id - y.id); };
+  // those who are part of the great one are drawn with it, and the others in front of it
+  function everybody(s, night){ const all = company.is(s) && s.one.mode !== "rise"; company.eggs(s, night); if (all) company.draw(s, night, e => draw(s, e, night)); for (const e of inOrder(s)) if (e.mode !== "rise" && !company.within(s, e)) draw(s, e, night); company.hands(s); company.deals(s); }
+  function rising(s, night){ for (const e of s.eyes) if (e.mode === "rise"){ glowing(e, night); draw(s, e, night); } if (company.is(s) && s.one.mode === "rise"){ glowing({ x:s.one.x, y:s.one.y, r:s.one.R }, night); company.draw(s, night); } }
   // the instruments (gauges.js), in the place of the picture: the grid behind the eyeballs, or a dial for each of them
   function instruments(s, dt, night, ui, b){
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.setTransform(v.k, 0, 0, v.k, 0, 0); c.lineJoin = c.lineCap = "round"; const order = inOrder(s), grid = v.show === "grid";
     if (grid) gauges.grid(s, dt, body, v.px); else { gauges.field(s, v.px); c.save(); c.beginPath(); c.rect(0, s.top, s.W, s.bed - s.top); c.clip(); for (const e of order) gauges.beam(s, e, body(e)); c.restore(); }
-    gauges.lights(s, v.t); if (grid) for (const e of order){ if (e.mode === "rise") glowing(e, night); draw(s, e, night); } else for (const e of order) gauges.dial(s, e, body(e), v.px); bits();
+    gauges.lights(s, v.t); if (grid){ everybody(s, night); rising(s, night); } else { gauges.whole(s, v.px); gauges.hands(s, v.px); for (const e of order) gauges.dial(s, e, body(e), v.px); company.eggs(s, night); company.deals(s); } bits();
     c.beginPath(); c.moveTo(0, s.top); c.lineTo(s.W, s.top); c.lineWidth = 1.5; c.strokeStyle = "#4a587c"; c.stroke(); rail(s, night); pump(c, s.W - 66, 44, b, v.drive, s.flow); gauges.strip(s, v.px, v.show); if (v.tale && !v.dream) telling(s, night);
-    if (grid) for (const e of s.eyes) names(s, e); else for (const e of order) gauges.tag(s, e, v.px); { const e = who(s, v.over) || order.filter(e => body(e).read > 0).sort((a, b) => body(b).read - body(a).read)[0]; if (e && e.mode !== "rise") gauges.read(s, e, v.px); }          // the numbers of one of them: the one pointed at, or the last that was tapped
+    if (grid){ for (const e of s.eyes) names(s, e); company.name(s); company.words(); } else for (const e of order) gauges.tag(s, e, v.px); { const e = who(s, v.over) || order.filter(e => body(e).read > 0).sort((a, b) => body(b).read - body(a).read)[0]; if (e && e.mode !== "rise") gauges.read(s, e, v.px); }          // the numbers of one of them: the one pointed at, or the last that was tapped
     if (v.dream || ui.hint) dreaming(s, ui, night); if (ui.aim && !ui.hint && !v.dream) aim(ui.aim, s); if (ui.hint) pointer(s, ui.hint);
   }
 
@@ -120,21 +124,21 @@ export function makeView(canvas, { calm = false } = {}){
     for (const p of v.sparks){ p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= exp(-2.6 * dt); p.vy = p.vy * exp(-2.6 * dt) - 7 * dt; } v.sparks = v.sparks.filter(p => p.age < p.life); for (const r of v.rings) r.age += dt; v.rings = v.rings.filter(r => r.age < r.secs);
 
     for (const e of s.eyes){
-      const b = body(e), up = awake(e) || e.mode === "rise", hungry = e.mode !== "rise" && (e.energy < .3 && !e.adult || e.energy < .2), asleep = e.mode === "sleep" || e.mode === "egg", chase = e.mode === "wind" || e.mode === "jet", mine = v.dream && v.dream.id === e.id;
-      b.r = ease(b.r, e.r, 3); b.pulsed += dt; b.pleased = max(0, b.pleased - dt); b.label = max(0, b.label - dt); b.read = max(0, (b.read || 0) - dt); if (b.says && (b.says.t += dt) > 1.1) b.says = null; if (b.gulp !== undefined && (b.gulp += dt) > .4) b.gulp = undefined; if (b.beads !== undefined && (b.beads += dt) > 1.3) b.beads = undefined; if (b.wrap !== undefined && b.wrap < 1) b.wrap = min(1, b.wrap + dt / 2.2); if (b.split !== undefined && (b.split += dt / 1.3) > 1) b.split = undefined;
-      b.unfurl = ease(b.unfurl, e.mode === "egg" ? .3 : e.mode === "out" ? .6 : 1, e.mode === "emerge" ? 1.5 : 2.4);
+      const b = body(e), mode = as(s, e), up = ["swim", "wind", "jet", "gulp", "rise"].includes(mode), hungry = mode !== "rise" && (e.energy < .3 && !e.adult || e.energy < .2), asleep = mode === "sleep" || mode === "egg", chase = mode === "wind" || mode === "jet", mine = v.dream && v.dream.id === e.id;
+      b.r = ease(b.r, e.r, 3); b.pulsed += dt; b.pleased = max(0, b.pleased - dt); b.shake = max(0, (b.shake || 0) - dt); b.hunts = e.mode === "one" && HUNTS.includes(s.one?.mode); b.label = max(0, b.label - dt); b.read = max(0, (b.read || 0) - dt); if (b.says && (b.says.t += dt) > 1.1) b.says = null; if (b.gulp !== undefined && (b.gulp += dt) > .4) b.gulp = undefined; if (b.beads !== undefined && (b.beads += dt) > 1.3) b.beads = undefined; if (b.wrap !== undefined && b.wrap < 1) b.wrap = min(1, b.wrap + dt / 2.2); if (b.split !== undefined && (b.split += dt / 1.3) > 1) b.split = undefined;
+      b.unfurl = ease(b.unfurl, mode === "egg" ? .3 : mode === "out" ? .6 : 1, mode === "emerge" ? 1.5 : 2.4);
       // it draws in fast and lets go slowly, the way a jellyfish does; and before a jet it opens wide
-      const p = b.pulsed, hold = p < .13 ? soft(p / .13) : exp(-(p - .13) * 3.1), wind = e.mode === "wind" ? 1 : 0; b.wound = ease(b.wound, wind, 9); b.con = (b.push || 0) * hold - .42 * b.wound + (asleep ? .1 * sin(v.t * 1.5 + e.id) : 0);
+      const p = b.pulsed, hold = p < .13 ? soft(p / .13) : exp(-(p - .13) * 3.1), wind = mode === "wind" ? 1 : 0; b.wound = ease(b.wound, wind, 9); b.con = (b.push || 0) * hold - .42 * b.wound + (asleep ? .1 * sin(v.t * 1.5 + e.id) : 0);
       b.blink -= dt; if (b.blink < 0){ b.shut = .16; b.blink = any(2, 6); } b.shut = max(0, b.shut - dt);
-      const lid = asleep ? (mine ? .97 : 1) : e.mode === "out" ? .94 : e.mode === "rise" ? .3 : e.mode === "emerge" ? .1 : chase ? 0 : b.pleased > 0 ? .06 : hungry ? .46 : late ? .44 : e.look === "up" ? .06 : .2; b.lid = ease(b.lid, lid, asleep ? 4 : 11);
-      b.bud = ease(b.bud, s.fam ? e.bud : 0, 3); b.low = ease(b.low, b.pleased > 0 || e.mode === "rise" ? .9 : e.look === "at" && up ? .35 : e.look === "you" && up && !hungry ? .5 : 0, 8); b.sad = ease(b.sad, e.mode === "out" ? .5 : hungry && up && !b.pleased ? .85 : 0, 5); b.pupil = ease(b.pupil, b.gulp !== undefined ? 2.1 : chase ? 1.55 : 1 + .28 * night, b.gulp !== undefined ? 22 : 9);
-      b.out = ease(b.out, e.look === "you" && up ? .96 : asleep ? .6 : e.look === "along" ? .24 : e.look === "at" ? .2 : .05, 7); b.beam = ease(b.beam, !up || e.look === "you" || b.pleased > 0 ? 0 : chase ? 1 : e.look === "along" ? .34 : e.look === "at" ? .12 : .78, 6); b.glow = ease(b.glow, (.05 + .3 * night) * e.energy + (b.pleased > 0 ? .55 : 0) + (e.mode === "rise" ? .9 : 0), 4);
+      const lid = asleep ? (mine ? .97 : 1) : mode === "out" ? .94 : mode === "rise" ? .3 : mode === "emerge" ? .1 : mode === "cocoon" ? .97 : chase ? 0 : b.pleased > 0 ? .06 : hungry ? .46 : late ? .44 : e.look === "up" ? .06 : .2; b.lid = ease(b.lid, lid, asleep ? 4 : 11);
+      b.bud = ease(b.bud, s.fam ? e.bud : 0, 3); b.low = ease(b.low, b.pleased > 0 || mode === "rise" ? .9 : e.look === "at" && up ? .35 : e.look === "you" && up && !hungry ? .5 : 0, 8); b.sad = ease(b.sad, mode === "out" ? .5 : hungry && up && !b.pleased ? .85 : 0, 5); b.pupil = ease(b.pupil, b.gulp !== undefined ? 2.1 : chase ? 1.55 : 1 + .28 * night, b.gulp !== undefined ? 22 : 9);
+      b.out = ease(b.out, e.look === "you" && up ? .96 : asleep ? .6 : e.look === "along" ? .24 : e.look === "at" ? .2 : .05, 7); b.beam = ease(b.beam, !up || e.look === "you" || b.pleased > 0 ? 0 : chase ? 1 : e.mode === "one" ? .26 : e.look === "along" ? .34 : e.look === "at" ? .12 : .78, 6); b.glow = ease(b.glow, (.05 + .3 * night) * e.energy + (b.pleased > 0 ? .55 : 0) + (mode === "rise" ? .9 : 0), 4);
       // squash, and back
       for (let n = Math.ceil(dt * 60), q = dt / n; n > 0; n--) for (const i of [0, 1]){ b.sv[i] += (-b.sq[i] * 210 - b.sv[i] * 11) * q; b.sq[i] = clamp(b.sq[i] + b.sv[i] * q, -.3, .3); }
       // what it is turning into: each page brings something of its own, and what it does most to eat is the biggest
       const has = grown(e, v.tale && v.tale.to === e.id && v.tale.t < 2.8 ? v.tale.page : null); for (const w of WAYS){ const to = has.form[w]; b.fv[w] += ((to - b.form[w]) * 60 - b.fv[w] * 9) * dt; b.form[w] = clamp(b.form[w] + b.fv[w] * dt, 0, 1.2); }
       const friend = e.pages.find(p => p.kind === "friend"); if (friend) b.gifts.who = friend.o.cap; for (const k of GIFTS){ const to = has.gifts[k]; b.gv[k] += ((to - b.gifts[k]) * 90 - b.gv[k] * 9) * dt; b.gifts[k] = clamp(b.gifts[k] + b.gv[k] * dt, 0, 1.25); }
-      const n = min(4, max(1, Math.round(dt * 60))); arms(s, e, b, n);
+      const n = min(4, max(1, Math.round(dt * 60))); if (company.within(s, e)) b.arms = null; else arms(s, e, b, n);
     }
     // the feeder: its carriage follows the pointer, and its arm comes down to where you tapped
     const f = v.feeder; f.no = max(0, (f.no || 0) - dt); f.open = max(0, f.open - dt * 2.2);
@@ -155,7 +159,7 @@ export function makeView(canvas, { calm = false } = {}){
   }
 
   function draw(s, e, night){
-    const b = body(e), turn = turnTo(0, e.a + PI / 2); c.save(); c.translate(e.x, e.y);
+    const b = body(e), turn = turnTo(0, e.a + PI / 2); c.save(); c.translate(e.x + (b.shake > 0 ? 5 * b.shake * sin(v.t * 30) : 0), e.y);
     if (e.mode === "cocoon") cocoon(c, { r:b.r, cap:e.cap, t:v.t, turn:clamp(turn, -.5, .5), pages:e.pages, wrap:b.wrap ?? 1, night });
     if (e.mode !== "cocoon" || (b.wrap ?? 1) < .25){
       const grow = e.mode === "emerge" && b.split !== undefined ? back(min(1, b.split * 1.4)) : 1; if (grow < 1) c.scale(.55 + .45 * grow, .55 + .45 * grow);
@@ -164,11 +168,11 @@ export function makeView(canvas, { calm = false } = {}){
     if (b.split !== undefined && e.mode === "emerge") cocoon(c, { r:b.r, cap:e.cap, t:v.t, pages:e.pages, open:max(.02, b.split), night }); c.restore();
     // the light it swallowed goes down its arms
     if (b.beads !== undefined && b.arms) for (let i = 0; i < ARMS; i++){ const u = b.beads / 1.1 - i * .03; if (u <= 0 || u >= 1) continue; const j = min(NODES - 2, floor(u * (NODES - 1))), k = u * (NODES - 1) - j, p = b.arms[i], x = mix(p[2 * j], p[2 * j + 2], k), y = mix(p[2 * j + 1], p[2 * j + 3], k), w = b.r * .3 * (1 - u * .6), g = c.createRadialGradient(x, y, 0, x, y, w); g.addColorStop(0, "rgba(255,244,170,.95)"); g.addColorStop(1, "rgba(255,226,120,0)"); c.globalCompositeOperation = "lighter"; c.fillStyle = g; c.fillRect(x - w, y - w, 2 * w, 2 * w); c.globalCompositeOperation = "source-over"; }
-    if (b.says && b.says.t > 0){ const u = b.says.t / 1.1, side = e.x < s.W * .7 ? 1 : -1; c.lineCap = "round"; for (let i = 0; i < 3; i++){ const w = u * 1.5 - i * .22; if (w <= 0 || w >= 1) continue; c.beginPath(); c.arc(e.x, e.y, b.r * 1.25 + w * b.says.far, side > 0 ? -.75 : PI - .35, side > 0 ? .35 : PI + .75); c.lineWidth = 6 * (1 - w) + 2; c.strokeStyle = `rgba(23,20,43,${.55 * (1 - w)})`; c.stroke(); c.lineWidth = 3.4 * (1 - w) + 1; c.strokeStyle = `rgba(${PAINT[e.cap].glow},${1 - w})`; c.stroke(); } }
+    company.voice(s, e);
   }
   // what it can see: a faint light out of the eye, and a golden one when there is something to eat in it
   function beam(s, e, b, night){
-    if (b.beam < .02) return; const far = sight(e, s.season === "autumn") + b.r, chase = e.mode === "wind" || e.mode === "jet", x = e.x + cos(e.g) * b.r * .6, y = e.y + sin(e.g) * b.r * .6; c.save(); c.translate(x, y); c.rotate(e.g); c.globalCompositeOperation = "lighter"; const col = chase ? "255,214,90" : "225,246,255", a = b.beam * (.34 + .06 * night);
+    if (b.beam < .02) return; const far = sight(e, s.season === "autumn") + b.r, chase = e.mode === "wind" || e.mode === "jet" || b.hunts, x = e.x + cos(e.g) * b.r * .6, y = e.y + sin(e.g) * b.r * .6; c.save(); c.translate(x, y); c.rotate(e.g); c.globalCompositeOperation = "lighter"; const col = chase ? "255,214,90" : "225,246,255", a = b.beam * (.34 + .06 * night);
     for (const [w, k] of [[1, .5], [.6, .6]]){ const g = c.createLinearGradient(0, 0, far, 0); g.addColorStop(0, `rgba(${col},${a * k})`); g.addColorStop(.6, `rgba(${col},${a * k * .5})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.beginPath(); c.moveTo(0, -b.r * .22); c.lineTo(far, -Math.tan(CONE * w) * far * .82); c.quadraticCurveTo(far * 1.08, 0, far, Math.tan(CONE * w) * far * .82); c.lineTo(0, b.r * .22); c.closePath(); c.fill(); } c.restore();
   }
   function rays(s, u, day, night){
@@ -231,8 +235,8 @@ export function makeView(canvas, { calm = false } = {}){
 
   // ---- the night: the tank goes dim, and one of them dreams
   function dreaming(s, ui, night){
-    const d = v.dream, e = who(s, d ? d.id : ui.hint.id), n = d ? d.t / BEAT : 0, k = d ? back(min(1, n / 1.4)) * (1 - soft((n - GROW + .5) / .9)) : 1, dim = d ? min(1, n / 1.2) * (1 - soft((n - SLOT + 1.2) / 1.2)) : 1; c.fillStyle = `rgba(6,7,34,${(d ? .42 : .3) * dim})`; c.fillRect(0, 0, s.W, s.H); if (!d) beam(s, e, body(e), 1); if (v.show === "dials") gauges.dial(s, e, body(e), v.px); else draw(s, e, night); if (!d || k <= .001 || !d.page) return;
-    const into = soft((n - GROW + .6) / .9), x = mix(d.x, e.x, into), y = mix(d.y, e.y, into), D = d.D * k;
+    const d = v.dream, e = who(s, d ? d.id : ui.hint.id), n = d ? d.t / BEAT : 0, k = d ? back(min(1, n / 1.4)) * (1 - soft((n - GROW + .5) / .9)) : 1, dim = d ? min(1, n / 1.2) * (1 - soft((n - SLOT + 1.2) / 1.2)) : 1; c.fillStyle = `rgba(6,7,34,${(d ? .42 : .3) * dim})`; c.fillRect(0, 0, s.W, s.H); if (!d) beam(s, e, body(e), 1); if (v.show === "dials") gauges.dial(s, e, body(e), v.px); else if (company.within(s, e)) company.draw(s, night); else draw(s, e, night); if (!d || k <= .001 || !d.page) return;
+    const [X, Y] = d.all && company.is(s) ? company.eggAt(s, d.egg) : [e.x, e.y], into = soft((n - GROW + .6) / .9), x = mix(d.x, X, into), y = mix(d.y, Y, into), D = d.D * k;
     // small bubbles lead from its head all the way to the dream, however far that is: so one can see whose dream it is
     const hx = e.x, hy = e.y - body(e).r * .3, far = Math.hypot(x - hx, y - hy) || 1, from = body(e).r + 14, way = max(0, far - d.D - 22 - from); d.dots ||= clamp(Math.round(way / 80) + 1, 2, 7);
     for (let i = 0; i < d.dots; i++){ const f = i / (d.dots - 1), u = (from + way * f) / far, q = back(clamp(n * 1.6 - f, 0, 1)) * (1 - into); if (q > 0) bubble(c, mix(hx, x, u) + 4 * sin(v.t * 1.4 + i), mix(hy, y, u) + 4 * cos(v.t * 1.7 + i), (4.5 + 10.5 * f) * q, .95); }

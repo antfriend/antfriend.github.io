@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Eyequarium: raise five eyeballs, and see which of their stories last</title>
-<meta name="description" content="A small game about five eyeballs in a clockwork aquarium. Feed them, say hello, and watch. Whatever happens to each one becomes its story, its story decides what it grows into, and the stories of those who eat well are told to their children.">
+<meta name="description" content="A small game about five eyeballs in a clockwork aquarium. Feed them, say hello, and watch. Whatever happens to each one becomes its story, its story decides what it grows into, the stories of those who eat well are told to their children, and in time they find out what they can be together.">
 <meta name="theme-color" content="#2a0d0d">
 <link rel="canonical" href="https://antfriend.github.io/toot_toot_toons/aquarium/">
 <meta property="og:type" content="website">
@@ -24,7 +24,7 @@
   <div id="knobs"><span id="day"></span><button id="sound" aria-pressed="true" aria-label="Sound" title="Sound">♪</button><button id="pause" aria-label="Pause" title="Pause" disabled><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z" fill="currentColor"/></svg></button></div>
 </header>
 <div id="tank">
-  <canvas id="water" tabindex="0" role="application" aria-label="The tank. The arrow keys aim, space drops a light, and 1 to 8 say hello to an eyeball. I is for the instruments, S for the sky and the numbers."></canvas>
+  <canvas id="water" tabindex="0" role="application" aria-label="The tank. The arrow keys aim, space drops a light, and 1 to 8 say hello to an eyeball. When they can share, say hello to two of them, one after the other, and they come together. I is for the instruments, S for the sky and the numbers."></canvas>
   <div id="tools">
     <button id="panel" aria-pressed="false" aria-label="Instruments: off" title="Instruments: off" disabled><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 17a8.5 8.5 0 1 1 16 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M12 15.5 16 9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="16" r="2.3" fill="currentColor"/></svg></button>
     <button id="stars" aria-label="The sky and the numbers" title="The sky and the numbers" disabled><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="m12 2.6 2.8 6.2 6.7.7-5 4.6 1.4 6.7L12 17.4l-5.9 3.4 1.4-6.7-5-4.6 6.7-.7z" fill="currentColor"/></svg></button>
@@ -41,7 +41,7 @@
       <canvas id="face"></canvas>
       <h2 id="bn"></h2><p id="bt"></p>
       <button id="song"><span aria-hidden="true">♪</span> <span id="songof"></span></button>
-      <div id="looks"><p>Where it hopes for a light</p><dl><dt>above</dt><dd><b><i></i></b><span></span></dd><dt>in the current</dt><dd><b><i></i></b><span></span></dd><dt>below</dt><dd><b><i></i></b><span></span></dd></dl><p id="learnt"></p></div>
+      <div id="looks"><p id="looksat">Where it hopes for a light</p><dl><dt>above</dt><dd><b><i></i></b><span></span></dd><dt>in the current</dt><dd><b><i></i></b><span></span></dd><dt>below</dt><dd><b><i></i></b><span></span></dd></dl><p id="learnt"></p></div>
       <div id="kin" hidden></div>
     </div>
     <div id="story"><ol id="pages"></ol><p id="ends"></p></div>
@@ -50,7 +50,7 @@
 </dialog>
 <dialog id="sky" aria-label="The sky and the numbers">
   <div id="tabs" role="tablist"><button role="tab" id="tab-map" aria-controls="map">The sky</button><button role="tab" id="tab-numbers" aria-controls="numbers">The numbers</button></div>
-  <div id="map" role="tabpanel" aria-labelledby="tab-map"><p>Everybody who has lived here. A line goes from a parent to its child. Those with a ring still swim, and the others are stars now.</p><div id="heaven"></div><div id="chosen"><div id="star" aria-live="polite"></div><button id="read">Open its book</button></div></div>
+  <div id="map" role="tabpanel" aria-labelledby="tab-map"><p>Everybody who has lived here. A line goes from a parent to its child. Those with a ring still swim, and the others are stars now.<span id="figures" hidden> A golden figure is made of those who went up together.</span></p><div id="heaven"></div><div id="chosen"><div id="star" aria-live="polite"></div><div class="row"><button id="read">Open its book</button><button id="whole" hidden></button></div></div></div>
   <div id="numbers" role="tabpanel" aria-labelledby="tab-numbers" hidden></div>
   <div class="row"><button class="main">Back to the tank</button></div>
 </dialog>

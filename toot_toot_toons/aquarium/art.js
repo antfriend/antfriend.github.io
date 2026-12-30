@@ -51,7 +51,7 @@ export function heart(c, k){ c.beginPath(); c.moveTo(0, .95 * k); c.bezierCurveT
 export function bubble(c, x, y, r, a = .75){ c.lineWidth = max(1, r * .2); c.strokeStyle = `rgba(226,247,255,${a})`; c.fillStyle = `rgba(190,232,255,${a * .22})`; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.stroke(); c.lineWidth = max(1, r * .2); c.beginPath(); c.arc(x, y, r * .58, 3.5, 4.5); c.strokeStyle = `rgba(255,255,255,${a})`; c.stroke(); }
 
 /* An arm, along its nodes [x, y, ...]: a tapering tube with an ink edge. `half(u)` is half its width, u from 0 at the root to 1 */
-function tube(c, p, half){
+export function tube(c, p, half){
   const n = p.length / 2, L = [], R = [];
   for (let j = 0; j < n; j++){
     const a = max(0, j - 1), b = min(n - 1, j + 1); let dx = p[2 * b] - p[2 * a], dy = p[2 * b + 1] - p[2 * a + 1]; const d = hypot(dx, dy) || 1, w = half(j / (n - 1)); dx /= d; dy /= d;
@@ -64,7 +64,7 @@ function tube(c, p, half){
   for (let j = n - 2; j > 0; j--) c.quadraticCurveTo(R[2 * j], R[2 * j + 1], (R[2 * j] + R[2 * j - 2]) / 2, (R[2 * j + 1] + R[2 * j - 1]) / 2);
   c.lineTo(R[0], R[1]); c.closePath();
 }
-function line(c, p, from, to){ const n = p.length / 2 - 1, at = u => { const j = min(n - 1, Math.floor(u * n)), k = u * n - j; return [mix(p[2 * j], p[2 * j + 2], k), mix(p[2 * j + 1], p[2 * j + 3], k)]; }; c.beginPath(); for (let i = 0; i <= 6; i++) c[i ? "lineTo" : "moveTo"](...at(mix(from, to, i / 6))); return at; }
+export function line(c, p, from, to){ const n = p.length / 2 - 1, at = u => { const j = min(n - 1, Math.floor(u * n)), k = u * n - j; return [mix(p[2 * j], p[2 * j + 2], k), mix(p[2 * j + 1], p[2 * j + 3], k)]; }; c.beginPath(); for (let i = 0; i <= 6; i++) c[i ? "lineTo" : "moveTo"](...at(mix(from, to, i / 6))); return at; }
 
 /* Arms for a drawing that has no water to hang in: a portrait, or a dream. `turn` is the body's own turn */
 export function hang(r, sh, t, turn = 0, con = 0, lift = 0){
@@ -134,9 +134,20 @@ export function creature(c, o){
     c.fillStyle = P.skin; c.fill(); c.lineWidth = ink; c.strokeStyle = INK; c.stroke(); c.globalAlpha = .75; c.strokeStyle = P.dark; c.lineWidth = ink * .7; for (let i = 1; i < n; i++){ const a = -S + 2 * S * i / n; c.beginPath(); c.moveTo(...at(a, 1.02)); c.lineTo(...at(a, out * .9)); c.stroke(); } c.globalAlpha = 1; }
   // a friend's ring
   if (F){ const S = 1.22 * g.friend; c.beginPath(); c.arc(0, 0, r * 1.06, Math.PI / 2 - S, Math.PI / 2 + S); c.lineWidth = r * .25; c.strokeStyle = INK; c.stroke(); c.lineWidth = r * .13; c.strokeStyle = F.skin; c.stroke(); c.lineWidth = r * .045; c.strokeStyle = F.light; c.beginPath(); c.arc(0, 0, r * 1.035, Math.PI / 2 - S * .9, Math.PI / 2 + S * .9); c.stroke(); }
-  c.restore();
+  c.restore(); ball(c, o);
 
-  // ---- the ball itself. Its light and its lids stay upright while the body turns
+  // what it has to spare: one for each child that it could have, and the next one growing
+  if (o.bud > .12) for (let i = 0; i < Math.ceil(min(3, o.bud)); i++){ const k = clamp(o.bud - i, 0, 1), full = k > .985, a = [-2.72, -.42, -2.2][i], q = r * (.1 + .17 * k) * (full ? 1 + .07 * sin(t * 4.5 + i) : 1), x = cos(a) * (r + q * .95), y = sin(a) * (r + q * .95);
+    if (full){ const R = q * 2.6, h = c.createRadialGradient(x, y, 0, x, y, R); h.addColorStop(0, "rgba(255,240,170,.75)"); h.addColorStop(1, "rgba(255,226,120,0)"); c.globalCompositeOperation = "lighter"; c.fillStyle = h; c.fillRect(x - R, y - R, 2 * R, 2 * R); c.globalCompositeOperation = "source-over"; }
+    c.beginPath(); c.arc(x, y, q, 0, TAU); c.fillStyle = P.light; c.fill(); c.lineWidth = ink * .9; c.strokeStyle = INK; c.stroke(); if (k > .45){ c.beginPath(); c.arc(x, y - q * .3, q * .62, .5, Math.PI - .5); c.lineWidth = ink * .7; c.stroke(); } }
+
+  // the bubbles that stayed
+  if (g.ride > .02){ c.save(); c.rotate(turn); const y = -top * r; for (const [x, dy, k] of [[-.32, .1, .2], [.31, .06, .23], [0, -.26, .29]]) bubble(c, x * r * g.ride, y + dy * r + r * .03 * sin(t * 2 + x * 9), k * r * g.ride, .95); c.restore(); }
+  c.restore();
+}
+/* The ball itself, without a body: that of one of them, or of the great one (great.js). Its light and its lids stay upright while the body turns */
+export function ball(c, o){
+  const { r, cap, iris = cap, mark = 0, t = 0, turn = 0, gifts:g = {} } = o, P = PAINT[cap], ink = r * .085; c.lineJoin = c.lineCap = "round";
   c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fillStyle = "#fffdf4"; c.fill(); c.save(); c.clip();
   c.save(); c.rotate(turn * .6); c.strokeStyle = "#ff9a9a"; c.lineWidth = r * .032; c.globalAlpha = .75; c.beginPath(); for (const [x, y, s] of [[-1, .2, 1], [-.94, .46, 1], [1, .1, -1], [.93, .48, -1]]){ c.moveTo(x * r, y * r); c.bezierCurveTo((x + s * .22) * r, (y + .05) * r, (x + s * .24) * r, (y - .1) * r, (x + s * .4) * r, (y + .02) * r); } c.stroke(); c.restore();
   const out = clamp(o.out || 0, 0, 1), tip = (1 - out) * .74, gz = o.gaze ?? UP, big = .52 + .11 * (g.hungry || 0), k = sin(tip), cx = cos(gz) * k * r * cos(Math.asin(big)), cy = sin(gz) * k * r * cos(Math.asin(big)), flat = cos(tip);
@@ -163,14 +174,6 @@ export function creature(c, o){
   // lashes; and the white brow of an old one, which goes up and down with the lid
   if (mark === 2) for (const a of [-2.32, -1.95, -1.19, -.82]){ const x = cos(a), y = sin(a), q = a < UP ? -1 : 1; c.beginPath(); c.moveTo(x * r * .98, y * r * .98); c.quadraticCurveTo(x * r * 1.2, y * r * 1.2, x * r * 1.32 + q * r * .13, y * r * 1.28 - r * .04); c.lineWidth = r * .1; c.strokeStyle = INK; c.stroke(); }
   if (o.old){ const y = r * mix(-.98, -.42, lid), n = 6; c.save(); c.rotate(clamp(turnTo(0, turn), -1, 1) * .22); for (const [k, col] of [[1, INK], [.76, "#fff8ea"]]) for (let i = 0; i < n; i++){ const u = (i / (n - 1) * 2 - 1), x = u * r * .62; c.beginPath(); c.ellipse(x, y + u * u * r * .26 + r * .02 * sin(t * 1.7 + i), r * .2 * k + (k < 1 ? 0 : 0), r * .17 * k, u * .7, 0, TAU); c.fillStyle = col; c.fill(); } c.restore(); }
-  // what it has to spare: one for each child that it could have, and the next one growing
-  if (o.bud > .12) for (let i = 0; i < Math.ceil(min(3, o.bud)); i++){ const k = clamp(o.bud - i, 0, 1), full = k > .985, a = [-2.72, -.42, -2.2][i], q = r * (.1 + .17 * k) * (full ? 1 + .07 * sin(t * 4.5 + i) : 1), x = cos(a) * (r + q * .95), y = sin(a) * (r + q * .95);
-    if (full){ const R = q * 2.6, h = c.createRadialGradient(x, y, 0, x, y, R); h.addColorStop(0, "rgba(255,240,170,.75)"); h.addColorStop(1, "rgba(255,226,120,0)"); c.globalCompositeOperation = "lighter"; c.fillStyle = h; c.fillRect(x - R, y - R, 2 * R, 2 * R); c.globalCompositeOperation = "source-over"; }
-    c.beginPath(); c.arc(x, y, q, 0, TAU); c.fillStyle = P.light; c.fill(); c.lineWidth = ink * .9; c.strokeStyle = INK; c.stroke(); if (k > .45){ c.beginPath(); c.arc(x, y - q * .3, q * .62, .5, Math.PI - .5); c.lineWidth = ink * .7; c.stroke(); } }
-
-  // the bubbles that stayed
-  if (g.ride > .02){ c.save(); c.rotate(turn); const y = -top * r; for (const [x, dy, k] of [[-.32, .1, .2], [.31, .06, .23], [0, -.26, .29]]) bubble(c, x * r * g.ride, y + dy * r + r * .03 * sin(t * 2 + x * 9), k * r * g.ride, .95); c.restore(); }
-  c.restore();
 }
 
 /* A light: what they eat. `k` grows it from nothing */

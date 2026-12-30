@@ -67,6 +67,17 @@ third it lives itself. The old ones go up and become stars. Now the year turns a
 lights float in summer, hang in the water in autumn and sink in winter, so a body that is good for one is poor for another. Whoever eats well
 has more children, and nobody chooses which stories last.
 
+After their first year they find out that they can give. One that is hungry asks, and one that has plenty may hand it a light.
+What came of asking goes into a log and is slept on, like what came of a look, so in time some of them trust each other, and
+those take hands. They swim to one beat then, what one of them eats feeds the others, and nobody who is held grows old. The player
+can also introduce two of them, by saying hello to one and then to the other.
+
+When five who are grown hold hands, the ring closes in the evening, and they wrap themselves up together. What comes out at
+sunrise is one great creature with all their eyes and a name made of theirs, and with it the life that each of them has led
+begins again, one size up. It hunts for all of them. Every night they all dream a story of one of them, and in the morning there is
+an egg in it, in the colour of whoever that story first happened to. When there are five it lays them on the stones and goes
+up as a constellation, and there is a tank with five eggs at the bottom of it.
+
 Three buttons on the stones, or the keys I, S and F: the instruments, which show the same tank as a grid of lamps or as a dial
 for each of them; the sky, with everybody who has ever lived, and the numbers; and a clock that runs four times as fast.
 
@@ -75,21 +86,24 @@ for each of them; the sky, with everybody who has ever lived, and the numbers; a
 | `aquarium/sim.mjs` | What happens: the water, the bouncing, looking, eating, dreaming. No drawing and no sound. The same seed and the same taps always give the same lives |
 | `aquarium/learn.mjs` | How a look, what came of it and a night's sleep become a hope and a plan |
 | `aquarium/family.mjs` | Children, what is handed down to them, the seasons, and growing old |
+| `aquarium/together.mjs` | Asking and giving, trust, holding hands, and the great one with its eggs |
 | `aquarium/story.mjs` | The words of the pages, the titles and the endings. A line may only say what its page knows to be true |
 | `aquarium/caption.mjs` | What is said under the tank, and for how long: at least as long as it takes to read |
 | `aquarium/score.mjs` | What each happening sounds like, and the songs |
 | `aquarium/sound.js` | Plays that, in time with the clockwork |
 | `aquarium/view.js`, `machine.js`, `art.js`, `dream.js` | The tank, the clockwork behind it, the eyeballs, and what they dream |
+| `aquarium/company.js`, `great.js` | The same for what they do together, and for the great one |
 | `aquarium/gauges.js` | The instruments. They read the tank, and the tank never reads them |
 | `aquarium/sky.js` | The night sky, the numbers and the chart of a year |
 | `aquarium/main.js`, `index.html`, `aquarium.css` | The page: taps, keys, cards, the round windows and the books |
-| `tests/tank-bots.mjs` | Players that are not people: `node tests/tank-bots.mjs 20` raises 20 tanks with each |
+| `tests/tank-bots.mjs` | Players that are not people: `node tests/tank-bots.mjs 20` raises 20 tanks with each, and `node tests/tank-bots.mjs together` follows some through all of their lives |
 | `tests/learning.mjs` | What learning is worth to them, measured against others that do not learn |
-| `tests/old-tanks.json` | Tanks that were saved before there were families, to see that they are still taken along |
+| `tests/old-tanks.json` | Tanks that earlier versions of the game have saved, to see that they are still taken along |
 
 A day and a night are 128 beats at 90 to the minute. `aquarium/index.html?seed=7` always starts with the same five, and
-`?grown=7` with five that have just grown up, so that the families begin at once. It leaves the player's own tank alone. To try it
-before it is live, serve the repo's root [the way the toon engine needs it](toon-engine/README.md).
+`?grown=7` with five that have just grown up, so that the families begin at once. With `?together=7` they have a year behind them,
+and can share from the next sunrise. The last two leave the player's own tank alone. To try it before it is live, serve the
+repo's root [the way the toon engine needs it](toon-engine/README.md).
 
 There is no music apart from what happens. The clock ticks, the pump is the bass and stops with the sunset, and each
 eyeball swims to a syllable of its own name, in its own time, on a note of the hour's chord. After changing a sound, run
@@ -98,6 +112,8 @@ eyeball swims to a syllable of its own name, in its own time, on a note of the h
 node tools/aquarium-sounds.mjs <verbalize.wasm> [folder]
 node tests/aquarium.test.mjs
 ```
+
+The test runs in parts, and the name of one (`together`, say) runs only that.
 
 ## Turning, and things to click
 

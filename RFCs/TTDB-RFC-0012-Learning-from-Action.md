@@ -1,7 +1,7 @@
 # TTDB-RFC-0012: Learning from Action
 ### Expecting, Testifying, Reconciling and Giving Up, and the Milestone That Shows the Loop Is Closed
 
-**Version:** 0.1
+**Version:** 0.1.1
 **Status:** Draft. All four rules run in one loop in one place, the Eyequarium, which is a game
 and a simulation (§7, §8). Of the six claims of its registered trial four passed, one was
 inconclusive (that K = 3 is too few), and one was falsified (that it beats remembering yesterday).
@@ -345,6 +345,10 @@ claims below, and what decides them, were written into `tests/learning.mjs` befo
 `6c6832b8b8b915bf`. ⚠ There is no commit to prove the order. The trial, its tool and this text were
 committed together.
 
+The game has grown since then, and the code of its tank with it: the eyeballs can now share their food
+(§8). So the same tool prints `a0a9bf604fe18d71` today. The trial was run again with it, on the same 200
+eyeballs, and every number came out as before. In the trial there is nobody to share with.
+
 ### 7.2 The claims
 
 In lights caught a day, each eyeball against itself, with 95 % intervals. PASS: every interval
@@ -436,7 +440,7 @@ Lights caught on each day after a turn, and with them the price of a stale plan:
 
 | Where | Rules | Stage | Note |
 |---|---|---|---|
-| **Eyequarium** (`antfriend.github.io/toot_toot_toons/aquarium/`, a game) | 1–4, in one loop | 3, in the two worlds of the trial. 1 in the game as it is played | `learn.mjs` is the reference implementation, some 45 lines. In the game itself, with a simulated player who feeds them now and then, 57 of 60 closed the loop before they were grown, most of them on day 2. It is written into the book of each, and the dials show it as ✓ |
+| **Eyequarium** (`antfriend.github.io/toot_toot_toons/aquarium/`, a game) | 1–4, in one loop | 3, in the two worlds of the trial. 1 in the game as it is played | `learn.mjs` is the reference implementation, some 45 lines. In the game itself, with a simulated player who feeds them now and then, 57 of 60 closed the loop before they were grown, most of them on day 2. It is written into the book of each, and the dials show it as ✓. Since 0.1.1 they also learn whom to ask for food, from who gave and who did not, with the same `fold`. That is Rules 2 and 3 without Rule 4, and nothing has been measured about it |
 | **Cardputer** (`robot_team`) | 1–3 | none | over predictions of links, since 2026-08-02. It has no plan, so there is nothing for Rule 4 to end, and no action was ever chosen because of a hope |
 | **ARC harness** (`companion_arcprize.md`) | 1 | none | `conf` rises only after validation; records are revised in place, against Rule 2 (`@LAT98LON5`) |
 
@@ -501,6 +505,7 @@ chooses for itself, that would be:
 | Date | Change |
 |---|---|
 | 2026-12-29 | 0.1: the four rules of `@LAT20LON3` made normative; §4, how to choose their numbers; §5, the milestone in three stages; §7, the first trial of all four in one loop, in a simulation |
+| 2026-12-29 | 0.1.1: the trial was run again after the game had been given a further stage, with the same numbers. §7.1 gives the tool's new fingerprint, and §8 says what else the game uses the rules for. No rule and no claim has changed |
 
 ---
 

@@ -36,7 +36,7 @@ function notesOf(e, s){
     case "look": return e.way === "up" ? [{ s:"see", n:home - 4, v:.045, x }] : e.way === "down" ? [{ s:"aww", n:home - 7, v:.045, x }] : [];
     case "see": return [{ s:"see", n:home + 2, v:.3, x }];
     case "jet": return [{ s:"jet", n:44 + home / 10, v:.2, x }];
-    case "eat": return [{ s:"gulp", v:.5, x }, { s:"nyam", n:near(home - 3, tones), t:.15, v:.4, x }, ...(e.way ? [] : [{ s:"revive", n:home - 3, t:.6, v:.42, x }])];      // it had fainted, and is up again
+    case "eat": return [{ s:"gulp", v:.5, x }, { s:"nyam", n:near(home - 3, tones), t:.15, v:.4, x }, ...(e.all && s.one ? s.one.ids.filter(id => id !== e.id).map((id, i) => ({ s:"nyam", n:near(Math.round(57 + (noteOf(known(s, id)) - 60) * .6), tones), t:.5 + i * .09, v:.16, x })) : []), ...(e.way || e.all ? [] : [{ s:"revive", n:home - 3, t:.6, v:.42, x }])];      // it had fainted, and is up again
     case "name": return [says(o, .5, x)];
     case "answer": { const q = known(s, e.to); if (!q) return []; const to = noteOf(q); return [says(q, .3, x, { n:to + Math.max(-5, min(5, Math.round((own - to) * .5))) })]; }
     case "miss": return [{ s:"aww", n:home - 4, v:.22, x }];
@@ -75,6 +75,36 @@ function notesOf(e, s){
     // what it hoped for, and what it has had enough of hoping for
     case "learnt": return [{ s:"aha", n:home, t:.7, v:.36, x }];
     case "giveup": return [{ s:"hmpf", n:home - 5, v:.2, x }];
+    // somebody asks, and the other says no, or gives it a light; and it says thank you, by name
+    case "ask": return [{ s:"please", n:home, v:.32, x }];
+    case "refuse": return [{ s:"hmpf", n:home - 3, v:.26, x }];
+    case "nothing": return [{ s:"aww", n:home - 5, v:.24, x }];
+    case "give": return [{ s:"here", n:home - 1, v:.32, x }, { s:"ting", n:79, t:BEAT / 2, v:.11, x }];
+    case "take": { const q = known(s, e.to); return [{ s:"gulp", v:.32, x }, { s:"mwah", n:home, t:.2, v:.36, x }, ...(q ? [says(q, .3, x, { n:noteOf(q) + Math.max(-5, min(5, Math.round((own - noteOf(q)) * .5))), t:.62 })] : [])]; }
+    // you have introduced them: each says who it is. And the more of them hold hands, the further up it goes
+    case "meet": { const q = known(s, e.to); return [says(o, .42, x), says(q, .42, side(s, q.x), { t:BEAT })]; }
+    case "squeeze": { const q = known(s, e.to); return [{ s:"giggle", n:home, v:.3, x }, { s:"giggle", n:Math.round(60 + (noteOf(q) - 60) * .6), t:BEAT / 2, v:.3, x:side(s, q.x) }]; }
+    case "hands": { const q = known(s, e.to); return [{ s:"sing" + o.iris, n:near(TIMES["sing" + o.iris][2], tones), v:.24, x, cut:.8 * BEAT }, { s:"sing" + q.iris, n:near(TIMES["sing" + q.iris][2] + 4, tones), v:.24, x:side(s, q.x), cut:.8 * BEAT }, ...Array.from({ length:min(6, e.n || 6) }, (_, i) => ({ s:"ting", n:deg(67, i), t:BEAT / 2 + i * BEAT / 4, v:.15, x }))]; }
+    // the ring closes, each says its part of a name, and they hum in the cocoon until morning
+    case "gather": case "stir": return e.ids.map((id, i) => { const q = known(s, id), t = "hum" + q.iris; return { s:t, n:near(TIMES[t][2] + (i % 3) * 4 - 4, tones), t:i * .06, v:e.type === "stir" ? .07 : .15, x:e.type === "stir" ? x : side(s, q.x), slow:.5 }; });
+    case "syllable": return [{ s:called(o), ...(tone(o) ? { n:own } : {}), half:0, v:.6, x }, { s:"ting", n:deg(72, e.i), v:.12, x }];
+    case "wrapped": return [{ s:"wrap", v:.44, x }, { s:"wrap", t:BEAT, v:.34, x }];
+    case "whole": return [{ s:"crack", v:.55, x }, { s:"grand", t:.4, v:.62, x:x * .3 }, ...e.ids.map((id, i) => ({ s:called(known(s, id)), n:near(noteOf(known(s, id)), tones), half:0, t:(4 + i / 2) * BEAT, v:.46, x }))];
+    // it swims with one deep breath, and in it are the voices that all of them swim with
+    case "throb": return [{ s:"whoom", n:near(48, tones), v:.3 * e.power, x }, ...e.ids.map((id, i) => ({ s:"swim" + known(s, id).cap, n:near(noteOf(known(s, id)) - 5, tones), t:.04 + i * .055, v:.05, x }))];
+    case "spot": return [{ s:"see", n:home + 2, v:.34, x }];
+    case "lunge": return [{ s:"jet", n:40, v:.3, x }, { s:"whoom", n:near(43, tones), v:.3, x }];
+    case "choir": return e.ids.flatMap((id, i) => sung(known(s, id), .11, x, (i % 2) * 2 * BEAT));
+    case "called": return e.ids.map((id, i) => ({ s:called(known(s, id)), n:near(noteOf(known(s, id)), [0, 2, 4, 7, 9]), half:0, t:i * BEAT / 2, v:.8, x:0 })).concat(e.ids.flatMap((id, i) => sung(known(s, id), .24, 0, (Math.ceil(e.ids.length / 2) + 1 + (i % 2) * 2) * BEAT)));
+    case "join": return [{ s:"pop", n:home, v:.36, x }, says(o, .4, x, { t:BEAT / 2 })];
+    case "starving": return e.ids.slice(0, 3).map((id, i) => ({ s:"whimper", n:Math.round(60 + (noteOf(known(s, id)) - 60) * .6), t:i * .22, v:.24, x }));
+    case "apart": return [{ s:"apart", v:.46, x }];
+    // its eggs, and how it goes: singing, all of it at once
+    case "egg": return [0, 2, 4].map((d, i) => ({ s:"bloop" + (1 + i), n:deg(60, d), t:i * BEAT / 4, v:.24, x })).concat([{ s:"ting", n:84, t:BEAT, v:.16, x }, { s:"name" + e.cap + e.iris, n:HOME[e.cap] + 5, t:1.5 * BEAT, v:.3, x }]);
+    case "laying": return [{ s:"morning", n:48, v:.34, x }];
+    case "lay": return [{ s:"plop", n:near(57 + 2 * e.i, tones), v:.42, x }, { s:"name" + e.cap + e.iris, n:HOME[e.cap] + 5, t:BEAT / 2, v:.3, x }];
+    case "soar": return [{ s:"rise", v:.44, x }, ...e.ids.flatMap((id, i) => sung(known(s, id), .13, x, (1 + 2 * (i % 2)) * BEAT))];
+    case "ring": return e.ids.map((id, i) => ({ s:"ting", n:deg(67, 2 * i), t:i * BEAT / 2, v:.17, x:-.6 + 1.2 * i / e.ids.length, air:true }));
     // two of them have something to spare; each says its half of a name, and then somebody says all of it
     case "swell": return [{ s:"bloop3", n:near(60, tones), v:.07, x }];
     case "bud": return [{ s:"bloop1", n:near(60, tones), v:.16, x }, { s:"bloop2", n:near(67, tones), t:BEAT / 2, v:.16, x }];
