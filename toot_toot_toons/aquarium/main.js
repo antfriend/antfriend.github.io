@@ -189,11 +189,11 @@ $("#tabs").addEventListener("keydown", e => { if (e.key !== "ArrowLeft" && e.key
 addEventListener("resize", () => { if (sky.open) above(tab); });
 
 /* ---- cards ---- */
-// the page itself is what is shared, and never somebody's own tank
+// the page itself is what is shared, and never somebody's own tank. Its address stands in the message: many an app that gets it beside the message drops it, and others would show it twice
 for (const b of document.querySelectorAll(".share")) b.addEventListener("click", async () => {
-  const url = document.querySelector("link[rel=canonical]").href, e = s.done && s.eyes.find(e => e.adult && titleOf(e)), text = e ? `I raised five eyeballs in a clockwork aquarium. One of them is ${e.name}: ${titleOf(e)}.` : "Raise five eyeballs in a clockwork aquarium, and see what becomes of them.", tell = t => { b.textContent = t; setTimeout(() => { b.textContent = "Share it"; }, 2600); }; ui("choose");
-  if (navigator.share) try { return await navigator.share({ title:"The Eyequarium", text, url }); } catch (e){ if (e.name === "AbortError") return; }
-  try { await navigator.clipboard.writeText(url); tell("Link copied"); } catch (e){ prompt("The address of the Eyequarium:", url); }
+  const url = document.querySelector("link[rel=canonical]").href, e = s.done && s.eyes.find(e => e.adult && titleOf(e)), text = (e ? `I raised five eyeballs in a clockwork aquarium. One of them is ${e.name}: ${titleOf(e)}.` : "Raise five eyeballs in a clockwork aquarium, and see what becomes of them.") + "\n" + url, tell = t => { b.textContent = t; setTimeout(() => { b.textContent = "Share it"; }, 2600); }; ui("choose");
+  if (navigator.share) try { return await navigator.share({ title:"The Eyequarium", text }); } catch (e){ if (e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); tell("Message and link copied"); } catch (e){ prompt("The Eyequarium, to pass on:", text.replace("\n", " ")); }
 });
 // whoever reads what is below the tank misses nothing in it
 new IntersectionObserver(q => { if (!q[q.length - 1].isIntersecting && !book.open && !sky.open) rest(); }, { threshold:.25 }).observe($("#tank"));
