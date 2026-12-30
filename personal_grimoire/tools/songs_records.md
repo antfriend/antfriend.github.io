@@ -1836,7 +1836,8 @@ WEAVE is acted by eyeballs, and every iris is red but one:
 
 - **The Star**, the lead. She shines, and that is singing.
 - **The Leviathan**, the bass. It has been in the deep since [The Eye of the Storm](lat26lon148), where it was
-  called Fathom. It turns out to be mostly tentacles.
+  called Fathom. It turns out to be an eyeball of [the Eyequarium](../toot_toot_toons/aquarium/index.html),
+  a diver, grown as big as a harbor, and mostly tentacles.
 - **The Toot Toot Moon Lab Giant Robot**, who lives in the Moon. Its head is a cube, and its iris is a
   window of stained glass. The eye in the wide end of the telescope is its eye; the narrow end is in the
   Moon, which is only a moon.
@@ -1946,7 +1947,7 @@ touched:1798416000
 **Shot 4: THE LEVIATHAN**
 src: tools/weave_stage.mjs
 
-![The Leviathan, face to face. A lid the size of a house drags itself open on a dark red eye](stage/weave/04-leviathan.svg)
+![The Leviathan, face to face. A lid the size of a house drags itself open on an eye like an ember](stage/weave/04-leviathan.svg)
 
 ```
 THE DEEP. CLOSE

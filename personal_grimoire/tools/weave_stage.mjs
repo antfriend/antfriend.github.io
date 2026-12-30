@@ -9,11 +9,13 @@
 // player may make a link of says where it is in <metadata>: { links:[{ to, label, at:[[t, x, y, r], ...] }] }.
 import path from "node:path"; import { fileURLToPath } from "node:url";
 import { W, H, INK, f, f1, music, D, defs, R, kf, g, at, snap, glide, shown, pulse, loop, starPath, HEART, eye, grad, sky, sea, stars, focus, streaks, shout, flash, jolt, camera, frame, run } from "./stage.mjs";
+import { PAINT } from "../../toot_toot_toons/aquarium/art.js";
 import { ROUNDS, SHOTS as TIMES, CUE as Q } from "./weave_times.mjs";
 
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "stage", "weave");
 const ink = (w = 6) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 const cos = (a, r = 1) => r * Math.cos(a * Math.PI / 180), sin = (a, r = 1) => r * Math.sin(a * Math.PI / 180);
+const SEA = PAINT[1];
 const many = (n, fn) => Array.from({ length:n }, (_, i) => fn(i)).join("");
 
 /* ---------- the glass ------------------------------------------------------------- */
@@ -27,15 +29,21 @@ function rose(r, lead = r * .055){
 }
 
 /* ---------- the cast -------------------------------------------------------------- */
-const HULL = "#33508a", BELLY = "#22386a";
-const barnacle = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#a9b9c9" stroke="${INK}" stroke-width="4"/><circle cx="${x}" cy="${y}" r="${r * .4}" fill="#43566e"/>`;
-const BLOOD = ["#ffd3c4", "#e8452f", "#a3131f", "#3f0610"], SCOPE = { iris:["#fff", "#fff", "#fff", INK], irisR:60, art:rose(60), skin:"#c08a3e", hair:INK, limbs:false, brow:false };
+// The Leviathan is an eyeball of the Eyequarium, a diver grown as big as it gets, in that game's own paint
+const HULL = SEA.skin, BELLY = SEA.dark, CUP = SEA.light;
+/* What is behind its ball of 100: the ears it swims with, up, and the frill round its neck, down. As in
+   toot_toot_toons/aquarium/art.js, but the frill goes further round, for here one looks it in the face. */
+function body(turn = 0){
+  const n = 8, S = 112, out = (a, k) => `${f1(sin(a, 100 * k))} ${f1(cos(a, 100 * k))}`, scallops = many(n, i => { const z = -S + 2 * S * (i + 1) / n; return `Q${out(z - S / n, 1.44)} ${out(z, 1.21)}`; });
+  const ear = s => `<g transform="translate(${s * 66} -58) scale(${s} 1)">` + g(loop("transform:rotate(12deg)", "transform:rotate(34deg)", 1.25), `<path d="M-8 18C16-56 88-88 112-50C126-16 80 34-8 36Z" fill="${HULL}" ${ink(8)}/><path d="M22 0Q46-42 86-44" fill="none" stroke="${CUP}" stroke-width="9" stroke-linecap="round" opacity=".75"/>`) + "</g>";
+  return `<g transform="rotate(${turn})">` + ear(-1) + ear(1) + g(loop("transform:scale(1)", "transform:scale(1.035)", 1.8), `<path d="M${out(-S - 5, .8)}L${out(-S, 1.21)}${scallops}L${out(S + 5, .8)}Z" fill="${HULL}" ${ink(8)}/><path d="${many(n - 1, i => { const a = -S + 2 * S * (i + 1) / n; return `M${out(a, 1.05)}L${out(a, 1.17)}`; })}" ${ink(5)} style="stroke:${BELLY}"/>`) + "</g>";
+}
+const SCOPE = { iris:["#fff", "#fff", "#fff", INK], irisR:60, art:rose(60), skin:"#c08a3e", hair:INK, limbs:false, brow:false };
 const CAST = {
   STAR:{ iris:["#fff2e2", "#ff8d6e", "#ee3a2a", "#8a0f14"], skin:"#ffdc6a", hair:"#c8791a", limbs:false, brow:false,
     behind:`<path d="${starPath(5, 212, 128)}" fill="#ffe27a" stroke="#ffe27a" stroke-width="46" stroke-linejoin="round"/><path d="${starPath(5, 212, 128)}" fill="#ffc53d" stroke="#ffc53d" stroke-width="22" stroke-linejoin="round"/>` },
-  LEVIATHAN:{ iris:BLOOD, irisR:58, slit:[34, 20], skin:HULL, hair:"#1a2c58", limbs:false, brow:false,
-    behind:`<path d="M-120-128L-150-214L-78-150ZM120-128L150-214L78-150ZM-30-146L0-232L30-146Z" fill="#c4574a" ${ink(8)}/><path d="M-250 160C-240 -20-150 -150 0 -150C150 -150 240 -20 250 160Z" fill="${HULL}" stroke="${INK}" stroke-width="8"/><path d="M-128 -20Q-96 -120 0 -124Q96 -120 128 -20" fill="none" stroke="${BELLY}" stroke-width="10" stroke-linecap="round"/>` + barnacle(-168, 30, 15) + barnacle(-150, 66, 10) + barnacle(172, 20, 13) + barnacle(150, -40, 9) },
-  SIDE:{ iris:BLOOD, irisR:58, slit:[34, 20], skin:HULL, hair:"#1a2c58", limbs:false, brow:false },
+  LEVIATHAN:{ iris:SEA.iris, irisR:58, skin:HULL, hair:BELLY, limbs:false, brow:false, behind:() => body() },
+  SIDE:{ iris:SEA.iris, irisR:58, skin:HULL, hair:BELLY, limbs:false, brow:false, behind:() => body(90) },
   SCOPE, ROBOT:{ ...SCOPE, skin:"#8f9bb0" },
   HOMUNCULUS:{ iris:["#ffd6de", "#ff4d68", "#c8102e", "#5e0618"], skin:"#f0b08c", sleeve:"#f6f3ea", hair:"#e9e4f5", boot:"#7a3b2a", browY:-70,
     behind:`<path d="M-84 52Q-96 118-74 142H-14L0 108L14 142H74Q96 118 84 52Z" fill="#f6f3ea" ${ink(7)}/>`,
@@ -116,14 +124,13 @@ const bolt = (x, times) => g(shown(times.map(t => [t, t + .34]), "opacity:1", "o
 function tentacle(n, len, w0, w1, bend, sway, T, phase, side = 1, fill = HULL){
   const w = i => w0 + (w1 - w0) * i / n, moves = Array.from({ length:n }, (_, i) => kf(Array.from({ length:13 }, (_, j) => [T * j / 12, `transform:rotate(${f1((typeof bend === "function" ? bend(i) : bend) + sway * Math.sin((j / 12 - phase - i * .11) * 2 * Math.PI))}deg)`]), T));
   const limb = pass => { const e = pass ? 0 : 5.5, us = len > 26 ? [.2, .7] : [.5], piece = i => { const a = w(i) / 2 + e, b = w(i + 1) / 2 + e;
-    return g(moves[i], (pass < 2 ? `<path d="M0 ${f1(-a)}L${len} ${f1(-b)}A${f1(b)} ${f1(b)} 0 0 1 ${len} ${f1(b)}L0 ${f1(a)}A${f1(a)} ${f1(a)} 0 0 1 0 ${f1(-a)}Z" fill="${pass ? fill : INK}"/>` : us.map(u => `<circle cx="${f1(len * u)}" cy="${f1(side * w(i + u) * .24)}" r="${f1(w(i + u) * .18)}" fill="#e79a8c" stroke="#8a3a3a" stroke-width="1.6"/>`).join("")) + (i + 1 < n ? `<g transform="translate(${len} 0)">${piece(i + 1)}</g>` : "")); }; return piece(0); };
+    return g(moves[i], (pass < 2 ? `<path d="M0 ${f1(-a)}L${len} ${f1(-b)}A${f1(b)} ${f1(b)} 0 0 1 ${len} ${f1(b)}L0 ${f1(a)}A${f1(a)} ${f1(a)} 0 0 1 0 ${f1(-a)}Z" fill="${pass ? fill : INK}"/>` : us.map(u => `<circle cx="${f1(len * u)}" cy="${f1(side * w(i + u) * .24)}" r="${f1(w(i + u) * .18)}" fill="${CUP}" stroke="${BELLY}" stroke-width="1.6"/>`).join("")) + (i + 1 < n ? `<g transform="translate(${len} 0)">${piece(i + 1)}</g>` : "")); }; return piece(0); };
   return limb(0) + limb(1) + limb(2);
 }
-/* The Leviathan from the side, jetting to the right, its eye at the origin: a great soft head, and eight
-   tentacles streaming out behind it. */
+/* The Leviathan from the side, jetting to the right, ears first, with its tentacles streaming out behind it. */
 const swimmer = (poses, o = {}) => { const arm = (y, a, i, back) => at(-64 - (i % 3) * 8, y, tentacle(8, 36 - (i % 3) * 3, 40, 7, a > 0 ? 1.5 : -1.5, 11, 1.6, i * .17, i % 2 ? 1 : -1, back ? BELLY : HULL), ` rotate(${180 + a})`);
   return g(loop("transform:rotate(3deg)", "transform:rotate(-3deg)", 1.6), [[-46, 24], [-14, 10], [22, -8], [52, -24]].map(([y, a], i) => arm(y, a, i, true)).join("") + [[-58, 34], [-30, 15], [6, 1], [40, -16], [62, -36]].map(([y, a], i) => arm(y, a, i + 4)).join("") +
-    `<path d="M-44-88L-62-140L0-104ZM8-104L18-158L58-96ZM66-88L98-134L104-62Z" fill="#c4574a" ${ink(6)}/><path d="M-84 58C-112 20-108-56-58-90C0-128 92-114 128-52C156-2 134 62 78 82C28 100-50 98-84 58Z" fill="${HULL}" ${ink(7)}/><path d="M-60 62C-10 88 60 84 104 44C84 78 10 100-60 62Z" fill="${BELLY}"/><path d="M-26-60Q20-92 78-62" fill="none" stroke="${BELLY}" stroke-width="7" stroke-linecap="round"/>` + barnacle(-62, -26, 8) + barnacle(-52, 6, 5) + barnacle(104, -28, 6) + eye("SIDE", 34, -8, 40, poses, { hop:2, ...o })); };
+    eye("SIDE", 12, -4, 84, poses, { hop:2, ...o })); };
 /* Its tentacles from the front, round a head whose ball is 100: some behind it, and some in front, which come
    up at both sides of the eye and curl over. */
 const curl = (x, y, a, side, i, k = 1, T = 4.8) => at(x, y, tentacle(16, 17, 50, 8, j => side * (j < 5 ? -3 : 15), 2.8, T, i * .23, side), ` rotate(${a}) scale(${k})`);
@@ -201,7 +208,7 @@ const ACTS = {
       at(150, 1240, tentacle(9, 38, 54, 9, j => j < 4 ? 5 : -24, 4, 5.5, .1, -1, "#16264c"), " rotate(196)") + at(500, 1236, tentacle(9, 40, 54, 9, j => j < 4 ? -6 : 24, 4, 5.5, .5, 1, "#16264c"), " rotate(-20)") + `<path d="M-80 1420V1300C20 1290 90 1190 240 1176C420 1160 520 1250 720 1290V1500H-80Z" fill="#16264c" ${ink(8)}/><path d="M120 1330Q300 1256 500 1330" fill="none" stroke="#0c1838" stroke-width="13" stroke-linecap="round"/>` + many(6, i => at(20 + i * 122, 1396, g(loop("transform:rotate(-7deg)", "transform:rotate(7deg)", 3 + i * .3), `<path d="M0 30Q-26-30 4-82Q28-126 6-168Q-26-118-22-76Q-46-30-14 30Z" fill="#7a2a4a" ${ink(5)}/>`)))) +
     g(shown([[.5, D]], "opacity:1", "opacity:0", .4), bubbles(26)) + g(kf([[0, "opacity:0"], [.32, "opacity:0"], [.42, "opacity:.9"], [1, "opacity:0"], [D, "opacity:0"]]), `<rect width="640" height="360" fill="#dff4ff"/>`); }],
 
-"leviathan":["The Leviathan, face to face. A lid the size of a house drags itself open on a dark red eye", m => {
+"leviathan":["The Leviathan, face to face. A lid the size of a house drags itself open on an eye like an ember", m => {
   const b = m.bar, o = Q.opens;
   return camera([[0, [1.3, 0, 10]], [o, [1.22, 0, 8]], [b[2], [1, 0, 0]], [D, [1.05, 0, 0]]], jolt([o + 1.2], water("#142c5c", "#0c1a3c", "#070d22") + shafts(.2) +
     eye("LEVIATHAN", 320, 204, 138, [[0, { lid:1, low:.62 }], [o - 1.4, { lid:.9, low:.5 }], [o - .5, { lid:.72, low:.35 }], [o + .4, { lid:.5, low:.2, look:[-.6, .1] }], [o + 1.2, { lid:.14, low:0, look:[0, 0], pupil:.7 }], [b[2], { look:[-.8, .1], pupil:1 }], [b[2] + 1.6, { look:[.8, .1] }], [b[3], { look:[.25, -.9], lid:.04 }], [b[3] + 1.6, { pupil:1.5, mood:-14, lid:0 }]], { sing:m.bass, hop:4, blinks:[b[2] + .9, b[3] + .9] }) + g(glide([[0, 120], [o + 1.2, 110], [b[2] + 1, 0], [D, 0]], y => `transform:translateY(${f1(y)}px)`), rise(320, 204, 132, foreArms(D / 2))) + bubbles(18), 9)) + focus(320, 180, 250, "#ff9a8a", [[o + 1.2, o + 2.2]], .4) + shout(548, 74, .5, "?", [b[3] + .1], 2, "#ffe9a0"); }],
@@ -214,7 +221,7 @@ const ACTS = {
   const lids = [[0, .62], [.6, .24], [b[1] - .5, .24], [b[1] - .3, 1.1], [b[1], .2], [b[2] - .3, 1.1], [b[2], .1], [b[3], .02]];
   return g(loop("transform:translate(-7px,-4px) rotate(-.8deg)", "transform:translate(7px,5px) rotate(.8deg)", 6), water("#9fdcf0", "#4a9ac8", "#1f5a98", "#12306a") + at(320, 128, g(loop("transform:scale(1)", "transform:scale(1.12)", 1.82), glow("diffuse", 260, [[0, "#fff6d0", .95], [.3, "#ffd98a", .5], [1, "#ffd98a", 0]]))) +
       many(4, i => g(kf([[0, `transform:translateX(${-i * 30}px)`], [6 + i, `transform:translateX(${-i * 30 - 160}px)`]], 6 + i), `<path d="M-100 ${20 + i * 46}${many(12, () => "q40-16 80 0t80 0")}" fill="none" stroke="#fff" stroke-width="${7 - i}" opacity="${f(.5 - i * .1)}"/>`)) + g(loop("opacity:.2", "opacity:.45", 3.6), `<path d="M300 130L60 460H220ZM330 130L290 460H400ZM350 130L470 460H620Z" fill="#fff3c4"/>`) + at(320, 128, slices) +
-      many(7, i => at(180 + i * 48, 90 + (i * 53) % 110, g(shown([[(i * 1.9) % (D - 1.5), (i * 1.9) % (D - 1.5) + 1.1]], "opacity:1", "opacity:0", .3), glint(0, 0, .6)))) + bubbles(14, "#ffffff", 4, 12)) + lid(lids, true) + lid(lids.map(([t, v]) => [t, v > 1 ? v : v * .8]), false) + barnacle(64, 344, 13) + barnacle(590, 338, 10); }],
+      many(7, i => at(180 + i * 48, 90 + (i * 53) % 110, g(shown([[(i * 1.9) % (D - 1.5), (i * 1.9) % (D - 1.5) + 1.1]], "opacity:1", "opacity:0", .3), glint(0, 0, .6)))) + bubbles(14, "#ffffff", 4, 12)) + lid(lids, true) + lid(lids.map(([t, v]) => [t, v > 1 ? v : v * .8]), false); }],
 
 "longing":["The Leviathan's face, close. It has seen the light, it is moved, and it begins to rise", m => {
   const b = m.bar;
@@ -313,7 +320,7 @@ const SHOTS = [...TIMES.map(s => ({ file:s.file, label:ACTS[s.name][0], D:s.D, d
 { file:"00-the-cast", label:"The cast: the Star, the Leviathan, the Toot Toot Moon Lab Giant Robot, its telescope and the Homunculus", D:9.6, draw(){
   const m = { lead:Array.from({ length:8 }, (_, i) => i * 1.2), bass:Array.from({ length:4 }, (_, i) => i * 2.4), crew:[] }, name = (x, y, t, c) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="16" fill="${c}" stroke="${INK}" stroke-width="4" paint-order="stroke">${t}</text>`;
   return night() + points() + star(108, 104, 34, [[0, STAR0], [4.8, { look:[.6, 0], low:.66 }], [7.2, STAR0]], m) + moon(560, 92, 58) + `<g transform="translate(560 92) scale(${f(-58 / 184)} ${f(58 / 184)})">${telescope(() => [1, 1, 1], lens([[0, { lid:.1 }], [2.4, { look:[.8, .2] }], [4.8, { look:[-.5, -.4], low:.3 }], [7.2, { look:[0, 0] }]]))}</g>` + sea(284, "#3a3f86", "#2c3274", "#1f2560", 8, .5)[0] + eye("LEVIATHAN", 118, 268, 46, [[0, { look:[-.2, -.8], lid:.1 }], [2.4, { fx:"heart", low:.4 }], [7.2, { fx:"", pupil:1.4 }]], { sing:m.bass, hop:4 }) + rise(118, 268, 46, foreArms()) + sea(284, "#3a3f86", "#2c3274", "#1f2560", 8, .5)[1] +
-    at(322, 150, giant(eye("ROBOT", 0, 0, 118, [[0, { lid:.1 }], [2.4, { look:[-.5, .2], low:.3 }], [4.8, { look:[.5, .2] }], [7.2, { look:[0, 0], low:.5 }]], { still:true }), m, [2.4, 7.2]), " scale(.47)") + eye("HOMUNCULUS", 530, 252, 40, [[0, { arms:[-60, 20] }], [2.4, { fx:"star", arms:[-70, -70] }], [4.8, { fx:"", look:[-.8, 0], low:.4 }], [7.2, { arms:[20, -60], blush:1 }]], { sing:m.lead, hop:14 }) + name(108, 186, "THE STAR", "#ffe27a") + name(556, 178, "THE TELESCOPE", "#f1e6c0") + name(118, 335, "THE LEVIATHAN", "#ffb3a0") + name(320, 335, "THE GIANT ROBOT", "#d5dcea") + name(530, 335, "THE HOMUNCULUS", "#ffd6de"); } }];
+    at(322, 150, giant(eye("ROBOT", 0, 0, 118, [[0, { lid:.1 }], [2.4, { look:[-.5, .2], low:.3 }], [4.8, { look:[.5, .2] }], [7.2, { look:[0, 0], low:.5 }]], { still:true }), m, [2.4, 7.2]), " scale(.47)") + eye("HOMUNCULUS", 530, 252, 40, [[0, { arms:[-60, 20] }], [2.4, { fx:"star", arms:[-70, -70] }], [4.8, { fx:"", look:[-.8, 0], low:.4 }], [7.2, { arms:[20, -60], blush:1 }]], { sing:m.lead, hop:14 }) + name(108, 186, "THE STAR", "#ffe27a") + name(556, 178, "THE TELESCOPE", "#f1e6c0") + name(118, 335, "THE LEVIATHAN", "#a9d6ff") + name(320, 335, "THE GIANT ROBOT", "#d5dcea") + name(530, 335, "THE HOMUNCULUS", "#ffd6de"); } }];
 
 function drawShot(s){
   LINKS = [];

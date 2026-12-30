@@ -188,7 +188,7 @@ function eye(who, x, y, r, poses, o = {}){
     when(p => p.sweat, at(104, -58, g(kf([[0, "transform:translateY(-6px);opacity:1"], [.7, "transform:translateY(26px);opacity:1"], [.9, "transform:translateY(34px);opacity:0"]], .9), `<path d="${DROP}" fill="#9be4ff" stroke="${INK}" stroke-width="5"/>`))) +
     when(p => p.tear, [-34, 38].map((tx, i) => at(tx, 74, g(kf([[0, "transform:translateY(0) scale(.2);opacity:1"], [.5, "transform:translateY(4px) scale(1);opacity:1"], [1.3 + i * .3, "transform:translateY(95px) scale(1);opacity:0"]], 1.3 + i * .3), `<path d="${DROP}" fill="#a9ecff" stroke="#3a86c8" stroke-width="4"/>`))).join(""));
   const hop = o.hop == null ? 14 : o.hop;
-  const body = arm(-1, 0) + arm(1, 1) + leg(-1) + leg(1) + (c.behind || "") + ball + brow + (c.wear || "") + marks;
+  const body = arm(-1, 0) + arm(1, 1) + leg(-1) + leg(1) + (typeof c.behind === "function" ? c.behind() : c.behind || "") + ball + brow + (c.wear || "") + marks;
   const dance = o.still ? "" : sing.length ? pulse(sing, "transform:translateY(0) scale(1,1)", `transform:translateY(${-hop}px) scale(${f(1 - hop * .003)},${f(1 + hop * .005)})`) : loop("transform:scale(1,1)", "transform:translateY(-3px) scale(.985,1.02)", 2.4);
   return at(x, y, g(o.move || "", at(0, 0, g(dance, body), ` scale(${f(r / 100 * (o.flip ? -1 : 1))} ${f(r / 100)})`)));
 }
