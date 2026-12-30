@@ -1929,7 +1929,7 @@ We do not stop. SPLASH.
 Light in long planks. Fish with somewhere to be.
 Then no fish. Then no light. Something goes PING.
 
-At the bottom there is a hill, with weed on it.
+At the bottom there is a hill, with something waving on it.
 
 The hill is breathing.
 ```

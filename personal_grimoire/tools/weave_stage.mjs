@@ -12,7 +12,8 @@ import { W, H, INK, f, f1, music, D, defs, R, kf, g, at, snap, glide, shown, pul
 import { PAINT } from "../../toot_toot_toons/aquarium/art.js"; import { ink, sin, cos, many, SEA, HULL, BELLY, frill, body, tentacle, arms, foreArms, rise, DIVER } from "./diver.mjs";
 import { ROUNDS, SHOTS as TIMES, CUE as Q } from "./weave_times.mjs";
 
-const LAB = PAINT[3], OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "stage", "weave");
+// DEEP: how the Leviathan looks where no light comes
+const DEEP = { skin:"#234a86", light:"#5f93cc", dark:"#152c58" }, LAB = PAINT[3], OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "stage", "weave");
 
 /* ---------- the glass ------------------------------------------------------------- */
 const PANES = ["#e8344a", "#ffb52e", "#2f7de0", "#25b07a", "#8b45d6", "#ff7a2e", "#22b8cf", "#f0508f"];
@@ -178,7 +179,7 @@ const ACTS = {
   return g(drawn(t => `transform:translateY(${f1(-y(t)[0])}px)`, .15), `<rect x="-80" y="-80" width="800" height="520" fill="${grad("dusk", "#1b1640", "#3a2360", "#8a3a62", "#e07a52")}"/>` + points() + at(478, 84, starlight(175)) + star(478, 84, 19.7, [[0, { ...STAR0, low:.66, look:[-.5, .4] }]], m) + moon(168, 128, 103) + s[0] + s[1] + s[2] +
       `<rect x="-80" y="372" width="800" height="1240" fill="${grad("deepening", "#2a5a9a", "#1c4078", "#122a58", "#0c1838", "#090f26")}"/><path d="${many(9, i => `${i ? "" : "M-80 372"}q44-26 88 0`)}V390H-80Z" fill="#8fdcff" opacity=".45"/>` + g(loop("opacity:.14", "opacity:.34", 4), `<path d="M160 372L40 1000H190L240 372ZM340 372L300 1100H430L410 372ZM500 372L560 1000H680L590 372Z" fill="#8fdcff"/>`) +
       many(3, i => fish(300, 560 + i * 34, .8 - i * .12, 7 + i, 1)) + many(2, i => fish(320, 830 + i * 40, 1 - i * .3, 8 + i * 2, -1)) +
-      at(150, 1240, tentacle(9, 38, 54, 9, j => j < 4 ? 5 : -24, 4, 5.5, .1, -1, "#16264c"), " rotate(196)") + at(500, 1236, tentacle(9, 40, 54, 9, j => j < 4 ? -6 : 24, 4, 5.5, .5, 1, "#16264c"), " rotate(-20)") + `<path d="M-80 1420V1300C20 1290 90 1190 240 1176C420 1160 520 1250 720 1290V1500H-80Z" fill="#16264c" ${ink(8)}/><path d="M120 1330Q300 1256 500 1330" fill="none" stroke="#0c1838" stroke-width="13" stroke-linecap="round"/>` + many(6, i => at(20 + i * 122, 1396, g(loop("transform:rotate(-7deg)", "transform:rotate(7deg)", 3 + i * .3), `<path d="M0 30Q-26-30 4-82Q28-126 6-168Q-26-118-22-76Q-46-30-14 30Z" fill="#7a2a4a" ${ink(5)}/>`)))) +
+      at(150, 1240, tentacle(9, 38, 54, 9, j => j < 4 ? 5 : -24, 4, 5.5, .1, -1, "#16264c", DEEP), " rotate(196)") + at(500, 1236, tentacle(9, 40, 54, 9, j => j < 4 ? -6 : 24, 4, 5.5, .5, 1, "#16264c", DEEP), " rotate(-20)") + `<path d="M-80 1420V1300C20 1290 90 1190 240 1176C420 1160 520 1250 720 1290V1500H-80Z" fill="#16264c" ${ink(8)}/><path d="M120 1330Q300 1256 500 1330" fill="none" stroke="#0c1838" stroke-width="13" stroke-linecap="round"/>` + many(6, i => { const s = i % 2 ? 1 : -1; return at(20 + i * 122, 1420, tentacle(12, 17 + (i * 5) % 4, 40, 8, j => s * (j < 5 ? -4 : 6 + j * 2), 5, 4.2 + i * .35, i * .29, s, DEEP.skin, DEEP), ` rotate(${-90 - s * 6})`); })) +
     g(shown([[.5, D]], "opacity:1", "opacity:0", .4), bubbles(26)) + g(kf([[0, "opacity:0"], [.32, "opacity:0"], [.42, "opacity:.9"], [1, "opacity:0"], [D, "opacity:0"]]), `<rect width="640" height="360" fill="#dff4ff"/>`); }],
 
 "leviathan":["The Leviathan, face to face. A lid the size of a house drags itself open on an eye like an ember", m => {
