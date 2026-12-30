@@ -1842,6 +1842,7 @@ WEAVE is acted by eyeballs, and every iris is red but one:
   window of stained glass. The eye in the wide end of the telescope is its eye; the narrow end is in the
   Moon, which is only a moon.
 - **The Homunculus**, who lives in the robot, in the Toot Toot Laboratory, and writes everything down.
+  A small eyeball of the Eyequarium, green, with the same eye as the Leviathan.
 
 The story starts at [the Star](lat-16lon-110), or press play on [WEAVE](lat26lon-60).
 
@@ -2314,12 +2315,12 @@ touched:1798416000
 **Shot 16: THE RECORD**
 src: tools/weave_stage.mjs
 
-![Through the Homunculus's own eyes: his hands turn the grimoire, it stops at one record, and the record opens on the picture](stage/weave/16-the-record.svg)
+![Through the Homunculus's own eyes: his arms turn the grimoire, it stops at one record, and the record opens on the picture](stage/weave/16-the-record.svg)
 
 ```
 THE HOMUNCULUS'S OWN EYES
 
-Our own white gloves, and the globe between them.
+Our own green arms, and the globe between them.
 
 We turn it. Records go by. Tick, tick, tick, and tick, and
 there.

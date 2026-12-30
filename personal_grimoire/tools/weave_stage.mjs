@@ -15,7 +15,7 @@ import { ROUNDS, SHOTS as TIMES, CUE as Q } from "./weave_times.mjs";
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "stage", "weave");
 const ink = (w = 6) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 const cos = (a, r = 1) => r * Math.cos(a * Math.PI / 180), sin = (a, r = 1) => r * Math.sin(a * Math.PI / 180);
-const SEA = PAINT[1];
+const SEA = PAINT[1], LAB = PAINT[3];
 const many = (n, fn) => Array.from({ length:n }, (_, i) => fn(i)).join("");
 
 /* ---------- the glass ------------------------------------------------------------- */
@@ -31,13 +31,20 @@ function rose(r, lead = r * .055){
 /* ---------- the cast -------------------------------------------------------------- */
 // The Leviathan is an eyeball of the Eyequarium, a diver grown as big as it gets, in that game's own paint
 const HULL = SEA.skin, BELLY = SEA.dark, CUP = SEA.light;
+/* The frill round the neck of a ball of 100, `S` degrees to each side of straight down, in `n` scallops. */
+function frill(P, n, S){
+  const out = (a, k) => `${f1(sin(a, 100 * k))} ${f1(cos(a, 100 * k))}`, scallops = many(n, i => { const z = -S + 2 * S * (i + 1) / n; return `Q${out(z - S / n, 1.44)} ${out(z, 1.21)}`; });
+  return g(loop("transform:scale(1)", "transform:scale(1.035)", 1.8), `<path d="M${out(-S - 5, .8)}L${out(-S, 1.21)}${scallops}L${out(S + 5, .8)}Z" fill="${P.skin}" ${ink(8)}/><path d="${many(n - 1, i => { const a = -S + 2 * S * (i + 1) / n; return `M${out(a, 1.05)}L${out(a, 1.17)}`; })}" ${ink(5)} style="stroke:${P.dark}"/>`);
+}
 /* What is behind its ball of 100: the ears it swims with, up, and the frill round its neck, down. As in
    toot_toot_toons/aquarium/art.js, but the frill goes further round, for here one looks it in the face. */
 function body(turn = 0){
-  const n = 8, S = 112, out = (a, k) => `${f1(sin(a, 100 * k))} ${f1(cos(a, 100 * k))}`, scallops = many(n, i => { const z = -S + 2 * S * (i + 1) / n; return `Q${out(z - S / n, 1.44)} ${out(z, 1.21)}`; });
   const ear = s => `<g transform="translate(${s * 66} -58) scale(${s} 1)">` + g(loop("transform:rotate(12deg)", "transform:rotate(34deg)", 1.25), `<path d="M-8 18C16-56 88-88 112-50C126-16 80 34-8 36Z" fill="${HULL}" ${ink(8)}/><path d="M22 0Q46-42 86-44" fill="none" stroke="${CUP}" stroke-width="9" stroke-linecap="round" opacity=".75"/>`) + "</g>";
-  return `<g transform="rotate(${turn})">` + ear(-1) + ear(1) + g(loop("transform:scale(1)", "transform:scale(1.035)", 1.8), `<path d="M${out(-S - 5, .8)}L${out(-S, 1.21)}${scallops}L${out(S + 5, .8)}Z" fill="${HULL}" ${ink(8)}/><path d="${many(n - 1, i => { const a = -S + 2 * S * (i + 1) / n; return `M${out(a, 1.05)}L${out(a, 1.17)}`; })}" ${ink(5)} style="stroke:${BELLY}"/>`) + "</g>";
+  return `<g transform="rotate(${turn})">` + ear(-1) + ear(1) + frill(SEA, 8, 112) + "</g>";
 }
+// the Homunculus is one too, a small one, green like one of its parents and with the eye of the other. Two of its arms are for work, and the rest hang down
+const hang = () => [[-38, 40], [38, -40], [-20, 20], [20, -20], [0, 0]].map(([x, a], i) => at(x, 92, tentacle(5, 13, 26, 8, a > 0 ? -7 : a < 0 ? 7 : 0, 9, 2.4, i * .21, i % 2 ? 1 : -1, i < 2 ? LAB.dark : LAB.skin, LAB), ` rotate(${90 + a})`)).join("");
+const WORKS = `<path d="M-6-17C30-14 54-2 80-14C92-20 88-34 102-34C118-33 118-10 100 3C70 24 30 20-6 17Z" fill="${LAB.skin}" ${ink(8)}/>` + [[36, 5, 6], [56, 5, 5], [76, 1, 4.2], [93, -8, 3.4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${LAB.light}" stroke="${LAB.dark}" stroke-width="1.8"/>`).join("");
 const SCOPE = { iris:["#fff", "#fff", "#fff", INK], irisR:60, art:rose(60), skin:"#c08a3e", hair:INK, limbs:false, brow:false };
 const CAST = {
   STAR:{ iris:["#fff2e2", "#ff8d6e", "#ee3a2a", "#8a0f14"], skin:"#ffdc6a", hair:"#c8791a", limbs:false, brow:false,
@@ -45,9 +52,9 @@ const CAST = {
   LEVIATHAN:{ iris:SEA.iris, irisR:58, skin:HULL, hair:BELLY, limbs:false, brow:false, behind:() => body() },
   SIDE:{ iris:SEA.iris, irisR:58, skin:HULL, hair:BELLY, limbs:false, brow:false, behind:() => body(90) },
   SCOPE, ROBOT:{ ...SCOPE, skin:"#8f9bb0" },
-  HOMUNCULUS:{ iris:["#ffd6de", "#ff4d68", "#c8102e", "#5e0618"], skin:"#f0b08c", sleeve:"#f6f3ea", hair:"#e9e4f5", boot:"#7a3b2a", browY:-70,
-    behind:`<path d="M-84 52Q-96 118-74 142H-14L0 108L14 142H74Q96 118 84 52Z" fill="#f6f3ea" ${ink(7)}/>`,
-    wear:`<path d="M-92-46Q-134-60-128-96Q-150-120-112-134Q-104-170-66-150Q-44-186-14-158Q18-190 42-156Q80-172 92-136Q138-132 122-96Q138-62 92-46Q84-78 52-92Q0-112-52-92Q-84-78-92-46Z" fill="#e9e4f5" ${ink(7)}/><path d="M-78-112Q-60-134-36-122M14-132Q40-140 60-120" fill="none" stroke="#b9aede" stroke-width="7" stroke-linecap="round"/><path d="M-30 92L0 104L30 92L26 116L0 106L-26 116Z" fill="#c8102e" ${ink(5)}/>` },
+  HOMUNCULUS:{ iris:SEA.iris, skin:LAB.skin, hair:"#e9e4f5", browY:-70, legs:false, arm:WORKS,
+    behind:() => hang() + frill(LAB, 5, 60),
+    wear:`<path d="M-92-46Q-134-60-128-96Q-150-120-112-134Q-104-170-66-150Q-44-186-14-158Q18-190 42-156Q80-172 92-136Q138-132 122-96Q138-62 92-46Q84-78 52-92Q0-112-52-92Q-84-78-92-46Z" fill="#e9e4f5" ${ink(7)}/><path d="M-78-112Q-60-134-36-122M14-132Q40-140 60-120" fill="none" stroke="#b9aede" stroke-width="7" stroke-linecap="round"/><path d="M-42 94L0 110L42 94Q48 116 40 138L0 120L-40 138Q-48 116-42 94Z" fill="#e2293f" ${ink(6)}/><circle cy="115" r="10" fill="#e2293f" ${ink(5)}/>` },
 };
 
 /* ---------- time ------------------------------------------------------------------ */
@@ -121,10 +128,10 @@ const bolt = (x, times) => g(shown(times.map(t => [t, t + .34]), "opacity:1", "o
 /* A tentacle from (0, 0) towards +x: `n` joints, each bending `bend` degrees more than the last and swaying
    `sway` about that, a wave going down it once in `T` seconds. Ink, then skin, then suckers, so that no
    joint shows. The suckers are along the side `side` (1 or -1). */
-function tentacle(n, len, w0, w1, bend, sway, T, phase, side = 1, fill = HULL){
+function tentacle(n, len, w0, w1, bend, sway, T, phase, side = 1, fill = HULL, P = SEA){
   const w = i => w0 + (w1 - w0) * i / n, moves = Array.from({ length:n }, (_, i) => kf(Array.from({ length:13 }, (_, j) => [T * j / 12, `transform:rotate(${f1((typeof bend === "function" ? bend(i) : bend) + sway * Math.sin((j / 12 - phase - i * .11) * 2 * Math.PI))}deg)`]), T));
   const limb = pass => { const e = pass ? 0 : 5.5, us = len > 26 ? [.2, .7] : [.5], piece = i => { const a = w(i) / 2 + e, b = w(i + 1) / 2 + e;
-    return g(moves[i], (pass < 2 ? `<path d="M0 ${f1(-a)}L${len} ${f1(-b)}A${f1(b)} ${f1(b)} 0 0 1 ${len} ${f1(b)}L0 ${f1(a)}A${f1(a)} ${f1(a)} 0 0 1 0 ${f1(-a)}Z" fill="${pass ? fill : INK}"/>` : us.map(u => `<circle cx="${f1(len * u)}" cy="${f1(side * w(i + u) * .24)}" r="${f1(w(i + u) * .18)}" fill="${CUP}" stroke="${BELLY}" stroke-width="1.6"/>`).join("")) + (i + 1 < n ? `<g transform="translate(${len} 0)">${piece(i + 1)}</g>` : "")); }; return piece(0); };
+    return g(moves[i], (pass < 2 ? `<path d="M0 ${f1(-a)}L${len} ${f1(-b)}A${f1(b)} ${f1(b)} 0 0 1 ${len} ${f1(b)}L0 ${f1(a)}A${f1(a)} ${f1(a)} 0 0 1 0 ${f1(-a)}Z" fill="${pass ? fill : INK}"/>` : us.map(u => `<circle cx="${f1(len * u)}" cy="${f1(side * w(i + u) * .24)}" r="${f1(w(i + u) * .18)}" fill="${P.light}" stroke="${P.dark}" stroke-width="1.6"/>`).join("")) + (i + 1 < n ? `<g transform="translate(${len} 0)">${piece(i + 1)}</g>` : "")); }; return piece(0); };
   return limb(0) + limb(1) + limb(2);
 }
 /* The Leviathan from the side, jetting to the right, ears first, with its tentacles streaming out behind it. */
@@ -289,14 +296,14 @@ const ACTS = {
   return dolly(keys, laboratory(m, [320, 96, 122]) + eye("HOMUNCULUS", 318, 214, 80, [[0, { look:[-.6, .2], low:.2, arms:[30, 30] }], [s0, { look:[0, 0], lid:0, low:0, arms:[-40, -70] }], [s0 + 1.1, { look:[.4, -.7], pupil:1.3, arms:[-70, -40] }], [s0 + 2.4, { look:[0, 0], pupil:.7, arms:[-30, -30] }], [s0 + 3.5, { arms:[-75, -75], fx:"star" }], [s0 + 5.6, { low:.5, blush:1 }], [s0 + 7, { fx:"heart" }], [s0 + 9, { fx:"", tear:1, mood:-12, look:[.3, -.6], arms:[40, 0], low:.4 }], [p - .5, { tear:0, mood:10, look:[.9, .5], lid:.2, blush:0 }], ...jab, [D - 1.6, { look:[-.8, .4], arms:[-50, 20], low:.5, mood:0 }]], { sing:[s0, s0 + .35, s0 + .8, s0 + 1.1, s0 + 1.8, s0 + 2.15, s0 + 2.7, s0 + 3.2, s0 + 3.7, s0 + 3.95, s0 + 4.2, s0 + 5.6, s0 + 5.85, s0 + 6.1, ...riff.filter((_, i) => i % 2 === 0)], hop:12 }) + table(300) + grimoire(...G, 1.4) + verbalizer(...V, 1.35, riff) + musicNotes(590, 150, riff.filter((_, i) => i % 3 === 0))) +
     says(318, 62, 470, 78, ["I saw star light reflected", "in the eye of the Leviathan!"], "M-18 30L4 74L26 30Z", [[s0, s0 + 9]], 25); }],
 
-"the-record":["Through the Homunculus's own eyes: his hands turn the grimoire, it stops at one record, and the record opens on the picture", m => {
+"the-record":["Through the Homunculus's own eyes: his arms turn the grimoire, it stops at one record, and the record opens on the picture", m => {
   const a = Q.spins, b = Q.finds, o = Q.opens2, e = Q.enters, C = [320, 176], RR = 138, turn = t => t < a ? 0 : t > b ? 1 : 1 - (1 - (t - a) / (b - a)) ** 1.7, lon0 = t => 640 * (1 - turn(t));
   link("grimoire", "Open the Personal Grimoire", [[0, [1, 320, 180]], [D, [1, 320, 180]]], [...C, RR], 0, o - .3);
   const recs = Array.from({ length:30 }, (_, i) => [i * 137.5 % 360, -56 + (i * 53) % 112]).filter(([l, q]) => Math.abs(q) > 9 || (l > 24 && l < 336)), dot = (l, q, inner) => g(drawn(t => { const x = l + lon0(t); return `transform:translate(${f1(sin(x, RR * .96) * cos(q))}px,${f1(-sin(q, RR * .96))}px) scale(${f(Math.max(.1, cos(x)))},1);opacity:${cos(x) > .04 ? 1 : 0}`; }, .16), inner);
   const card = (w, fill) => `<rect x="${-w}" y="${-w * .7}" width="${2 * w}" height="${f1(1.4 * w)}" rx="2.5" fill="${fill}" stroke="${INK}" stroke-width="1.8"/>`;
   const globe = at(...C, g(breathe(), blue(250)) + `<circle r="${RR}" fill="${grad("orb", "#3a86e8", "#1c4fb0", "#102a70")}" ${ink(7)}/>` + [-60, -30, 0, 30, 60].map(q => `<ellipse cy="${f1(-sin(q, RR))}" rx="${f1(cos(q, RR))}" ry="${f1(cos(q, RR) * .001 + 1)}" fill="none" stroke="#bfe0ff" stroke-width="1.6" opacity=".5"/>`).join("") + many(6, i => g(drawn(t => `transform:scaleX(${f(cos(i * 30 + lon0(t), 1))})`, .1), `<circle r="${RR}" fill="none" stroke="#bfe0ff" stroke-width="1.8" vector-effect="non-scaling-stroke" opacity=".55"/>`)) +
     recs.map(([l, q], i) => dot(l, q, card(9, i % 3 ? "#fff3d6" : "#ffc7ba"))).join("") + dot(0, 0, g(shown([[b, D]], "opacity:1", "opacity:0", .2), glow("found", 40, [[0, "#fff6c0", 1], [1, "#ffd968", 0]])) + card(13, "#ffe27a")) + `<path d="M-92-78Q-52-122 4-120" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" opacity=".5"/>`);
-  const hand = s => g(drawn(t => { const u = t > a && t < b ? Math.sin((t - a) * 3.1) * (1 - turn(t) * .8) : 0, away = smooth(clamp((t - b - 1.5) / 1.6)); return `transform:translate(${f1(320 + s * (196 + 150 * away) + u * 22 * s)}px,${f1(268 + away * 130 - u * 10)}px) rotate(${f1(s * (-24 + u * 14))}deg)`; }, .1), `<g transform="scale(${s} 1)"><path d="M30 26L96 190H190L88-2Z" fill="#f6f3ea" ${ink(8)}/><path d="M-52-22Q-62-46-40-50L4-36Q10-66 34-54Q70-34 82 2Q74 46 34 44Q4 42-10 18L-46 8Q-62 0-48-12Z" fill="#fff" ${ink(8)}/><path d="M-10-10L16-6M-8 6L14 10" ${ink(5)}/></g>`);
+  const hand = s => g(drawn(t => { const u = t > a && t < b ? Math.sin((t - a) * 3.1) * (1 - turn(t) * .8) : 0, away = smooth(clamp((t - b - 1.5) / 1.6)); return `transform:translate(${f1(320 + s * (196 + 150 * away) + u * 22 * s)}px,${f1(268 + away * 130 - u * 10)}px) rotate(${f1(s * (-24 + u * 14))}deg)`; }, .1), `<g transform="scale(${s} 1)"><path d="M96 210C84 124 44 62-14 42C-52 28-76-8-58-34C-44-52-18-42-24-22C-28-10-20-6-6-6C74 0 150 74 206 210Z" fill="${LAB.skin}" ${ink(8)}/>` + [[-47, -14, 6], [-37, 6, 7], [-18, 21, 8.5], [8, 33, 10], [36, 52, 11.5], [62, 80, 13], [84, 116, 14]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${LAB.light}" stroke="${LAB.dark}" stroke-width="2.5"/>`).join("") + "</g>");
   // the record, in the globe's own page: its address, his note, and the picture, which fills the picture
   const PW = .5, PX = 160, PY = 122, grow = t => { const u = smooth(clamp((t - o + .2) / 2.4)), v = smooth(clamp((t - e + .4) / 4.6)); if (!v) return `transform:translate(${f1(C[0] + (320 - C[0]) * u)}px,${f1(C[1] + (180 - C[1]) * u)}px) scale(${p4(.04 * 25 ** u)}) translate(-320px,-180px)`;
     const s = (1 / PW) ** v; return `transform:translate(${p4(PX / (1 - PW) * (1 - s))}px,${p4(PY / (1 - PW) * (1 - s))}px) scale(${p4(s)})`; };   // about the one point that is where it should be all the way
@@ -320,7 +327,7 @@ const SHOTS = [...TIMES.map(s => ({ file:s.file, label:ACTS[s.name][0], D:s.D, d
 { file:"00-the-cast", label:"The cast: the Star, the Leviathan, the Toot Toot Moon Lab Giant Robot, its telescope and the Homunculus", D:9.6, draw(){
   const m = { lead:Array.from({ length:8 }, (_, i) => i * 1.2), bass:Array.from({ length:4 }, (_, i) => i * 2.4), crew:[] }, name = (x, y, t, c) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="16" fill="${c}" stroke="${INK}" stroke-width="4" paint-order="stroke">${t}</text>`;
   return night() + points() + star(108, 104, 34, [[0, STAR0], [4.8, { look:[.6, 0], low:.66 }], [7.2, STAR0]], m) + moon(560, 92, 58) + `<g transform="translate(560 92) scale(${f(-58 / 184)} ${f(58 / 184)})">${telescope(() => [1, 1, 1], lens([[0, { lid:.1 }], [2.4, { look:[.8, .2] }], [4.8, { look:[-.5, -.4], low:.3 }], [7.2, { look:[0, 0] }]]))}</g>` + sea(284, "#3a3f86", "#2c3274", "#1f2560", 8, .5)[0] + eye("LEVIATHAN", 118, 268, 46, [[0, { look:[-.2, -.8], lid:.1 }], [2.4, { fx:"heart", low:.4 }], [7.2, { fx:"", pupil:1.4 }]], { sing:m.bass, hop:4 }) + rise(118, 268, 46, foreArms()) + sea(284, "#3a3f86", "#2c3274", "#1f2560", 8, .5)[1] +
-    at(322, 150, giant(eye("ROBOT", 0, 0, 118, [[0, { lid:.1 }], [2.4, { look:[-.5, .2], low:.3 }], [4.8, { look:[.5, .2] }], [7.2, { look:[0, 0], low:.5 }]], { still:true }), m, [2.4, 7.2]), " scale(.47)") + eye("HOMUNCULUS", 530, 252, 40, [[0, { arms:[-60, 20] }], [2.4, { fx:"star", arms:[-70, -70] }], [4.8, { fx:"", look:[-.8, 0], low:.4 }], [7.2, { arms:[20, -60], blush:1 }]], { sing:m.lead, hop:14 }) + name(108, 186, "THE STAR", "#ffe27a") + name(556, 178, "THE TELESCOPE", "#f1e6c0") + name(118, 335, "THE LEVIATHAN", "#a9d6ff") + name(320, 335, "THE GIANT ROBOT", "#d5dcea") + name(530, 335, "THE HOMUNCULUS", "#ffd6de"); } }];
+    at(322, 150, giant(eye("ROBOT", 0, 0, 118, [[0, { lid:.1 }], [2.4, { look:[-.5, .2], low:.3 }], [4.8, { look:[.5, .2] }], [7.2, { look:[0, 0], low:.5 }]], { still:true }), m, [2.4, 7.2]), " scale(.47)") + eye("HOMUNCULUS", 530, 252, 40, [[0, { arms:[-60, 20] }], [2.4, { fx:"star", arms:[-70, -70] }], [4.8, { fx:"", look:[-.8, 0], low:.4 }], [7.2, { arms:[20, -60], blush:1 }]], { sing:m.lead, hop:14 }) + name(108, 186, "THE STAR", "#ffe27a") + name(556, 178, "THE TELESCOPE", "#f1e6c0") + name(118, 335, "THE LEVIATHAN", "#a9d6ff") + name(320, 335, "THE GIANT ROBOT", "#d5dcea") + name(530, 335, "THE HOMUNCULUS", "#c4f0a4"); } }];
 
 function drawShot(s){
   LINKS = [];
