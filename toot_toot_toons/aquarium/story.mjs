@@ -53,7 +53,7 @@ export function aboutOf(p, from){ const what = p.kind === "friend" ? p.o.name : 
 export const from = p => !p.told ? "" : p.by.name === p.via ? `Told by ${p.via}` : `${p.by.name}'s story, told by ${p.via}`;
 // the seasons, and who lives in the tank
 export const SEASON = { spring:["Spring", "The lights open anywhere."], summer:["Summer", "The lights open at the top, and float there."], autumn:["Autumn", "The water is almost still, and the lights open halfway down."], winter:["Winter", "The lights sink all the way to the floor before they open."] };
-const NUMBER = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"], number = n => NUMBER[n] || String(n);
+const NUMBER = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"]; export const number = n => NUMBER[n] || String(n);
 export const big = t => t[0].toUpperCase() + t.slice(1), someOf = n => number(n) + " of them", count = (n, what) => number(n) + " " + what + (n === 1 ? "" : "s");
 export const censusOf = q => big(listed(Object.keys(NOUN).filter(w => q[w]).map(w => count(q[w], NOUN[w]))));
 export { NOUN };

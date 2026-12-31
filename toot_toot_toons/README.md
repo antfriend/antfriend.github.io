@@ -79,6 +79,19 @@ begins again, one size up. It hunts for all of them. Every night they all dream 
 an egg in it, in the colour of whoever that story first happened to. When there are five it lays them on the stones and goes
 up as a constellation, and there is a tank with five eggs at the bottom of it.
 
+In the night after the first one has gone up there are noises: somebody knocks, saws, hammers and turns a winch, and then a boat dock
+falls into the water on the right. On the next mornings foam gathers under it, and glimmers live in there. They shine almost like a light,
+and there is nothing to eat in them. So from now on one eye of a great one is not enough. When it sees something it wonders, and an eye that
+sits beside it has to look as well. The player can call that one by tapping it, and what the two have found out together is remembered as a seam between them.
+By night the seams are sewn. If all of them are, on the evening of its five eggs the great one does not go up. It puts on
+a bubble, climbs onto the dock and walks over to the next Eyequarium. If not, it goes up as before.
+
+This is [TTDB-RFC-0011](../RFCs/TTDB-RFC-0011-Precision-Weighting-and-the-Ignition-Filter.md), the ignition filter. What an eye sees weighs as much as it is
+surprised, times how good it is (§3), and two add up only if they are known to see more than one does (§3.6). A light sets the whole creature going only if it
+weighs enough (§5.1). To be called makes it count for more for a moment (§5.4), hunger makes it take less (§5.5), and what
+ignites has to find room in a small mind that forgets (§5.3). Every look is in the log, noticed or not (§6.2), the second eye counts for no more than the first one trusts it
+(§6.4), and nobody notices anything asleep (§6.6). Left out are a precision that each eye learns for itself (§4), and the gate of §6.3, which the RFC itself reports as falsified.
+
 Three buttons on the stones, or the keys I, S and F: the instruments, which show the same tank as a grid of lamps or as a dial
 for each of them; the sky, with everybody who has ever lived, and the numbers; and a clock that runs four times as fast.
 
@@ -88,12 +101,15 @@ for each of them; the sky, with everybody who has ever lived, and the numbers; a
 | `aquarium/learn.mjs` | How a look, what came of it and a night's sleep become a hope and a plan |
 | `aquarium/family.mjs` | Children, what is handed down to them, the seasons, and growing old |
 | `aquarium/together.mjs` | Asking and giving, trust, holding hands, and the great one with its eggs |
+| `aquarium/dock.mjs` | The dock: how it comes, the glimmers, looking with two eyes, the seams, and the way over |
+| `aquarium/ignite.mjs` | The ignition filter, as TTDB-RFC-0011 has it: what something weighs, what two of them make of it, and what stays in mind |
 | `aquarium/story.mjs` | The words of the pages, the titles and the endings. A line may only say what its page knows to be true |
 | `aquarium/caption.mjs` | What is said under the tank, and for how long: at least as long as it takes to read |
 | `aquarium/score.mjs` | What each happening sounds like, and the songs |
 | `aquarium/sound.js` | Plays that, in time with the clockwork |
 | `aquarium/view.js`, `machine.js`, `art.js`, `dream.js` | The tank, the clockwork behind it, the eyeballs, and what they dream |
 | `aquarium/company.js`, `great.js` | The same for what they do together, and for the great one |
+| `aquarium/pier.js` | The same for the dock, for what lives under it, and for what there is outside |
 | `aquarium/gauges.js` | The instruments. They read the tank, and the tank never reads them |
 | `aquarium/sky.js` | The night sky, the numbers and the chart of a year |
 | `aquarium/main.js`, `index.html`, `aquarium.css` | The page: taps, keys, cards, the round windows and the books |
@@ -103,7 +119,8 @@ for each of them; the sky, with everybody who has ever lived, and the numbers; a
 
 A day and a night are 128 beats at 90 to the minute. `aquarium/index.html?seed=7` always starts with the same five, and
 `?grown=7` with five that have just grown up, so that the families begin at once. With `?together=7` they have a year behind them,
-and can share from the next sunrise. The last two leave the player's own tank alone. To try it before it is live, serve the
+and can share from the next sunrise. `?dock=7` begins in the night in which the dock comes, and `?second=7` on the morning of the second great one.
+All but the first leave the player's own tank alone. To try it before it is live, serve the
 repo's root [the way the toon engine needs it](toon-engine/README.md).
 
 Below the tank the page says in plain words what the game is, for whoever finds it by a search. That text and the metadata do not tell
@@ -117,7 +134,8 @@ node tools/aquarium-sounds.mjs <verbalize.wasm> [folder]
 node tests/aquarium.test.mjs
 ```
 
-The test runs in parts, and the name of one (`together`, say) runs only that.
+The test runs in parts, and the name of one (`together`, say) runs only that. `dock` and `over` are about the dock, and `pictures` opens a tank
+again at some hundreds of moments and draws it on a canvas that takes nothing that is not a number.
 
 ## Turning, and things to click
 

@@ -1,5 +1,5 @@
 // Written by tools/aquarium-sounds.mjs: where each sound is in sounds/aquarium.MP3, and how long it is, in seconds.
-export const LENGTH = 61.747;
+export const LENGTH = 76.058;
 export const TIMES = {
   name00:[0.12, 0.576, 64, 0.22],
   name01:[0.816, 0.527, 64, 0.22],
@@ -91,4 +91,19 @@ export const TIMES = {
   tada:[57.485, 0.972],
   grand:[58.577, 1.908],
   apart:[60.605, 1.021],
+  rap:[61.747, 0.074, 55],
+  saw:[61.941, 1.599],
+  nail:[63.66, 0.171, 60],
+  winch:[63.951, 1.673],
+  snap:[65.744, 0.81],
+  fall:[66.674, 2.486],
+  crash:[69.28, 2.811, 48],
+  peek:[72.211, 0.256, 76],
+  tee:[72.587, 0.302, 79],
+  hm:[73.009, 0.25, 57],
+  stitch:[73.379, 0.168, 67],
+  blow:[73.667, 0.586, 52],
+  slap:[74.373, 0.084, 50],
+  hup:[74.577, 0.147, 55],
+  hello:[74.843, 1.094],
 };

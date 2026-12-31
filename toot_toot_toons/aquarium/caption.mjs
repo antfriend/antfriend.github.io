@@ -1,7 +1,7 @@
 // The line under the tank: what is said, and for how long. Nothing here asks for anything in a hurry. A line stays at
 // least as long as it takes to read it, news that has had to wait too long is dropped, and at night the line keeps
 // to the dream. It knows only what sim.mjs says happened, so it can be checked without a page (tests/aquarium.test.mjs).
-import { BEAT, DAY, SLOT, PAGES, awake, beatOf, dayOf, inTurn, known, ripe, soFar, sunUp, who } from "./sim.mjs"; import { CAP, FIRST, census } from "./family.mjs"; import { SEASON, aboutOf, big, censusOf, count, eyes, lineOf, listed, grewOf, nth, outOf, someOf, waitOf, wayOf } from "./story.mjs"; import { EGGS, FIVE, WHOLE, chainOf, together5, tonight } from "./together.mjs";
+import { BEAT, DAY, SLOT, PAGES, awake, beatOf, dayOf, inTurn, known, ripe, soFar, sunUp, who } from "./sim.mjs"; import { CAP, FIRST, census } from "./family.mjs"; import { SEASON, aboutOf, big, censusOf, count, eyes, lineOf, listed, grewOf, nth, number, outOf, someOf, waitOf, wayOf } from "./story.mjs"; import { EGGS, FIVE, WHOLE, chainOf, together5, tonight } from "./together.mjs"; import { COMES, SEWS, hunger, on, ready, round, sewn } from "./dock.mjs";
 
 export const need = t => t ? 1 + t.split(/\s+/).length / 3.2 : 0;                       // seconds to read it, for somebody who is also looking at the tank
 const WHERE = { up:"above", along:"in the current", down:"below" }, TO = { up:"up", along:"along the current", down:"down" };
@@ -9,6 +9,9 @@ const TIPS = ["They only eat what they look at. Tap the water in front of an eye
 const LATER = ["Whoever has more than it needs grows a bud. Two of those can have a child.", "Feed the ones whose stories you want to last. They will have the most children.", "The star button shows the sky, and who came from whom.", "The ×4 button makes the days go by faster."];
 const SHARE = ["Tap two of them, one after the other, and they come together.", "Those who hold hands share what they catch, and do not grow old.", "When five who are grown hold hands, something new begins."];
 const GREAT = [o => `What one eye of ${o.name} sees, all of it goes after.`, () => "Every night it dreams a story of one of them. Whoever caught the most comes first.", (o, n) => n < EGGS ? "When it has five eggs, it lays them on the stones." : "Before the sun goes down, it lays them on the stones."];
+// when there is a dock: what it is about then, and what one hears before there is one (by the number of the noise)
+const DOCK = [() => "To one eye, a glimmer looks like a light. Two eyes side by side can tell.", GREAT[1], (o, n, all) => n >= EGGS ? GREAT[2](o, n) : all ? "All of its eyes look together now. The dock is not too high for it any more." : "What two of its eyes have done together by day, they know by heart in the morning."];
+const HEARD = { 0:["Something knocks, up there on the right."], 1:["", "There it is again."], 2:["Now somebody is sawing."], 4:["And now somebody is hammering."], 5:["Something heavy goes up on a rope."], 7:["Uh-oh."], 9:["A dock. Nobody knows who ordered it."], 10:["", "Somebody has hung a lantern on it."] }, FOAM = ["", "The bubbles are caught under the dock, and turn to foam.", "There is more foam today, and something in it gleams.", "Glimmers have moved into the foam. Each of them has a bubble of its own."];
 // where nothing opens in this season, for somebody who was made to look there
 const WRONG = { summer:{ down:"In summer the lights are at the top.", along:"In summer the lights are at the top." }, autumn:{ up:"In autumn the lights hang in the middle.", down:"In autumn the lights hang in the middle." }, winter:{ up:"In winter the lights are on the floor.", along:"In winter the lights are on the floor." }, spring:{} };
 export const lookLine = (e, way) => `${e.name} is looking ${TO[way]}.`;
@@ -24,6 +27,11 @@ export function makeTeller(){
   me.show = (s, one, two) => put(s, one, two, 2, "panel");         // what the player has just asked for comes before everything
   const once = k => me.first[k] ? false : me.first[k] = true, name = (s, id) => known(s, id).name, times = (k, n) => (me.first[k] = (me.first[k] || 0) + 1) <= n;
   const soon = (s, one, two = "") => me.level < 2 || s.t >= me.until ? put(s, one, two, 1) : news(s, one, 1, 4);         // the answer to something that the player has just done
+  // one eye has a question about a thing, and what the answer is comes under it. As long as there is none it waits for its turn, and stays where it is
+  const open = (s, k) => !!s.one && !!s.one.spots && s.one.spots.some(q => q.k === k), asks = (s, k, one, two) => { put(s, one, two, 1, "ask" + k); if (me.one === one) Object.assign(me, { ask:k, told:null }); };
+  const wonders = (s, k, one, two) => { if (!me.level || s.t >= me.until) asks(s, k, one, two); else me.wait.push({ one, two, level:1, t:s.t, keep:9 * me.rate, of:"ask" + k, ask:k }); };
+  me.asks = (s, k, one, two) => { me.wait = []; me.rate = 1; asks(s, k, one, two); };          // the page has stopped the tank, to show what can be done about it. What comes of that belongs under the same question
+  const answer = (s, k, two) => { me.wait = me.wait.filter(q => q.of !== "ask" + k); if (me.of !== "ask" + k || me.told === k) return me.of === "ask" + k; me.two = two; me.told = k; me.until = Math.max(me.until, s.t + long(two) + .6); return true; }, daily = (s, k, n) => times(k, n) || once(k + dayOf(s));
   const busy = s => !!s.one && ["ring", "lay", "rise"].includes(s.one.mode);                                                // these have lines of their own, one after the other
   const hungry = (s, o) => { const way = wayOf(o), no = s.fam && o.adult && WRONG[s.season][way]; return `${o.name} is hungry. ${no ? `It looks ${TO[way]}. ${no}` : `It looks for its food ${WHERE[way]}.`}`; };
 
@@ -33,7 +41,7 @@ export function makeTeller(){
       case "families": me.now = "families"; break; case "season": me.now = e.now; break;                     // said together with the sunrise, which comes just after it
       case "sunrise": {
         const inside = s.eyes.filter(q => q.mode === "cocoon").map(q => q.name), i = inside.length, changed = me.now; me.now = null;
-        if (s.one) put(s, `Day ${e.day}${changed ? "" : ", " + s.season}. ${changed ? SEASON[changed].join(". ") : s.one.mode === "cocoon" ? "The big cocoon is moving." : s.one.name + " has " + count(s.eggs.length, "egg") + (s.eggs.length >= EGGS ? ", and that is all of them." : ".")}`, "", 2, "sunrise");
+        if (s.one) put(s, `Day ${e.day}${changed ? "" : ", " + s.season}. ${changed ? SEASON[changed].join(". ") : s.one.mode === "cocoon" ? "The big cocoon is moving." : s.one.name + " has " + count(s.eggs.length, "egg") + (s.eggs.length >= EGGS ? ", and that is all of them." : sewn(s) ? `, and ${ready(s) ? `all ${number(s.one.ids.length)}` : `${number(sewn(s))} of its ${number(s.one.ids.length)}`} seams ${sewn(s) > 1 ? "are" : "is"} sewn.` : ".")}`, "", 2, "sunrise");
         else if (changed === "families") put(s, "All five are grown. From now on they have children.", "", 2, "families");
         else if (s.fam) put(s, changed ? SEASON[changed].join(". ") : `Day ${e.day}, ${s.season}. ${censusOf(census(s))}.`, "", 2, "sunrise");
         else if (i) put(s, i === 1 ? `${inside[0]} is wrapped up in its story, to find out how it ends.` : `${i === 2 ? "Two" : i === 3 ? "Three" : i === 4 ? "Four" : "All five"} are wrapped up in their stories, to find out how they end.`, "", 2, "sunrise");
@@ -83,7 +91,28 @@ export function makeTeller(){
       case "egg": { const q = ["And there is an egg, with this story in it.", `It is the ${nth(e.n)} of five.`]; if (me.of === "dream") me.wait.push({ one:q[0], two:q[1], level:2, t:s.t, keep:20 * me.rate }); else put(s, ...q, 2, "egg"); break; }         // as soon as the story has been read
       case "laying": me.wait = []; put(s, `${e.name} has five eggs now, and lays them on the stones.`, "", 2, "laying", 11); break;
       case "lay": if (me.of === "laying"){ me.two = listed(s.eggs.slice(0, e.i + 1).map(q => q.name)) + "."; me.until = Math.max(me.until, s.t + 2.4 * me.rate); } break;
-      case "soar": put(s, `Then it goes up to the stars, all ${someOf(e.ids.length)} together.`, "", 2, "soar", 6); break;
+      case "soar": { const open = on(s) && s.one ? s.one.ids.length - sewn(s) : 0; put(s, `Then it goes up to the stars, all ${someOf(e.ids.length)} together.`, open ? open === s.one.ids.length ? "None of its seams was sewn." : `${big(number(open))} of its seams ${open > 1 ? "were" : "was"} still open.` : "", 2, "soar", 6); break; }
+      // somebody is at work, and nobody can see who; and in the end there is a dock
+      case "noise": { const [one, two] = HEARD[e.i] || []; if (s.dream || telling(s)) break; if (one){ me.wait = []; put(s, one, "", 2, "noise"); } else if (two && me.of === "noise"){ me.two = two; me.until = Math.max(me.until, me.since + long(me.one) + long(two)); } break; }
+      case "foam": news(s, FOAM[e.n], 1, 15); break;
+      case "glim": if (s.one && !me.first["glim" + s.one.no]){ me.wait = me.wait.filter(q => q.of !== "glim"); me.wait.push({ one:`A glimmer has come out, to look at ${s.one.name}. It gleams like a light.`, level:1, t:s.t, keep:8 * me.rate, of:"glim", said:"glim" + s.one.no }); } break;          // with the first of them that there is time for
+      // one of its eyes wonders, and what comes of it is the answer
+      case "wonder": if (e.help) wonders(s, e.k, `${n} sees something. Is it a light?`, times("ask", 4) ? "Tap an eye beside it, and that one looks too." : ""); break;
+      case "verdict": { const z = name(s, e.to); if (e.light ? e.all : true){ if (!answer(s, e.k, e.light ? `Yes. ${n} and ${z} have both seen it.` : `No. ${n} and ${z} have seen a glimmer in it.`) && (e.by === "you" || daily(s, e.light ? "both" : "saw", 2))) news(s, e.light ? `${n} and ${z} have both seen it, and all of it goes after the light.` : `${n} and ${z} have seen through a glimmer.`, 1, 3); } else answer(s, e.k, "Yes. But the others have not noticed."); break; }
+      case "unsure": answer(s, e.k, e.to === undefined ? "No other eye looked, so it lets it go." : "They could not tell from there."); break;
+      case "vanish": answer(s, e.k, e.there ? "It is too far away now." : "Now it is gone."); break;
+      case "alone": if (!answer(s, e.k, e.you ? `${n} does not wait for anybody.` : hunger(s.one.energy) ? "It is too hungry to wait." : "Now it is so near that one eye is enough.") && !e.you && hunger(s.one.energy) && daily(s, "alone", 1)) news(s, `${s.one.name} is too hungry to look twice.`, 1, 4); break;
+      case "burst": if (daily(s, "burst", 3)) news(s, "That was no light. It was a glimmer, and now its bubble has burst.", 1, 4, true); break;
+      case "tickle": if (!answer(s, e.k, "No. You have found a glimmer.") && times("tickle", 3)) soon(s, "You have found a glimmer. It goes home as soon as somebody has seen it."); break;
+      // what they have done together by day, they sleep on, and then it holds
+      case "slept": { const k = e.pairs.length; if (!k || s.dream || telling(s)) break; me.wait = []; put(s, k > 1 ? `They have slept on it, and ${count(k, "more pair")} of eyes look together now.` : `${name(s, e.pairs[0][0])} and ${name(s, e.pairs[0][1])} have slept on it. From now on they look together.`, "", 2, "sewn"); break; }
+      case "sewn": if (me.of === "sewn"){ me.two = e.n === e.of ? `All ${number(e.of)} seams are sewn. The bubble under the dock is as big as ${s.one ? s.one.name : "it"} now.` : `${big(number(e.n))} of ${number(e.of)} seams ${e.n > 1 ? "are" : "is"} sewn.`; me.until = Math.max(me.until, s.t + long(me.two)); } break;
+      // the other way out
+      case "leaves": put(s, "But it does not go up.", "It swims to the dock.", 2, "leaves"); break;
+      case "heave": { const l = s.one ? round(s.one).slice(0, e.i + 1).map(id => FIRST[known(s, id).cap]).join("-").toLowerCase() : ""; if (e.i === 0) put(s, "It takes hold, and up it goes.", "", 2, "heave"); if (me.of === "heave" && l){ me.two = "“" + big(l) + (e.i === e.n - 1 ? "!”" : "”"); me.until = Math.max(me.until, s.t + long(me.two)); } break; }
+      case "upon": put(s, `${e.name} is out of the water.`, "It has taken some of it along.", 2, "upon"); break;
+      case "step": if (e.i === 5) put(s, "And off it goes, to the next Eyequarium.", "", 2, "walk", 6); break;
+      case "crossed": me.wait = []; put(s, `${e.name} has arrived.`, (l => l.length > 1 ? `${l.at(-2).name} was waiting there.` : "Over there, nobody has ever seen one like it.")(s.great.filter(g => g.over)), 2, "crossed", 5); me.wait.push({ one:"And here there is a tank, with five eggs at the bottom of it.", two:"", level:2, t:s.t, keep:20 * me.rate }); break;
       case "ring": me.wait = []; put(s, "Once there was a tank, with five eggs at the bottom of it.", "", 2, "ring", 7); break;
       case "year": news(s, "A whole year has gone by.", 2, 4); break;
     }
@@ -95,21 +124,22 @@ export function makeTeller(){
   /* The time is s.t. Call it after the events of the moment have been heard */
   me.at = s => {
     const d = s.dream, bt = inTurn(s), o = d && who(s, d.id), evening = DAY - (s.fam ? 6.5 : 8);       // when there are families, it waits until it is known who will have a child
+    if (me.ask !== undefined && me.of === "ask" + me.ask && me.told !== me.ask){ if (open(s, me.ask)) me.until = Math.max(me.until, s.t + .1); else Object.assign(me, { one:"", two:"", level:0, of:null, until:s.t }); }          // (at nightfall they forget all that they were wondering about)
     if (d && me.of === "dream"){              // the second half of a dream: what it does to the body
       if (d.all){ if (!me.two && beatOf(s) - d.from >= 4){ const c = s.dreams.find(q => q.all); me.two = !c || !c.caught ? `They all dream what ${o.name} remembers.` : c.most ? `${o.name} caught the most today, so they all dream its story.` : `${o.name} has no egg yet, so they all dream its story.`; me.until = Math.max(me.until, me.since + long(me.one) + long(me.two)); } return me; }
       if (!me.two && d.page && beatOf(s) - d.from >= 4) me.two = grewOf(o, d.page) + (o.pages.length + (d.grown ? 0 : 1) < PAGES ? "" : o.energy >= .4 ? s.fam ? "" : " That makes a whole story." : ` That makes a whole story, but ${o.name} is too hungry to change.`); return me;
     }
     if (me.level === 3 && !(who(s, me.of) && who(s, me.of).mode === "out")) me.until = s.t, me.level = 0;
     if (me.level === 3) return me;
-    if (busy(s)) return me; if (bt >= evening && bt < DAY && me.of !== "dusk" + dayOf(s) && s.t >= me.until){ put(s, dusk(s), "", 2, "dusk" + dayOf(s)); return me; }
-    me.wait = me.wait.filter(q => s.t - q.t < q.keep); if (s.t < me.until && (me.level || !me.wait.some(q => q.now))) return me;    // a first meal need not wait for a tip to be over
-    const left = room(s, bt, evening), q = me.wait.filter(q => long(q.one) + long(q.two) <= left).sort((a, b) => b.level - a.level || b.t - a.t)[0]; if (q){ me.wait = me.wait.filter(w => w !== q && w.keep > 20); put(s, q.one, q.two || "", q.level); return me; }
+    if (busy(s) || s.dock && s.dock.day === null || on(s) && s.t - s.dock.fell < 7 * BEAT) return me; if (bt >= evening && bt < DAY && me.of !== "dusk" + dayOf(s) && s.t >= me.until && !(on(s) && s.one && bt > DAY - 4)){ put(s, dusk(s), "", 2, "dusk" + dayOf(s)); return me; }
+    me.wait = me.wait.filter(q => s.t - q.t < q.keep && (q.ask === undefined || open(s, q.ask))); if (s.t < me.until && (me.level || !me.wait.some(q => q.now))) return me;    // a first meal need not wait for a tip to be over
+    const left = room(s, bt, evening), q = me.wait.filter(q => long(q.one) + long(q.two) <= left).sort((a, b) => b.level - a.level || b.t - a.t)[0]; if (q){ me.wait = me.wait.filter(w => w !== q && w.keep > 20); if (q.said) once(q.said); if (q.ask !== undefined) asks(s, q.ask, q.one, q.two); else put(s, q.one, q.two || "", q.level, q.of); return me; }
     const out = s.eyes.find(q => q.mode === "out"); if (out && !telling(s)){ put(s, `${out.name} is too weak to swim. Drop a light on it.`, "", 3, out.id); return me; }
     if (s.t > me.until + 1.5){ const t = rest(s); if (t !== me.one && long(t) <= left) put(s, t, "", 0, "rest"); }
     return me;
   };
   // seconds until the next thing that has its own time: a farewell, the dusk, a birth, a dream, somebody coming out, the sunrise
-  const room = (s, bt, evening) => Math.min((bt < evening ? evening - bt : bt < DAY + 2 ? DAY + 2 - bt : 2 * DAY - bt) * BEAT, ...(s.eyes.some(q => q.old) ? [DAY - 17, DAY - 8].filter(t => t > bt).map(t => (t - bt) * BEAT) : []), ...s.births.filter(p => !p.done).map(p => (p.at - beatOf(s)) * BEAT), ...s.dreams.filter(d => !d.done).map(d => (d.at - beatOf(s)) * BEAT), ...s.eyes.filter(q => q.mode === "cocoon" && bt < DAY).map(q => q.till - s.t), ...(s.share ? [tonight(s) === "ring" && DAY - 7, s.one && s.eggs.length >= EGGS && DAY - 18, s.one && s.one.mode === "cocoon" && 8].filter(t => t > bt).map(t => (t - bt) * BEAT) : []));
+  const room = (s, bt, evening) => Math.min((bt < evening ? evening - bt : bt < DAY + 2 ? DAY + 2 - bt : 2 * DAY - bt) * BEAT, ...(s.eyes.some(q => q.old) ? [DAY - 17, DAY - 8].filter(t => t > bt).map(t => (t - bt) * BEAT) : []), ...s.births.filter(p => !p.done).map(p => (p.at - beatOf(s)) * BEAT), ...s.dreams.filter(d => !d.done).map(d => (d.at - beatOf(s)) * BEAT), ...s.eyes.filter(q => q.mode === "cocoon" && bt < DAY).map(q => q.till - s.t), ...(s.share ? [tonight(s) === "ring" && DAY - 7, s.one && s.eggs.length >= EGGS && DAY - (ready(s) ? 30 : 18), s.one && s.one.mode === "cocoon" && 8, s.great.length && !s.dock && COMES, on(s) && s.dock.log.length && SEWS].filter(t => t > bt).map(t => (t - bt) * BEAT) : []));
   const young = s => s.eyes.filter(q => !q.adult && q.mode !== "cocoon" && q.mode !== "egg"), sorry = s => s.eyes.filter(q => (!q.adult || s.fam) && !["cocoon", "egg", "rise", "one"].includes(q.mode) && q.energy < .3).sort((a, b) => a.energy - b.energy);
   function dusk(s){
     const h = sorry(s).map(q => q.name), all = young(s); if (s.one) return `The sun is going down, and ${s.one.name} ${s.one.energy < WHOLE ? "is too hungry to dream" : "is getting sleepy"}.`;
@@ -120,7 +150,7 @@ export function makeTeller(){
     if (!sunUp(s)) return young(s).length || s.births.some(p => !p.done) ? "" : "The water is still, and the moon is up.";
     const h = sorry(s).filter(awake)[0]; if (h) return hungry(s, h);
     const w = young(s).find(q => q.pages.length >= PAGES && awake(q) && q.energy < .4); if (w) return waitOf(w);
-    if (inTurn(s) < 12 && dayOf(s) === 1) return me.one; const tip = s.one ? GREAT[s.eggs.length < EGGS ? (dayOf(s) - s.one.no) % 3 : 2](s.one, s.eggs.length) : s.share ? SHARE[(dayOf(s) - s.share) % 3] : s.fam ? LATER[dayOf(s) - s.fam.day] : young(s).length && TIPS[dayOf(s) - 1]; return tip && (me.read[tip] || 0) < 2 ? tip : "";
+    if (inTurn(s) < 12 && dayOf(s) === 1) return me.one; const tip = s.one ? (on(s) ? DOCK : GREAT)[s.eggs.length < EGGS ? (dayOf(s) - s.one.no) % 3 : 2](s.one, s.eggs.length, ready(s)) : s.share ? SHARE[(dayOf(s) - s.share) % 3] : s.fam ? LATER[dayOf(s) - s.fam.day] : young(s).length && TIPS[dayOf(s) - 1]; return tip && (me.read[tip] || 0) < 2 ? tip : "";
   }
   return me;
 }

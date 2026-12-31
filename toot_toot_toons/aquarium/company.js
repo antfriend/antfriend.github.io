@@ -1,9 +1,13 @@
 // What they do together, in the picture of the tank: the light that one of them asks for and another one gives, the hands they
 // hold, and the great one (great.js) with its arms in the water. What there is to see is in the tank's own state (together.mjs).
 // Here is only how it looks, and nothing that happens depends on it.
+//
+// When there is a dock (dock.mjs) one can also see what its eyes are up to: a question mark over one that wonders, dotted rings round
+// the two beside it, two lines of sight that cross where the thing is, an arm from each of the two when they are sure, and
+// a golden seam between those who have learned to look together.
 import { ball, cocoon, light, PAINT, INK } from "./art.js"; import { JOINTS, build, clasp, cloak, egg, eggAt, glow, hangAll } from "./great.js"; import { seatAt } from "./machine.js";
-import { BEAT, CRUMB, beatOf, current, known, turnTo, who } from "./sim.mjs"; import { FIRST } from "./family.mjs"; import { LISTENS, drawn, seats } from "./together.mjs";
-const TAU = Math.PI * 2, { sin, cos, abs, min, max, hypot, exp, round, sign, PI } = Math, mix = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => max(a, min(b, v)), soft = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, back = u => { u = clamp(u, 0, 1) - 1; return 1 + 2.7 * u ** 3 + 1.7 * u * u; };
+import { BEAT, CRUMB, beatOf, current, known, turnTo, who } from "./sim.mjs"; import { FIRST } from "./family.mjs"; import { LISTENS, drawn, seats } from "./together.mjs"; import { CLIMB, CRAWL, LOOKS, REACH, belief, beside, heaveAt, key, on, pier, round as inRound, seams, thing, whereabouts } from "./dock.mjs"; import { SURE, UNSURE } from "./learn.mjs";
+const TAU = Math.PI * 2, { sin, cos, abs, min, max, hypot, exp, floor, round, sign, PI } = Math, mix = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => max(a, min(b, v)), soft = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, back = u => { u = clamp(u, 0, 1) - 1; return 1 + 2.7 * u ** 3 + 1.7 * u * u; };
 const HUNTS = ["wind", "jet", "grab"], GOLD = "rgba(255,240,170,.95)", LOVE = "#ff6f9f";
 
 export function makeCompany(c, v, { body, spark, ring, puff, splash, squeeze, text }){
@@ -29,7 +33,16 @@ export function makeCompany(c, v, { body, spark, ring, puff, splash, squeeze, te
       case "join": b.label = 3; ring(o.x, o.y, o.r, o.r * 3, .8, GOLD, 5); hearts(o, 7); if (G) G.label = 3; break;
       case "whole": spark(e.x, e.y, 60, "#fff0a8", 330, 4.4); spread(e.ids, s, p => spark(e.x, e.y, 9, PAINT[p.cap].skin, 280, 4.2)); for (const [to, secs, w] of [[430, 1.5, 9], [300, 1.1, 6], [190, .8, 4]]) ring(e.x, e.y, 40, to, secs, w > 5 ? GOLD : "rgba(255,255,255,.9)", w); if (G) G.label = 7; break;
       case "throb": if (G){ ring(q.x, q.y + G.B.R * .5, G.B.R * .8, G.B.R * 1.7, .8, "rgba(255,255,255,.3)", 4); for (let i = 0; i < 4; i++) v.bubbles.push(puff(q.x + (i - 1.5) * G.B.R * .5, q.y + G.B.R * .9, 2 + 2 * Math.random(), 0, 50)); } break;
-      case "spot": ring(o.x, o.y, o.r, o.r * 2.3, .45, "rgba(255,226,130,.95)", 4); break;
+      case "spot": for (const id of e.by) { const p = known(s, id); ring(p.x, p.y, p.r, p.r * 2.3, .45, "rgba(255,226,130,.95)", 4); } break;
+      // two of them look at one thing
+      case "wonder": ring(o.x, o.y, o.r, o.r * 1.8, .4, "rgba(255,255,255,.8)", 3); b.says = { t:0, far:26 }; break;
+      case "both": ring(z.x, z.y, z.r, z.r * 2, .45, GOLD, 4); body(z).pleased = .5; squeeze(body(z), 0, -3); break;
+      case "verdict": for (const p of [o, z]){ body(p).pleased = 1.2; ring(p.x, p.y, p.r, p.r * (e.light ? 2.6 : 1.8), .5, e.light ? GOLD : "rgba(216,251,236,.95)", 4); } if (G && e.all && e.light) G.lit = { t:0, ids:[e.id, e.to] }; if (!e.light && z) hearts(z, 2); break;
+      case "alone": ring(o.x, o.y, o.r, o.r * 2.2, .4, "rgba(255,150,90,.95)", 4); break;
+      case "unsure": case "vanish": squeeze(b, 0, 2); break;
+      case "sewn": { const [x, y] = joint(o, z); ring(x, y, 3, 46, .8, GOLD, 4); spark(x, y, 12, "#ffe89a", 110, 2.8); if (G) G.sewn = { t:0, key:key(e.id, e.to) }; break; }
+      case "leaves": case "upon": if (G) G.label = 6; break;
+      case "heave": if (o){ squeeze(b, PI / 2, 5); ring(o.x, o.y, o.r, o.r * 2, .4, GOLD, 4); b.says = { t:0, far:44 }; } break;
       case "lunge": if (G) for (let i = 0; i < 12; i++) v.bubbles.push(puff(q.x - q.vx * .25 + (i % 4 - 1.5) * 26, q.y - q.vy * .25 + (i % 3 - 1) * 24, 2 + 4 * Math.random(), -q.vx * .3, -q.vy * .3)); break;
       case "eat": if (e.all && G){ G.fed = { id:e.id, t:0 }; G.beads = -.55; } break;
       case "egg": if (G && q){ const [x, y] = me.eggAt(s, e.n - 1); ring(x, y, 6, 70, .8, GOLD, 5); spark(x, y, 14, "#fff0a8", 120, 3); } break;
@@ -48,40 +61,60 @@ export function makeCompany(c, v, { body, spark, ring, puff, splash, squeeze, te
   me.live = (s, dt, night) => {
     for (const w of words) w.t += dt; words = words.filter(w => w.t < 2); const o = s.one; if (!me.is(s)){ G = null; return; } const ease = (a, z, k) => a + (z - a) * (1 - exp(-k * dt)), key = o.no + ":" + o.ids.length;
     if (!G || G.key !== key) G = { con:0, wound:0, spin:0, pleased:0, label:0, reach:0, beads:9, fed:null, ...G, key, B:build(o.seats.map((q, i) => { const e = who(s, o.ids[i]); return { ...q, cap:e.cap, form:e.form || "along" }; }), o.heart), arms:null };
-    G.wound = ease(G.wound, o.mode === "wind" ? 1 : 0, 9); G.con = drawn(o, s.t) - .36 * G.wound + (o.mode === "sleep" ? .09 : .05) * sin(v.t * 1.4); G.spin += dt * (.13 + .8 * max(0, G.con)); G.label = max(0, G.label - dt); G.beads += dt; if (G.fed && (G.fed.t += dt) > 1.1) G.fed = null;
+    G.wound = ease(G.wound, o.mode === "wind" ? 1 : 0, 9); G.con = drawn(o, s.t) - .36 * G.wound + (o.mode === "sleep" ? .09 : .05) * sin(v.t * 1.4) + climbing(s, o); G.spin += dt * (.13 + .8 * max(0, G.con)); G.label = max(0, G.label - dt); G.beads += dt; if (G.fed && (G.fed.t += dt) > 1.1) G.fed = null; if (G.lit && (G.lit.t += dt) > .9) G.lit = null; if (G.sewn && (G.sewn.t += dt) > 1.4) G.sewn = null;
     G.pleased = ease(G.pleased, G.fed || G.beads < 1.2 ? 1 : 0, 5); G.unfurl = o.mode === "cocoon" ? 0 : o.mode === "emerge" ? soft((s.t - o.since) / 2.2) : ease(G.unfurl ?? 1, 1, 3); if (o.mode === "cocoon") G.arms = null; else water(s, o, dt);
   };
-  // its arms are chains of points like everybody's, only longer. And when it has seen a light, the nearest of them goes there
+  // it draws itself together before each heave
+  const beatsOver = (s, o) => o.over && o.mode === "rise" ? (s.t - o.since) / BEAT : -1, climbing = (s, o) => { const b = beatsOver(s, o); if (b < REACH || b > REACH + CLIMB - 1 || heaveAt(o, b) >= o.ids.length) return 0; const q = heaveAt(o, b) % 1; return .5 * (q < .45 ? 1 - soft(q / .45) : soft((q - .6) / .4)); };
+  /* Where an arm stands when it is on its way over the dock: null, if it hangs. Up it goes with the arms of one of its eyes after the other, and then it
+     walks: every second arm stands, and the others take a step */
+  function foot(s, o, i, b){
+    const B = G.B, a = B.arms[i], p = pier(s), y = p.y - 5; if (b < REACH || b >= REACH + CLIMB + CRAWL) return null;
+    if (b < REACH + CLIMB){ const h = heaveAt(o, b) - inRound(o).indexOf(o.ids[a.i]); if (h < 0) return null; const x = max(p.left + 5 + i * 2, p.left + B.R * 1.05 + sin(a.at) * B.R * 1.4), k = soft(h / .34); return { x, y:y - (1 - k) * B.R * .9, k:k * k }; }
+    const q = b - REACH - CLIMB, f = (((i + 1) >> 1) + i) % 2, m = floor((q + f) / 2), w = q + f - 2 * m, at = n => whereabouts(s, o, REACH + CLIMB + clamp(2 * n - f + 1, 0, CRAWL - .01))[0] + sin(a.at) * B.R * 1.4, u = soft((w - 1.1) / .9); return { x:mix(at(m), at(m + 1), u), y:y - sin(u * PI) * B.R * .42, k:1 };
+  }
+  // its arms are chains of points like everybody's, only longer. And when it has seen a light, the nearest of them goes there: one from each of the eyes that saw it
+  const HANDS = (s, o, q, root) => { const ids = o.by && o.by.length ? o.by : [null], got = []; for (const id of ids){ let near = 1e9, best = -1; const part = id === null ? -1 : o.ids.indexOf(id); G.B.arms.forEach((a, i) => { if (got.includes(i) || part >= 0 && a.i !== part) return; const [x, y] = root(a), d = hypot(q.x - x, q.y - y) - a.len * .5; if (d < near){ near = d; best = i; } }); if (best >= 0) got.push(best); } return got; };
   function water(s, o, dt){
     const B = G.B, turn = turnOf(o), ct = cos(turn), st = sin(turn), k0 = 1 - .11 * max(0, G.con), root = a => [o.x + (a.x * ct - a.y * st) * k0, o.y + (a.x * st + a.y * ct) * k0]; if (!G.arms || G.arms.length !== B.arms.length){ G.arms = hangAll(B, v.t, turn).map((p, i) => { const [x, y] = root(B.arms[i]); return p.map((q, k) => k % 2 ? y + (q - p[1]) * G.unfurl : x + (q - p[0]) * G.unfurl); }); G.old = G.arms.map(p => [...p]); }
-    const [cu, cv] = current(s, o.x, o.y), wu = cu / 70, wv = cv / 70, q = o.crumb && s.crumbs.find(q => q.id === o.crumb), on = q && (o.mode === "jet" || o.mode === "grab"); G.reach += ((on ? 1 : 0) - G.reach) * (1 - exp(-7 * dt)); if (!on) G.hand = -1; else if (G.hand < 0 || G.hand === undefined){ let near = 1e9; B.arms.forEach((a, i) => { const [x, y] = root(a), d = hypot(q.x - x, q.y - y) - a.len * .5; if (d < near){ near = d; G.hand = i; } }); }
+    const [cu, cv] = current(s, o.x, o.y), wu = cu / 70, wv = cv / 70, q = o.crumb && thing(s, o.crumb), after = q && (o.mode === "jet" || o.mode === "grab"), b = beatsOver(s, o); G.reach += ((after ? 1 : 0) - G.reach) * (1 - exp(-7 * dt)); if (!after) G.hands = null; else G.hands ||= HANDS(s, o, q, root);
     for (let n = dt > 0 ? min(4, max(1, round(dt * 60))) : 0; n > 0; n--) B.arms.forEach((a, i) => {
-      const p = G.arms[i], old = G.old[i], step = a.len / (JOINTS - 1) * G.unfurl, [x0, y0] = root(a), far = q ? hypot(q.x - x0, q.y - y0) : 0, holds = on && i === G.hand; let dir = a.at * (1 + a.fan) * (1 - .35 * max(0, G.con)), px = x0, py = y0, sx = 0, sy = 0; old[0] = p[0] = px; old[1] = p[1] = py;
+      const p = G.arms[i], old = G.old[i], step = a.len / (JOINTS - 1) * G.unfurl, [x0, y0] = root(a), far = q ? hypot(q.x - x0, q.y - y0) : 0, holds = after && G.hands.includes(i), F = b < 0 ? null : foot(s, o, i, b); if (F && F.k > .02) return stand(p, old, a, x0, y0, F, B.R, i); let dir = a.at * (1 + a.fan) * (1 - .35 * max(0, G.con)), px = x0, py = y0, sx = 0, sy = 0; old[0] = p[0] = px; old[1] = p[1] = py;
       for (let j = 1; j < JOINTS; j++){ const k = 2 * j, u = j / JOINTS, wag = sin(v.t * 1.6 - j * .42 + i * 1.3) * .2 * (v.calm ? .3 : 1); dir += sign(a.at || .3) * a.curl * u * .9 - dir * .13; const lx = sin(dir), ly = cos(dir), dx = lx * ct - ly * st, dy = lx * st + ly * ct; let vx = (p[k] - old[k]) * .955, vy = (p[k + 1] - old[k + 1]) * .955; vx += (wu - vx) * .07; vy += (wv - vy) * .07 + .016; old[k] = p[k]; old[k + 1] = p[k + 1];
         const hold = a.stiff * (1 - u) ** 1.4 + .011; let nx = p[k] + vx + (px + dx * step - p[k]) * hold + dy * wag, ny = p[k + 1] + vy + (py + dy * step - p[k + 1]) * hold - dx * wag; if (j > 1){ nx += (px + sx - nx) * .16; ny += (py + sy - ny) * .16; } if (holds){ const w = min(1, u * a.len / max(far, 1)), to = .2 * G.reach; nx += (x0 + (q.x - x0) * w - nx) * to; ny += (y0 + (q.y - y0) * w - ny) * to; }
         if (ny > s.bed - 3) ny = s.bed - 3; const ex = nx - px, ey = ny - py, d = hypot(ex, ey) || 1; sx = ex / d * step; sy = ey / d * step; p[k] = px += sx; p[k + 1] = py += sy; } });
   }
+  // an arm that stands on the dock: up and over, like the leg of a spider
+  function stand(p, old, a, x0, y0, F, R, i){ const side = sign(a.at || .3), kx = mix(x0, F.x, .7) + side * R * (.12 + .3 * abs(a.at)), ky = mix(y0, F.y, .18) - R * .06 * sin(v.t * 3 + i); for (let j = 0; j < JOINTS; j++){ const u = min(1, j / (JOINTS - 2.2)), w = 1 - u, X = w * w * x0 + 2 * w * u * kx + u * u * F.x + (j === JOINTS - 1 ? side * R * .1 : 0), Y = w * w * y0 + 2 * w * u * ky + u * u * F.y, k = 2 * j, z = j ? .3 * F.k : 1; p[k] += (X - p[k]) * z; p[k + 1] += (Y - p[k + 1]) * z; old[k] = p[k]; old[k + 1] = p[k + 1]; } }
 
   /* ---- the great one ---- */
   me.eggAt = (s, i) => { const o = s.one; if (!G || !o) return [s.W / 2, s.H / 2]; const [x, y] = eggAt(G.B, G.con, i), t = turnOf(o); return [o.x + x * cos(t) - y * sin(t), o.y + x * sin(t) + y * cos(t)]; };
   me.draw = (s, night, own) => {             // `own` draws one of them in a body of its own, for the moment before they are wrapped up
     const o = s.one; if (!G || !me.is(s)) return; const B = G.B, turn = turnOf(o), t = s.t - o.since, list = o.ids.map(id => who(s, id)), order = [...list].sort((a, b) => a.r - b.r), pod = (open, wrap) => cocoon(c, { r:B.R * .78, cap:list[0].cap, t:v.t, turn:.05 * sin(v.t * .8), pages:list.map(e => ({ kind:"friend", o:e })), wrap, open, night });
     if (o.mode === "cocoon"){ if (t < .95) for (const e of order) own(e); if (t > .5){ c.save(); c.translate(o.x, o.y); const k = back((t - .5) / .45); c.scale(k, k); pod(0, clamp((t - .8) / 1.6, 0, 1)); c.restore(); } return; }
-    const grow = o.mode === "emerge" ? .42 + .58 * back(min(1, t / 1.2)) : 1, at = list.map(e => [e.x - o.x, e.y - o.y, body(e).r]), eggs = s.eggs.map(q => ({ cap:q.cap, iris:q.iris, k:q.to !== undefined ? 0 : back((s.t - q.at) / .8) })); c.save(); c.translate(o.x, o.y); c.scale(grow, grow);
+    if (o.over) v.pier.helm(s, 0); const grow = o.mode === "emerge" ? .42 + .58 * back(min(1, t / 1.2)) : 1, at = list.map(e => [e.x - o.x, e.y - o.y, body(e).r]), eggs = s.eggs.map(q => ({ cap:q.cap, iris:q.iris, k:q.to !== undefined ? 0 : back((s.t - q.at) / .8) })); c.save(); c.translate(o.x, o.y); c.scale(grow, grow);
     cloak(c, { B, turn, con:G.con, spin:G.spin, t:v.t, night, pleased:G.pleased, energy:o.energy, at, eggs, arms:G.arms.map(p => p.map((q, i) => q - (i % 2 ? o.y : o.x))), beads:G.beads > 0 && G.beads < 1.8 ? B.arms.map((a, i) => ({ i, u:G.beads / 1.2 - i % 5 * .06 })) : [] });
-    for (const e of order) eye(e, e.x - o.x, e.y - o.y, turn); c.restore();
+    for (const e of order) eye(e, e.x - o.x, e.y - o.y, turn); c.restore(); if (on(s)) thread(s, o); if (o.over) v.pier.helm(s, 1);
     // what one of them has caught goes to the heart, and from there to all of them
     if (G.fed){ const u = G.fed.t, e = who(s, G.fed.id), k = 1 - .11 * max(0, G.con), hx = o.x + (B.heart.x * cos(turn) - B.heart.y * sin(turn)) * k, hy = o.y + (B.heart.x * sin(turn) + B.heart.y * cos(turn)) * k; if (e && u < .32) glow(c, mix(e.x, hx, soft(u / .32)), mix(e.y, hy, soft(u / .32)), 34, 1); else if (e && u < .85) for (const q of list) if (q !== e) glow(c, mix(hx, q.x, soft((u - .32) / .5)), mix(hy, q.y, soft((u - .32) / .5)), 30, 1 - .6 * soft((u - .6) / .25)); }
-    const q = o.crumb && s.crumbs.find(q => q.id === o.crumb); if (q && o.mode === "grab") light(c, q.x, q.y, CRUMB, v.t + q.id, 1); if (o.mode === "emerge" && t < 1.7){ c.save(); c.translate(o.x, o.y); pod(max(.02, t / 1.7), 1); c.restore(); }
+    // what two of them have found out goes to the heart as well, and lights up all the eyes
+    if (G.lit){ const u = G.lit.t, k = 1 - .11 * max(0, G.con), hx = o.x + (B.heart.x * cos(turn) - B.heart.y * sin(turn)) * k, hy = o.y + (B.heart.x * sin(turn) + B.heart.y * cos(turn)) * k; for (const id of G.lit.ids){ const e = who(s, id); if (e && u < .3) glow(c, mix(e.x, hx, soft(u / .3)), mix(e.y, hy, soft(u / .3)), 38, 1); } if (u > .26) for (const e of list) glow(c, e.x, e.y, e.r * 2.1, .55 * (1 - soft((u - .3) / .6))); }
+    const q = o.crumb && thing(s, o.crumb); if (q && o.mode === "grab"){ if (q.r) v.pier.glim(s, q); else light(c, q.x, q.y, CRUMB, v.t + q.id, 1); } if (o.mode === "emerge" && t < 1.7){ c.save(); c.translate(o.x, o.y); pod(max(.02, t / 1.7), 1); c.restore(); }
     for (const e of list) voice(s, e);
   };
   function eye(e, x, y, turn){
     const b = body(e), k = v.calm ? 0 : 1, [sa, sb] = [b.sq[0] * k, b.sq[1] * k]; c.save(); c.translate(x, y); c.transform(1 + sa, sb, sb, 1 - sa, 0, 0); ball(c, { cap:e.cap, iris:e.iris, mark:e.mark, r:b.r, t:v.t + e.id * 3, turn, gaze:e.g, out:b.out, lid:b.shut > 0 && b.lid < .9 ? max(b.lid, sin(b.shut / .16 * PI)) : b.lid, low:b.low, sad:b.sad, pupil:b.pupil, fx:e.look !== "you" && b.hunts ? "star" : "", gifts:b.gifts }); c.restore();
   }
+  // the seams: a few stitches of golden thread between two that sit side by side. Pale ones, if they have only seen how it is done, and dotted ones for what came of it today
+  const joint = (a, b) => { const k = a.r / (a.r + b.r); return [mix(a.x, b.x, k), mix(a.y, b.y, k)]; };
+  function thread(s, o){
+    const today = new Set(s.dock.log.filter(q => q.v === 1 && q.way).map(q => q.way)); for (const [i, j] of seams(o)){ const a = who(s, i), b = who(s, j), K = key(i, j), sewing = s.dock.sewing.some(q => key(...q) === K), conf = belief(s, i, j), sure = conf >= SURE && !sewing, n = sure ? 3 : sewing || today.has(K) ? 3 : conf > UNSURE ? conf > UNSURE + 9 ? 2 : 1 : 0; if (!n) continue;
+      const [x, y] = joint(a, b), w = Math.atan2(b.y - a.y, b.x - a.x), r = (a.r + b.r) / 2, new_ = G.sewn && G.sewn.key === K ? G.sewn.t : 9; c.save(); c.translate(x, y); c.rotate(w); c.lineCap = "round"; if (new_ < 1) glow(c, 0, 0, 40, 1 - new_); const list = n === 3 ? [-1, 0, 1] : n === 2 ? [-.5, .5] : [0]; for (const [q, m] of list.map((q, m) => [q, m])){ if (new_ < .18 * m) continue; const L = r * .25, z = q * r * .27; if (!sure) c.setLineDash([.1, 5]); for (const [wide, col] of [[r * .2, INK], [r * .105, sure ? "#ffd24a" : "#fff0b8"]]){ c.beginPath(); c.moveTo(-L, z - r * .07); c.lineTo(L, z + r * .07); c.lineWidth = wide; c.strokeStyle = col; c.globalAlpha = sure || today.has(K) ? 1 : .7; c.stroke(); } c.setLineDash([]); } c.restore(); }
+  }
   // what one of them says, as rings that go out from it
   const voice = me.voice = (s, e) => { const b = body(e); if (!b.says || b.says.t <= 0) return; const u = b.says.t / 1.1, side = e.x < s.W * .7 ? 1 : -1; c.lineCap = "round"; for (let i = 0; i < 3; i++){ const w = u * 1.5 - i * .22; if (w <= 0 || w >= 1) continue; c.beginPath(); c.arc(e.x, e.y, b.r * 1.25 + w * b.says.far, side > 0 ? -.75 : PI - .35, side > 0 ? .35 : PI + .75); c.lineWidth = 6 * (1 - w) + 2; c.strokeStyle = `rgba(23,20,43,${.55 * (1 - w)})`; c.stroke(); c.lineWidth = 3.4 * (1 - w) + 1; c.strokeStyle = `rgba(${PAINT[e.cap].glow},${1 - w})`; c.stroke(); } };
   me.eggs = (s, night) => { for (const e of s.eggs) if (e.to !== undefined) egg(c, e.x, e.y, 13.5 + .5 * sin(v.t * 2.4 + e.x), e, v.t, night); };
-  me.name = s => { if (!G || G.label <= 0 || !s.one) return; const o = s.one; text(o.name, clamp(o.x, 90, s.W - 90), max(s.top + 26, o.y - G.B.H * 1.13 - (G.B.up ? G.B.R * .4 : 0) - 8), 27, min(1, G.label * 1.4), "#ffe9a8"); };
+  me.name = s => { if (!G || G.label <= 0 || !s.one) return; const o = s.one, over = o.over && o.mode === "rise"; text(o.name, over ? o.x : clamp(o.x, 90, s.W - 90), max(over ? -1e9 : s.top + 26, o.y - G.B.H * 1.13 - (G.B.up ? G.B.R * .4 : 0) - 8), 27, min(1, G.label * 1.4), "#ffe9a8"); };
 
   /* ---- the hands. They are held in front of everybody, so that one can see who belongs together ---- */
   const inside = e => e.mode === "cocoon" || e.mode === "egg" || e.mode === "emerge", near = (s, e) => s.one.ids.map(id => who(s, id)).sort((p, q) => hypot(p.x - e.x, p.y - e.y) - hypot(q.x - e.x, q.y - e.y))[0];
@@ -104,6 +137,17 @@ export function makeCompany(c, v, { body, spark, ring, puff, splash, squeeze, te
     // whoever has just been greeted would like to meet somebody
     const h = s.hello, e = h && who(s, h.id), left = h ? LISTENS - (n - h.at) : 0; if (e && left > 0 && !s.deals.some(d => d.kind === "meet" && (d.a === e.id || d.b === e.id)) && !(s.one && ["ring", "cocoon", "emerge", "sleep", "rise"].includes(s.one.mode) && e.mode === "one")){
       const all = me.within(s, e) && G, r = all ? G.B.R * 1.62 : e.r * 1.85, x = all ? s.one.x : e.x, y = all ? s.one.y - G.B.R * .3 : e.y, k = min(1, left / 2, (n - h.at) * 2); c.save(); c.translate(x, y); c.rotate(v.t * .7); c.globalAlpha = k; c.lineCap = "round"; const gap = TAU * r / 12; c.setLineDash([gap * .5, gap * .5]); for (const [w, col] of [[9, INK], [5, "#ffe27a"]]){ c.beginPath(); c.arc(0, 0, r + 3 * sin(v.t * 4), 0, TAU); c.lineWidth = w; c.strokeStyle = col; c.stroke(); } c.restore(); }
+  };
+  const dots = (x1, y1, x2, y2, col, w, run) => { c.setLineDash([.1, 11]); c.lineDashOffset = -run; c.lineCap = "round"; for (const [k, q] of [[w + 3, "rgba(23,20,43,.55)"], [w, col]]){ c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.lineWidth = k; c.strokeStyle = q; c.stroke(); } c.setLineDash([]); };
+  const halo = (x, y, r, a = 1) => { c.save(); c.translate(x, y); c.rotate(v.t * .8); c.globalAlpha = a; c.lineCap = "round"; const gap = TAU * r / 10; c.setLineDash([gap * .5, gap * .5]); for (const [w, col] of [[7.6, INK], [4.2, "#ffe27a"]]){ c.beginPath(); c.arc(0, 0, r + 2.4 * sin(v.t * 5), 0, TAU); c.lineWidth = w; c.strokeStyle = col; c.stroke(); } c.restore(); };
+  // where the mark of one of them is: outside, on the side where it sits
+  const over = (s, e) => { const o = s.one, dx = e.x - o.x, dy = e.y - o.y, d = hypot(dx, dy), a = d < 14 ? -PI / 2 : Math.atan2(dy, dx), r = e.r + 27; return [clamp(e.x + cos(a) * r, 26, s.W - 26), clamp(e.y + sin(a) * r + 11, s.top + 30, s.bed - 8)]; };
+  me.marks = (s, only) => {                  // and `only` one of the two beside it, when the tank waits for you to tap that one
+    const o = s.one; if (!on(s) || !me.is(s) || !o.spots) return; const n = beatOf(s); for (const q of o.spots){
+      const a = who(s, q.a), b = q.b === null ? null : who(s, q.b), g = thing(s, q.k); if (!a || !g) continue; const u = min(1, (n - q.at) * 1.6), from = e => { const d = hypot(g.x - e.x, g.y - e.y) || 1; return [e.x + (g.x - e.x) / d * e.r, e.y + (g.y - e.y) / d * e.r]; }, r = g.r || CRUMB; { const [x, y] = from(a); dots(x, y, mix(x, g.x, u), mix(y, g.y, u), b ? "#ffe27a" : "#fffdf0", 3.4, v.t * 26); }
+      if (b){ const w = min(1, (n - q.m) * 2.2), [x, y] = from(b), k = clamp((n - q.m) / LOOKS, 0, 1); dots(x, y, mix(x, g.x, w), mix(y, g.y, w), "#ffe27a", 3.4, v.t * 26); c.beginPath(); c.arc(g.x, g.y, mix(46, r + 9, soft(k)), 0, TAU); c.lineWidth = 6; c.strokeStyle = INK; c.stroke(); c.lineWidth = 3; c.strokeStyle = "#ffe27a"; c.stroke(); continue; }
+      const [x, y] = over(s, a); text("?", x, y + 3 * sin(v.t * 6), 42 * back(u), 1, "#fff6c8"); if (q.help) for (const id of beside(o, q.a)) if ((only === undefined || only === id) && !o.spots.some(z => z.a === id || z.b === id)){ const e = who(s, id); halo(e.x, e.y, e.r * 1.16, min(1, (n - q.at) * .9)); }
+    }
   };
   me.words = () => { for (const w of words){ const u = w.t / 2; text(w.say, w.x, w.y - 34 * soft(u * 1.3), 34 * back(min(1, w.t * 4)), 1 - u ** 4, PAINT[w.cap].light); } };
 

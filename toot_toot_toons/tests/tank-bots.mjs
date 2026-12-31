@@ -3,7 +3,7 @@
 //
 //   node tests/tank-bots.mjs [how many tanks each]                  until all five are grown
 //   node tests/tank-bots.mjs together [how many tanks each] [days]  whole lives, and what they become once they can share
-import { newTank, advance, feed, poke, dayOf, sunUp, beatOf, inTurn, turnTo, lookAngle, awake, bodyFor, who, WAYS, STEP, TURN, BEAT } from "../aquarium/sim.mjs"; import { settle } from "../aquarium/family.mjs"; import { chainOf } from "../aquarium/together.mjs"; import { fileURLToPath } from "node:url"; import { execFile } from "node:child_process";
+import { newTank, advance, feed, poke, dayOf, sunUp, beatOf, inTurn, turnTo, lookAngle, awake, bodyFor, who, WAYS, STEP, TURN, BEAT } from "../aquarium/sim.mjs"; import { settle } from "../aquarium/family.mjs"; import { chainOf } from "../aquarium/together.mjs"; import { beside, sure } from "../aquarium/dock.mjs"; import { fileURLToPath } from "node:url"; import { execFile } from "node:child_process";
 
 const rng = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 export const BOTS = {
@@ -27,6 +27,8 @@ export const BOTS = {
   friend:r => { const care = BOTS.carer(r); let at = 8; return s => { care(s); if (s.t < at) return; at = s.t + 6 + 8 * r(); const e = s.eyes[Math.floor(5 * r())]; poke(s, e.id, e.x + e.r * (r() - .5), e.y + e.r * (r() - .5)); }; },
   // the carer, who also introduces two of them to each other now and then, for as long as there are some who do not hold hands
   host:(r, idle = 0) => { const care = BOTS.carer(r, WAYS, () => null, idle); let at = 0, next = null; return s => { care(s); if (!s.share || s.t < at) return; const say = e => poke(s, e.id, e.x + e.r * (r() - .5), e.y + e.r * (r() - .5)); if (next !== null){ const e = who(s, next); next = null; if (e && awake(e)) say(e); at = s.t + 14 + 20 * r(); return; } const here = s.eyes.filter(awake), a = here[Math.floor(r() * here.length)], b = a && here.filter(e => e !== a && !(chainOf(s, a.id) || []).includes(e.id))[0]; if (!b){ at = s.t + 5; return; } say(a); next = b.id; at = s.t + 1 + 1.5 * r(); }; },
+  // the host, who also helps the great one, once there is a dock: when one of its eyes wonders, one to two and a half seconds later the eye on one side of it is called
+  helper:(r, idle = 0) => { const host = BOTS.host(r, idle); let at = 0, seen = ""; return s => { host(s); const o = s.one, q = o && o.spots && o.spots.find(q => q.b === null && !beside(o, q.a).some(m => sure(s, q.a, m))); if (!q){ seen = ""; return; } if (seen !== q.k + ":" + q.at){ seen = q.k + ":" + q.at; at = s.t + 1 + 1.5 * r(); } else if (s.t >= at){ at = 1e9; const e = who(s, beside(o, q.a)[Math.floor(r() * 2)]); poke(s, e.id, e.x + e.r * (r() - .5), e.y + e.r * (r() - .5)); } }; },
 };
 // five who were looked after until they were grown, on the morning on which they find out that they can share. (The year in between is left out)
 export function year(seed, { W, H } = {}){ const s = newTank({ seed, W, H }), bot = BOTS.carer(rng(seed * 7919 + 13)); while (!(s.done && inTurn(s) > TURN - 5)){ bot(s); advance(s, .1); } settle(s); s.fam.years = 1; s.said = []; return s; }
@@ -37,15 +39,15 @@ export function raise(name, seed, { W, H, days = 12 } = {}){
 }
 const alone = process.argv[1] === fileURLToPath(import.meta.url), mid = a => [...a].sort((x, y) => x - y)[a.length >> 1], SIZES = [{ W:1041, H:595 }, { W:498, H:803 }];
 if (alone && process.argv[2] === "together"){
-  const N = Number(process.argv[3]) || 6, days = Number(process.argv[4]) || 42, one = process.argv[5], jobs = ["host", "carer", "casual", "nobody"].flatMap(b => SIZES.map((_, i) => i + ":" + b));
+  const N = Number(process.argv[3]) || 6, days = Number(process.argv[4]) || 42, one = process.argv[5], jobs = ["helper", "host", "carer", "casual", "nobody"].flatMap(b => SIZES.map((_, i) => i + ":" + b));
   if (!one){ const said = {}, todo = [...jobs]; await Promise.all(Array.from({ length:5 }, async () => { while (todo.length){ const j = todo.shift(); said[j] = await new Promise(y => execFile(process.execPath, [process.argv[1], "together", String(N), String(days), j], (e, out, err) => y(out + err))); } })); for (const j of jobs) process.stdout.write(said[j]); process.exit(); }
-  const [i, name] = one.split(":"), size = SIZES[i], n = {}, first = { share:[], hands:[], gather:[], egg:[], ring:[] }, lives = [], ends = {}, colours = [], left = []; let least = 9, most = 0, all = 0, still = 0;
+  const [i, name] = one.split(":"), size = SIZES[i], n = {}, first = { share:[], hands:[], gather:[], egg:[], ring:[], crossed:[] }, lives = [], ends = {}, colours = [], left = []; let least = 9, most = 0, all = 0, still = 0;
   for (let seed = 1; seed <= N; seed++){ const r = rng(seed * 7919 + 13), begin = BOTS.carer(r), bot = name === "nobody" ? begin : BOTS[name](r), s = newTank({ seed, ...size }), at = {}; let from = null, kids = 0;
-    while (dayOf(s) < days){ if (!s.fam) begin(s); else if (name !== "nobody") bot(s); for (const e of advance(s, .1)){ if (!s.share && e.type !== "sunrise") continue; n[e.type] = (n[e.type] || 0) + 1; at[e.type] ??= dayOf(s) - (s.share || dayOf(s)) + 1; if (e.type === "whole") from = [dayOf(s), e.ids.length]; if (e.type === "ring" || e.type === "apart"){ lives.push(dayOf(s) - from[0] + 1); ends[e.type] = (ends[e.type] || 0) + 1; if (e.type === "ring"){ colours.push(new Set(s.great.at(-1).kids.map(id => who(s, id).cap)).size); kids++; } } }
+    while (dayOf(s) < days){ if (!s.fam) begin(s); else if (name !== "nobody") bot(s); for (const e of advance(s, .1)){ if (!s.share && e.type !== "sunrise") continue; n[e.type] = (n[e.type] || 0) + 1; at[e.type] ??= dayOf(s) - (s.share || dayOf(s)) + 1; if (e.type === "whole") from = [dayOf(s), e.ids.length]; if (["ring", "crossed", "apart"].includes(e.type)){ lives.push(dayOf(s) - from[0] + 1); ends[e.type] = (ends[e.type] || 0) + 1; if (e.type !== "apart"){ colours.push(new Set(s.great.at(-1).kids.map(id => who(s, id).cap)).size); kids++; } } }
       if (s.share){ all++; const h = s.eyes.filter(e => e.mode !== "rise").length; least = Math.min(least, h); most = Math.max(most, h); } }
     for (const k in first) first[k].push(k === "share" ? s.share || 99 : at[k] ?? 99); left.push(s.eyes.length); if (!kids && name !== "nobody") still++; }
   const spread = a => { const q = [...a].sort((x, y) => x - y); return q[0] + "/" + mid(q) + "/" + q.at(-1); }, per = k => ((n[k] || 0) / (n.sunrise || 1)).toFixed(1);
-  console.log(`${size.W}x${size.H} ${name.padEnd(7)} share on day ${spread(first.share)}; then hands on day ${spread(first.hands)}, a ring ${spread(first.gather)}, an egg ${spread(first.egg)}, in the sky ${spread(first.ring)}`);
+  console.log(`${size.W}x${size.H} ${name.padEnd(7)} share on day ${spread(first.share)}; then hands on day ${spread(first.hands)}, a ring ${spread(first.gather)}, an egg ${spread(first.egg)}, in the sky ${spread(first.ring)}, over the dock ${spread(first.crossed)}`);
   console.log(`    ends ${JSON.stringify(ends)}, it lives ${lives.length ? spread(lives) : "-"} days, ${colours.length ? spread(colours) : "-"} colours among the five; never yet ${still} of ${N}; living ${least} to ${most}, at the end ${spread(left)}`);
   console.log(`    a day: ask ${per("ask")} refuse ${per("refuse")} give ${per("give")} hands ${per("hands")} born ${per("born")} out ${per("out")} bump ${per("bump")} eat ${per("eat")}`); process.exit();
 }

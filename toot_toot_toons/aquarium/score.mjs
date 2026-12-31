@@ -6,7 +6,7 @@
 //
 // A note is { s (which sound), t (seconds after the event), n (the pitch, if it is moved to one), v (how loud), x (left
 // -1 to right 1), air (above the water), far (in a dream), slow (seconds to come in), cut (seconds until it is let go) }.
-import { BEAT, DAY, TURN, beatOf, inTurn, known } from "./sim.mjs"; import { TIMES } from "./sound-times.js";
+import { BEAT, DAY, TURN, beatOf, inTurn, known } from "./sim.mjs";  import { TIMES } from "./sound-times.js";
 
 export const HOME = [0, 1, 2, 3, 4].map(i => TIMES["name" + i + i][2]);                  // the note that goes with each colour
 const called = e => "name" + e.cap + e.iris, tone = e => e.gen ? Math.round(-9 * Math.log2(e.big || 1)) + (e.adult ? 0 : 3) : 0, noteOf = e => HOME[e.cap] + tone(e);      // the small ones have high voices, and the first five are neither small nor big
@@ -26,7 +26,7 @@ const tuneOf = (p, root, t0 = 0) => TUNES[p.kind].map(([at, d, len]) => ({ t:t0 
 export function songOf(e){ const root = rootOf(e), out = []; e.pages.slice(0, 3).forEach((p, i) => { for (const [at, d, len] of TUNES[p.kind]) out.push({ at:2 * i + at, n:deg(root, d), len }); }); return { notes:out, beats:2 * Math.min(3, e.pages.length) }; }
 const sung = (e, v, x, t0 = 0, more = {}) => { const { notes, beats } = songOf(e); return [...notes.map(q => ({ s:"sing" + e.iris, t:t0 + q.at * BEAT, n:q.n, v, x, cut:q.len * BEAT * .95, ...more })), says(e, v * 1.3, x, { t:t0 + beats * BEAT, ...more })]; };
 
-const min = Math.min, crowd = s => s.eyes.length > 5 ? .6 : 1, side = (s, x) => (x / s.W * 2 - 1) * .7;
+const min = Math.min, crowd = s => s.eyes.length > 5 ? .6 : 1, side = (s, x) => x > s.W ? .1 : (x / s.W * 2 - 1) * .7;          // whoever is out there on the way is in the middle, for then one looks at nothing else
 // while all five sing together, everything else keeps its voice down
 export const hear = (e, s) => { const list = notesOf(e, s); return s.done && e.type !== "all" && beatOf(s) < s.party ? list.map(q => ({ ...q, v:q.v * .42 })) : list; };
 function notesOf(e, s){
@@ -92,7 +92,7 @@ function notesOf(e, s){
     case "whole": return [{ s:"crack", v:.55, x }, { s:"grand", t:.4, v:.62, x:x * .3 }, ...e.ids.map((id, i) => ({ s:called(known(s, id)), n:near(noteOf(known(s, id)), tones), half:0, t:(4 + i / 2) * BEAT, v:.46, x }))];
     // it swims with one deep breath, and in it are the voices that all of them swim with
     case "throb": return [{ s:"whoom", n:near(48, tones), v:.3 * e.power, x }, ...e.ids.map((id, i) => ({ s:"swim" + known(s, id).cap, n:near(noteOf(known(s, id)) - 5, tones), t:.04 + i * .055, v:.05, x }))];
-    case "spot": return [{ s:"see", n:home + 2, v:.34, x }];
+    case "spot": { const o = s.one, two = o && e.by.length > 1; return [{ s:"see", n:home + 2, v:.34, x }, ...(two ? o.ids.filter(id => !e.by.includes(id)).map((id, i) => ({ s:"see", n:near(Math.round(60 + (noteOf(known(s, id)) - 60) * .6), tones), t:.16 + .08 * i, v:.2, x })) : [])]; }          // if two of them are sure, all the others say ooh as well
     case "lunge": return [{ s:"jet", n:40, v:.3, x }, { s:"whoom", n:near(43, tones), v:.3, x }];
     case "choir": return e.ids.flatMap((id, i) => sung(known(s, id), .11, x, (i % 2) * 2 * BEAT));
     case "called": return e.ids.map((id, i) => ({ s:called(known(s, id)), n:near(noteOf(known(s, id)), [0, 2, 4, 7, 9]), half:0, t:i * BEAT / 2, v:.8, x:0 })).concat(e.ids.flatMap((id, i) => sung(known(s, id), .24, 0, (Math.ceil(e.ids.length / 2) + 1 + (i % 2) * 2) * BEAT)));
@@ -105,6 +105,29 @@ function notesOf(e, s){
     case "lay": return [{ s:"plop", n:near(57 + 2 * e.i, tones), v:.42, x }, { s:"name" + e.cap + e.iris, n:HOME[e.cap] + 5, t:BEAT / 2, v:.3, x }];
     case "soar": return [{ s:"rise", v:.44, x }, ...e.ids.flatMap((id, i) => sung(known(s, id), .13, x, (1 + 2 * (i % 2)) * BEAT))];
     case "ring": return e.ids.map((id, i) => ({ s:"ting", n:deg(67, 2 * i), t:i * BEAT / 2, v:.17, x:-.6 + 1.2 * i / e.ids.length, air:true }));
+    // somebody is at work up there on the right. Knuckles, a saw, a hammer, a rope; and then the splash
+    case "noise": return noise(e, s, tones);
+    case "foam": return [...Array.from({ length:5 + 2 * e.n }, (_, i) => ({ s:"bloop" + (1 + i % 3), n:deg(60, i % 7), t:i * .13, v:.13, x:.4 + .05 * (i % 3) })), ...(e.n > 1 ? [{ s:"tee", t:1.6, n:76, v:.12 * e.n, x:.45 }] : []), ...(e.n > 2 ? [{ s:"tee", t:2.1, n:83, v:.26, x:.5 }, { s:"peek", t:2.7, v:.3, x:.42 }] : [])];
+    // who lives in there; and what the eyes of the great one make of it: one asks, and the one beside it asks as well
+    case "glim": return [{ s:"pop", n:72, v:.2, x }, { s:"peek", t:.24, n:76 + e.k % 3 * 2, v:.34, x }];
+    case "tickle": return [{ s:"tee", v:.46, x }];
+    case "wonder": return [{ s:"hm", n:home, v:e.help ? .5 : .2, x }];
+    case "both": { const q = known(s, e.to); return q ? [{ s:"hm", n:Math.round(60 + (noteOf(q) - 60) * .6) + 2, v:e.by === "sure" ? .22 : .46, x:side(s, q.x) }] : []; }
+    case "verdict": { const q = known(s, e.to), n = q ? Math.round(60 + (noteOf(q) - 60) * .6) : home; return e.light ? [{ s:"aha", n:near(home, tones), v:.36, x }, { s:"aha", n:near(n + 4, tones), t:.09, v:.32, x }, ...(e.all ? [{ s:"ting", n:79, t:.34, v:.14, x }] : [])] : [{ s:"tee", v:.44, x }, { s:"see", n:home - 3, t:.34, v:.2, x }, { s:"see", n:n - 3, t:.42, v:.18, x }]; }
+    case "unsure": return [{ s:"hmpf", n:home - 5, v:.16, x }];
+    case "vanish": return [{ s:"huh", n:home - 4, v:.16, x }];
+    case "burst": return [{ s:"pop", n:72, v:.42, x }, { s:"tee", n:84, t:.1, v:.5, x }, { s:"aww", n:home - 6, t:.7, v:.24, x }];
+    // two stitches for a seam, a note higher for each, and a breath of air for the bubble under the dock. With the last of them it is done
+    case "sewn": return [{ s:"stitch", n:62, v:.3, x }, { s:"stitch", t:.2, v:.34, x }, { s:"ting", n:deg(67, e.n - 1), t:.42, v:.18, x }, { s:"blow", n:58 - e.n, t:.5, v:.26, x:.5 }, ...(e.n === e.of ? [{ s:"tada", t:BEAT * 2, v:.4, x:x * .4 }, ...[0, 2, 4, 5].map((d, i) => ({ s:"ting", n:deg(72, d), t:(2 + i / 4) * BEAT, v:.13, x }))] : [])];
+    // out of the water: it takes hold, and up it goes, one hup for each of its eyes. Then it walks, and says its name to it
+    case "leaves": return [{ s:"whoom", n:43, v:.42, x }, ...e.ids.flatMap((id, i) => sung(known(s, id), .13, x, (1 + 2 * (i % 2)) * BEAT))];
+    case "hold": return [0, 1, 2].map(i => ({ s:"slap", n:50 - i, t:i * .13, v:.3 + .06 * i, x:.45, air:true }));
+    case "heave": return [{ s:"hup", n:near(50 + 2 * e.i, tones), v:.62, x:.4, air:e.i > 1 }, { s:called(o), ...(tone(o) ? { n:own } : {}), half:0, t:.13, v:.34, x:.4, air:e.i > 1 }, { s:"slap", t:.34, v:.44, x:.42, air:true }, { s:"plip", n:near(67 + e.i, tones), t:.6, v:.1, x:.3 }];
+    case "upon": return [{ s:"tada", v:.5, x:.2, air:true }, ...e.ids.slice(0, 4).map((id, i) => ({ s:"giggle", n:Math.round(60 + (noteOf(known(s, id)) - 60) * .6), t:(1 + i / 4) * BEAT, v:.24, x:.1 * i, air:true }))];
+    case "step": { const l = s.one ? s.one.ids : [], q = l.length && known(s, l[e.i % l.length]), b = chordAt(inTurn(s))[0]; return [{ s:"slap", n:e.i % 2 ? 53 : 48, v:.36, x:e.i % 2 ? .2 : -.1, air:true }, { s:"bass", n:e.i % 2 ? b + (b > 43 ? -5 : 7) : b, v:.36, x:0, air:true }, ...(q ? [{ s:called(q), n:near(clampTo(HOME[q.cap], 55 + WALK[e.i % 12]), tones), half:0, v:.42, x:.1, air:true }] : [])]; }
+    case "leap": return (s.one ? s.one.ids : []).slice(0, 3).map((id, i) => ({ s:"whee", n:[57, 62, 66][i] - 2, t:i * .05, v:.4 - .06 * i, x:.2 * i - .1, air:true }));
+    case "plunge": return [{ s:"crash", n:54, v:.62, x:.1, air:true }, { s:"whoom", n:43, t:.2, v:.4, x:.1 }];
+    case "crossed": return [{ s:"hello", v:.66, x:.1 }, ...[0, 1, 2].map(i => ({ s:"morning", n:55 + 5 * i, t:(2 + i / 2) * BEAT, v:.24, x:.3 - .3 * i })), ...e.ids.slice(0, 6).map((id, i) => ({ s:"ting", n:deg(67, 2 * i), t:(3 + i / 2) * BEAT, v:.13, x:.4 - .1 * i, air:true }))];
     // two of them have something to spare; each says its half of a name, and then somebody says all of it
     case "swell": return [{ s:"bloop3", n:near(60, tones), v:.07, x }];
     case "bud": return [{ s:"bloop1", n:near(60, tones), v:.16, x }, { s:"bloop2", n:near(67, tones), t:BEAT / 2, v:.16, x }];
@@ -131,6 +154,19 @@ function dreamt(e, s, o, x, home, own){
   const what = { up:() => [at(3, "see", .2, home), ...eats(4)], along:() => [at(3, "swim" + by.cap, .2, HOME[by.cap]), at(3.5, "swim" + by.cap, .2, HOME[by.cap] + 2), ...eats(4)], down:() => [at(3, "dunk", .16), ...eats(4)], friend:() => [at(3, "boing", .22), at(3.75, "boing", .22, 55)], ride:() => [at(3, "whee", .22, home - 5), ...[0, 1, 2, 3, 5, 6].map((d, i) => at(3 + i * .25, "bloop" + (1 + i % 3), .12, deg(60, d)))],
     moon:() => [at(2.75, "hum" + by.iris, .2, undefined, { slow:.5 }), at(4, "ting", .09, 76), at(6, "ting", .09, 79)], hungry:() => [at(3, "whimper", .2, home), ...(p.saved ? [at(5, "tup", .2), at(6, "revive", .22, home - 3)] : [])], you:() => [at(3, "knock", .24), at(3.5, "knock", .24), at(4.5, "giggle", .2, home)] }[p.kind]();
   return [...up, at(1.5, called(by), .22, noteOf(by) - 2), ...what, ...(p.o && p.kind !== "ride" ? [at(5.5, called(p.o), .18, noteOf(known(s, p.o.id) || p.o) - 2)] : [])];
+}
+// how it comes: what one hears of it up there, at the moments at which one can see something of it as well (pier.js). And whoever is asleep down there asks what that is
+const WALK = [0, 0, 2, 5, 7, 7, 5, 2, 0, 2, 5, 9], clampTo = (own, to) => Math.max(own - 10, min(own + 10, to));
+function noise(e, s, tones){
+  const up = (s, t, v, n, more) => ({ s, t, v, ...(n === undefined ? {} : { n }), x:.6, air:true, ...more }), l = s.eyes, asks = (i, t, v) => { const q = l.length && l[i % l.length]; return q ? [{ s:"hm", n:Math.round(60 + (noteOf(q) - 60) * .5) + 2, t, v, x:side(s, q.x), far:true }] : []; };
+  switch (e.what){
+    case "knock": return [0, 1, 2].map(k => up("rap", .02 + k * BEAT / 2, .4 + .12 * (e.i ? 1 : 0) + .06 * k, 53 + 2 * k)).concat(asks(e.i, 2.4 * BEAT, .3), e.i ? asks(e.i + 1, 2.9 * BEAT, .26) : []);
+    case "saw": return [up("saw", 0, .3)]; case "hammer": return [...[.02, .46, .9].map((t, i) => up("nail", t, .5, 56 + 4 * i)), up("plip", 1.5, .2, 72)];
+    case "winch": return [up("winch", 0, .42)]; case "snap": return [up("snap", 0, .62)]; case "fall": return [up("fall", 4 * BEAT - TIMES.fall[1], .46)];
+    // the pump gets a fright and comes down again; and all of them have woken up
+    case "splash": return [up("crash", 0, .86, 47), { s:"crash", n:43, t:.14, v:.4, x:.5 }, up("boing", .1, .4, 57), up("dunk", .95, .5, 45), up("dunk", 1.35, .3, 47), ...l.slice(0, 5).map((q, i) => ({ s:"huh", n:Math.round(57 + (noteOf(q) - 60) * .5), t:1.7 + i * .16, v:.24, x:side(s, q.x) }))];
+    case "lamp": return [up("open", 0, .3, 67), ...[79, 84, 88].map((n, i) => up("ting", (i + 1) * BEAT / 2, .2 - .03 * i, near(n, tones)))];
+  } return [];
 }
 /* What goes on by itself: beat `n` since the start */
 export function beat(n, s){

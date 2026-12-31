@@ -11,14 +11,16 @@
 // them, and in the morning there is an egg in it with that story. When there are five it lays them on the stones and goes up
 // among the stars, and there is a tank with five eggs at the bottom of it.
 //
+// That is how the first one ends. After it there is a dock, and with that comes another way of looking, and another way out (dock.mjs).
+//
 // A tank in which nobody shares yet has `share` null, and then nothing in here does anything at all.
 import { BEAT, CONE, CRUMB, DAY, STEP, WAYS, awake, beatOf, between, clamp, current, dayOf, inTurn, rnd, say, set, sight, turnTo, who } from "./sim.mjs";
-import { FIRST, bear, christen, hand, nameOf, star } from "./family.mjs"; import { SURE, UNSURE, fold } from "./learn.mjs";
+import { FIRST, bear, christen, hand, nameOf, star } from "./family.mjs"; import { SURE, UNSURE, fold } from "./learn.mjs"; import { ahead, asked, called, climbs, docks, floats, nearer, notices, on, ready, sees, sewn, thing, waits } from "./dock.mjs";
 const TAU = Math.PI * 2, UP = -Math.PI / 2, { cos, sin, atan2, hypot, min, max, abs, exp } = Math;
 
 export const FIVE = 5, EGGS = 5, GIFT = .2, NEED = .42, PLENTY = .54, HEAR = 340, GAP = 46, ROOM = 34;       // how many make a ring, and how many eggs; what a gift is worth; how hungry one must be to ask, and how full to be asked; how far a call goes; and how long two arms are that hold each other
 export const LISTENS = 16, WHOLE = .35, ARMS = 95;                                                       // for how many beats one that was greeted waits to meet somebody; how full the great one must be to dream; how far its arms reach past its eyes
-export const fresh = () => ({ share:null, gave:0, gaveAt:0, hello:null, deals:[], hands:[], one:null, eggs:[], great:[], cards:[], gift:null });
+export const fresh = () => ({ share:null, gave:0, gaveAt:0, hello:null, deals:[], hands:[], one:null, eggs:[], great:[], cards:[], gift:null, dock:null });
 
 /* ---- who holds whom. A chain is a list, and each holds the hands of the one before it and the one after it ---- */
 const far = (a, b) => hypot(a.x - b.x, a.y - b.y);
@@ -50,7 +52,7 @@ export function asks(s, e, n){
 }
 // you have said hello to one of them; and if you had just said it to another one, those two come together
 export function hello(s, e){
-  if (!s.share) return; const h = s.hello, o = h && beatOf(s) - h.at < LISTENS && who(s, h.id); s.hello = { id:e.id, at:beatOf(s) }; if (!o || o === e || o.mode === "one" && e.mode === "one") return;
+  if (!s.share || asked(s, e)) return; const h = s.hello, o = h && beatOf(s) - h.at < LISTENS && who(s, h.id); s.hello = { id:e.id, at:beatOf(s) }; if (!o || o === e || o.mode === "one" && e.mode === "one") return;
   if (related(s, o, e)) return void say(s, "squeeze", { id:o.id, to:e.id }); if (s.deals.some(d => d.kind === "meet" && [d.a, d.b].includes(o.id) && [d.a, d.b].includes(e.id))) return; s.deals.push({ a:o.id, b:e.id, kind:"meet", at:0, step:-1 }); say(s, "meet", { id:o.id, to:e.id });
 }
 function deal(s, d, n){
@@ -79,7 +81,7 @@ export function social(s, n, bt){
     let best = null, top = 0; for (const a of s.eyes) for (const b of s.eyes) if (a.id < b.id && free(s, a) && free(s, b) && !busy(s, a.id) && !busy(s, b.id) && !related(s, a, b) && trusts(a, b) >= SURE && trusts(b, a) >= SURE){ const q = trusts(a, b) + trusts(b, a) - far(a, b) / 9; if (q > top){ top = q; best = [a, b]; } }
     if (best) s.deals.push({ a:best[0].id, b:best[1].id, kind:"hands", at:n, step:1 });
   }
-  if (!s.gave && bt >= 18 && bt < DAY - 20 && !s.deals.length) findOut(s, n); if (s.one) grows(s, n, bt);
+  if (!s.gave && bt >= 18 && bt < DAY - 20 && !s.deals.length) findOut(s, n); if (s.great.length) docks(s, n, bt); if (s.one) grows(s, n, bt);
 }
 // somebody has to be the first. It is the emptiest of them, and the one near it that has the most
 function findOut(s, n){
@@ -91,7 +93,7 @@ function findOut(s, n){
 const pull = (e, x, y) => { if (e.mode !== "one" && e.mode !== "out" && e.mode !== "cocoon"){ e.vx += x; e.vy += y; } };
 export function together(s){
   for (const d of s.deals){ if (d.step < 1) continue; const a = who(s, d.a), b = who(s, d.b); if (!a || !b) continue; const dx = b.x - a.x, dy = b.y - a.y, q = hypot(dx, dy) || 1, v = clamp((q - a.r - b.r - GAP) * 1.7, -60, 170), k = STEP * 2.6; for (const [e, z] of [[a, 1], [b, -1]]) if (e.mode === "swim") pull(e, (z * dx / q * v - e.vx) * k, (z * dy / q * v - e.vy) * k); }
-  for (const c of s.hands) for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) (j === i + 1 ? tie : room)(s, who(s, c[i]), who(s, c[j])); if (!s.one) return;
+  for (const c of s.hands) for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) (j === i + 1 ? tie : room)(s, who(s, c[i]), who(s, c[j])); if (s.dock) floats(s); if (!s.one) return;
   for (const id of s.one.guests){ const e = who(s, id); if (e) tie(s, nearest(s, e), e); } goes(s);
 }
 // two arms that hold each other: they give a little, and what there is to eat goes from the full one to the empty one
@@ -136,11 +138,16 @@ function grows(s, n, bt){
   if (o.mode === "cocoon"){ if (bt === 8){ now(s, "emerge", 4 * BEAT); o.day = dayOf(s); o.out = s.t; o.energy = max(o.energy, .55); s.party = n + 20; say(s, "whole", { ids:[...o.ids], name:o.name, x:o.x, y:o.y }); } else if (n % 8 === 0) say(s, "stir", { ids:[...o.ids], x:o.x }); return; }
   if (bt === 1) o.fed = {}; if (bt === 2 && o.mode === "sleep") now(s, "swim"); if (bt === DAY + 3 && ["swim", "wind", "jet", "grab", "gulp"].includes(o.mode)){ o.crumb = null; now(s, "sleep"); } if (o.mode === "sleep" && n % 8 === 0) say(s, "stir", { ids:[...o.ids], x:o.x });
   if (o.mode === "swim" && (n + 40) % 64 === 0) say(s, "choir", { ids:[...o.ids], x:o.x });
-  if (bt === DAY - 7 && o.mode !== "lay") joins(s);
-  // when it has five, it lays them on the stones, one by one, and goes
-  if (bt === DAY - 18 && s.eggs.length >= EGGS){ o.crumb = null; o.guests = []; o.from = n; now(s, "lay"); say(s, "laying", { name:o.name, x:o.x }); }
-  if (o.mode === "lay" && n - o.from >= 7 && (n - o.from) % 2 === 1){ const i = (n - o.from - 7) / 2, e = s.eggs[i]; if (e){ e.x = o.x; e.y = o.y + o.R * .7; e.vx = 0; e.vy = 30; e.to = s.W * (.17 + .15 * i); say(s, "lay", { i, x:e.x, y:e.y, name:e.name, cap:e.cap, iris:e.iris }); } else if (i >= s.eggs.length){ now(s, "rise", 13 * BEAT); say(s, "soar", { ids:[...o.ids], name:o.name, x:o.x }); } }
+  if (bt === DAY - 7 && o.mode !== "lay" && o.mode !== "rise") joins(s);
+  // when it has five, it lays them on the stones, one by one, and goes. If it can get up on the dock that takes longer, so it begins earlier
+  const over = ready(s); if (bt === DAY - (over ? 30 : 18) && s.eggs.length >= EGGS){ o.crumb = null; o.guests = []; o.from = n; if (over) o.over = { n:-1, h:-1, x:0, y:0 }; now(s, "lay"); say(s, "laying", { name:o.name, x:o.x, ...(over ? { over } : {}) }); }
+  if (o.mode === "lay" && n - o.from >= 7 && (n - o.from) % 2 === 1){ const i = (n - o.from - 7) / 2, e = s.eggs[i]; if (e){ e.x = o.x; e.y = o.y + o.R * .7; e.vx = 0; e.vy = 30; e.to = s.W * (.17 + .15 * i); say(s, "lay", { i, x:e.x, y:e.y, name:e.name, cap:e.cap, iris:e.iris }); } else if (i >= s.eggs.length && o.over){ now(s, "rise"); Object.assign(o.over, { x:o.x, y:o.y }); s.party = n + 32; say(s, "leaves", { ids:[...o.ids], name:o.name, x:o.x }); } else if (i >= s.eggs.length){ now(s, "rise", 13 * BEAT); say(s, "soar", { ids:[...o.ids], name:o.name, x:o.x }); } }
+  if (o.over && o.mode === "rise" && o.x < s.W + o.R) for (const e of s.eyes) if (e.mode === "swim" && !e.owl && e.mate === null) Object.assign(e, { look:"at", at:o.ids[0], next:n + 2 });          // those who stay look after it
+  if (on(s)){ const w = notices(s, n, bt); if (w && !dealing(s)) after(s, w.key, w.by); }          // and what it goes after is what its eyes agree about
 }
+const dealing = s => s.deals.some(d => d.step > 0 && (s.one.ids.includes(d.a) || s.one.ids.includes(d.b)));
+// there is something, and one or two of its eyes have seen it
+function after(s, k, by){ s.one.crumb = k; if (on(s)) s.one.by = by; now(s, "wind", Math.ceil(beatOf(s) * 2 + .5) / 2 * BEAT - s.t); say(s, "spot", { id:by[0], crumb:k, by }); }
 // whoever holds its hand in the evening, and is grown, is let in
 function joins(s){
   const o = s.one, new5 = [...new Set(o.guests.flatMap(id => chainOf(s, id) || [id]))].map(id => who(s, id)).filter(e => e && e.adult && awake(e)).slice(0, 8 - o.ids.length); if (!new5.length) return;
@@ -161,23 +168,24 @@ export function carry(s, d){ const o = s.one; if (!o) return; const a = who(s, d
 export const drawn = (o, t) => { const p = t - o.pulse, u = clamp(p / .2, 0, 1); return o.push * (p < .2 ? u * u * (3 - 2 * u) : exp(-(p - .2) * 2.3)); };
 const beats = (o, t, push) => { o.pulse = t; o.push = push; };
 export function throbs(s, k){              // it swims on every fourth beat: to and fro, at the depth of whoever caught the last light
-  const o = s.one; if (!o || k % 8 || !["swim", "gulp"].includes(o.mode)) return; const edge = s.wall + o.R * 1.6, e = who(s, o.lead) || people(s)[0]; if (o.x < edge + 30) o.side = 1; if (o.x > s.W - edge - 30) o.side = -1;
+  const o = s.one; if (!o || k % 8 || !["swim", "gulp"].includes(o.mode) || waits(s)) return; const edge = s.wall + o.R * 1.6, e = who(s, o.lead) || people(s)[0]; if (o.x < edge + 30) o.side = 1; if (o.x > s.W - edge - 30) o.side = -1;
   const x = o.side > 0 ? s.W - edge : edge, y = s.top + (s.bed - s.top) * { up:.36, along:.52, down:.7 }[e.form || "along"], a = atan2((y - o.y) * 1.4, x - o.x); o.vx += cos(a) * 84; o.vy += sin(a) * 60 - 8; beats(o, s.t, .8); say(s, "throb", { ids:[...o.ids], power:.8, x:o.x });
 }
 const wayTo = a => abs(turnTo(a, UP)) < .8 ? "up" : abs(turnTo(a, -UP)) < .8 ? "down" : "along";
 function goes(s){                          // where it goes, step by step
-  const o = s.one, t = s.t, c = o.crumb && s.crumbs.find(q => q.id === o.crumb), up = ["swim", "wind", "jet", "grab", "gulp"].includes(o.mode), [cu, cv] = current(s, o.x, o.y), k = 1 - exp(-STEP * (o.mode === "jet" ? .7 : 1)); let tx = 0, ty = 0;
+  const o = s.one, t = s.t, c = o.crumb && thing(s, o.crumb), up = ["swim", "wind", "jet", "grab", "gulp"].includes(o.mode), [cu, cv] = current(s, o.x, o.y), k = 1 - exp(-STEP * (o.mode === "jet" ? .7 : 1)); let tx = 0, ty = 0;
   if (o.mode === "emerge" && t >= o.till) now(s, "swim"); if (o.mode === "gulp" && t >= o.till) now(s, "swim"); if (["wind", "jet", "grab"].includes(o.mode) && (!c || o.mode !== "wind" && t >= o.till)){ o.crumb = null; now(s, "swim"); }
-  if (o.mode === "swim" && o.energy < .95 && !s.deals.some(d => d.step > 0 && (o.ids.includes(d.a) || o.ids.includes(d.b)))) looks(s);
-  if (o.mode === "wind" && t >= o.till){ const d = hypot(c.x - o.x, c.y - o.y), v = clamp((d - o.R - ARMS * .5) * 1.7, 40, 330), a = atan2(c.y - o.y, c.x - o.x); o.vx = cu + cos(a) * v; o.vy = cv + sin(a) * v; beats(o, t, 1.1); now(s, "jet", 1.9); say(s, "lunge", { ids:[...o.ids], power:v / 330, x:o.x }); }
+  if (o.mode === "swim" && o.energy < .95 && !on(s) && !dealing(s)) looks(s); const near = o.mode === "swim" && nearer(s);
+  if (o.mode === "wind" && t >= o.till){ const alone = on(s) && (!o.by || o.by.length < 2), d = hypot(c.x - o.x, c.y - o.y), v = clamp((d - o.R - ARMS * .5) * 1.7, 40, 330) * (alone ? between(s, .72, 1.2) : 1), a = atan2(c.y - o.y, c.x - o.x) + (alone ? between(s, -.18, .18) : 0);          // with one eye it cannot tell how far it is
+    o.vx = cu + cos(a) * v; o.vy = cv + sin(a) * v; beats(o, t, 1.1); now(s, "jet", 1.9); say(s, "lunge", { ids:[...o.ids], power:v / 330, x:o.x }); }
   if (o.mode === "jet" && hypot(c.x - o.x, c.y - o.y) < o.R + ARMS){ o.eater = nearest(s, c).id; now(s, "grab", 2.6); }
   if (o.mode === "grab"){ const e = who(s, o.eater), dx = e.x - c.x, dy = e.y - c.y, d = hypot(dx, dy) || 1, w = STEP * 9; c.vx += (dx / d * 210 - c.vx) * w; c.vy += (dy / d * 210 - c.vy) * w; }
 
   // the ring turns, the cocoon hangs, and it sleeps where there is room for a dream beside it
   const H = home(s); if (o.mode === "ring") o.turn += o.dir * TAU / (18 * BEAT) * clamp((t - o.since) / 2, 0, 1) * STEP;
   if (o.mode === "cocoon" || o.mode === "emerge" || o.mode === "ring"){ tx = (H.x - o.x) * .5; ty = (H.y + (o.mode === "cocoon" ? 5 * sin(t * 1.4) : 0) - o.y) * .5; } else if (o.mode === "sleep"){ const wide = s.W > s.H; tx = clamp(((wide ? s.W * (o.x < s.W / 2 ? .27 : .73) : s.W / 2) - o.x) * .4, -46, 46); ty = clamp((s.top + (s.bed - s.top) * (wide ? .55 : .7) - o.y) * .4, -40, 40); } else if (o.mode === "lay"){ tx = clamp((s.W / 2 - o.x) * .9, -90, 90); ty = clamp((s.bed - o.R * 1.75 - o.y) * .9, -70, 70); }
-  if (o.mode === "rise"){ o.vx += (12 * sin(t * 1.1) - o.vx) * STEP * 2; o.vy += (-(o.y + o.R * 3) / max(.3, o.till - t) - o.vy) * STEP * 2.4; if (t >= o.till) return goesUp(s); }
-  else { const y = s.top + (s.bed - s.top) * { up:.36, along:.52, down:.7 }[(who(s, o.lead) || {}).form || "along"]; o.vx += ((up ? cu * .45 : tx) - o.vx) * k * (up ? 1 : 2.4); o.vy += ((up ? cv * .3 + clamp((y - o.y) * .35, -26, 26) : ty) - o.vy) * k * (up ? 1 : 2.4); }
+  if (o.mode === "rise" && o.over){ if (climbs(s)) return goesUp(s); } else if (o.mode === "rise"){ o.vx += (12 * sin(t * 1.1) - o.vx) * STEP * 2; o.vy += (-(o.y + o.R * 3) / max(.3, o.till - t) - o.vy) * STEP * 2.4; if (t >= o.till) return goesUp(s); }
+  else { const y = s.top + (s.bed - s.top) * { up:.36, along:.52, down:.7 }[(who(s, o.lead) || {}).form || "along"]; o.vx += ((near ? near[0] : up ? cu * .45 : tx) - o.vx) * k * (up ? 1 : 2.4); o.vy += ((near ? near[1] : up ? cv * .3 + clamp((y - o.y) * .35, -26, 26) : ty) - o.vy) * k * (up ? 1 : 2.4); }
   o.x += o.vx * STEP; o.y += o.vy * STEP;
   if (o.mode !== "rise"){ const m = s.wall + (o.mode === "ring" ? o.wide + 44 : o.R * 1.3), hi = s.top + (o.mode === "ring" ? o.wide + 40 : o.R * 1.62), lo = s.bed - o.R * 1.12; if (o.x < m){ o.x = m; o.vx = abs(o.vx) * .4; } if (o.x > s.W - m){ o.x = s.W - m; o.vx = -abs(o.vx) * .4; } if (o.y > lo){ o.y = lo; o.vy = -abs(o.vy) * .3; } if (o.y < hi){ o.y = hi; o.vy = abs(o.vy) * .3; } }
   o.w += (turnTo(o.a, UP + clamp(o.vx / 260, -.42, .42)) * 9 - o.w * 4.2) * STEP; o.a += o.w * STEP;
@@ -188,22 +196,22 @@ function goes(s){                          // where it goes, step by step
 }
 // all its eyes look somewhere else, and one of them sees something
 function looks(s){
-  for (const e of people(s)) for (const c of s.crumbs){ if (c.hang || c.shut) continue; const d = hypot(c.x - e.x, c.y - e.y); if (d > sight(e, s.season === "autumn") + e.r || d > e.r + 60 && abs(turnTo(e.g, atan2(c.y - e.y, c.x - e.x))) > CONE + .4 * e.r / max(d, 1)) continue; s.one.crumb = c.id; now(s, "wind", Math.ceil(beatOf(s) * 2 + .5) / 2 * BEAT - s.t); return say(s, "spot", { id:e.id, crumb:c.id }); }
+  for (const e of people(s)) for (const c of s.crumbs){ if (c.hang || c.shut || !sees(s, e, c)) continue; return after(s, c.id, [e.id]); }
 }
 /* One of those it is made of: it sits in its place, and gives a little when the whole goes */
 export function part(s, e){
   const o = s.one, i = o.ids.indexOf(e.id), q = o.seats[i], t = o.a - UP, ring = o.mode === "ring", tight = o.mode === "cocoon" ? .55 : 1 - .11 * drawn(o, s.t), a = o.turn + o.dir * i * TAU / o.ids.length, x = o.x + (ring ? cos(a) * o.wide : (q.x * cos(t) - q.y * sin(t)) * tight), y = o.y + (ring ? sin(a) * o.wide : (q.x * sin(t) + q.y * cos(t)) * tight), K = ring ? 15 : 95, D = ring ? 6.4 : 9.5;
   e.vx += ((x - e.x) * K - (e.vx - o.vx) * D) * STEP; e.vy += ((y - e.y) * K - (e.vy - o.vy) * D) * STEP; e.x += e.vx * STEP; e.y += e.vy * STEP; if (!ring) e.r += (q.r - e.r) * STEP * 1.6; e.energy = o.energy; e.w = 0; e.a += turnTo(e.a, ring ? UP : o.a) * STEP * 5;
-  const c = o.crumb && s.crumbs.find(q => q.id === o.crumb), next = who(s, o.ids[(i + 1) % o.ids.length]), out = hypot(q.x, q.y) < 14 ? { up:UP, along:0, down:-UP }[e.form] : atan2(q.y, q.x) + t; let g = c ? atan2(c.y - e.y, c.x - e.x) : ring ? atan2(next.y - e.y, next.x - e.x) : out + .62 * sin(s.t * .7 + i * 2.1); if (["sleep", "rise", "cocoon"].includes(o.mode)) g = UP; if (o.mode === "lay") g = -UP + .5 * cos(a);
+  const own = o.spots && o.spots.find(q => q.a === e.id || q.b === e.id), c = own && thing(s, own.k) || o.crumb && thing(s, o.crumb), next = who(s, o.ids[(i + 1) % o.ids.length]), out = hypot(q.x, q.y) < 14 ? { up:UP, along:0, down:-UP }[e.form] : atan2(q.y, q.x) + t; let g = c ? atan2(c.y - e.y, c.x - e.x) : ring ? atan2(next.y - e.y, next.x - e.x) : out + .62 * sin(s.t * .7 + i * 2.1); if (["sleep", "rise", "cocoon"].includes(o.mode)) g = o.over ? ahead(s, o, e) + .3 * sin(s.t * .9 + i * 2.1) : UP; if (o.mode === "lay") g = -UP + .5 * cos(a);
   e.look = o.look > s.t || o.mode === "emerge" ? "you" : ring ? "at" : wayTo(g); e.at = ring ? next.id : null; e.g += clamp(turnTo(e.g, g), -8 * STEP, 8 * STEP);
 }
 // one of its eyes has a light, and all of them are fed. True if it took it
 export function feast(s, e, c){
-  const o = s.one; if (c.shut || !["swim", "wind", "jet", "grab", "gulp"].includes(o.mode) || o.energy >= .95 && c.id !== o.crumb) return false; const way = wayTo(atan2(c.y - e.y, c.x - e.x));
-  s.crumbs.splice(s.crumbs.indexOf(c), 1); o.energy = min(1, o.energy + .63 / o.ids.length); e.meals++; e.ate[way]++; o.fed[e.id] = (o.fed[e.id] || 0) + 1; o.lead = e.id; o.crumb = null; now(s, "gulp", .7); say(s, "eat", { id:e.id, way, alone:c.sun, x:c.x, y:c.y, first:false, all:true }); return true;
+  const o = s.one; if (c.shut || !o.over && (!["swim", "wind", "jet", "grab", "gulp"].includes(o.mode) || o.energy >= .95 && c.id !== o.crumb)) return false; const way = wayTo(atan2(c.y - e.y, c.x - e.x));          // (and on its way out over the dock it takes along whatever it touches)
+  s.crumbs.splice(s.crumbs.indexOf(c), 1); o.energy = min(1, o.energy + .63 / o.ids.length); e.meals++; e.ate[way]++; o.fed[e.id] = (o.fed[e.id] || 0) + 1; o.lead = e.id; if (!o.over){ o.crumb = null; now(s, "gulp", .7); } say(s, "eat", { id:e.id, way, alone:c.sun, x:c.x, y:c.y, first:false, all:true }); return true;
 }
 export function greet(s, e, x, y){         // you say hello to one of its eyes, and all of them look
-  const o = s.one; if (o.mode === "ring" || o.mode === "cocoon" || o.mode === "emerge") return say(s, "knock", { id:e.id }); if (o.mode === "sleep") return say(s, "murmur", { id:e.id }); if (o.mode === "rise") return; const dx = o.x - x, dy = o.y - y, d = hypot(dx, dy) || 1; if (o.mode !== "lay"){ o.vx += dx / d * 46; o.vy += dy / d * 46; } o.look = s.t + 3 * BEAT; e.pokes++; say(s, "poke", { id:e.id, all:true });
+  const o = s.one; if (o.mode === "ring" || o.mode === "cocoon" || o.mode === "emerge") return say(s, "knock", { id:e.id }); if (o.mode === "sleep") return say(s, "murmur", { id:e.id }); if (o.mode === "rise") return; if (called(s, e)){ e.pokes++; return; } const dx = o.x - x, dy = o.y - y, d = hypot(dx, dy) || 1; if (o.mode !== "lay"){ o.vx += dx / d * 46; o.vy += dy / d * 46; } o.look = s.t + 3 * BEAT; e.pokes++; say(s, "poke", { id:e.id, all:true });
 }
 // there was nothing left for any of them, and each has to look for itself again. They still hold hands
 function apart(s){ const o = s.one, list = people(s); s.one = null; for (const e of list){ set(s, e, "swim"); e.energy = .16; e.next = Math.ceil(beatOf(s)) + 1; e.look = wayTo(e.g); e.leave = dayOf(s) + 2; const d = hypot(e.x - o.x, e.y - o.y) || 1; e.vx = (e.x - o.x) / d * 120; e.vy = (e.y - o.y) / d * 120; } s.hands.push(list.map(e => e.id)); say(s, "apart", { ids:list.map(e => e.id), name:o.name, x:o.x, y:o.y }); }
@@ -215,9 +223,9 @@ function figure(s, o, list){
 const roomy = s => { const there = [...s.gone, ...s.eyes].map(e => e.seat); let best = null, top = -1; for (let i = 0; i < 24; i++){ const u = between(s, .05, .95), v = between(s, .08, .92), gap = min(1, ...there.map(([x, y]) => hypot(u - x, (v - y) / 1.7))); if (gap > top){ top = gap; best = [u, v]; } } return best.map(v => +v.toFixed(4)); };
 // it has gone up. Each of them is a star, and together they are a picture; and there are five eggs on the stones
 function goesUp(s){
-  const o = s.one, list = people(s), day = dayOf(s), g = { no:o.no, name:o.name, ids:list.map(e => e.id), kids:[], from:o.day, to:day, at:s.t }; s.one = null; s.great.push(g); figure(s, o, list); for (const e of list){ e.one = o.no; star(s, e); }
+  const o = s.one, list = people(s), day = dayOf(s), over = !!o.over, g = { no:o.no, name:o.name, ids:list.map(e => e.id), kids:[], from:o.day, to:day, at:s.t, ...(on(s) ? { sewn:sewn(s) } : {}), ...(over ? { over } : {}) }; s.one = null; s.great.push(g); if (!over) figure(s, o, list); for (const e of list){ e.one = o.no; star(s, e); if (over){ s.gone.at(-1).mode = "away"; s.said.pop(); } } if (s.dock) Object.assign(s.dock, { pairs:{}, log:[], sewing:[] });          // over the dock, and not up: then they are no stars, but somewhere else
   for (const q of s.eggs){ const a = list.find(e => e.id === q.first) || list[0], b = list.find(e => e.id === q.last) || list[1], c = bear(s, { first:a.id, last:b.id, name:q.name }, a, b); c.pages.push({ ...q.page, told:(q.page.told || 0) + 1, via:a.name }); if (WAYS.includes(q.page.kind)) c.hope[q.page.kind] = SURE + 15; hand(s, b, c); g.kids.push(c.id); Object.assign(c, { cap:q.cap, iris:q.iris, seat:roomy(s), mode:"egg", since:s.t, till:1e9, born:day + 1, x:q.x ?? s.W / 2, y:s.bed - 15, vx:0, vy:0, r:15, energy:between(s, .5, .6), mate:null, friend:null, look:"up", at:null }); }
-  s.eggs = []; say(s, "ring", { ids:list.map(e => e.id), name:o.name });
+  s.eggs = []; say(s, over ? "crossed" : "ring", { ids:list.map(e => e.id), name:o.name });
 }
 // the eggs hatch one by one, as they did the first time
 export const hatches = s => s.eyes.filter(e => e.mode === "egg").forEach((e, i) => { e.till = s.t + (4 + 2 * i) * BEAT; });

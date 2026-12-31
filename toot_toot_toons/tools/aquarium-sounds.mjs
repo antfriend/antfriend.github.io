@@ -80,6 +80,25 @@ SOUNDS.tada = some(1, ...[48, 55, 60, 64, 67].flatMap((n, i) => [[0, n, i ? .6 :
 // something has come out that was never there before; and there was nothing left to hold it together
 SOUNDS.grand = some(1, ...[36, 43, 48, 52, 55, 60, 64, 67].flatMap((n, i) => [[0, n - 5, .7, `_ 6 0 ; T 18 ; AH 120 0 ; _ 20`], [.26, n - 3, .75, `_ 6 0 ; D 14 ; AH 130 0 ; _ 20`], [.54 + i * .012, n, 1 - i * .06, `_ 6 0 ; D 16 ; AH 170 0 ; AH 170 0 ; AH 170 0 ; OH 170 0 ; OH 170 0 ; OH 170 0 ; M 170 0 ; _ 90`]]));
 SOUNDS.apart = some(.9, ...[64, 60, 55, 52, 48].map((n, i) => [i * .11, n, 1 - i * .1, `_ 6 0 ; AO 130 0 ; AO 150 -2 ; AO 150 -5 ; OO 140 -9 ; _ 40`]));
+// somebody is at work up there on the right, and nobody can see who. Knuckles on wood, a saw, a hammer; and something heavy on a rope, hup, hup
+const both = (name, note, loud, ...cues) => { NOTE[name] = note; SOUNDS[name] = some(loud, ...cues); };
+both("rap", 55, .9, [0, 57, 1, `_ 6 0 ; T 8 ; AO 26 0 ; KK 12 ; _ 10`], [0, 43, 1, `_ 6 0 ; D 12 ; OO 50 -7 ; _ 10`]);
+SOUNDS.saw = some(.75, ...[0, .88].flatMap(t => [[t, 45, 1, `_ 6 -4 ; ZH 60 -4 ; Z 170 3 ; Z 100 6 ; _ 20`], [t + .4, 45, .5, `_ 6 2 ; ZH 50 2 ; Z 150 -3 ; Z 100 -6 ; _ 20`], [t, 50, .5, `_ 6 0 ; S 60 ; SH 230 ; _ 60 ; S 50 ; H 230 ; _ 20`]]));
+both("nail", 60, .9, [0, 60, 1, `_ 6 0 ; T 8 ; IH 30 0 ; NG 110 3 ; _ 20`], [0, 43, .9, `_ 6 0 ; D 12 ; AO 50 -5 ; _ 10`]);
+SOUNDS.winch = some(.85, ...[0, .66, 1.32].flatMap((t, i) => [[t, 41, 1, `_ 6 -5 ; RR 170 ${i - 2} ; RR 170 ${i + 3} ; _ 20`], [t, 50, .8, `_ 6 0 ; H 44 ; UH 80 5 ; PP 14 ; _ 10`], ...[0, 1, 2, 3].map(k => [t + .06 + k * .075, 48, .4, `_ 8 ; KK 10 ; _ 8`])]));
+SOUNDS.snap = some(1, [0, 62, 1, `_ 6 0 ; KK 8 ; AE 24 12 ; NG 110 0 ; NG 120 -9 ; _ 20`], [0, 48, .8, `_ 6 0 ; T 8 ; SH 70 ; _ 10`], [.36, 55, .9, `_ 6 3 ; UH 110 3 ; _ 60 ; OH 150 -1 ; OH 100 -3 ; _ 30`]);             // and: uh-oh
+SOUNDS.fall = some(.8, [0, 74, 1, `_ 6 12 ; W 30 12 ; EE 510 10 ; EE 510 6 ; EE 510 0 ; IH 510 -7 ; OO 440 -15 ; _ 20`], [0, 62, .55, `_ 6 12 ; W 30 12 ; AH 510 10 ; AH 510 6 ; AO 510 0 ; OO 510 -7 ; OO 440 -15 ; _ 20`], [1.5, 50, .3, `_ 6 0 ; H 340 ; F 170 ; SH 340 ; _ 10`]);
+both("crash", 48, 1, [0, 40, 1, `_ 6 8 ; B 14 8 ; OO 130 -4 ; OO 340 -13 ; M 260 -16 ; _ 30`], [0, 50, 1, `_ 6 0 ; D 14 ; AO 90 -4 ; _ 10`], [.02, 52, 1, `_ 6 0 ; PP 14 ; SH 170 ; S 170 ; SH 170`], ...[[.3, .72, "SH"], [.48, .5, "S"], [.7, .36, "SH"], [.94, .25, "H"], [1.2, .17, "SH"], [1.5, .11, "H"], [1.85, .07, "SH"], [2.25, .04, "H"]].map(([t, k, q], i) => [t, 52 + i % 3, k, `_ 6 0 ; F 60 ; ${q} 340 ; H 170`]), ...[.95, 1.12, 1.24, 1.42, 1.55, 1.8, 2.05, 2.5].map((t, i) => [t, 64 + [0, 5, 2, 7, 3, 9, 4, 12][i], .3 - .03 * i, `_ 6 0 ; B 12 ; L 16 3 ; IH 30 10 ; PP 12 ; _ 10`]));       // and all that went up comes down again
+// what gleams, but is no light; and two eyes that look at one thing
+add("peek", 76, `_ 6 -5 ; W 40 -5 ; EH 90 0 ; EE 150 5 ; _ 20`, .6);                                      // is somebody there?
+add("tee", 79, `_ 6 0 ; T 10 ; EE 46 0 ; H 24 ; EE 44 4 ; H 22 ; EE 50 7 ; H 22 ; EE 60 4 ; _ 20`, .7);     // tee-hee
+add("hm", 57, `_ 6 0 ; H 22 ; M 80 0 ; M 120 5 ; _ 20`, .8);                                              // hm?
+add("stitch", 67, `_ 6 0 ; S 50 ; IH 18 5 ; T 10 ; NG 70 9 ; _ 20`, .6);                                  // a needle, and its thread
+add("blow", 52, `_ 6 -4 ; F 70 -4 ; OO 170 0 ; OO 170 4 ; OO 160 9 ; PP 14 ; _ 10`, .8);                  // somebody is blowing up a bubble
+// out of the water, hup, one arm after the other; and over there they are awake
+both("slap", 50, .9, [0, 52, 1, `_ 6 0 ; F 14 ; L 10 0 ; AH 36 -3 ; PP 14 ; _ 10`], [0, 43, .7, `_ 6 0 ; D 12 ; AO 40 -4 ; _ 10`]);
+add("hup", 55, `_ 6 0 ; H 46 ; UH 80 5 ; PP 16 ; _ 10`, .95);
+SOUNDS.hello = some(1, ...[[0, 60], [.09, 67], [.2, 64], [.34, 72], [.5, 55]].map(([t, n], i) => [t, n, 1 - .1 * i, `_ 6 0 ; H 36 ; EH 80 0 ; L 46 2 ; OH 170 5 ; OH 170 4 ; OO 60 2 ; _ 40`]));
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href){
   if (!process.argv[2]){ console.error("usage: node tools/aquarium-sounds.mjs <verbalize.wasm> [folder]"); process.exit(2); }
