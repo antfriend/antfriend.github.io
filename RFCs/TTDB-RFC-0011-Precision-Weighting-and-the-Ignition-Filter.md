@@ -1,7 +1,7 @@
 # TTDB-RFC-0011: Precision Weighting and the Ignition Filter
 ### Signal Precision, Gain-Scaled Belief Update, and a Decaying Workspace for TTDB Agents and the Personal Grimoire
 
-**Version:** 0.1.10
+**Version:** 0.1.11
 **Status:** Proposed — the stage-2 offline replays PW-1, PW-2 and PW-4 have been run and passed
 as pre-registered (§8.1, §8.2). PW-3 has been run and **falsified the broadcast gate as
 specified in §6.3** (§8.3). PW-1b, a re-run of PW-1 with `pe_span` re-derived for open
@@ -10,7 +10,8 @@ question 6, is **INCONCLUSIVE** as pre-registered and answers that question for 
 has passed on the Cardputer** (§8.5): `@LAT108` is written there, observed and not used, and
 every record a pull could check equals an independent refold. That pass needed three design
 changes and a corrected gate tool, all disclosed in §8.5. PW-5, PW-6 and stages 4–7 have not
-been run. `@LAT109` is **unwritten**.
+been run. `@LAT109` is **unwritten**. Outside the fleet, a game implements the filter in part, with four
+divergences; that is a report and not a result (§8.6).
 The arithmetic (§3–§4) is integer-only and testable offline before any firmware changes
 (§9, stage 2).
 **RFC Number:** 0011
@@ -22,7 +23,7 @@ prediction error lives), TTDB-RFC-0007 (Dream Cycle — where precision is folde
 TTDB-RFC-0010 (lane classes, KEY identity, FIELD decay rules)
 **Relates to:** TTN-RFC-0005 (Trust — caps a peer's claimed precision), TTN-RFC-0011
 (Semantic Positioning — §4.2.1's precision bound), TTDB-RFC-0009 (heterogeneity gate — when
-precisions may be summed), TTG-RFC-0003 (grimoire beliefs — read-only profile), A32-RFC-0003
+precisions may be summed), TTDB-RFC-0012 (Learning from Action — folds with §3.4), TTG-RFC-0003 (grimoire beliefs — read-only profile), A32-RFC-0003
 (Agent Loop — the update rule replaces fixed `CONF_INCREMENT`/`CONF_DECREMENT`)
 **Author:** antfriend (drafted with Claude)
 **Created:** 2026-11-22
@@ -752,6 +753,63 @@ They are reported here, not edited into §4.
    reads testimony back from flash. That mapping is a decision, not something found in
    the code.
 
+### 8.6 Implementation note: ignition in the Eyequarium (2026-12-30)
+
+**This is a report of an implementation, not of an experiment.** Nothing in it was registered
+beforehand, there was no control without the filter, and it changes no verdict above and no
+stage of §9.2.
+
+The Eyequarium (`toot_toot_toons/aquarium/` in `antfriend.github.io`, commit `e767458`) is a
+browser game, and a simulation. One kind of creature in it has five or more eyes, and each eye is
+a channel. Lights are food. *Glimmers* look the same to a single eye and are not. What one eye
+sees is therefore meant to stay with that eye, until the eye beside it has looked as well. A
+player can call that second eye by tapping it. The arithmetic is in `ignite.mjs`, and what it is
+used for is in `dock.mjs`.
+
+| Section | In the Eyequarium |
+|---|---|
+| §3.1–§3.3, §3.5 | as written, in truncating integers. The scalar `pe` runs from 215 where a thing touches the eye to 125 where its sight ends, against an expectation of dark water. `prec` is 128 for every eye |
+| §3.4 | used for one belief only: whether two neighbouring eyes are known to work together. It is folded at night from the day's log, by the rule of TTDB-RFC-0012 |
+| §3.6 | `max` for two eyes, and the sum once that belief is at 144 or more |
+| §5.1 | reference values: `θ_ign` 96, unity gain 64. If it ignites, the whole creature goes after the light |
+| §5.2, §5.3 | `W` 7, `θ_off` 64, decay evaluated on read, the weakest trace reclaimed. The half-life is 24 beats (16 s), because a whole day lasts 85 s |
+| §5.4 | a tap raises `a` to 128, which decays back with a half-life of 12 beats (8 s) |
+| §5.5 | hunger lowers `θ_ign` by at most 32. It never raises it |
+| §6.2 | a look is logged whatever its `ε` |
+| §6.4 | the second eye's `π` is capped by how far the first eye trusts it |
+| §6.6 | asleep, nothing is noticed |
+
+**What its tests show.** `node toot_toot_toons/tests/aquarium.test.mjs dock` plays three tanks with
+scripted players. Of 221 logged looks, 39 were below `θ_ign` and were kept all the same. All 15
+nights could be computed again from the log alone. With the workspace emptied just before one night's fold,
+the fold gave the same beliefs (§5.6), checked on one tank.
+
+**Not a run of PW-6.** The same test sweeps `pe` from 0 to 255 at `π` = 128, with five competing
+traces. Up to 191 nothing enters the workspace. At 192 an item enters at strength 96, and it is
+held for 14 beats after the input has gone. So there is a gap at the threshold, and a hold.
+⚠ Both follow directly from §5.1 and the half-life, and above the threshold strength still rises
+linearly with input. The sweep was not pre-registered. PW-6 stays open, and whoever registers it
+should say how it would tell ignition from a threshold followed by a graded sort.
+
+**Left out:** learning `π` (§4), the broadcast gate (§6.3, falsified in §8.3), and choosing looks
+by `G` (§6.5), although two eyes that verify each other resemble its reference instance.
+`@LAT108` and `@LAT109` are not written: the state lives in the game's own save.
+
+Candidate divergences (`lat 98`), reported here and not edited into the sections they concern:
+1. **Attention and valence reach learning by a side door.** The two eyes that looked log the same
+   evidence whether or not it ignites. But when it does ignite, the eyes beside them log that they
+   have seen it done (`π` = 32), and the night's fold uses that. A tap or hunger can bring about the
+   ignition, so they can change what the *neighbours* come to believe. That is against
+   the intent of §5.4 and §5.5, if not their letter, since neither enters §3.4 itself.
+2. **The licence to sum is not the gate of TTDB-RFC-0009.** §3.6 asks whether a channel changes what
+   can be known. The game uses a learned belief that the pair has looked together with success,
+   or has often enough seen its neighbours do so. No EXP-01 stands behind it.
+3. **Not every look is logged.** One whose target is eaten meanwhile, or that nightfall cuts short,
+   leaves no testimony.
+4. **The verdict is given, not inferred.** Whether a thing is a light is read from the simulation,
+   once the two eyes are far enough apart, as seen from the thing, to tell. `ε` decides who
+   hears of it, not what it was.
+
 ---
 
 ## 9. Adoption
@@ -878,6 +936,7 @@ Absent `precision`, a reader MUST behave as TTDB-RFC-0005 alone.
 | 2026-11-23 | 0.1.10 — wording: an informal nickname for the filter removed from the subtitle and §1 (nothing else changed) |
 | 2026-11-22 | 0.1.9 — Stage 3 result written back (§8.5): passed on the Cardputer on its third run, under a gate tool corrected after the run (as-run FAIL disclosed); runs 1–2 not passed as registered, which forced D3b, D7 and D8–D10; five `lat 98` divergences between §4 and the implementation reported, not edited into §4; open question 8 (`conf` rounding) added; Status updated, `@LAT108` now written on one node |
 | 2026-11-22 | 0.1.8 — PW-1b result written back (§8.4): INCONCLUSIVE as pre-registered (stability 68.8 %, one series across the tolerance); open question 6 answered for acoustic (241) and confirmed saturated for motion (251) and link (249); Q6's "from observed residual ranges" corrected; §9.1 `lane_classes` corrected to this fleet (`@LAT104` PROVENANCE, not FIELD; `@LAT108`/`@LAT109` added); Status notes stage 1 readers implemented |
+| 2026-12-30 | 0.1.11 — implementation note added (§8.6): the Eyequarium, a game, runs §3, §5 and parts of §6; four `lat 98` divergences reported; not a run of PW-6, and no result, reference value or stage changed |
 
 ---
 
