@@ -433,7 +433,11 @@ the Verbalizer sings it. In [Toot Toot Toons](../toot_toot_toons/index.html?toon
 syllables is turned into the middle and enlarged, and Dot, the eyeball of the opening, bounces on it ([globe.js](../toot_toot_toons/globe.js)).
 
 [tools/hymn_times.mjs](tools/hymn_times.mjs) has the words in syllables, the sounds of each one, the tune and the
-tempo, and works out from them when every syllable begins. The song, the records and Dot all keep to that:
+tempo, and works out from them when every syllable begins. The song, the records and Dot all keep to that.
+
+It also says how much every syllable means, 1 to 9, and in what mood: awe, glory or wrath (`VERSE_FEEL`, `CHORUS_FEEL`). The voice
+wobbles wider, leans into the note, and gets louder and brighter or more hushed by it, the band draws back from awe, and Dot's pupil and
+shape follow the same numbers. To change where the feeling is, change those and render the song again:
 
 ```
 node tools/hymn_song.mjs <verbalize.wasm>     # ../sounds/hymn.MP3

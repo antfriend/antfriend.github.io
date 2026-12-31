@@ -6,7 +6,7 @@
 //
 // Everything follows from the time in the song, so it can be drawn at any moment. A record that is being
 // sung is a selected one, the rest of its verse is lit, and any other is as the page would show it.
-import { ROWS, PHRASES, BARS, LENGTH, when } from "../personal_grimoire/tools/hymn_times.mjs";
+import { ROWS, PHRASES, BARS, LENGTH, when, feelAt } from "../personal_grimoire/tools/hymn_times.mjs";
 
 const W = 640, H = 360, C = { bg:"#0f1d13", panel:"#1a3020", ink:"#bdf8cb", dim:"#80bd8d", line:"#2f5238", accent:"#3dff7a", thing:"#ff9d3d", vector:"#3dff7a", grammar:"#d6a6ff", warn:"#ffb341", sphere:"#21402a", sphere2:"#112216", grat:"#36633f" };
 const MONO = `ui-monospace,"Cascadia Mono","Cascadia Code","SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace`;
@@ -100,16 +100,25 @@ function arc(a, b){
 }
 // the eye of the opening (TOOT in tools/bumpers.mjs, and eye() in personal_grimoire/tools/stage.mjs), drawn at a radius of 100
 const RED = ["#ff8a78", "#ff2a1f", "#e00f0f", "#5a0606"], INK = "#17142b";
-function eyeball(ctx, d){
+/* What the feeling of the song does to it. The pupil opens wide in awe and in glory and closes to a point in wrath, or before a
+   light. The ball itself hardly changes: drawn out and narrow at the top in awe, fuller in glory, low and square in wrath. It
+   shivers with the wobble of the voice. `iris` and `size` are parts of what they usually are. */
+export function eyeAt(t, calm = false){
+  const f = feelAt(t), q = calm ? 0 : f.quiver;
+  return { pupil:clamp(.45 + .27 * f.a + .24 * f.g - .24 * f.w + .025 * q, .2, .74), iris:1 + .1 * f.a + .08 * f.g - .1 * f.w, size:1 + .03 * f.a + .13 * f.g + .02 * f.w, tall:.065 * f.a + .015 * f.g - .06 * f.w + .02 * q, drop:.09 * f.a - .02 * f.g, square:.028 * f.w, shiver:.012 * q, veins:3 + 3.5 * f.w };
+}
+function eyeball(ctx, d, e){
+  const round = []; let foot = 0; for (let i = 0; i < 60; i++){ const a = i * Math.PI / 30, r = 100 * (1 - e.tall * Math.cos(2 * a) - e.square * Math.cos(4 * a) + e.shiver * Math.cos(3 * a + .6)), y = r * Math.sin(a); round.push([r * Math.cos(a) * (1 + e.drop * Math.sin(a)), y]); foot = Math.max(foot, y); }
+  const ball = () => { ctx.beginPath(); round.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); };
   const disc = (x, y, q, fill) => { ctx.beginPath(); ctx.arc(x, y, q, 0, 7); ctx.fillStyle = fill; ctx.fill(); }, oval = (x, y, a, b, fill) => { ctx.beginPath(); ctx.ellipse(x, y, a, b, 0, 0, 7); ctx.fillStyle = fill; ctx.fill(); }, stroke = (color, w) => { ctx.strokeStyle = color; ctx.lineWidth = w; ctx.stroke(); };
-  ctx.save(); ctx.translate(d.x, d.y + EYE); ctx.scale(EYE / 100 * (1 + .16 * d.squash), EYE / 100 * (1 - .18 * d.squash)); ctx.translate(0, -100); ctx.lineCap = "round";
-  disc(0, 0, 100, "#fffdf4"); ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 100, 0, 7); ctx.clip();
-  ctx.beginPath(); for (const [x, y, ...c] of [[-100, 20, -76, 24, -70, 14, -58, 22], [-94, 44, -78, 40, -72, 50, -62, 46], [100, 10, 80, 16, 74, 4, 60, 12], [92, 48, 78, 42, 72, 52, 64, 46]]){ ctx.moveTo(x, y); ctx.bezierCurveTo(...c); } stroke("#ffa4a2", 3);
-  ctx.save(); ctx.translate(d.look[0] * 40, d.look[1] * 34); const q = 50, iris = ctx.createRadialGradient(0, q * .24, 0, 0, q * .24, q * 1.2); iris.addColorStop(0, RED[0]); iris.addColorStop(.55, RED[1]); iris.addColorStop(1, RED[2]);
-  disc(0, 0, q, iris); stroke(RED[3], 5); ctx.beginPath(); for (let i = 0; i < 22; i++){ const a = i * Math.PI / 11 + .1; ctx.moveTo(q * .5 * Math.cos(a), q * .5 * Math.sin(a)); ctx.lineTo(q * .88 * Math.cos(a), q * .88 * Math.sin(a)); } ctx.globalAlpha = .4; stroke(RED[3], 3);
-  ctx.globalAlpha = .35; ctx.beginPath(); ctx.arc(0, 0, q * .74, .55, Math.PI - .55); stroke("#fff", 6); ctx.globalAlpha = 1; disc(0, 0, q * .47, INK); oval(-q * .36, -q * .42, q * .28, q * .35, "#fff"); disc(q * .4, q * .38, q * .13, "#fff"); ctx.restore();
-  ctx.globalAlpha = .22; ctx.beginPath(); ctx.arc(0, 0, 100, Math.PI, 0); ctx.ellipse(0, 0, 104, 78, 0, 0, Math.PI, true); ctx.fillStyle = "#4a3f8f"; ctx.fill(); ctx.globalAlpha = 1; ctx.restore();
-  ctx.beginPath(); ctx.arc(0, 0, 100, 0, 7); stroke(INK, 8); ctx.restore();
+  ctx.save(); ctx.translate(d.x, d.y + EYE); ctx.scale(EYE / 100 * e.size * (1 + .16 * d.squash), EYE / 100 * e.size * (1 - .18 * d.squash)); ctx.translate(0, -foot); ctx.lineCap = "round";
+  ball(); ctx.fillStyle = "#fffdf4"; ctx.fill(); ctx.save(); ball(); ctx.clip();
+  ctx.beginPath(); for (const [x, y, ...c] of [[-100, 20, -76, 24, -70, 14, -58, 22], [-94, 44, -78, 40, -72, 50, -62, 46], [100, 10, 80, 16, 74, 4, 60, 12], [92, 48, 78, 42, 72, 52, 64, 46]]){ ctx.moveTo(x, y); ctx.bezierCurveTo(...c); } stroke("#ffa4a2", e.veins);
+  ctx.save(); ctx.translate(d.look[0] * 40, d.look[1] * 34); const q = 50 * e.iris, hole = e.pupil, iris = ctx.createRadialGradient(0, q * .24, 0, 0, q * .24, q * 1.2); iris.addColorStop(0, RED[0]); iris.addColorStop(.55, RED[1]); iris.addColorStop(1, RED[2]);
+  disc(0, 0, q, iris); stroke(RED[3], 5); ctx.beginPath(); for (let i = 0; i < 22; i++){ const a = i * Math.PI / 11 + .1; ctx.moveTo(q * (hole + .03) * Math.cos(a), q * (hole + .03) * Math.sin(a)); ctx.lineTo(q * .88 * Math.cos(a), q * .88 * Math.sin(a)); } ctx.globalAlpha = .4; stroke(RED[3], 3);
+  ctx.globalAlpha = .35; ctx.beginPath(); ctx.arc(0, 0, q * Math.max(.74, hole + .1), .55, Math.PI - .55); stroke("#fff", 6); ctx.globalAlpha = 1; disc(0, 0, q * hole, INK); oval(-q * .36, -q * .42, q * .28, q * .35, "#fff"); disc(q * .4, q * .38, q * .13, "#fff"); ctx.restore();
+  ctx.globalAlpha = .22; ctx.beginPath(); ctx.arc(0, 0, 130, Math.PI, 0); ctx.ellipse(0, 0, 104, 78, 0, 0, Math.PI, true); ctx.fillStyle = "#4a3f8f"; ctx.fill(); ctx.globalAlpha = 1; ctx.restore();
+  ball(); ctx.lineJoin = "round"; stroke(INK, 8); ctx.restore();
 }
 // a colour of the page's own for each kind of relation. Any other has the colour of the record it starts from
 const KIND = { then:C.accent, part_of:C.grammar, rhymes_with:C.thing, echoes:C.warn };
@@ -157,5 +166,5 @@ export function draw(ctx, w, h, records, t, calm = false){
   ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.strokeStyle = C.line; ctx.lineWidth = 1.2; ctx.stroke();
   const rim = R * 1.035; ctx.beginPath(); ctx.arc(cx, cy, rim, 0, 7); ctx.strokeStyle = C.grat; ctx.lineWidth = .8; ctx.stroke(); ctx.beginPath();
   for (let a = 0; a < 360; a += 15){ const out = rim + (a % 90 ? 4 : 7); ctx.moveTo(cx + Math.cos(a * RAD) * rim, cy + Math.sin(a * RAD) * rim); ctx.lineTo(cx + Math.cos(a * RAD) * out, cy + Math.sin(a * RAD) * out); } ctx.lineWidth = 1.1; ctx.stroke();
-  eyeball(ctx, dotAt(t, calm));
+  eyeball(ctx, dotAt(t, calm), eyeAt(t, calm));
 }

@@ -79,6 +79,28 @@ for (const p of PARTS) if (p.v !== undefined && p.kind !== "break"){
 }
 // a note is held until the next, and the last of a line for as long as the tune has it
 LINES.forEach(l => l.notes.forEach((x, i) => { const next = l.notes[i + 1]; x.to = next ? next.t : when(x.bar, x.beat + (l.n === 3 ? (l.kind === "chorus" && l.v === 4 ? 6 : 3) : l.kind === "chorus" ? (l.n === 2 ? 1 : 2) : 1)); }));
+
+/* ---------- the feeling --------------------------------------------------------------------- *
+ * How much each syllable means, 1 to 9, and in what mood, which holds until the next letter: a is awe, hushed and
+ * tender; g is glory, open and strong; w is wrath, and whatever is too bright to look at. The song sings by this and Dot's eye
+ * shows it. The most is kept for "died", "free" and the last "God", "truth" and "on".                          */
+const VERSE_FEEL = [
+  ["a23242 g65 a3254337", "w225432432243845", "w225243742275478", "g464546"],
+  ["a224522 w56 a2132323", "a223352642243423", "a2234 g6554 a2252 w645", "g474546"],
+  ["w223265542243325", "w22423464 a2253845", "g2264 a5254 w7365337", "g485546"],
+  ["g235452753374546", "a22332273623 w3755", "a52 g43 a83436 g376647", "g585657"],
+  ["a326422437363436", "a226434643575848", "a35944586 g4585569", "g696769"],
+];
+const CHORUS_FEEL = ["g63434365", "g53333354", "g74545486", "g585657"], GROWS = [.72, .8, .86, .95, 1.15];
+const heed = (notes, score, by = 1) => { let mood = "a", k = 0; for (const c of score.replace(/ /g, "")) if (/\d/.test(c)){ if (!notes[k]) break; notes[k++].feel = { mood, s:Math.min(1, (c / 9) ** 1.3 * by) }; } else mood = c; if (k !== notes.length || score.replace(/\D/g, "").length !== k) throw Error("the feeling does not fit: " + score); };
+for (const l of LINES) heed(l.notes, (l.kind === "verse" ? VERSE_FEEL[l.v] : CHORUS_FEEL)[l.n], l.kind === "verse" ? 1 : GROWS[l.v]);
+/* The wobble of a held note: from when, how long half a turn of it is, and how far it goes at most, in semitones. The more
+   a note means the sooner it comes and the wider it grows: slow in awe, quick in glory, and tight in wrath. */
+export function vibrato(x){
+  const { mood, s } = x.feel, room = x.to - x.t, half = { a:.1, g:.09, w:.074 }[mood], depth = { a:.2 + .75 * s, g:.2 + .85 * s, w:.15 + .4 * s }[mood];
+  return room > .5 || (s > .55 && room > .35) ? { from:x.t + (room > .5 ? .34 - .16 * s : .16), half, depth, to:x.to } : null;
+}
+export const swing = (b, k) => b.depth * Math.min(1, (k + 1.5) / 5);       // how wide its k-th half turn is
 export const plain = l => l.replace(/[|\/-]/g, "").replace(/=/g, "-").replace(/\s+/g, " ").trim();
 
 /* ---------- the globe -------------------------------------------------------------------- *
@@ -115,3 +137,17 @@ ROWS.forEach((r, i) => { const was = ROWS[i - 1], t = r.notes[0].t; if (!was){ r
   if (was.block === r.block){ r.leaves = t - .5; r.there = t + .12; } else { r.travel = true; r.there = t - .2; r.leaves = Math.max(held + .5, r.there - 4); } });
 PHRASES.forEach((p, i) => { const was = PHRASES[i - 1], t = p.notes[0].t; p.travel = !!p.row.travel && p.notes[0] === p.row.notes[0];
   if (!was) p.leaves = p.there = 0; else if (p.travel){ p.leaves = p.row.leaves; p.there = p.row.there; } else { const far = p.row !== was.row ? .07 : 0; p.leaves = Math.max(t - .36 - far, was.there); p.there = t + .12 - far; } });
+
+/* The feeling at any moment, { a, g, w }, each 0 to 1: it comes up quickly, just ahead of the word, and leaves slowly.
+   `quiver` is the wobble that is being sung, in semitones.                                          */
+heed(ROWS[0].notes, "a22334445"); heed(ROWS.at(-1).notes, "g7778");
+const FELT = [], FPS = 60, SUNG = ROWS.flatMap(r => r.notes);
+{ const now = { a:0, g:0, w:0 }; let i = -1;
+  for (let f = 0; f <= LENGTH * FPS + 1; f++){ const t = f / FPS + .14; while (SUNG[i + 1] && SUNG[i + 1].t <= t) i++; const x = SUNG[i], on = x && t < x.to + .14;
+    for (const m of "agw"){ const want = on && x.feel.mood === m ? x.feel.s : 0; now[m] += (want - now[m]) * (1 - Math.exp(-1 / FPS / (want > now[m] ? .075 : on && x.feel.mood !== m ? .28 : .7))); } FELT.push({ ...now }); } }
+export function feelAt(t){
+  const f = Math.min(FELT.length - 1.001, Math.max(0, t * FPS)), p = FELT[Math.floor(f)], q = FELT[Math.floor(f) + 1], u = f % 1, out = {}; for (const m of "agw") out[m] = p[m] + (q[m] - p[m]) * u;
+  let lo = 0, hi = SUNG.length - 1; while (lo < hi){ const m = (lo + hi + 1) >> 1; if (SUNG[m].t <= t) lo = m; else hi = m - 1; }
+  const x = SUNG[lo], b = x.pitch !== undefined && t < x.to && vibrato(x), k = b ? (t - b.from) / b.half : -1;
+  out.quiver = k > 0 ? swing(b, k) * Math.cos(Math.PI * k) * Math.min(1, k * 2, (x.to - t) / .08) : 0; return out;
+}

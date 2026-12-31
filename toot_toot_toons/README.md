@@ -38,7 +38,7 @@ Add an entry to `toons.js`. There are two kinds:
 - `film`: a scene in a TTDB store that plays a recording and turns to records with drawings in them, such
   as the songs in the personal grimoire. The drawings and their times are read from the store.
 - `globe`: such a scene without drawings. `globe.js` draws the grimoire's own globe, in the colours and by the rules of the
-  grimoire's page, with every relation in the store, the phrase that is sung enlarged in the middle, and one eyeball that bounces on the syllables. It is made for the Battle Hymn:
+  grimoire's page, with every relation in the store, the phrase that is sung enlarged in the middle, and one eyeball that bounces on the syllables. Its pupil and shape follow the feeling of the song (`eyeAt`), which the voice sings by as well. It is made for the Battle Hymn:
   the times are in `personal_grimoire/tools/hymn_times.mjs`. If the page's globe changes its looks, change `globe.js` as well.
 - `story`: a story in `model_existence` with a score, which plays itself in Focus mode.
 
