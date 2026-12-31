@@ -7,6 +7,8 @@ import { execFileSync } from "node:child_process";
 import * as lounge from "../tools/lounge_stage.mjs";
 import * as shanty from "../tools/shanty_stage.mjs";
 import * as weave from "../tools/weave_stage.mjs";
+import * as hymn from "../tools/hymn_records.mjs";
+import * as hymnTimes from "../tools/hymn_times.mjs";
 import { EXAMPLES, build, check, NOW, STEP } from "../tools/examples.mjs";
 
 const PG = await loadEngine();
@@ -1977,6 +1979,20 @@ section("the example stores and the release page (examples/, release.html)");
       const off = p.calls.filter((c, i) => Math.abs(shotOf(i).D * 1000 - c.hold) > 30);
       ok(p.calls.length === SHOTS.length - 1 && !off.length, title + ": each shot lasts as long as the part it acts", off.map(c => c.step + " " + c.hold).join(", "));
     }
+  }
+  // the hymn store: a song to sing along with, each line of it a record that the globe turns to
+  {
+    const text = read("examples/hymn_ttdb.md").replace(/\r\n?/g, "\n"), S = PG.openStore(text), recs = PG.records(S.st), { ROWS, LINES, LENGTH, TITLE } = hymnTimes;
+    const p = PG.planOf(S, PG.scenesOf(S.st).find(r => r.title === TITLE), { select:"view" }), at = r => recs.find(x => x.lat === r.place[0] && x.lon === r.place[1]);
+    ok(!p.errors.length && p.cls === "view" && p.calls.length === ROWS.length && p.calls.every((c, i) => c.caption && c.args.target === at(ROWS[i]).id), "the hymn plans cleanly, and every part turns to the record of its words", JSON.stringify(p.errors));
+    ok(ROWS.every(r => at(r).title === r.title), "which is named by them");
+    ok(new Set(recs.map(r => r.id)).size === recs.length, "no two records of its globe stand in one place");
+    ok(read("tools/hymn_records.md").replace(/\r\n?/g, "\n") === hymn.records(), "its records are what tools/hymn_records.mjs writes");
+    ok(fs.existsSync(path.join(root, p.audio)) && Math.abs(p.calls.reduce((a, c) => a + c.hold, 0) - LENGTH * 1000) < 30, "its recording is in the site, and its parts last as long as the song");
+    ok(!/!\[/.test(read("tools/hymn_records.md")), "it has no pictures: it is the globe and the words");
+    const sung = ROWS.slice(1, -1).flatMap(r => r.notes);
+    ok(sung.length === LINES.reduce((n, l) => n + l.notes.length, 0) && sung.every((n, i) => !i || n.t > sung[i - 1].t + .1), "all " + sung.length + " syllables are on it, one after another");
+    ok(ROWS.every(r => r.notes.every(n => r.title.startsWith(n.text, n.from))), "and each is where its row says it is");
   }
   // ?store= opens a file in the examples folder and nothing else
   ok(PG.examplePath("examples/clauses_ttdb.md") === "examples/clauses_ttdb.md", "?store= takes an example by its path");

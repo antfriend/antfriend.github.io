@@ -65,6 +65,13 @@ export function lay(cues, voice, L, Rr){
     for (let i = 0; i < w.length && o + i < L.length; i++) if (o + i >= 0){ L[o + i] += w[i] * l; Rr[o + i] += w[i] * r; }
   }
 }
+// an echo for a choir: combs (their `sizes` in ms), then all-passes, a hall's worth
+export function hall(x, sizes){
+  const N = x.length, out = new Float32Array(N);
+  for (const s of sizes){ const d = Math.round(s * RATE / 1000), b = new Float32Array(d); let lp = 0; for (let i = 0, k = 0; i < N; i++){ const y = b[k]; lp = y * .72 + lp * .28; b[k] = x[i] + lp * .8; out[i] += y / sizes.length; if (++k === d) k = 0; } }
+  for (const s of [5, 1.7]){ const d = Math.round(s * RATE / 1000), b = new Float32Array(d); for (let i = 0, k = 0; i < N; i++){ const y = b[k], v = out[i] + y * .7; b[k] = v; out[i] = y - v * .7; if (++k === d) k = 0; } }
+  return out;
+}
 export function readWav(file){
   const b = fs.readFileSync(file), at = b.indexOf("data") + 8, n = (b.length - at) >> 2, L = new Float64Array(n), R = new Float64Array(n);
   for (let i = 0; i < n; i++){ L[i] = b.readInt16LE(at + i * 4) / 32768; R[i] = b.readInt16LE(at + i * 4 + 2) / 32768; }

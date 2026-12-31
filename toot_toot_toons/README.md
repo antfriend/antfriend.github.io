@@ -13,6 +13,7 @@ before the ending. The opening also plays on this folder's card on the home page
 |---|---|
 | `toons.js` | What is on: one entry for each toon, and one for each game |
 | `player.js`, `index.html`, `toons.css` | The player |
+| `globe.js` | The grimoire's globe and Dot, for the Battle Hymn |
 | `theatre.css` | Laid over a `model_existence` story while it plays here, so its stage fills the screen |
 | `art/`, `sounds/` | The opening and the ending. Generated: do not edit |
 | `ui.js`, `ui-times.js` | The sounds the pages make when something is pressed. The second is generated |
@@ -36,6 +37,9 @@ Add an entry to `toons.js`. There are two kinds:
 
 - `film`: a scene in a TTDB store that plays a recording and turns to records with drawings in them, such
   as the songs in the personal grimoire. The drawings and their times are read from the store.
+- `globe`: such a scene without drawings. `globe.js` draws the grimoire's own globe, in the colours and by the rules of the
+  grimoire's page, with every relation in the store, the phrase that is sung enlarged in the middle, and one eyeball that bounces on the syllables. It is made for the Battle Hymn:
+  the times are in `personal_grimoire/tools/hymn_times.mjs`. If the page's globe changes its looks, change `globe.js` as well.
 - `story`: a story in `model_existence` with a score, which plays itself in Focus mode.
 
 Then run `node toot_toot_toons/tools/meta.mjs` and `node toot_toot_toons/tests/toons.test.mjs`. To put

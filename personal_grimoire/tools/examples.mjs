@@ -178,6 +178,24 @@ export const EXAMPLES = [
       { q: "What does the Verbalizer sing?", terms: "lounge shanty weave" },
     ],
   },
+  {
+    // one song on a globe of its own, to sing along with: tools/hymn_records.mjs writes its records
+    file: "hymn_ttdb.md",
+    title: "Battle Hymn of the Republic",
+    records: "tools/hymn_records.md",
+    select: "@LAT66LON-40",
+    sayings: [
+      "The hymn is a song.",
+      "The Verbalizer sings the hymn.",
+      "Dot is an eyeball.",
+      "The hymn has a chorus.",
+    ],
+    ask: [
+      { q: "Is the hymn a song?", verdict: "affirm" },
+      { q: "Who sings the hymn?", terms: "verbalizer" },
+      { q: "Is Dot an eyeball?", verdict: "affirm" },
+    ],
+  },
 ];
 
 /* The example's store text, built from the seed's text by the engine itself. */

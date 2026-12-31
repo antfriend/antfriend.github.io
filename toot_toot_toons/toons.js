@@ -5,6 +5,8 @@
 //           their order and their times are the scene's own. A step with a duration_ms is come to as the
 //           globe comes to a record: the picture turns, the way from the last record to this one. A drawing
 //           may say in its <metadata> where in it there is something to click (LINKS, in player.js).
+//   globe   the same kind of scene, but in place of drawings the grimoire's own globe is drawn, by globe.js, with
+//           the words of the song on it and an eyeball that follows them.
 //   story   a walk in model_existence that keeps its own time in Focus mode. It plays in a frame.
 //
 // `note` is the line under the title. `about` is what the toon is about, for search engines and language models:
@@ -12,13 +14,17 @@
 //
 // Paths are relative to this folder. The opening and the ending are added by the player (player.js), to
 // every one of them.
-const SONGS = "../personal_grimoire/examples/songs_ttdb.md", SHOTS = "../personal_grimoire/stage/", ART = "../model_existence/stage/art/";
+const SONGS = "../personal_grimoire/examples/songs_ttdb.md", HYMN = "../personal_grimoire/examples/hymn_ttdb.md", SHOTS = "../personal_grimoire/stage/", ART = "../model_existence/stage/art/";
 
 export const TOONS = [
   { slug:"star-opera", title:"The Star in the Leviathan's Eye", kind:"film", store:SONGS, scene:"WEAVE", length:287,
     note:"A space opera, from a star to the sea bed to the inside of the Moon. Sung to WEAVE.",
     about:"A star sings for the joy of shining. In the deep, the Leviathan sees her through the water and rises to look, and a telescope slides out of a crater in the Moon and takes its picture. The telescope belongs to the Toot Toot Moon Lab Giant Robot, whose one eye is a stained-glass window, and inside it a Homunculus writes down what he saw: star light, reflected in the eye of the Leviathan.",
     still:SHOTS + "weave/08-atop-the-waves.svg", at:10.6 },
+  { slug:"battle-hymn", title:"Battle Hymn of the Republic", kind:"globe", store:HYMN, scene:"Battle Hymn of the Republic", length:233,
+    note:"Sing along: follow Dot, the bouncing eyeball, through all five verses.",
+    about:"A sing-along of Julia Ward Howe's Battle Hymn of the Republic, with all of its words. Every line is a record on the globe of a personal grimoire, which turns to it as it is sung, and Dot, an eyeball, follows the words and bounces on every syllable.",
+    at:28.6 },
   { slug:"last-call", title:"Last Call at the Blink", kind:"film", store:SONGS, scene:"LOUNGE", length:262,
     note:"A crooner, an empty chair, and a jealous coil of smoke. Sung to LOUNGE.",
     about:"Lash, an eyeball in a bow tie, sings in a night club to an empty chair until Velvet walks in and takes the rose. A jealous coil of smoke steals her away, the rain weeps for him, and they end up dancing under one umbrella.",
@@ -67,8 +73,8 @@ export const OPENING = { drawing:"art/intro.svg", sound:"sounds/intro.MP3", leng
 export const ENDING = { drawing:"art/outro.svg", sound:"sounds/outro.MP3", length:7.6 };
 
 /* A scene of a store, as a film: { sound, shots:[{ drawing, from, to, turn, way }], length }, times in
-   seconds (`turn` is how long the globe takes to come to it, and `way` which way that is: east, north) and paths resolved against the store's page, which is one folder above the store (as the grimoire has it). */
-export function filmOf(text, scene, store){
+   seconds (`turn` is how long the globe takes to come to it, and `way` which way that is: east, north) and paths resolved against the store's page, which is one folder above the store (as the grimoire has it). With `drawn` false, only its sound and its length: a globe has no drawings. */
+export function filmOf(text, scene, store, drawn = true){
   const records = new Map(), all = text.replace(/\r\n?/g, "\n").split(/\n---\n/);
   for (const body of all){ const m = /^\s*(@LAT-?\d+LON-?\d+) \|([^\n]*)/.exec(body); if (m) records.set(m[1], { head:m[2], body }); }
   const song = [...records.values()].find(r => /\btype:scene\b/.test(r.head) && r.body.includes("**" + scene + "**"));
@@ -78,10 +84,11 @@ export function filmOf(text, scene, store){
   for (const line of song.body.split("\n")){
     if (!/^step:/.test(line)) continue;
     const target = /target:\s*(@\S+)/.exec(line), hold = /hold_ms:\s*(\d+)/.exec(line), rec = target && records.get(target[1]), img = rec && /!\[[^\]]*\]\(([^)]+\.svg)\)/.exec(rec.body);
-    if (!hold || !img) throw new Error("a step of " + scene + " shows no drawing: " + line.slice(0, 60));
+    if (!hold || (drawn && !img)) throw new Error("a step of " + scene + " shows no drawing: " + line.slice(0, 60));
+    if (!drawn){ t += hold[1] / 1000; continue; }
     const [, lat, lon] = /LAT(-?\d+)LON(-?\d+)/.exec(target[1]).map(Number), turn = /duration_ms:\s*(\d+)/.exec(line), east = last ? ((lon - last[1] + 540) % 360) - 180 : 0, north = last ? lat - last[0] : 0, far = Math.hypot(east, north) || 1;
     shots.push({ drawing:base + img[1], from:t, to:t += hold[1] / 1000, turn:turn && last ? turn[1] / 1000 : 0, way:[east / far, north / far] }); last = [lat, lon];
   }
-  if (!audio || !shots.length) throw new Error(scene + " is not a film");
+  if (!audio || !t) throw new Error(scene + " is not a film");
   return { sound:base + audio[1], shots, length:t };
 }

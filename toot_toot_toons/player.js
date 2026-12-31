@@ -1,5 +1,6 @@
 // The player: an opening, a toon and an ending, one after another, on one clock and one bar.
 import { TOONS, OPENING, ENDING, filmOf } from "./toons.js";
+import { recordsOf, draw as drawGlobe } from "./globe.js";
 import { ui, hush, links, hovers, said } from "./ui.js";
 
 const $ = id => document.getElementById(id), screen = $("screen"), sheet = $("sheet"), bar = $("bar"), playBtn = $("play"), big = $("big"), bill = $("bill");
@@ -92,6 +93,13 @@ class Film {
   tick(){ const t = this.time, s = this.shots.find(s => t < s.to); if (s && s !== this.shot) this.show(true); else if (s){ spin(t - s.from); aim(t - s.from); } return t >= this.length - .02 || (!this.mute && audio.ended); }
   stop(){ audio.pause(); }
 }
+/* A song on the grimoire's own globe, drawn as it goes (globe.js): a film without drawings. */
+class Globe extends Film {
+  constructor(length){ super({ sound:"", shots:[], length }); this.canvas = document.createElement("canvas"); this.canvas.setAttribute("role", "img"); this.canvas.setAttribute("aria-label", "A globe with the words of the song on it, turning to each line as it is sung, and an eyeball bouncing on the syllables"); }
+  show(){ if (this.canvas.parentNode !== sheet){ bare(); sheet.replaceChildren(this.canvas); } this.paint(); }
+  paint(){ const k = Math.min(2, devicePixelRatio || 1), w = Math.round(sheet.clientWidth * k), h = Math.round(sheet.clientHeight * k), c = this.canvas; if (!w || !h) return; if (c.width !== w || c.height !== h){ c.width = w; c.height = h; } drawGlobe(c.getContext("2d"), w, h, this.records, this.time, still.matches); }
+  tick(){ this.paint(); return this.time >= this.length - .02 || (!this.mute && audio.ended); }
+}
 /* A story keeps its own time and sings its own song (model_existence/app.js, which this only asks). */
 class Story {
   constructor(toon){ this.length = toon.length; this.slug = toon.story; this.key = "me-focus:" + toon.story; this.held = null;
@@ -139,10 +147,10 @@ async function play(){
   if (state === "paused"){ set("playing"); return parts[now].resume(); }
   const n = ++run; set("loading"); say("");
   // the press is what lets sound play, so the opening starts on it and the rest is got ready behind it
-  const middle = toon.kind === "story" ? new Story(toon) : new Film({ sound:"", shots:[], length:toon.length });
+  const middle = toon.kind === "story" ? new Story(toon) : toon.kind === "globe" ? new Globe(toon.length) : new Film({ sound:"", shots:[], length:toon.length });
   parts = [bumper(OPENING), middle, bumper(ENDING)]; now = 0;
   text(ENDING.drawing).catch(() => {});
-  middle.got = (toon.kind === "story" ? Promise.resolve(middle.load()) : text(toon.store).then(t => { const f = filmOf(t, toon.scene, toon.store); Object.assign(middle, f); text(f.shots[0].drawing).catch(() => {}); const warm = new Audio(); warm.preload = "auto"; warm.src = f.sound; }));
+  middle.got = (toon.kind === "story" ? Promise.resolve(middle.load()) : text(toon.store).then(t => { const globe = middle instanceof Globe, f = filmOf(t, toon.scene, toon.store, !globe); Object.assign(middle, f); if (globe) middle.records = recordsOf(t); else text(f.shots[0].drawing).catch(() => {}); const warm = new Audio(); warm.preload = "auto"; warm.src = f.sound; }));
   middle.got.catch(() => {});
   set("playing"); await parts[0].start(0);
   if (n === run && !document.fullscreenElement) big.blur();
@@ -211,7 +219,8 @@ for (const t of TOONS){
   b.type = "button"; b.dataset.slug = t.slug; pic.className = "still " + t.kind; img.alt = ""; if (t.glow) pic.style.setProperty("--glow", t.glow);
   h.textContent = t.title; p.textContent = clock(t.length) + (t.kind === "story" ? " · you choose" : ""); pic.append(img); b.append(pic, h, p); b.addEventListener("click", () => { ui("choose"); choose(t.slug, true); });
   const li = document.createElement("li"); li.append(b); bill.append(li);
-  if (t.at == null) img.src = t.still; else text(t.still).then(s => { const u = URL.createObjectURL(frozen(s, t.at, false)); img.onload = () => URL.revokeObjectURL(u); img.src = u; }).catch(() => {});
+  if (t.kind === "globe") text(t.store).then(s => { const c = document.createElement("canvas"); c.width = 640; c.height = 360; drawGlobe(c.getContext("2d"), 640, 360, recordsOf(s), t.at); img.src = c.toDataURL(); }).catch(() => {});
+  else if (t.at == null) img.src = t.still; else text(t.still).then(s => { const u = URL.createObjectURL(frozen(s, t.at, false)); img.onload = () => URL.revokeObjectURL(u); img.src = u; }).catch(() => {});
 }
 const full = () => document.fullscreenElement ? document.exitFullscreen() : $("house").requestFullscreen && $("house").requestFullscreen().catch(() => {});
 const press = () => { ui({ stopped:"play", paused:"resume" }[state] || "pause"); play(); };
@@ -224,7 +233,7 @@ bar.addEventListener("input", () => { dragging = true; time(); const n = Math.ro
 bar.addEventListener("change", () => { dragging = false; notch = -1; ui("drop"); seek(Number(bar.value)); });
 const skip = by => { if (!parts) return; ui(by > 0 ? "forward" : "back"); seek(Math.max(0, Number(bar.value) + by)); };
 audio.addEventListener("playing", () => { if (parts && parts[now] instanceof Film && state === "playing") parts[now].show(true); });
-audio.addEventListener("waiting", () => { if (parts && parts[now] instanceof Film && state === "playing" && parts[now].shot) draw(parts[now].shot.drawing, audio.currentTime - parts[now].shot.from, false, parts[now].shot.to - parts[now].shot.from); });
+audio.addEventListener("waiting", () => { if (parts && parts[now] instanceof Film && state === "playing" && parts[now].shot && !(parts[now] instanceof Globe)) draw(parts[now].shot.drawing, audio.currentTime - parts[now].shot.from, false, parts[now].shot.to - parts[now].shot.from); });
 document.addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|BUTTON|A)$/.test(e.target.tagName) && (e.key === " " || e.target === bar)) return;
   if (e.key === " " || e.key === "k"){ e.preventDefault(); press(); } else if (e.key === "f") full(); else if (e.key === "ArrowRight") skip(10); else if (e.key === "ArrowLeft") skip(-10);

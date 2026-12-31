@@ -1,7 +1,9 @@
 # Personal Grimoire
 
 
-> **What's new:** [a globe of Verbalizer songs](index.html?store=examples/songs_ttdb.md): LOUNGE, SHANTY and WEAVE at full length, and playing one turns the globe to each part as it is sung ([how it works](#a-scene-can-be-a-song)).
+> **What's new:** [the Battle Hymn of the Republic](index.html?store=examples/hymn_ttdb.md), to sing along with: every line is a record, and the globe turns to it as it is sung ([how it works](#a-song-can-be-sung-along-with)).
+>
+> [A globe of Verbalizer songs](index.html?store=examples/songs_ttdb.md): LOUNGE, SHANTY and WEAVE at full length, and playing one turns the globe to each part as it is sung ([how it works](#a-scene-can-be-a-song)).
 >
 > [The grimoire answers aloud](index.html?store=examples/fm1_ttdb.md): a scene asks questions of your words, and an FM-1 synthesizer running [the Verbalizer](https://antfriend.github.io/verbalizer/) says each answer, or with the Verbalizer 1.7 reads it out in full ([how it works](#an-fm-1-can-say-the-answers)).
 >
@@ -422,6 +424,24 @@ The songs so far are LOUNGE, 4:22, SHANTY, 3:53, and WEAVE, 4:47, which is a spa
 choir and sound effects over it, all of them the Verbalizer's voice
 ([tools/weave_song.mjs](tools/weave_song.mjs)). The score each was made from is a record beside it. The records are written in
 [tools/songs_records.md](tools/songs_records.md), and `node tools/examples.mjs` builds the store from them.
+
+### A song can be sung along with
+
+[The hymn store](index.html?store=examples/hymn_ttdb.md) is one song on a globe of its own: the Battle Hymn of the
+Republic, 3:53, with all five of Julia Ward Howe's verses. Every line is a record, and the globe turns to it as
+the Verbalizer sings it. In [Toot Toot Toons](../toot_toot_toons/index.html?toon=battle-hymn) the same globe is seen from very near: each phrase of about four
+syllables is turned into the middle and enlarged, and Dot, the eyeball of the opening, bounces on it ([globe.js](../toot_toot_toons/globe.js)).
+
+[tools/hymn_times.mjs](tools/hymn_times.mjs) has the words in syllables, the sounds of each one, the tune and the
+tempo, and works out from them when every syllable begins. The song, the records and Dot all keep to that:
+
+```
+node tools/hymn_song.mjs <verbalize.wasm>     # ../sounds/hymn.MP3
+node tools/hymn_records.mjs                   # tools/hymn_records.md
+node tools/examples.mjs                       # the store
+```
+
+After a change to the times, run all three.
 
 ### An FM-1 can say the answers
 

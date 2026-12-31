@@ -10,7 +10,7 @@ import { TOONS, GAMES, gameAt, gameStill, filmOf } from "../toons.js";
 const HERE = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), read = f => fs.readFileSync(path.join(HERE, f), "utf8").replace(/\r\n?/g, "\n");
 const SITE = "https://antfriend.github.io/", URL_ = SITE + "toot_toot_toons/", ORG = { "@id":SITE + "#org" };
 const TITLE = "Toot Toot Toons: animated musical cartoons to play in your browser", SHORT = "Toot Toot Toons";
-const ABOUT = "Free musical cartoons from Toot Toot Engineering: a lounge ballad, a sea shanty and a space opera acted by eyeballs, and four storybook tales where you can choose the way. Pick one and press play. Below them are small games: five eyeballs to raise in a clockwork aquarium, and scenes in which you point things out and the characters decide.";
+const ABOUT = "Free musical cartoons from Toot Toot Engineering: a lounge ballad, a sea shanty and a space opera acted by eyeballs, a sing-along Battle Hymn of the Republic, and four storybook tales where you can choose the way. Pick one and press play. Below them are small games: five eyeballs to raise in a clockwork aquarium, and scenes in which you point things out and the characters decide.";
 const CARD = URL_ + "art/card.jpg", ALT = "Toot Toot Toons in fat cream letters round a red-eyed eyeball on orange rings, with the cast standing by: a sea captain, a crooner and a singer who are eyeballs, a star, a small robot, a mapmaker, a weaver and a census-taker.";
 // The Eyequarium has a page of its own, so it has a card of its own. What five of them can become is not told here: that is for the player to find out
 const TANK = { page:"aquarium/index.html", url:URL_ + "aquarium/", name:"The Eyequarium", title:"The Eyequarium: a virtual aquarium game with eyeballs", since:"2026-12-29",
@@ -18,13 +18,13 @@ const TANK = { page:"aquarium/index.html", url:URL_ + "aquarium/", name:"The Eye
   card:URL_ + "art/eyequarium-card.jpg", alt:"The Eyequarium in fat cream letters over a clockwork aquarium with a brass sun, in which five eyeballs with colourful arms are swimming." };
 const esc = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const at = t => URL_ + "?toon=" + t.slug, abs = f => new URL(f, URL_).href, home = g => abs(gameAt(g)).replace(/\/index\.html$/, "/"), mins = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-const film = t => t.kind === "film" ? filmOf(read(t.store), t.scene, t.store) : null;
+const film = t => t.kind === "story" ? null : filmOf(read(t.store), t.scene, t.store, t.kind === "film");
 
 function graph(){
   const toon = t => ({ "@type":"CreativeWork", "@id":at(t), name:t.title, url:at(t), description:t.about, abstract:t.note,
     genre:["Animation", "Musical cartoon", ...(t.kind === "story" ? ["Interactive story"] : [])], timeRequired:`PT${Math.floor(t.length / 60)}M${t.length % 60}S`,
     inLanguage:"en", isAccessibleForFree:true, creator:ORG, isPartOf:{ "@id":URL_ + "#page" },
-    ...(t.kind === "film" ? { audio:{ "@type":"AudioObject", name:t.scene, contentUrl:abs(film(t).sound), encodingFormat:"audio/mpeg" } } : { interactivityType:"mixed" }) });
+    ...(t.kind !== "story" ? { audio:{ "@type":"AudioObject", name:t.scene, contentUrl:abs(film(t).sound), encodingFormat:"audio/mpeg" } } : { interactivityType:"mixed" }) });
   return { "@context":"https://schema.org", "@graph":[
     { "@type":"CollectionPage", "@id":URL_ + "#page", name:SHORT, headline:TITLE, url:URL_, description:ABOUT, inLanguage:"en", isAccessibleForFree:true, datePublished:"2026-12-27",
       image:{ "@type":"ImageObject", url:CARD, width:1200, height:630, caption:ALT }, isPartOf:{ "@id":SITE + "#site" }, publisher:ORG, creator:ORG, mainEntity:{ "@id":URL_ + "#toons" } },

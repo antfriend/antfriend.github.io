@@ -13,8 +13,9 @@ for (const [b, T] of [[OPENING, INTRO], [ENDING, OUTRO]]){ ok(b.length === T.D, 
 console.log("the toons");
 ok(new Set(TOONS.map(t => t.slug)).size === TOONS.length, "every toon has a name of its own");
 for (const t of TOONS){
-  ok(t.title && t.note && fs.existsSync(file(t.still)), t.title + ": a title, a note and a picture");
+  ok(t.title && t.note && (t.kind === "globe" ? t.at < t.length : fs.existsSync(file(t.still))), t.title + ": a title, a note and a picture");
   if (t.kind === "film"){ const f = filmOf(read(t.store), t.scene, t.store); ok(f.shots.every(s => fs.existsSync(file(s.drawing)) && /var\(--at/.test(read(s.drawing))), `${t.title}: ${f.shots.length} drawings that keep to the sound`); ok(Math.abs(f.length - t.length) < 1.5 && Math.abs(seconds(f.sound) - f.length) < 1.5, t.title + ": its length is its recording's"); }
+  else if (t.kind === "globe"){ const f = filmOf(read(t.store), t.scene, t.store, false); ok(Math.abs(f.length - t.length) < 1.5 && Math.abs(seconds(f.sound) - f.length) < .2, t.title + ": its length is its recording's"); }
   else { const b = BOOKS[t.story], n = read("../model_existence/" + b.dir + b.narrative), v = k => Number(new RegExp("^  " + k + ":\\s*([\\d.]+)", "m").exec(n)[1]); ok(STORY_SLUGS.includes(t.story), t.title + ": a story open to everybody"); ok(Math.abs(v("bars") * 60 / v("bpm") * v("beats_per_bar") - t.length) < 1.5, t.title + ": its length is its score's"); }
 }
 console.log("the games");
@@ -40,6 +41,19 @@ console.log("what turns, and what can be clicked");
   const links = f.shots.flatMap(s => { const m = /<metadata>([^<]*)<\/metadata>/.exec(read(s.drawing)); return m ? JSON.parse(m[1]).links.map(l => ({ ...l, D:s.to - s.from })) : []; });
   ok(links.filter(l => l.to === "grimoire").length === 3 && links.filter(l => l.to === "verbalizer").length === 2 && links.every(l => l.label && l.at.every((p, i) => p.length === 4 && p.every(Number.isFinite) && p[0] <= l.D + .1 && (!i || p[0] >= l.at[i - 1][0]))), "the little grimoire and the little Verbalizer say where they are");
   ok(names.length === 2 && names.every(([, , p]) => fs.existsSync(file(p))) && links.every(l => names.some(n => n[1] === l.to)), "and each has a page to open"); }
+console.log("the globe with an eyeball on it");
+{ const G = await import("../globe.js"), { ROWS, PHRASES, LENGTH } = await import("../../personal_grimoire/tools/hymn_times.mjs"), t = TOONS.find(t => t.kind === "globe"), recs = G.recordsOf(read(t.store)), page = read("../personal_grimoire/index.html");
+  ok(ROWS.every(r => recs.get(`LAT${r.place[0]}LON${r.place[1]}`)?.title === r.title), "every line is a record of the store");
+  const css = /\n:root\{([\s\S]*?)\n\}/.exec(page)[1], own = /C = \{([^}]*)\}/.exec(read("globe.js"))[1]; ok([...own.matchAll(/(\w+):"(#\w+)"/g)].length === 13 && [...own.matchAll(/(\w+):"(#\w+)"/g)].every(([, n, v]) => css.includes(`--${n}:${v};`)), "its colours are those of the grimoire's page");
+  // Dot stands on the middle of each syllable as it begins, and the syllable is in the picture
+  let off = 0, out = 0, eyes = 0, n = 0; for (const r of ROWS) for (const s of r.notes){ n++; const d = G.dotAt(s.t), set = G.setRow(r, s.t, G.camera(s.t)), p = set.parts.findLast(p => s.from >= p.from), a = p.x + (s.from - p.from) * p.c, b = a + s.text.length * p.c; if (d.x < a || d.x > b || Math.abs(d.y + G.EYE + 1 + p.size * .72 - set.y) > 2) off++; if (d.x < G.EYE || d.x > 640 - G.EYE || d.y < G.EYE || d.y > 330) out++; }
+  // each phrase is large and in the middle while it is sung
+  const small = PHRASES.filter(p => p.row.kind !== "title").filter(p => { const t = Math.max(p.there, p.notes[0].t) + .02, set = G.setRow(p.row, t, G.camera(t)), q = set.parts.find(q => q.from === p.from), x = q.x + (p.to - p.from) / 2 * q.c; return q.size < 2 * G.SIZE || Math.abs(x - 320) > 24 || q.x < 0 || q.x + (p.to - p.from) * q.c > 640; }); ok(PHRASES.length > 100 && PHRASES.every(p => p.notes.length < 6) && !small.length, PHRASES.length + " phrases, each under the glass and in the middle as it is sung " + small.map(p => p.row.title.slice(p.from, p.to)));
+  ok(!off && !out, "Dot comes down on each of the " + n + " syllables, in the picture " + off + " " + out);
+  let last = null, leaps = 0; for (let s = 0; s < LENGTH; s += 1 / 30){ const d = G.dotAt(s), v = G.camera(s); if (last && (Math.hypot(d.x - last.x, d.y - last.y) > 90 || Math.abs(v.lon - last.lon) > 9 || Math.abs(v.lat - last.lat) > 5)) leaps++; last = { ...d, ...v }; if (![d.x, d.y, v.R].every(Number.isFinite)) leaps++; }
+  ok(!leaps, "and neither it nor the globe ever jumps");
+  const whites = [], pen = new Proxy({}, { get:(o, k) => k in o ? o[k] : k === "measureText" ? () => ({ width:10 }) : k === "createRadialGradient" ? () => ({ addColorStop(){} }) : (...a) => { if (a.some(x => typeof x === "number" && !Number.isFinite(x))) eyes = -1e9; }, set:(o, k, v) => { if (k === "fillStyle" && v === "#fffdf4") whites.push(1); o[k] = v; return true; } });
+  for (let s = 0; s < LENGTH; s += 1.7){ whites.length = 0; G.draw(pen, 640, 360, recs, s); eyes = Math.max(eyes, 0) + (whites.length === 1 ? 0 : 1); } ok(eyes === 0, "there is one eyeball in the picture, whenever one looks"); }
 console.log("the black before the ending");
 { const js = read("player.js"), html = read("index.html"), once = Function("return " + /const once = (.*);\n/.exec(js.replace(/\r/g, ""))[1])();
   ok(html.indexOf('id="curtain"') > html.indexOf('id="links"') && html.indexOf('id="curtain"') < html.indexOf('id="veil"') && /#curtain\{[^}]*background:#050306/.test(read("toons.css")), "there is a curtain over the picture");

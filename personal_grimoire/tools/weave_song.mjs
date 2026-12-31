@@ -8,7 +8,7 @@
 // when tools/weave_times.mjs says, which the drawings keep to as well. The choir and the effects go
 // through one echo of the mix's own; nothing else is added.
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { createHash } from "node:crypto"; import { execFileSync } from "node:child_process"; import { fileURLToPath } from "node:url";
-import { ROUNDS, SHOTS, CUE as Q, LENGTH, score, when } from "./weave_times.mjs"; import { RATE, T, TICK, range, ratchet, verbalize, voices, lay, readWav, writeWav } from "./voice.mjs";
+import { ROUNDS, SHOTS, CUE as Q, LENGTH, score, when } from "./weave_times.mjs"; import { RATE, T, TICK, range, ratchet, verbalize, voices, lay, hall, readWav, writeWav } from "./voice.mjs";
 
 if (process.argv[2] === "--score"){ process.stdout.write(score()); process.exit(0); }
 const wasm = process.argv[2], OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "sounds", "weave.MP3");
@@ -117,13 +117,6 @@ function LEAD(bar){ return ROUNDS[0].bars[bar]; }
 // how loud the song itself is: [when, gain], gliding between
 const GAIN = [[0, 1], [when("the-snapshot", 7.4), 1], [when("the-snapshot", Q.click), .16], [when("the-snapshot", Q.click + 1.6), .16], [when("the-snapshot", 13), .9], [when("the-homunculus", .2), 1], [when("the-homunculus", Q.says), .42], [when("the-homunculus", Q.says + 5.4), .42], [when("the-homunculus", Q.says + 6.6), 1], [LENGTH, 1]];
 const gain = t => { let i = 0; while (i < GAIN.length - 2 && t > GAIN[i + 1][0]) i++; const [a, x] = GAIN[i], [b, y] = GAIN[i + 1]; return x + (y - x) * Math.max(0, Math.min(1, (t - a) / (b - a))); };
-// one echo for the choir and the effects: combs, then all-passes, a hall's worth
-function hall(x, sizes){
-  const N = x.length, out = new Float32Array(N);
-  for (const s of sizes){ const d = Math.round(s * RATE / 1000), b = new Float32Array(d); let lp = 0; for (let i = 0, k = 0; i < N; i++){ const y = b[k]; lp = y * .72 + lp * .28; b[k] = x[i] + lp * .8; out[i] += y / sizes.length; if (++k === d) k = 0; } }
-  for (const s of [5, 1.7]){ const d = Math.round(s * RATE / 1000), b = new Float32Array(d); for (let i = 0, k = 0; i < N; i++){ const y = b[k], v = out[i] + y * .7; b[k] = v; out[i] = y - v * .7; if (++k === d) k = 0; } }
-  return out;
-}
 // WEAVE's bass hums under everything: most of what is below 110 Hz is taken out, so that the rest is heard
 function lighten(x){ const c = 1 - Math.exp(-2 * Math.PI * 110 / RATE); let a = 0, b = 0; for (let i = 0; i < x.length; i++){ a += c * (x[i] - a); b += c * (a - b); x[i] -= .72 * b; } }
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "weave-")), n = Math.round(LENGTH * RATE);

@@ -7,7 +7,7 @@ h1{margin:0;font:700 clamp(24px,4.4vw,38px)/1 "Cooper Black","Rockwell Extra Bol
 a{color:var(--gold)}header a,footer{font-size:14px}
 #house{background:var(--ink);border:4px solid var(--ink);border-radius:14px;overflow:hidden;box-shadow:0 0 0 3px var(--gold),0 18px 50px #0009}
 #screen{position:relative;aspect-ratio:16/9;background:#050306;overflow:hidden}
-#sheet,#sheet img{position:absolute;inset:0;width:100%;height:100%}#sheet img{object-fit:contain}
+#sheet,#sheet img,#sheet canvas{position:absolute;inset:0;width:100%;height:100%}#sheet img{object-fit:contain}
 #sheet.turning{background:radial-gradient(circle at 50% 50%,#24306a 0,#120f2c 55%,#050306 80%)}#sheet.turning img{backface-visibility:hidden;will-change:transform}
 /* things in the picture that can be clicked: they glow blue, and green under the pointer */
 #links{position:absolute;inset:0;pointer-events:none}
