@@ -1,9 +1,9 @@
 // The page of the Eyequarium: what can be pressed, what is written where, and the clock. What happens in the tank is
 // sim.mjs, how it looks is view.js, what is heard is score.mjs and sound.js, and what is said is caption.mjs and story.mjs.
 import { newTank, advance, feed, poke, fit, lookAngle, turnTo, beatOf, dayOf, inTurn, sunUp, awake, clamp, who, known, BEAT, CAST, PAGES, ROUND, TURN, WAYS } from "./sim.mjs"; import { CAP, lasting, settle, told, upgrade } from "./family.mjs";
-import { makeView } from "./view.js"; import { creature, cocoon, shapeOf, pagePaint, PAINT, PAGE, INK } from "./art.js"; import { dream } from "./dream.js"; import { dayLight } from "./machine.js"; import { chart, lifeOf, make, numbers, skyMap, trusts } from "./sky.js";
+import { makeView } from "./view.js"; import { creature, cocoon, shapeOf, pagePaint, PAINT, PAGE, INK } from "./art.js"; import { dream } from "./dream.js"; import { dayLight } from "./machine.js"; import { chart, lifeOf, FAR_IN, focus as within, make, nearer, numbers, skyMap, trusts } from "./sky.js";
 import { hear, beat, bloop, songOf } from "./score.mjs"; import { makeSound } from "./sound.js"; import { makeTeller, soonOf, lookLine } from "./caption.mjs"; import { big, count, eyes, from, lineOf, listed, grewOf, madeOf, nth, number, titleOf, outOf, moodOf, someOf } from "./story.mjs";
-import { EGGS, SIZE, THIRD, WHOLE, chainOf, holds, turns, visit } from "./together.mjs"; import { dive, elders } from "./deep.mjs"; import { portrait } from "./company.js"; import { beside, key, seams, isLight, on, ready, sewn, thing, tickle } from "./dock.mjs";
+import { EGGS, SIZE, THIRD, WHOLE, chainOf, holds, turns, visit } from "./together.mjs"; import { dive, elders, pupils, teach as lesson } from "./deep.mjs"; import { portrait } from "./company.js"; import { beside, key, seams, isLight, on, ready, sewn, thing, tickle } from "./dock.mjs";
 import { ui, hush, links, hovers } from "../ui.js";
 
 // ?seed=7 is the tank that 7 makes. ?grown=7 is for trying what comes after the finale: a tank that has been looked after until all
@@ -40,7 +40,7 @@ function onwards(q){                       // and goes on, and introduces them t
 function layout(){                         // the tank is as wide and as high as its place on the page, in its own units
   const r = water.getBoundingClientRect(); if (r.width < 20 || r.height < 20) return;
   const asp = r.width / r.height, W = Math.sqrt(clamp(r.width * r.height * 1.25, 400e3, 620e3) * asp) * (s.big ? SIZE : 1), { W:w, top, bed } = s; fit(s, W, W / asp); view.size(s);
-  if (hint){ const e = hint.to === undefined ? null : who(s, hint.to); hint.x = e ? e.x : hint.x * s.W / w; hint.y = e ? e.y : s.top + (hint.y - top) * (s.bed - s.top) / (bed - top); }          // where to tap goes along
+  if (hint && hint.no !== undefined){ const q = hint.way === "pupil" ? who(s, hint.id) : elders(s).at(-1); hint.x = q.x; hint.y = q.y; } else if (hint){ const e = hint.to === undefined ? null : who(s, hint.to); hint.x = e ? e.x : hint.x * s.W / w; hint.y = e ? e.y : s.top + (hint.y - top) * (s.bed - s.top) / (bed - top); }          // where to tap goes along
   view.frame(s, 0, { hint });      // drawn at once, for a canvas that has changed its size is empty
 }
 
@@ -52,10 +52,10 @@ function turn(dt, now){                    // `now` is when this frame is, in se
   const n = Math.floor(beatOf(s) + 1e-6); if (now !== null && n > counted) sound.play(beat(n, s).slice(0, rate === 1 ? 9 : 1), when(n * BEAT)); counted = n; teller.at(s);
 }
 function after(e){
-  if (e.type === "both" && e.by === "you" && !s.cards.includes("two")) s.cards.push("two");
+  if (e.type === "pupil" && !e.called && !s.cards.includes("sent")) s.cards.push("sent"); if (e.type === "both" && e.by === "you" && !s.cards.includes("two")) s.cards.push("two");
   if (e.type === "eat" && e.way && !e.alone) learnt(); if (e.type === "all"){ endAt = s.t + ROUND * BEAT; save(); } if (e.type === "families" || e.type === "year") due = e; if (e.type === "sunrise" || e.type === "dreamt" || e.type === "emerge" || e.type === "born" || e.type === "star" || e.type === "hands" || e.type === "whole" || e.type === "egg" || e.type === "slept" || e.type === "taught" || e.type === "kindle" || e.type === "shine" || e.type === "crossed" && (e.takes && close(innerWidth < 700), true) || e.type === "noise" && e.what === "lamp") save();
 }
-const cards = () => { if (s.t >= endAt) ending(); else if (due){ const e = due; due = null; if (e.type === "year") yearly(e.n); else families(); } else if (s.share){ sharing(); if (mode === "play" && s.big) deeper(); } };
+const cards = () => { if (s.t >= endAt) ending(); else if (due){ const e = due; due = null; if (e.type === "year") yearly(e.n); else families(); } else if (s.share){ sharing(); if (mode === "play" && s.big) deeper(); if (mode === "play" && s.big && s.deep) sending(); } };
 function frame(ms){
   requestAnimationFrame(frame); const dt = clamp((ms - last) / 1000, 0, .1); last = ms; if (document.hidden || !s) return;
   if (mode === "play"){ turn(dt * rate, ms / 1000); if (mode === "play" && !taught) teach(); if (mode === "play" && s.one && s.one.spots && s.cards.includes("dock") && !s.cards.includes("two")) beckon(); words(); cards(); if (mode === "play" && s.t - savedAt > 12 * rate) save(); keepUp(dt); }
@@ -81,6 +81,12 @@ function beckon(){
   const o = s.one, n = beatOf(s), q = o.spots.find(q => q.help && q.b === null && n - q.at > 1.2 && n - q.at < 6), c = q && thing(s, q.k), far = e => Math.hypot(e.x - c.x, e.y - c.y); if (!c || s.dream || o.day === dayOf(s) && inTurn(s) < 40 && !isLight(s, q.k) || s.eyes.some(e => awake(e) && (e.crumb === q.k || far(e) < 170))) return; const a = who(s, q.a), b = beside(o, q.a).filter(id => !o.spots.some(z => z.a === id || z.b === id)).map(id => who(s, id)).sort((x, y) => far(x) - far(y))[0]; if (!b || far(a) > q.far || far(b) > q.far * 1.2) return;
   s.cards.push("two"); speed(1); hint = { id:a.id, to:b.id, k:q.k, x:b.x, y:b.y, r:b.r, way:"beside" }; go("hint"); $("#plaque").dataset.now = "hint"; const lines = [`${a.name} sees something. Is it a light?`, "One eye alone cannot tell. Tap the one beside it."]; teller.asks(s, q.k, ...lines); write(...lines);
 }
+// and in the big tank, once, how somebody is sent to an elder: tap the one, and then the other
+function toElder(id, way){
+  const e = who(s, id), o = elders(s).at(-1); hint = { id, no:o.no, way, ...(way === "pupil" ? { x:e.x, y:e.y, r:e.r } : { x:o.x, y:o.y, r:o.R }) }; if (mode !== "hint") speed(1); go("hint"); $("#plaque").dataset.now = "hint";
+  write(...(way === "pupil" ? [`${o.name} can teach ${e.name} how to make a light.`, `First, tap ${e.name}.`] : [`${e.name} is listening.`, `Now tap ${o.name}, and it swims there.`])); view.frame(s, 0, { hint });
+}
+function sending(){ if (!s.cards.includes("deep") || s.cards.includes("sent") || s.dream || s.deep.bright !== null) return; const e = pupils(s).find(e => e.y < s.bed - 40); if (!e) return; s.cards.push("sent"); toElder(e.id, "pupil"); }
 function learnt(){ if (!taught){ taught = true; remember(KEY + "-taught", "yes"); } }
 
 /* ---- the water ---- */
@@ -89,6 +95,7 @@ function inBell(x, y){ const o = s.one; if (!o || o.mode === "ring" || o.mode ==
 const glimmerAt = (x, y) => s.dock && s.dock.glims.find(g => !g.home && !g.seen && Math.hypot(g.x - x, g.y - y) < g.r + 12);
 const outside = x => x < 0 || x > s.W;          // where the camera goes along with somebody who leaves, there is nothing to tap
 function tap(x, y){
+  if (mode === "hint" && hint.no !== undefined){ if (Math.hypot(x - hint.x, y - hint.y) > hint.r * 1.3 + 24) return void ui("dud"); if (hint.way === "pupil") return toElder(hint.id, "elder"); const { id, no } = hint; hint = null; go("play"); view.whom = id; lesson(s, id, no); return; }
   if (mode === "hint" && hint.way === "beside"){ const e = under(x, y); if (!e || !beside(s.one, hint.id).includes(e.id)) return void ui("dud"); hint = null; go("play"); return poke(s, e.id, x, y); }
   if (mode === "hint"){ const e = under(x, y); if (Math.hypot(x - hint.x, y - hint.y) > 62 || e && e.id === hint.id && Math.hypot(x - hint.x, y - hint.y) > 40) return void ui("dud"); feed(s, hint.x, hint.y); s.sure = hint.id; hint = null; learnt(); teller.still(s, 4); return go("play"); }
   if (mode !== "play" || outside(x)) return; const g = glimmerAt(x, y); if (g) return void tickle(s, g.id); const e = under(x, y); if (e && (e.mode !== "out" || !s.feeder.have)) { view.whom = e.id; return poke(s, e.id, x, y); }
@@ -200,14 +207,28 @@ function reading(now){                     // the big face looks at the mouse, a
 $("#song").addEventListener("click", () => { const g = great(open), e = known(s, open), now = performance.now() / 1000; sound.wake(); sound.hush(); if (g){ singing = { at:now + .1, beats:g.ids.length / 2 + 11 }; return sound.play(hear({ type:"called", ids:g.ids.filter(id => known(s, id)) }, s), now + .1); } singing = { at:now + .1, beats:songOf(e).beats }; sound.play(hear({ type:"song", id:open }, s).map(q => ({ ...q, v:q.v * 1.9, x:0 })), now + .1); });
 
 /* ---- the sky, and the numbers ---- */
-function heaven(){ if (!known(s, chosen)) chosen = s.eyes[0].id; lay(sky, "open"); above(tab); $("#tab-" + tab).focus(); }
+const lens = { z:1, x:.5, y:.5 }; function heaven(){ Object.assign(lens, { z:1, x:.5, y:.5 }); if (!known(s, chosen)) chosen = s.eyes[0].id; lay(sky, "open"); above(tab); $("#tab-" + tab).focus(); }
 function above(to){                        // which of the two
   tab = to; for (const t of ["map", "numbers"]){ $("#tab-" + t).setAttribute("aria-selected", String(t === to)); $("#tab-" + t).tabIndex = t === to ? 0 : -1; $("#" + t).hidden = t !== to; } sky.scrollTop = 0;
   if (to === "map") return heavens(); const room = $("#numbers"), wide = room.clientWidth; room.replaceChildren(make("h3", {}, "How they are now"), ...numbers(s, read), ...trusts(s, read), ...(s.past.length > 1 ? [chart(s, wide)] : []));
 }
+/* ---- the sky from near: two fingers, the wheel, the two buttons, or + and - ---- */
+const chart_ = () => { const room = $("#heaven"), W = room.clientWidth; return [W, clamp(Math.min(W * .6, innerHeight - 300), 210, 520)]; }, pickStar = (id, keys, into) => { if (into) return read(id); if (id !== chosen) ui("page"); chosen = id; if (keys && lens.z > 1){ const [x, y] = known(s, id).seat; lens.x = x; lens.y = y; within(lens); } heavens(keys); };
+function starry(){ const room = $("#heaven"), had = room.contains(document.activeElement); room.replaceChildren(skyMap(s, ...chart_(), chosen, pickStar, lens)); if (had) room.querySelector(`[data-id="${chosen}"]`).focus({ preventScroll:true }); room.classList.toggle("near", lens.z > 1); $("#in").disabled = lens.z >= FAR_IN; $("#out").disabled = lens.z <= 1; }
+{ const room = $("#heaven"), on = new Map(); let moved = false, due = 0, wheel = 0; const again = () => { due ||= requestAnimationFrame(() => { due = 0; if (sky.open && tab === "map") starry(); }); }, zoom = (k, u, v) => { nearer(lens, k, u, v); again(); }, place = e => { const r = room.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+  const span = () => { const [a, b] = [...on.values()], [W, H] = chart_(); return b ? { u:(a[0] + b[0]) / 2, v:(a[1] + b[1]) / 2, d:Math.max(12, Math.hypot((a[0] - b[0]) * W, (a[1] - b[1]) * H)) } : { u:a[0], v:a[1], d:0 }; };
+  room.addEventListener("pointerdown", e => { if (e.button) return; if (!on.size) moved = false; if (on.size < 2) on.set(e.pointerId, place(e)); });
+  // a finger that only trembles is still a tap on a star. From then on it holds on to the sky, for the star under it is drawn anew
+  room.addEventListener("pointermove", e => { if (!on.has(e.pointerId)) return; const was = span(), old = on.get(e.pointerId), p = place(e), [W, H] = chart_(); if (on.size < 2 && lens.z === 1) return void on.set(e.pointerId, p); if (!moved && on.size < 2 && ( Math.hypot((p[0] - old[0]) * W, (p[1] - old[1]) * H) < 7)) return; on.set(e.pointerId, p); if (!moved){ moved = true; room.classList.add("drag"); for (const id of on.keys()) try { room.setPointerCapture(id); } catch (e){ /* it has been lifted already */ } } const now = span(); lens.x -= (now.u - was.u) / lens.z; lens.y -= (now.v - was.v) / lens.z; within(lens); if (now.d && was.d) nearer(lens, now.d / was.d, now.u, now.v); again(); });
+  const up = e => { on.delete(e.pointerId); if (!on.size) room.classList.remove("drag"); }; for (const k of ["pointerup", "pointercancel"]) addEventListener(k, up); sky.addEventListener("close", () => { on.clear(); room.classList.remove("drag"); });
+  room.addEventListener("click", e => { if (moved && e.detail){ e.stopPropagation(); moved = false; } }, true);
+  room.addEventListener("wheel", e => { const k = Math.exp(-clamp(e.deltaY * (e.deltaMode ? 30 : 1), -120, 120) * (e.ctrlKey ? .012 : .0025)); if (k < 1 && lens.z === 1 && !e.ctrlKey) return; e.preventDefault(); zoom(k, ...place(e)); }, { passive:false });
+  if (!navigator.maxTouchPoints){ room.addEventListener("gesturestart", e => { e.preventDefault(); wheel = 1; }); room.addEventListener("gesturechange", e => { e.preventDefault(); zoom(e.scale / wheel, ...place(e)); wheel = e.scale; }); }          // a trackpad, in Safari
+  const button = k => () => { const [x, y] = known(s, chosen).seat; if (lens.z === 1 && k > 1){ lens.z = 1.01; lens.x = x; lens.y = y; } ui("page"); nearer(lens, k); starry(); }; $("#in").addEventListener("click", button(1.6)); $("#out").addEventListener("click", button(1 / 1.6));          // the first step goes to whoever is chosen
+  sky.addEventListener("keydown", e => { if (tab !== "map" || e.ctrlKey || e.metaKey || e.altKey) return; const b = { "+":"#in", "=":"#in", "-":"#out", "0":"0" }[e.key]; if (!b) return; e.preventDefault(); if (b === "0"){ lens.z = 1; within(lens); starry(); } else if (!$(b).disabled) $(b).click(); }); }
 function heavens(focus = false){
-  const over = s.great.some(g => g.over), room = $("#heaven"), W = room.clientWidth, H = clamp(Math.min(W * .6, innerHeight - 300), 210, 520), e = known(s, chosen), pick = (id, keys, into) => { if (into){ return read(id); } if (id !== chosen) ui("page"); chosen = id; heavens(keys); };
-  room.replaceChildren(skyMap(s, W, H, chosen, pick)); $("#figures").hidden = !s.great.length; $("#flags").hidden = !over; $("#star").replaceChildren(make("h3", {}, e.name), make("p", { class:"title" }, e.adult ? titleOf(e) : moodOf(e)), make("p", {}, lifeOf(s, e).join(" "))); $("#read").onclick = () => read(chosen); const g = greatOf(e), b = $("#whole"); b.hidden = !g || g.mode === "ring"; if (g){ b.textContent = "Open the book of " + g.name; b.onclick = () => read("g" + g.no); } if (focus) room.querySelector(`[data-id="${chosen}"]`).focus();
+  const over = s.great.some(g => g.over), room = $("#heaven"), e = known(s, chosen);
+  starry(); $("#figures").hidden = !s.great.length; $("#flags").hidden = !over; $("#star").replaceChildren(make("h3", {}, e.name), make("p", { class:"title" }, e.adult ? titleOf(e) : moodOf(e)), make("p", {}, lifeOf(s, e).join(" "))); $("#read").onclick = () => read(chosen); const g = greatOf(e), b = $("#whole"); b.hidden = !g || g.mode === "ring"; if (g){ b.textContent = "Open the book of " + g.name; b.onclick = () => read("g" + g.no); } if (focus) room.querySelector(`[data-id="${chosen}"]`).focus();
 }
 for (const t of ["map", "numbers"]) $("#tab-" + t).addEventListener("click", () => { ui("page"); above(t); });
 $("#tabs").addEventListener("keydown", e => { if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; e.preventDefault(); ui("page"); above(tab === "map" ? "numbers" : "map"); $("#tab-" + tab).focus(); });
@@ -247,7 +268,7 @@ function sharing(){
 // the deep: after the first lesson, when there is somebody who has one light more than the others; and in the end, when all five lamps burn
 function deeper(){
   const d = s.deep; if (!d) return; const first = k => !s.cards.includes(k) && s.cards.push(k), calm = !s.dream && sunUp(s) && !(s.great.at(-1) && !s.great.at(-1).seen);
-  if (d.told && !d.lesson && calm && d.bright === null && first("deep")){ const o = elders(s).at(-1), e = s.eyes.find(e => d.log.some(q => q.way === e.id)); stop(); ui("win"); card("It is dark down there", [`Something gleams at the bottom of this tank, but no light gets there. ${o.name} has just told ${e ? e.name : "one of them"} how one makes a light of one's own, and when ${e ? e.name : "it"} has slept on that, it can.`, `To send somebody else, tap it, and then tap ${o.name}.`, "When two of them can shine, tap what gleams. Then they go down together, and see what it is."], "Go on", "", onward, () => faces(["g" + o.no], () => "")); }
+  if (d.told && !d.lesson && calm && d.bright === null && first("deep")){ const o = elders(s).at(-1), e = s.eyes.find(e => d.log.some(q => q.way === e.id)); stop(); ui("win"); card("It is dark down there", [`Something gleams at the bottom of this tank, but no light gets there. ${o.name} has just told ${e ? e.name : "one of them"} how one makes a light of one's own, and when ${e ? e.name : "it"} has slept on that, it can.`, `${o.name} can teach the others too, if you send them.`, "When two of them can shine, tap what gleams. Then they go down together, and see what it is."], "Go on", "", onward, () => faces(["g" + o.no], () => "")); }
   else if (d.bright !== null && s.t - d.bright > 13 && calm && first("bright")){ stop(); ui("win"); card("The deep is light", ["All five of the old lamps are burning, and they will not go out again. Each of them lets go of a light now and then, for whoever is near.", "And there is somebody down there. It is bigger than all of them together, and has just opened its eye. Nobody knows yet who it is."], "Go on", "", onward); }
 }
 function stop(){ speed(1); save(); go("end"); sound.hush(); }

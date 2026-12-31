@@ -140,6 +140,7 @@ export function makeCompany(c, v, { body, spark, ring, puff, splash, squeeze, te
   };
   const dots = (x1, y1, x2, y2, col, w, run) => { c.setLineDash([.1, 11]); c.lineDashOffset = -run; c.lineCap = "round"; for (const [k, q] of [[w + 3, "rgba(23,20,43,.55)"], [w, col]]){ c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.lineWidth = k; c.strokeStyle = q; c.stroke(); } c.setLineDash([]); };
   const halo = (x, y, r, a = 1) => { c.save(); c.translate(x, y); c.rotate(v.t * .8); c.globalAlpha = a; c.lineCap = "round"; const gap = TAU * r / 10; c.setLineDash([gap * .5, gap * .5]); for (const [w, col] of [[7.6, INK], [4.2, "#ffe27a"]]){ c.beginPath(); c.arc(0, 0, r + 2.4 * sin(v.t * 5), 0, TAU); c.lineWidth = w; c.strokeStyle = col; c.stroke(); } c.restore(); };
+  me.dots = dots; me.halo = halo;
   // where the mark of one of them is: outside, on the side where it sits
   const over = (s, e) => { const o = s.one, dx = e.x - o.x, dy = e.y - o.y, d = hypot(dx, dy), a = d < 14 ? -PI / 2 : Math.atan2(dy, dx), r = e.r + 27; return [clamp(e.x + cos(a) * r, 26, s.W - 26), clamp(e.y + sin(a) * r + 11, s.top + 30, s.bed - 8)]; };
   me.marks = (s, only) => {                  // and `only` one of the two beside it, when the tank waits for you to tap that one

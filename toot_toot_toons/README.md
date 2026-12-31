@@ -92,10 +92,11 @@ new one, in the back. More lights open in it, and the eyes of a great one see fu
 key C, looks closer, and stays with whoever was said hello to last.
 
 The bottom of the big tank is dark, and something gleams in there. The great ones in the back are the teachers. On the first day one of them calls somebody by itself and
-tells it a story out of its own life, and how one makes a light of one's own. After that the player sends them: a tap on one of them, and then on an elder
+tells it a story out of its own life, and how one makes a light of one's own. Then the tank stops once and shows the two taps with which the player sends somebody: a tap on one of them, and then on an elder
 (or the key E). A lesson only goes into the log, and whoever is sure enough after a night's sleep can shine, as in TTDB-RFC-0012. A child has it from its
 parents, and what one eye of a great one learns, all of its eyes know. To go down takes two who shine, or a great one with two such eyes. A tap on what gleams sends them, and
-each can go once a day. What gleams is an old lamp. It burns from then on, and lets go of a light now and then. If nobody can go, the line under the tank says why. When
+each can go once a day. What gleams is an old lamp. It burns from then on, and lets go of a light now and then. If nobody can go, the line under the tank says why. As long as fewer than
+two can shine, an elder goes on calling somebody by itself, on every other day and whenever the player taps what gleams. Whoever is greeted has a dotted line to the elder that could teach it. When
 all five lamps burn it is light down there, and somebody very big, who has been lying in the sand all the time, opens its eye. Who that is, is for a later stage.
 
 This is [TTDB-RFC-0011](../RFCs/TTDB-RFC-0011-Precision-Weighting-and-the-Ignition-Filter.md), the ignition filter. What an eye sees weighs as much as it is
@@ -105,7 +106,7 @@ ignites has to find room in a small mind that forgets (§5.3). Every look is in 
 (§6.4), and nobody notices anything asleep (§6.6). Left out are a precision that each eye learns for itself (§4), and the gate of §6.3, which the RFC itself reports as falsified.
 
 Three buttons on the stones, or the keys I, S and F: the instruments, which show the same tank as a grid of lamps or as a dial
-for each of them; the sky, with everybody who has ever lived, and the numbers; and a clock that runs four times as fast.
+for each of them; the sky, with everybody who has ever lived, which two fingers, the wheel or the two buttons bring nearer, and the numbers; and a clock that runs four times as fast.
 
 | File | What it is |
 |---|---|
