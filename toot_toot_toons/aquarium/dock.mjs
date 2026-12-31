@@ -39,6 +39,8 @@ function comes(s, n, bt){
   const d = s.dock, p = pier(s), x = p.left + p.w * .5; NOISES.forEach(([at, what], i) => { if (d.from + at !== n) return; if (what === "splash") falls(s, x); say(s, "noise", { what, i, x }); });
   if (on(s) && bt === 14 && dayOf(s) - d.day <= 3) say(s, "foam", { n:dayOf(s) - d.day, x:p.foam[0] });
 }
+// and in the tank next door there has always been one
+export const settled = s => ({ from:-999, fell:s.t - 600, day:dayOf(s) - 9, W:s.W, H:s.H, glims:[], pairs:{}, log:[], sewing:[] });
 // everything in the water gets a push from it, and what lies on the stones hops
 function falls(s, x){
   s.dock.fell = s.t; s.dock.day = dayOf(s); const push = (q, hop) => { const dx = q.x - x, k = 1 / (1 + hypot(dx, q.y - s.top) / 300); q.vx += (dx < 0 ? -1 : 1) * 260 * k; q.vy += (hop ? -330 : 90) * k; };
@@ -53,7 +55,7 @@ export const sewn = s => on(s) && s.one ? seams(s.one).filter(([a, b]) => sure(s
 
 /* ---- what gleams: the lights, and the glimmers, as long as nobody has seen through them ---- */
 export const isLight = (s, id) => s.crumbs.some(c => c.id === id), thing = (s, id) => s.crumbs.find(c => c.id === id) || s.dock && s.dock.glims.find(g => g.id === id) || undefined;
-const gleams = s => [...s.crumbs.filter(c => !c.hang && !c.shut), ...s.dock.glims.filter(plain)], plain = c => !c.seen && !c.home, reach = (s, e) => sight(e, s.season === "autumn") + e.r;
+const gleams = s => [...s.crumbs.filter(c => !c.hang && !c.shut), ...s.dock.glims.filter(plain)], plain = c => !c.seen && !c.home, reach = (s, e) => sight(e, s.season === "autumn") * (s.big && e.mode === "one" ? 1.6 : 1) + e.r;          // in the big tank the eyes of a great one see further, or it would starve there
 // (one that wonders goes on seeing as far as it did when it began, although it turns to the thing now)
 export const range = (s, e) => { const q = e.mode === "one" && s.one && s.one.spots && s.one.spots.find(q => q.a === e.id || q.b === e.id); return q ? q.far : reach(s, e); };
 export const sees = (s, e, c) => { const d = dist(c, e); return d <= reach(s, e) && (d <= e.r + 60 || abs(turnTo(e.g, atan2(c.y - e.y, c.x - e.x))) <= CONE + .4 * e.r / max(d, 1)); };

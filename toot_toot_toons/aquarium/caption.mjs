@@ -1,7 +1,7 @@
 // The line under the tank: what is said, and for how long. Nothing here asks for anything in a hurry. A line stays at
 // least as long as it takes to read it, news that has had to wait too long is dropped, and at night the line keeps
 // to the dream. It knows only what sim.mjs says happened, so it can be checked without a page (tests/aquarium.test.mjs).
-import { BEAT, DAY, SLOT, PAGES, awake, beatOf, dayOf, inTurn, known, ripe, soFar, sunUp, who } from "./sim.mjs"; import { CAP, FIRST, census } from "./family.mjs"; import { SEASON, aboutOf, big, censusOf, count, eyes, lineOf, listed, grewOf, nth, number, outOf, someOf, waitOf, wayOf } from "./story.mjs"; import { EGGS, FIVE, LISTENS, WHOLE, chainOf, together5, tonight } from "./together.mjs"; import { COMES, SEWS, hunger, on, ready, round, sewn } from "./dock.mjs";
+import { BEAT, DAY, SLOT, PAGES, awake, beatOf, dayOf, inTurn, known, ripe, soFar, sunUp, who } from "./sim.mjs"; import { CAP, FIRST, census } from "./family.mjs"; import { SEASON, aboutOf, big, censusOf, count, eyes, lineOf, listed, grewOf, nth, number, outOf, someOf, waitOf, wayOf } from "./story.mjs"; import { EGGS, FIVE, LISTENS, WHOLE, chainOf, together5, tonight } from "./together.mjs"; import { LAMPS, elders, shines } from "./deep.mjs"; import { COMES, SEWS, hunger, on, ready, round, sewn } from "./dock.mjs";
 
 export const need = t => t ? 1 + t.split(/\s+/).length / 3.2 : 0;                       // seconds to read it, for somebody who is also looking at the tank
 const WHERE = { up:"above", along:"in the current", down:"below" }, TO = { up:"up", along:"along the current", down:"down" };
@@ -12,6 +12,8 @@ const GREAT = [o => `What one eye of ${o.name} sees, all of it goes after.`, () 
 // when there is a dock: what it is about then, and what one hears before there is one (by the number of the noise)
 const DOCK = [() => "To one eye, a glimmer looks like a light. Two eyes side by side can tell.", GREAT[1], (o, n, all) => n >= EGGS ? GREAT[2](o, n) : all ? "All of its eyes look together now. The dock is not too high for it any more." : "What two of its eyes have done together by day, they know by heart in the morning."];
 const HEARD = { 0:["Something knocks, up there on the right."], 1:["", "There it is again."], 2:["Now somebody is sawing."], 4:["And now somebody is hammering."], 5:["Something heavy goes up on a rope."], 7:["Uh-oh."], 9:["A dock. Nobody knows who ordered it."], 10:["", "Somebody has hung a lantern on it."] }, FOAM = ["", "The bubbles are caught under the dock, and turn to foam.", "There is more foam today, and something in it gleams.", "Glimmers have moved into the foam. Each of them has a bubble of its own."];
+// in the big tank, as long as it is dark down there: how to get somebody to an elder, and what to do with two who shine
+const DEEP = [s => `Tap one of them, and then ${elders(s).at(-1).name}, and it learns to make its own light.`, () => "Two who shine can go down together. Tap what gleams in the dark."];
 // where nothing opens in this season, for somebody who was made to look there
 const WRONG = { summer:{ down:"In summer the lights are at the top.", along:"In summer the lights are at the top." }, autumn:{ up:"In autumn the lights hang in the middle.", down:"In autumn the lights hang in the middle." }, winter:{ up:"In winter the lights are on the floor.", along:"In winter the lights are on the floor." }, spring:{} };
 export const lookLine = (e, way) => `${e.name} is looking ${TO[way]}.`;
@@ -27,6 +29,7 @@ export function makeTeller(){
   me.show = (s, one, two) => put(s, one, two, 2, "panel");         // what the player has just asked for comes before everything
   const once = k => me.first[k] ? false : me.first[k] = true, name = (s, id) => known(s, id).name, times = (k, n) => (me.first[k] = (me.first[k] || 0) + 1) <= n;
   const soon = (s, one, two = "") => me.level < 2 || s.t >= me.until ? put(s, one, two, 1) : news(s, one, 1, 4);         // the answer to something that the player has just done
+  const reply = (s, one, two = "") => { if (me.level < 3 && !s.dream) put(s, one, two, 1, "panel"); };         // and in the deep, where a tap can come to nothing, it is said at once
   // one eye has a question about a thing, and what the answer is comes under it. As long as there is none it waits for its turn, and stays where it is
   const open = (s, k) => !!s.one && !!s.one.spots && s.one.spots.some(q => q.k === k), asks = (s, k, one, two) => { put(s, one, two, 1, "ask" + k); if (me.one === one) Object.assign(me, { ask:k, told:null }); };
   const wonders = (s, k, one, two) => { if (!me.level || s.t >= me.until) asks(s, k, one, two); else me.wait.push({ one, two, level:1, t:s.t, keep:9 * me.rate, of:"ask" + k, ask:k }); };
@@ -90,7 +93,7 @@ export function makeTeller(){
       case "starving": news(s, `${e.name} is hungry. Every light feeds all of it.`, 2, 6, true); break;
       case "apart": me.wait = []; put(s, `There was nothing left to eat, and ${e.name} came apart.`, s.eggs.length ? `But they still hold hands, and keep the ${s.eggs.length > 1 ? count(s.eggs.length, "egg") : "egg"}.` : "But they still hold hands.", 2, "apart"); break;
       case "egg": { const q = ["And there is an egg, with this story in it.", `It is the ${nth(e.n)} of five.`]; if (me.of === "dream") me.wait.push({ one:q[0], two:q[1], level:2, t:s.t, keep:20 * me.rate }); else put(s, ...q, 2, "egg"); break; }         // as soon as the story has been read
-      case "laying": me.wait = []; put(s, `${e.name} has five eggs now, and lays them on the stones.`, "", 2, "laying", 11); break;
+      case "laying": me.wait = []; if (e.takes){ put(s, `${e.name} has five eggs now, and does not lay them.`, "It holds on to them.", 2, "keeps", 9); break; } put(s, `${e.name} has five eggs now, and lays them on the stones.`, "", 2, "laying", 11); break;
       case "lay": if (me.of === "laying"){ me.two = listed(s.eggs.slice(0, e.i + 1).map(q => q.name)) + "."; me.until = Math.max(me.until, s.t + 2.4 * me.rate); } break;
       case "soar": { const open = on(s) && s.one ? s.one.ids.length - sewn(s) : 0; put(s, `Then it goes up to the stars, all ${someOf(e.ids.length)} together.`, open ? open === s.one.ids.length ? "None of its seams was sewn." : `${big(number(open))} of its seams ${open > 1 ? "were" : "was"} still open.` : "", 2, "soar", 6); break; }
       // somebody is at work, and nobody can see who; and in the end there is a dock
@@ -113,7 +116,20 @@ export function makeTeller(){
       case "heave": { const l = s.one ? round(s.one).slice(0, e.i + 1).map(id => FIRST[known(s, id).cap]).join("-").toLowerCase() : ""; if (e.i === 0) put(s, "It takes hold, and up it goes.", "", 2, "heave"); if (me.of === "heave" && l){ me.two = "“" + big(l) + (e.i === e.n - 1 ? "!”" : "”"); me.until = Math.max(me.until, s.t + long(me.two)); } break; }
       case "upon": put(s, `${e.name} is out of the water.`, "It has taken some of it along.", 2, "upon"); break;
       case "step": if (e.i === 5) put(s, "And off it goes, to the next Eyequarium.", "", 2, "walk", 6); break;
-      case "crossed": me.wait = []; put(s, `${e.name} has arrived.`, (l => l.length > 1 ? `${l.at(-2).name} was waiting there.` : "Over there, nobody has ever seen one like it.")(s.great.filter(g => g.over)), 2, "crossed", 5); me.wait.push({ one:"And here there is a tank, with five eggs at the bottom of it.", two:"", level:2, t:s.t, keep:20 * me.rate }); break;
+      case "crossed": me.wait = []; if (e.takes){ put(s, `${e.name} has arrived, with all five eggs.`, (l => l.length > 1 ? `${l.at(-2).name} was waiting there.` : "Nobody has lived here before.")(s.great.filter(g => g.over)), 2, "crossed", 5); me.wait.push({ one:"This tank is twice as wide, and twice as deep.", two:"", level:2, t:s.t, keep:20 * me.rate }); break; } put(s, `${e.name} has arrived.`, (l => l.length > 1 ? `${l.at(-2).name} was waiting there.` : "Over there, nobody has ever seen one like it.")(s.great.filter(g => g.over)), 2, "crossed", 5); me.wait.push({ one:"And here there is a tank, with five eggs at the bottom of it.", two:"", level:2, t:s.t, keep:20 * me.rate }); break;
+      // the deep, and who teaches how to go there
+      case "elder": if (e.alone){ const q = s.great.find(g => g.no === e.no); reply(s, `${q.name} is listening. Tap one of the others, and it comes to be taught.`); } break;
+      case "pupil": if (e.called) put(s, `${e.name} is calling ${n}.`, "It has something to tell.", 2, "pupil"); else reply(s, `${n} swims to ${e.name}.`); break;
+      case "lesson": { put(s, e.page ? `${e.name} tells ${n} about ${aboutOf(e.page, { id:-1 })}.` : `${e.name} has a lot to tell.`, "And then, how one makes a light of one's own.", 2, "lesson"); break; }
+      case "taught": news(s, `Now ${n} has to sleep on it.`, 1, 5); break;
+      case "knows": reply(s, `${n} can make its own light already.`); break;
+      case "later": reply(s, e.why === "one" ? `${e.name} is teaching somebody already. One after the other.` : e.why === "night" ? "It is too late for that today. In the morning there is time." : `${n} has no time just now.`); break;
+      case "shine": { const l = e.ids.map(id => name(s, id)), k = s.eyes.filter(q => q.mode !== "egg" && shines(s, q.id)).length; me.wait.push({ one:`${l.length > 3 ? big(someOf(l.length)) : listed(l)} can make ${l.length > 1 ? "their" : "its"} own light now.`, two:s.deep.bright !== null ? "" : k > 1 ? times("two", 3) ? DEEP[1]() : "" : "To go down into the dark, it takes two.", level:2, t:s.t, keep:14 * me.rate }); break; }
+      case "nodive": { const z = e.id === undefined ? "" : name(s, e.id); reply(s, ...(e.why === "none" ? ["Something gleams down there, but it is too dark to go.", `${elders(s).at(-1).name} knows how one makes a light.`] : e.why === "one" ? [`So far, only ${z} can make a light, and it takes two.`] : e.why === "night" ? ["It is too late to go down today. In the morning there is time."] : e.why === "gone" ? ["Two of them are down there already."] : e.why === "hungry" ? ["They are too hungry to go down.", "It takes two who shine, and who have had something to eat."] : ["Nobody has time to go down just now.", "It takes two who shine, and who have not been down today."])); break; }
+      case "dive": reply(s, e.all ? `${s.one.name} goes down into the dark.` : `${name(s, e.ids[0])} and ${name(s, e.ids[1])} go down into the dark.`, times("dive", 2) ? "One of them shines, and the other one looks." : ""); break;
+      case "back": news(s, "They have turned round, and the lamp is still dark.", 1, 5); break;
+      case "kindle": if (e.n < LAMPS.length) put(s, e.n === 1 ? "It is an old lamp, and now it burns again." : `${big(number(e.n))} of the ${number(LAMPS.length)} lamps are burning.`, e.n === 1 ? `There ${LAMPS.length - e.n > 1 ? "are" : "is"} ${number(LAMPS.length - e.n)} more down there.` : "", 2, "kindle"); break;
+      case "bright": me.wait = []; put(s, "All five lamps are burning, and one can see the bottom.", "Somebody has been lying there all the time.", 2, "bright", 8); break;
       case "ring": me.wait = []; put(s, "Once there was a tank, with five eggs at the bottom of it.", "", 2, "ring", 7); break;
       case "year": news(s, "A whole year has gone by.", 2, 4); break;
     }
@@ -151,7 +167,7 @@ export function makeTeller(){
     if (!sunUp(s)) return young(s).length || s.births.some(p => !p.done) ? "" : "The water is still, and the moon is up.";
     const h = sorry(s).filter(awake)[0]; if (h) return hungry(s, h);
     const w = young(s).find(q => q.pages.length >= PAGES && awake(q) && q.energy < .4); if (w) return waitOf(w);
-    if (inTurn(s) < 12 && dayOf(s) === 1) return me.one; const tip = s.one ? (on(s) ? DOCK : GREAT)[s.eggs.length < EGGS ? (dayOf(s) - s.one.no) % 3 : 2](s.one, s.eggs.length, ready(s)) : s.share ? SHARE[(dayOf(s) - s.share) % 3] : s.fam ? LATER[dayOf(s) - s.fam.day] : young(s).length && TIPS[dayOf(s) - 1]; return tip && (me.read[tip] || 0) < 2 ? tip : "";
+    if (inTurn(s) < 12 && dayOf(s) === 1) return me.one; const dark = s.big && s.deep && s.deep.bright === null && elders(s).length && dayOf(s) % 2 === 0, tip = dark ? DEEP[s.eyes.filter(q => q.mode !== "egg" && shines(s, q.id)).length > 1 ? 1 : 0](s) : s.one ? (on(s) ? DOCK : GREAT)[s.eggs.length < EGGS ? (dayOf(s) - s.one.no) % 3 : 2](s.one, s.eggs.length, ready(s)) : s.share ? SHARE[(dayOf(s) - s.share) % 3] : s.fam ? LATER[dayOf(s) - s.fam.day] : young(s).length && TIPS[dayOf(s) - 1]; return tip && (me.read[tip] || 0) < 2 ? tip : "";
   }
   return me;
 }

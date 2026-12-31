@@ -129,6 +129,15 @@ function notesOf(e, s){
     case "plunge": return [{ s:"crash", n:54, v:.62, x:.1, air:true }, { s:"whoom", n:43, t:.2, v:.4, x:.1 }];
     case "crossed": return [{ s:"hello", v:.66, x:.1 }, ...[0, 1, 2].map(i => ({ s:"morning", n:55 + 5 * i, t:(2 + i / 2) * BEAT, v:.24, x:.3 - .3 * i })), ...e.ids.slice(0, 6).map((id, i) => ({ s:"ting", n:deg(67, 2 * i), t:(3 + i / 2) * BEAT, v:.13, x:.4 - .1 * i, air:true }))];
     // two of them have something to spare; each says its half of a name, and then somebody says all of it
+    // the deep: an elder has a low voice. It sings what it tells, and whoever it tells it to sings the end of it
+    case "elder": return [{ s:"hello", v:.4, x:0 }];
+    case "pupil": return e.called ? [{ s:"hello", v:.5, x:0 }, says(o, .4, x, { t:2 * BEAT })] : [says(o, .4, x)];
+    case "lesson": return e.page ? [...[0, 1].flatMap(k => tuneOf(e.page, rootOf({ iris:2 }), (1 + 2 * k) * BEAT).map(q => ({ ...q, s:"sing2", v:.3, x:0 }))), ...tuneOf(e.page, rootOf(o), 5 * BEAT).map(q => ({ ...q, s:"sing" + o.iris, v:.2, x }))] : [];
+    case "taught": return [{ s:"aha", n:home, v:.36, x }, { s:"ting", n:84, t:.3, v:.14, x }]; case "knows": return [{ s:"giggle", n:home, v:.3, x }]; case "later": case "nodive": return [{ s:"huh", n:57, v:.24, x }];
+    case "shine": return [0, 2, 4, 7].map((d, i) => ({ s:"ting", n:deg(72, d), t:(3 + i / 2) * BEAT, v:.16, x:(i - 1.5) * .2 }));
+    case "dive": return [{ s:"whoom", n:43, v:.34, x }, ...e.ids.map((id, i) => says(known(s, id), .34, side(s, known(s, id).x), { t:(1 + i) * BEAT }))]; case "back": return [{ s:"aww", n:57, v:.24, x:0 }];
+    case "kindle": return [{ s:"open", n:67, v:.34, x }, ...[0, 2, 4, 7].map((d, i) => ({ s:"ting", n:deg(67, d + e.n - 1), t:(1 + i / 2) * BEAT, v:.2, x })), { s:"morning", n:55, t:BEAT, v:.3, x }];
+    case "bright": return [{ s:"grand", t:3 * BEAT, v:.5, x:0 }, { s:"yawn", n:TIMES.yawn[2] - 9, t:7 * BEAT, v:.5, x:-.1 }, { s:"hello", t:11 * BEAT, v:.5, x:-.1 }]; case "ember": return [{ s:"open", n:near(72, tones), v:.12, x }];
     case "swell": return [{ s:"bloop3", n:near(60, tones), v:.07, x }];
     case "bud": return [{ s:"bloop1", n:near(60, tones), v:.16, x }, { s:"bloop2", n:near(67, tones), t:BEAT / 2, v:.16, x }];
     case "court": return [{ s:"giggle", n:home - 2, v:.24, x }, { s:"giggle", n:Math.round(60 + (noteOf(known(s, e.to)) - 60) * .6), t:BEAT, v:.24, x }];

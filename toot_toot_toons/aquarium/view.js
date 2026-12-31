@@ -1,7 +1,7 @@
 // The tank, drawn. sim.mjs says what is there and what happens; everything that only the eye needs is made here:
 // arms that trail in the water, lids, bubbles, ripples, light, and the feeder's arm.
 import { creature, cocoon, light, seed, bubble, star, heart, shapeOf, hang, rootOf, lengthOf, PAINT, INK, ARMS, NODES, pagePaint } from "./art.js";
-import { backdrop, tint, shine, pump, horn, dayLight, nightLight, place, gone } from "./machine.js"; import { dream } from "./dream.js"; import { makeGauges } from "./gauges.js"; import { HUNTS, makeCompany } from "./company.js"; import { RIM, makePier } from "./pier.js"; import { as } from "./together.mjs"; import { range, thing } from "./dock.mjs";
+import { backdrop, tint, shine, pump, horn, dayLight, nightLight, place, gone } from "./machine.js"; import { dream } from "./dream.js"; import { makeGauges } from "./gauges.js"; import { HUNTS, makeCompany } from "./company.js"; import { RIM, makePier } from "./pier.js"; import { makeAbyss } from "./abyss.js"; import { as } from "./together.mjs"; import { range, thing } from "./dock.mjs";
 import { BEAT, SLOT, GROW, CONE, CRUMB, HOLDS, WAYS, current, turnTo, inTurn, awake, who, known } from "./sim.mjs"; import { wayOf } from "./story.mjs";
 const TAU = Math.PI * 2, UP = -Math.PI / 2, { sin, cos, abs, min, max, hypot, floor, exp, PI } = Math, mix = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => max(a, min(b, v)), soft = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
 const back = u => { u = clamp(u, 0, 1) - 1; return 1 + 2.7 * u ** 3 + 1.7 * u * u; }, any = (a, b) => a + (b - a) * Math.random(), FONT = `"Cooper Black","Rockwell Extra Bold",Rockwell,Georgia,serif`, GIFTS = ["friend", "ride", "moon", "hungry", "you"];
@@ -11,10 +11,11 @@ const grown = (e, not) => { const way = wayOf(e), form = {}, gifts = {}, pages =
 const bodyOf = e => { const g = grown(e), friend = e.pages.find(p => p.kind === "friend"); return { r:e.r, lid:1, low:0, sad:0, pupil:1, out:0, con:0, pulsed:9, wound:0, sq:[0, 0], sv:[0, 0], mark:e.mark || 0, bud:0, form:g.form, fv:{ up:0, along:0, down:0 }, gifts:{ ...g.gifts, who:friend ? friend.o.cap : 0 }, gv:{ friend:0, ride:0, moon:0, hungry:0, you:0 }, beam:0, glow:0, arms:null, old:null, unfurl:.3, blink:any(1, 4), shut:0, pleased:0, says:null, label:0 }; };
 export function makeView(canvas, { calm = false } = {}){
   const c = canvas.getContext("2d", { alpha:false }), far = document.createElement("canvas"), fc = far.getContext("2d", { alpha:false }), floorArt = document.createElement("canvas");
-  const v = { calm, k:1, show:"", px:1, bodies:new Map(), tale:null, look:{ now:"spring", old:"spring", k:1 }, over:null, bubbles:[], sparks:[], rings:[], h:new Float64Array(80), hv:new Float64Array(80), t:0, drive:0, odd:0, feeder:{ x:0, y:0, tip:0, drop:null, open:0 }, dream:null, onBubble:null, plants:[], slow:0, sharp:1 };
+  const v = { calm, k:1, show:"", px:1, bodies:new Map(), tale:null, look:{ now:"spring", old:"spring", k:1 }, over:null, bubbles:[], sparks:[], rings:[], h:new Float64Array(80), hv:new Float64Array(80), t:0, drive:0, odd:0, feeder:{ x:0, y:0, tip:0, drop:null, open:0 }, dream:null, onBubble:null, plants:[], slow:0, sharp:1, close:false, zoom:0, whom:null, at_:null, big:false, W:0, H:0 };
 
   v.size = s => {                          // as many dots as the screen has, up to two for each of the page's
-    const r = canvas.getBoundingClientRect(), k = min(2, window.devicePixelRatio || 1) * v.sharp; canvas.width = max(2, Math.round(r.width * k)); canvas.height = max(2, Math.round(r.height * k)); v.k = canvas.width / s.W; v.px = s.W / max(1, r.width); far.width = canvas.width >> 1; far.height = canvas.height >> 1; v.odd = 0;
+    const r = canvas.getBoundingClientRect(), k = min(2, window.devicePixelRatio || 1) * v.sharp; canvas.width = max(2, Math.round(r.width * k)); canvas.height = max(2, Math.round(r.height * k)); v.W = s.W; v.H = s.H; v.k = canvas.width / s.W; v.px = s.W / max(1, r.width); far.width = canvas.width >> (s.big ? 0 : 1); far.height = canvas.height >> (s.big ? 0 : 1);          // (in the big tank one can go closer, and then it is twice as big)
+    v.odd = 0;
     paintFloor(s); v.feeder.x ||= s.W * .4; v.plants = plant(s); for (const b of v.bodies.values()) b.arms = null;
   };
   const gauges = v.gauges = makeGauges(c);
@@ -31,8 +32,9 @@ export function makeView(canvas, { calm = false } = {}){
   const puff = (x, y, r, vx = 0, vy = 0) => ({ x, y, r, vx, vy, w:any(0, 9), up:42 + r * 9 });
   const company = v.company = makeCompany(c, v, { body, spark, ring, puff, splash, squeeze, text:(...q) => text(...q) });
   const pier = v.pier = makePier(c, v, { spark, ring, puff, splash, text:(...q) => text(...q), far, floorArt });
+  const abyss = v.abyss = makeAbyss(c, v, { spark, ring, text:(...q) => text(...q) });
   v.hear = (e, s) => {
-    const o = e.id !== undefined && known(s, e.id), b = o && body(o); gauges.hear(e, s); company.hear(e, s); pier.hear(e, s);
+    const o = e.id !== undefined && known(s, e.id), b = o && body(o); gauges.hear(e, s); company.hear(e, s); pier.hear(e, s); abyss.hear(e, s);
     switch (e.type){
       case "pulse": b.pulsed = 0; b.push = .55 + .3 * e.power; break;
       case "jet": b.pulsed = 0; b.push = 1.15; squeeze(b, o.g, 3.4); for (let i = 0; i < 5; i++) v.bubbles.push(puff(o.x - cos(o.g) * o.r, o.y - sin(o.g) * o.r, any(1.6, 4), -cos(o.g) * 60, -sin(o.g) * 60)); break;
@@ -70,17 +72,23 @@ export function makeView(canvas, { calm = false } = {}){
     }
   };
   // the dream is the tank's own: here is only where its bubble goes
-  const asleep = s => { const d = s.dream; if (d && (!v.dream || v.dream.from !== d.from)){ const o = who(s, d.id), D = min(150, s.W * .27, (s.bed - s.top) * .32), wide = s.W > s.H; v.dream = { id:d.id, page:d.page, from:d.from, all:d.all, egg:s.eggs.length, D, x:wide ? (o.x < s.W / 2 ? s.W * (d.all ? .7 : .66) : s.W * (d.all ? .3 : .34)) : s.W / 2, y:wide ? s.top + (s.bed - s.top) * .43 : d.all || o.y > (s.top + s.bed) / 2 ? s.top + D + 40 : s.bed - D - 30 }; }
+  const asleep = s => { const d = s.dream; if (d && (!v.dream || v.dream.from !== d.from)){ const o = who(s, d.id), D = min(s.big ? 250 : 150, s.W * .27, (s.bed - s.top) * .32), wide = s.W > s.H; v.dream = { id:d.id, page:d.page, from:d.from, all:d.all, egg:s.eggs.length, D, x:wide ? (o.x < s.W / 2 ? s.W * (d.all ? .7 : .66) : s.W * (d.all ? .3 : .34)) : s.W / 2, y:wide ? s.top + (s.bed - s.top) * .43 : d.all || o.y > (s.top + s.bed) / 2 ? s.top + D + 40 : s.bed - D - 30 }; }
     if (v.dream){ v.dream.t = s.t - v.dream.from * BEAT; if (!d && v.dream.t > SLOT * BEAT - .04) v.dream = null; } };
-  v.clear = s => { v.bodies.clear(); v.bubbles = []; v.sparks = []; v.rings = []; v.dream = null; v.tale = null; gauges.clear(); company.clear(); pier.clear(); v.cam = null; const season = s ? s.season : "spring"; v.look = { now:season, old:season, k:1 }; v.feeder.drop = null; v.h.fill(0); v.hv.fill(0); };
+  v.clear = s => { v.bodies.clear(); v.bubbles = []; v.sparks = []; v.rings = []; v.dream = null; v.tale = null; gauges.clear(); company.clear(); pier.clear(); abyss.clear(); v.cam = null; v.whom = v.at_ = null; const season = s ? s.season : "spring"; v.look = { now:season, old:season, k:1 }; v.feeder.drop = null; v.h.fill(0); v.hv.fill(0); };
   const splashDust = (o, s) => spark(o.x, s.bed - 4, 7, "#d8bd95", 60);
 
   // ---- each frame
+  // in the big tank one can go closer: to whom one has said hello to last, or to where the most of them are
+  function closer(s, dt){
+    const want = v.close && !v.dream && !ui_.hint ? 1 : 0; v.zoom = v.calm || !dt ? want : v.zoom + (want - v.zoom) * (1 - Math.exp(-dt * 3.5)); if (!s.big || v.zoom < .004) return null; const o = s.one && s.one.mode !== "ring" ? s.one : null, l = s.eyes.filter(e => e.mode !== "egg" || s.eyes.every(q => q.mode === "egg")), e = o || (v.whom !== null && who(s, v.whom)) || null, n = l.length || 1, x = e ? e.x : l.reduce((a, q) => a + q.x, 0) / n || s.W / 2, y = e ? e.y : l.reduce((a, q) => a + q.y, 0) / n || s.H / 2, z = 1 + v.zoom, w = s.W / z / 2, h = s.H / z / 2, q = v.at_ ||= { x, y }, k = dt ? 1 - Math.exp(-dt * 1.4) : 0; q.x += (x - q.x) * k; q.y += (y - q.y) * k; return { x:clamp(q.x, w, s.W - w), y:clamp(q.y, h, s.H - h), z, out:0 };
+  }
+  let ui_ = {};
   v.frame = (s, dt, ui = {}) => {
+    ui_ = ui; if (v.W !== s.W || v.H !== s.H) v.size(s); v.big = !!s.big;          // it has got into another tank
     const b = inTurn(s), u = b / 128, day = dayLight(u), night = nightLight(u); v.t += dt; v.drive += dt / BEAT * .5 * s.flow; v.night = night; asleep(s); v.look.k = min(1, v.look.k + dt / 3.2); if (v.tale && (v.tale.t += dt) > 3.3) v.tale = null;
-    if (dt > 0) live(s, dt, night, ui); else for (const e of s.eyes) if (!body(e).arms) arms(s, e, body(e), 1); company.live(s, dt, night); if (dt > 0) pier.live(s, dt, night); const lines = v.show && !pier.trip(s); v.cam = lines ? null : pier.camera(s);
+    if (dt > 0) live(s, dt, night, ui); else for (const e of s.eyes) if (!body(e).arms) arms(s, e, body(e), 1); company.live(s, dt, night); if (dt > 0){ pier.live(s, dt, night); abyss.live(s, dt); } v.page_ = s.deep && s.deep.lesson ? s.deep.lesson.page : null; const lines = v.show && !pier.trip(s); v.cam = lines ? null : pier.camera(s) || closer(s, dt);
     if (lines) return instruments(s, dt, night, ui, b);          // but whoever goes over the dock is to be seen, also by those who have the instruments on
-    if (v.odd++ % 2 === 0 || dt === 0){ fc.setTransform(v.k / 2, 0, 0, v.k / 2, 0, 0); backdrop(fc, s, b, v.t, s.flow, v.drive, v.look); }
+    if (v.odd++ % 2 === 0 || dt === 0){ { const k = s.big ? v.k : v.k / 2; fc.setTransform(k, 0, 0, k, 0, 0); } backdrop(fc, s, b, v.t, s.flow, v.drive, v.look); }
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; const cam = v.cam, out = cam ? cam.out : 0; if (!cam) c.drawImage(far, 0, 0, canvas.width, canvas.height); base(); c.lineJoin = c.lineCap = "round";
     if (cam){ if (out) pier.abroad(s, cam, b, night, day, dt); for (const [y, h, a] of [[0, RIM, 1 - out], [RIM, s.H - RIM, 1]]) if (a > 0){ c.globalAlpha = a; c.drawImage(far, 0, y / s.H * far.height, far.width, h / s.H * far.height, 0, y, s.W, h); } c.globalAlpha = 1; }          // outside, what is above the rim is the sky of all of them
     const H = i => s.top + v.h[i] + (1.2 + 2.2 * s.flow) * sin(i * .52 + v.t * 1.7) + .8 * sin(i * .23 - v.t * 1.1), shore = () => { c.beginPath(); c.moveTo(0, H(0)); for (let i = 1; i < 80; i++) c.lineTo(i / 79 * s.W, H(i)); };
@@ -91,14 +99,14 @@ export function makeView(canvas, { calm = false } = {}){
     horn(c, s, s.flow * (.5 + .5 * sin(v.drive * TAU * 2))); for (const q of v.bubbles) if (q.r < 5) bubble(c, q.x, q.y, q.r, .6);
     pier.back(s, night); pier.omens(s); for (const e of s.eyes) beam(s, e, body(e), night);
     for (const q of s.crumbs){ const k = q.hang ? soft(1 - (q.hang - s.t) / (2 * BEAT)) : q.rest ? clamp((60 * BEAT - (s.t - q.rest)) / 4, .15, 1) : min(1, (s.t - q.born) * 6 + .3); (q.shut && s.fam ? seed : light)(c, q.x, q.y + (q.hang ? 3 * k : 0), CRUMB, v.t + q.id, k); }
-    pier.glims(s); everybody(s, night);
+    abyss.under(s); if (!v.cam || !v.cam.out || s.big) pier.elders(s, night); pier.glims(s); everybody(s, night);
     for (const q of v.bubbles) if (q.r >= 5) bubble(c, q.x, q.y, q.r, .8);
     bits(); if (cam) c.drawImage(floorArt, 0, s.H - floorArt.height / v.k, s.W, floorArt.height / v.k); else { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(floorArt, 0, Math.round(s.H * v.k) - floorArt.height); base(); } const shade = 1 - day; if (shade > .02){ c.fillStyle = `rgba(8,10,46,${.5 * shade})`; c.beginPath(); ground(c, s); c.fill(); } snow(s, day); for (const p of v.plants) if (p.front) weed(s, p, day);
-    if (v.dream || ui.hint) dreaming(s, ui, night);
+    abyss.dark(s, night); if (v.dream || ui.hint) dreaming(s, ui, night);
 
     // the top of the water, and what is above it
     shore(); c.lineWidth = 9; c.strokeStyle = `rgba(200,240,255,${.16 + .14 * day})`; c.stroke(); shore(); c.lineWidth = 3; c.strokeStyle = `rgba(240,252,255,${.55 + .35 * day})`; c.stroke(); if (out) pier.vessel(s, 0, out); pier.front(s, night); rail(s, night); pier.hauls(s); { const [x, y, a] = pier.pumped(s); c.save(); c.translate(s.W - 66 + x, 84 + y); c.rotate(a); pump(c, 0, -40, b, v.drive, s.flow); c.restore(); } pier.wet(s); glass(s, day);
-    rising(s, night); for (const e of s.eyes) names(s, e); company.name(s); company.words(); if (v.tale && !v.dream) telling(s, night); if (ui.aim && !ui.hint && !v.dream) aim(ui.aim, s); if (ui.hint) pointer(s, ui.hint);
+    rising(s, night); for (const e of s.eyes) names(s, e); company.name(s); company.words(); if (!v.dream) abyss.front(s); if (v.tale && !v.dream) telling(s, night); if (ui.aim && !ui.hint && !v.dream) aim(ui.aim, s); if (ui.hint) pointer(s, ui.hint);
   };
 
   // the small ones behind the big ones: but a child that is being told a story is what everybody should see
@@ -111,7 +119,7 @@ export function makeView(canvas, { calm = false } = {}){
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.setTransform(v.k, 0, 0, v.k, 0, 0); c.lineJoin = c.lineCap = "round"; const order = inOrder(s), grid = v.show === "grid";
     if (grid) gauges.grid(s, dt, body, v.px); else { gauges.field(s, v.px); c.save(); c.beginPath(); c.rect(0, s.top, s.W, s.bed - s.top); c.clip(); for (const e of order) gauges.beam(s, e, body(e)); c.restore(); }
     pier.draft(s, v.px); gauges.lights(s, v.t); pier.glims(s); if (grid){ everybody(s, night); rising(s, night); } else { gauges.whole(s, v.px); gauges.hands(s, v.px); for (const e of order) gauges.dial(s, e, body(e), v.px); gauges.seams(s, v.px); gauges.looks(s, v.px); company.eggs(s, night); company.deals(s); } bits();
-    c.beginPath(); c.moveTo(0, s.top); c.lineTo(s.W, s.top); c.lineWidth = 1.5; c.strokeStyle = "#4a587c"; c.stroke(); rail(s, night); pump(c, s.W - 66, 44, b, v.drive, s.flow); gauges.strip(s, v.px, v.show); if (v.tale && !v.dream) telling(s, night);
+    abyss.draft(s, v.px); c.beginPath(); c.moveTo(0, s.top); c.lineTo(s.W, s.top); c.lineWidth = 1.5; c.strokeStyle = "#4a587c"; c.stroke(); rail(s, night); pump(c, s.W - 66, 44, b, v.drive, s.flow); gauges.strip(s, v.px, v.show); if (v.tale && !v.dream) telling(s, night);
     if (grid){ for (const e of s.eyes) names(s, e); company.name(s); company.words(); } else for (const e of order) gauges.tag(s, e, v.px); { const e = who(s, v.over) || order.filter(e => body(e).read > 0).sort((a, b) => body(b).read - body(a).read)[0]; if (e && e.mode !== "rise") gauges.read(s, e, v.px); }          // the numbers of one of them: the one pointed at, or the last that was tapped
     if (v.dream || ui.hint) dreaming(s, ui, night); if (ui.aim && !ui.hint && !v.dream) aim(ui.aim, s); if (ui.hint) pointer(s, ui.hint);
   }
@@ -221,7 +229,7 @@ export function makeView(canvas, { calm = false } = {}){
     c.save(); c.globalAlpha = (.07 + .05 * day) * (1 - out); c.fillStyle = "#fff"; for (const [x, w] of [[.1, 34], [.165, 12]]){ c.beginPath(); c.moveTo(s.W * x + 90, 0); c.lineTo(s.W * x + 90 + w, 0); c.lineTo(s.W * x + w - 80, s.H); c.lineTo(s.W * x - 80, s.H); c.closePath(); c.fill(); } c.restore();
     const g = c.createRadialGradient(s.W / 2, s.H * .48, min(s.W, s.H) * .42, s.W / 2, s.H * .5, hypot(s.W, s.H) * .56); g.addColorStop(0, "rgba(6,6,30,0)"); g.addColorStop(1, "rgba(6,6,30,.5)"); c.setTransform(v.k, 0, 0, v.k, 0, 0); c.fillStyle = g; c.fillRect(0, 0, s.W, s.H + 1); base();
   }
-  function text(t, x, y, k, a = 1, col = "#fff3d6"){ if (v.cam) k /= v.cam.z; c.save(); c.globalAlpha = a; c.font = `700 ${k}px ${FONT}`; c.textAlign = "center"; c.lineJoin = "round"; c.lineWidth = k * .26; c.strokeStyle = INK; c.strokeText(t, x, y); c.fillStyle = col; c.fillText(t, x, y); c.restore(); }
+  function text(t, x, y, k, a = 1, col = "#fff3d6"){ if (v.big) k *= 1.6; if (v.cam) k /= v.cam.z; c.save(); c.globalAlpha = a; c.font = `700 ${k}px ${FONT}`; c.textAlign = "center"; c.lineJoin = "round"; c.lineWidth = k * .26; c.strokeStyle = INK; c.strokeText(t, x, y); c.fillStyle = col; c.fillText(t, x, y); c.restore(); }
   function names(s, e){ const b = body(e); if (b.peek && b.peek.ask) text("?", e.x + b.r * 1.1, e.y - b.r * 1.3 + 2 * sin(v.t * 6), 27 * back(min(1, (b.peek.all - b.peek.t) * 4)) * min(1, b.peek.t * 5), 1, "#fff6c8"); if (b.label > 0){ const y = e.y - b.r * (e.mode === "emerge" ? 2.5 : 1.5 + .75 * max(b.form.up, b.form.along, b.gifts.ride * .5)) - 8; text(e.name, clamp(e.x, 50, s.W - 50), max(s.top + 20, y), 19, min(1, b.label * 2), PAINT[e.cap].light); } }
   // somebody who has gone up, in the sky: a star of its own colour, with its eye in it
   const starOf = (x, y, r, g, a) => { c.save(); c.translate(x, y); c.globalAlpha = a; const h = c.createRadialGradient(0, 0, 0, 0, 0, r * 3); h.addColorStop(0, `rgba(${PAINT[g.cap].glow},.5)`); h.addColorStop(1, `rgba(${PAINT[g.cap].glow},0)`); c.globalCompositeOperation = "lighter"; c.fillStyle = h; c.fillRect(-r * 3, -r * 3, r * 6, r * 6); c.globalCompositeOperation = "source-over"; star(c, 5, r * 1.5, r * .72, UP + .1 * sin(v.t * .6 + g.id)); c.fillStyle = PAINT[g.cap].light; c.fill(); c.beginPath(); c.arc(0, 0, r * .46, 0, TAU); c.fillStyle = PAINT[g.iris].iris[2]; c.fill(); c.restore(); }; v.starOf = starOf;

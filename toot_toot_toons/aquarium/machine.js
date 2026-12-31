@@ -64,7 +64,7 @@ function strings(c, s, t, season, k){
 }
 /* Those who have gone up. Each has its place in the sky, near the one it has its colour from. (Those who went over the dock are not there) */
 export const seatAt = (s, [u, v]) => [s.W * (.03 + .94 * u), s.top + 16 + v * (s.bed - s.top) * .66];
-export function gone(c, s, t, night, star5){ if (night < .02 || !s.gone.length) return; for (const g of s.gone){ if (g.mode === "away") continue; const [x, y] = seatAt(s, g.seat); star5(x, y, 5.4 + 2.6 * (g.big || 1) + (g.gen ? 0 : 2), g, night * (.72 + .28 * sin(t * (1.1 + g.id % 3 * .4) + g.id * 2))); } }
+export function gone(c, s, t, night, star5){ if (night < .02 || !s.gone.length) return; for (const g of s.gone){ if (g.mode === "away" || g.mode === "home") continue; const [x, y] = seatAt(s, g.seat); star5(x, y, 5.4 + 2.6 * (g.big || 1) + (g.gen ? 0 : 2), g, night * (.72 + .28 * sin(t * (1.1 + g.id % 3 * .4) + g.id * 2))); } }
 
 /* All of it. `b` is the beat within a turn, `t` runs on, `flow` is how hard the pump works, `look` which season it is */
 export function backdrop(c, s, b, t, flow, drive, look){

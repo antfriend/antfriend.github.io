@@ -14,11 +14,12 @@
 // That is how the first one ends. After it there is a dock, and with that comes another way of looking, and another way out (dock.mjs).
 //
 // A tank in which nobody shares yet has `share` null, and then nothing in here does anything at all.
-import { BEAT, CONE, CRUMB, DAY, STEP, WAYS, awake, beatOf, between, clamp, current, dayOf, inTurn, rnd, say, set, sight, turnTo, who } from "./sim.mjs";
-import { FIRST, bear, christen, hand, nameOf, star } from "./family.mjs"; import { SURE, UNSURE, fold } from "./learn.mjs"; import { ahead, asked, called, climbs, docks, floats, nearer, notices, on, ready, sees, sewn, thing, waits } from "./dock.mjs";
+import { fit, BEAT, CONE, CRUMB, DAY, STEP, WAYS, awake, beatOf, between, clamp, current, dayOf, inTurn, rnd, say, set, sight, turnTo, who } from "./sim.mjs";
+import { FIRST, bear, christen, hand, nameOf, star } from "./family.mjs"; import { SURE, UNSURE, fold } from "./learn.mjs"; import { ahead, asked, called, climbs, settled, way, docks, floats, nearer, notices, on, ready, sees, sewn, thing, waits } from "./dock.mjs"; import { away, deepens, fresh as deeps, leads, sinks, teach } from "./deep.mjs";
 const TAU = Math.PI * 2, UP = -Math.PI / 2, { cos, sin, atan2, hypot, min, max, abs, exp } = Math;
 
 export const FIVE = 5, EGGS = 5, GIFT = .2, NEED = .42, PLENTY = .54, HEAR = 340, GAP = 46, ROOM = 34;       // how many make a ring, and how many eggs; what a gift is worth; how hungry one must be to ask, and how full to be asked; how far a call goes; and how long two arms are that hold each other
+export const THIRD = 3, SIZE = 2;                                                                      // which great one is the first to take its eggs along, and how many times as wide and as deep the tank is that it takes them to
 export const LISTENS = 16, WHOLE = .35, ARMS = 95;                                                       // for how many beats one that was greeted waits to meet somebody; how full the great one must be to dream; how far its arms reach past its eyes
 export const fresh = () => ({ share:null, gave:0, gaveAt:0, hello:null, deals:[], hands:[], one:null, eggs:[], great:[], cards:[], gift:null, dock:null });
 
@@ -43,7 +44,7 @@ export function cradle(s, c, a, b){ const q = s.share && chainOf(s, a.id); if (!
 /* ---- asking and giving. A deal is between two of them: `a` was asked and `b` asked, or the player has introduced them, or they
    trust each other and are about to take hands. One after the other, for nobody can do two things at once ---- */
 const has = (s, e) => e.mode === "one" ? s.one.energy : e.energy, takes = (s, e, q) => { if (e.mode === "one") s.one.energy = clamp(s.one.energy + q / s.one.ids.length, 0, 1); else e.energy = clamp(e.energy + q, 0, 1); };
-const free = (s, e) => e && e.mate === null && (awake(e) || e.mode === "one" && ["swim", "gulp"].includes(s.one.mode)); export const busy = (s, id) => s.deals.some(d => d.a === id || d.b === id);
+const free = (s, e) => e && e.mate === null && (awake(e) || e.mode === "one" && ["swim", "gulp"].includes(s.one.mode)); export const busy = (s, id) => s.deals.some(d => d.a === id || d.b === id) || away(s, id);
 const trusts = (a, b) => a.trust[b.id] ?? UNSURE;
 // instead of looking for food it asks somebody: whom it trusts, and who is near
 export function asks(s, e, n){
@@ -52,9 +53,11 @@ export function asks(s, e, n){
 }
 // you have said hello to one of them; and if you had just said it to another one, those two come together
 export function hello(s, e){
-  if (!s.share || asked(s, e)) return; const h = s.hello, o = h && beatOf(s) - h.at < LISTENS && who(s, h.id); s.hello = { id:e.id, at:beatOf(s) }; if (!o || o === e || o.mode === "one" && e.mode === "one") return;
+  if (!s.share || asked(s, e)) return; if (s.big && s.hello && s.hello.elder && beatOf(s) - s.hello.at < LISTENS){ const no = s.hello.elder; s.hello = null; teach(s, e.id, no); return; } const h = s.hello, o = h && beatOf(s) - h.at < LISTENS && who(s, h.id); s.hello = { id:e.id, at:beatOf(s) }; if (!o || o === e || o.mode === "one" && e.mode === "one") return;
   if (related(s, o, e)) return void say(s, "squeeze", { id:o.id, to:e.id }); if (s.deals.some(d => d.kind === "meet" && [d.a, d.b].includes(o.id) && [d.a, d.b].includes(e.id))) return; s.deals.push({ a:o.id, b:e.id, kind:"meet", at:0, step:-1 }); say(s, "meet", { id:o.id, to:e.id });
 }
+// or you have said hello to an elder: and if you had just said it to one of the small ones, that one goes there, to be taught
+export function visit(s, no){ if (!s.share) return; const h = s.hello, o = h && h.id !== undefined && beatOf(s) - h.at < LISTENS && who(s, h.id); say(s, "elder", { no, alone:!o }); if (o){ s.hello = null; teach(s, o.id, no); } else s.hello = { elder:no, at:beatOf(s) }; }
 function deal(s, d, n){
   const a = who(s, d.a), b = who(s, d.b), end = () => { d.done = true; for (const e of [a, b]) if (e && e.mode === "swim") e.next = n; }, weak = e => e && e.mode === "out" && d.kind === "meet", soon = e => free(s, e) || weak(e) || !!e && e.mode === "one" && ["wind", "jet", "grab", "emerge"].includes(s.one.mode); if (!free(s, a) && !weak(a) || !free(s, b) && !weak(b)) return d.kind === "meet" && soon(a) && soon(b) && n < (d.at ||= n) + 40 ? undefined : end();       // the great one may be after a light just now
   if (d.step < 0){ if (s.deals.some(q => q !== d && !q.done && q.step >= 0 && [q.a, q.b].some(id => id === d.a || id === d.b))) return n > (d.at ||= n) + 60 ? end() : undefined; if (related(s, a, b)) return end(); d.step = 1; d.at = n; }        // it waits until both have time
@@ -81,7 +84,7 @@ export function social(s, n, bt){
     let best = null, top = 0; for (const a of s.eyes) for (const b of s.eyes) if (a.id < b.id && free(s, a) && free(s, b) && !busy(s, a.id) && !busy(s, b.id) && !related(s, a, b) && trusts(a, b) >= SURE && trusts(b, a) >= SURE){ const q = trusts(a, b) + trusts(b, a) - far(a, b) / 9; if (q > top){ top = q; best = [a, b]; } }
     if (best) s.deals.push({ a:best[0].id, b:best[1].id, kind:"hands", at:n, step:1 });
   }
-  if (!s.gave && bt >= 18 && bt < DAY - 20 && !s.deals.length) findOut(s, n); if (s.great.length) docks(s, n, bt); if (s.one) grows(s, n, bt);
+  if (!s.gave && bt >= 18 && bt < DAY - 20 && !s.deals.length) findOut(s, n); if (s.great.length) docks(s, n, bt); if (s.big){ shines(s, n, bt); deepens(s, n, bt); } if (s.one) grows(s, n, bt);
 }
 // somebody has to be the first. It is the emptiest of them, and the one near it that has the most
 function findOut(s, n){
@@ -93,7 +96,7 @@ function findOut(s, n){
 const pull = (e, x, y) => { if (e.mode !== "one" && e.mode !== "out" && e.mode !== "cocoon"){ e.vx += x; e.vy += y; } };
 export function together(s){
   for (const d of s.deals){ if (d.step < 1) continue; const a = who(s, d.a), b = who(s, d.b); if (!a || !b) continue; const dx = b.x - a.x, dy = b.y - a.y, q = hypot(dx, dy) || 1, v = clamp((q - a.r - b.r - GAP) * 1.7, -60, 170), k = STEP * 2.6; for (const [e, z] of [[a, 1], [b, -1]]) if (e.mode === "swim") pull(e, (z * dx / q * v - e.vx) * k, (z * dy / q * v - e.vy) * k); }
-  for (const c of s.hands) for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) (j === i + 1 ? tie : room)(s, who(s, c[i]), who(s, c[j])); if (s.dock) floats(s); if (!s.one) return;
+  for (const c of s.hands) for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) if (!away(s, c[i]) && !away(s, c[j])) (j === i + 1 ? tie : room)(s, who(s, c[i]), who(s, c[j])); if (s.dock) floats(s); if (s.big) sinks(s); if (!s.one) return;
   for (const id of s.one.guests){ const e = who(s, id); if (e) tie(s, nearest(s, e), e); } goes(s);
 }
 // two arms that hold each other: they give a little, and what there is to eat goes from the full one to the empty one
@@ -140,10 +143,11 @@ function grows(s, n, bt){
   if (o.mode === "swim" && (n + 40) % 64 === 0) say(s, "choir", { ids:[...o.ids], x:o.x });
   if (bt === DAY - 7 && o.mode !== "lay" && o.mode !== "rise") joins(s);
   // when it has five, it lays them on the stones, one by one, and goes. If it can get up on the dock that takes longer, so it begins earlier
-  const over = ready(s); if (bt === DAY - (over ? 30 : 18) && s.eggs.length >= EGGS){ o.crumb = null; o.guests = []; o.from = n; if (over) o.over = { n:-1, h:-1, x:0, y:0 }; now(s, "lay"); say(s, "laying", { name:o.name, x:o.x, ...(over ? { over } : {}) }); }
-  if (o.mode === "lay" && n - o.from >= 7 && (n - o.from) % 2 === 1){ const i = (n - o.from - 7) / 2, e = s.eggs[i]; if (e){ e.x = o.x; e.y = o.y + o.R * .7; e.vx = 0; e.vy = 30; e.to = s.W * (.17 + .15 * i); say(s, "lay", { i, x:e.x, y:e.y, name:e.name, cap:e.cap, iris:e.iris }); } else if (i >= s.eggs.length && o.over){ now(s, "rise"); Object.assign(o.over, { x:o.x, y:o.y }); s.party = n + 32; say(s, "leaves", { ids:[...o.ids], name:o.name, x:o.x }); } else if (i >= s.eggs.length){ now(s, "rise", 13 * BEAT); say(s, "soar", { ids:[...o.ids], name:o.name, x:o.x }); } }
+  // From the third one on it does not leave them behind: it takes them along, into a tank that is twice as wide and twice as deep (arrives)
+  const over = ready(s), takes = over && !s.big && o.no >= THIRD; if (bt === DAY - (over ? 30 : 18) && s.eggs.length >= EGGS){ o.crumb = null; o.guests = []; o.from = n; if (over) o.over = { n:-1, h:-1, x:0, y:0 }; if (takes) o.takes = true; now(s, "lay"); say(s, "laying", { name:o.name, x:o.x, ...(over ? { over } : {}), ...(takes ? { takes } : {}) }); }
+  if (o.mode === "lay" && n - o.from >= 7 && (n - o.from) % 2 === 1){ const i = (n - o.from - 7) / 2, e = s.eggs[i]; if (e && o.takes) return; if (e){ e.x = o.x; e.y = o.y + o.R * .7; e.vx = 0; e.vy = 30; e.to = s.W * (.17 + .15 * i); say(s, "lay", { i, x:e.x, y:e.y, name:e.name, cap:e.cap, iris:e.iris }); } else if (i >= s.eggs.length && o.over){ now(s, "rise"); Object.assign(o.over, { x:o.x, y:o.y }); s.party = n + 32; say(s, "leaves", { ids:[...o.ids], name:o.name, x:o.x }); } else if (i >= s.eggs.length){ now(s, "rise", 13 * BEAT); say(s, "soar", { ids:[...o.ids], name:o.name, x:o.x }); } }
   if (o.over && o.mode === "rise" && o.x < s.W + o.R) for (const e of s.eyes) if (e.mode === "swim" && !e.owl && e.mate === null) Object.assign(e, { look:"at", at:o.ids[0], next:n + 2 });          // those who stay look after it
-  if (on(s)){ const w = notices(s, n, bt); if (w && !dealing(s)) after(s, w.key, w.by); }          // and what it goes after is what its eyes agree about
+  if (on(s) && !away(s, o.ids[0])){ const w = notices(s, n, bt); if (w && !dealing(s)) after(s, w.key, w.by); }          // and what it goes after is what its eyes agree about
 }
 const dealing = s => s.deals.some(d => d.step > 0 && (s.one.ids.includes(d.a) || s.one.ids.includes(d.b)));
 // there is something, and one or two of its eyes have seen it
@@ -175,7 +179,7 @@ const wayTo = a => abs(turnTo(a, UP)) < .8 ? "up" : abs(turnTo(a, -UP)) < .8 ? "
 function goes(s){                          // where it goes, step by step
   const o = s.one, t = s.t, c = o.crumb && thing(s, o.crumb), up = ["swim", "wind", "jet", "grab", "gulp"].includes(o.mode), [cu, cv] = current(s, o.x, o.y), k = 1 - exp(-STEP * (o.mode === "jet" ? .7 : 1)); let tx = 0, ty = 0;
   if (o.mode === "emerge" && t >= o.till) now(s, "swim"); if (o.mode === "gulp" && t >= o.till) now(s, "swim"); if (["wind", "jet", "grab"].includes(o.mode) && (!c || o.mode !== "wind" && t >= o.till)){ o.crumb = null; now(s, "swim"); }
-  if (o.mode === "swim" && o.energy < .95 && !on(s) && !dealing(s)) looks(s); const near = o.mode === "swim" && nearer(s);
+  if (o.mode === "swim" && o.energy < .95 && !on(s) && !dealing(s)) looks(s); const near = o.mode === "swim" && (s.big && leads(s) || nearer(s));
   if (o.mode === "wind" && t >= o.till){ const alone = on(s) && (!o.by || o.by.length < 2), d = hypot(c.x - o.x, c.y - o.y), v = clamp((d - o.R - ARMS * .5) * 1.7, 40, 330) * (alone ? between(s, .72, 1.2) : 1), a = atan2(c.y - o.y, c.x - o.x) + (alone ? between(s, -.18, .18) : 0);          // with one eye it cannot tell how far it is
     o.vx = cu + cos(a) * v; o.vy = cv + sin(a) * v; beats(o, t, 1.1); now(s, "jet", 1.9); say(s, "lunge", { ids:[...o.ids], power:v / 330, x:o.x }); }
   if (o.mode === "jet" && hypot(c.x - o.x, c.y - o.y) < o.R + ARMS){ o.eater = nearest(s, c).id; now(s, "grab", 2.6); }
@@ -225,8 +229,17 @@ const roomy = s => { const there = [...s.gone, ...s.eyes].map(e => e.seat); let 
 function goesUp(s){
   const o = s.one, list = people(s), day = dayOf(s), over = !!o.over, g = { no:o.no, name:o.name, ids:list.map(e => e.id), kids:[], from:o.day, to:day, at:s.t, ...(on(s) ? { sewn:sewn(s) } : {}), ...(over ? { over } : {}) }; s.one = null; s.great.push(g); if (!over) figure(s, o, list); for (const e of list){ e.one = o.no; star(s, e); if (over){ s.gone.at(-1).mode = "away"; s.said.pop(); } } if (s.dock) Object.assign(s.dock, { pairs:{}, log:[], sewing:[] });          // over the dock, and not up: then they are no stars, but somewhere else
   for (const q of s.eggs){ const a = list.find(e => e.id === q.first) || list[0], b = list.find(e => e.id === q.last) || list[1], c = bear(s, { first:a.id, last:b.id, name:q.name }, a, b); c.pages.push({ ...q.page, told:(q.page.told || 0) + 1, via:a.name }); if (WAYS.includes(q.page.kind)) c.hope[q.page.kind] = SURE + 15; hand(s, b, c); g.kids.push(c.id); Object.assign(c, { cap:q.cap, iris:q.iris, seat:roomy(s), mode:"egg", since:s.t, till:1e9, born:day + 1, x:q.x ?? s.W / 2, y:s.bed - 15, vx:0, vy:0, r:15, energy:between(s, .5, .6), mate:null, friend:null, look:"up", at:null }); }
-  s.eggs = []; say(s, over ? "crossed" : "ring", { ids:list.map(e => e.id), name:o.name });
+  s.eggs = []; if (o.takes) arrives(s, o, g); say(s, over ? "crossed" : "ring", { ids:list.map(e => e.id), name:o.name, ...(o.takes ? { takes:true } : {}) });
 }
+/* The new tank. It is the one next door, where whoever went over the dock before has been living since then. The great one lets go of its
+   eggs there, and they sink to the stones. Whoever stayed behind has the old tank to itself, and is not forgotten: it is in the sky's book */
+function arrives(s, o, g){
+  const into = way(s, o).into[1], stay = s.eyes.filter(e => e.mode !== "egg"); for (const e of stay){ star(s, e); s.gone.at(-1).mode = "home"; s.said.pop(); } g.carried = true; g.stayed = stay.map(e => e.id); for (const q of s.great) if (q.over) q.here = true;
+  Object.assign(s, { big:true, hands:[], deals:[], hello:null, crumbs:[], dream:null, dreams:[], births:[] }); fit(s, s.W * SIZE, s.H * SIZE); s.dock = settled(s); s.deep = deeps();
+  s.eyes.forEach((e, i) => { e.x = o.R * 2.2 + 50 * i; e.y = into + 26 * (i % 2); e.vx = 60 + 55 * i; e.vy = 20; });
+}
+// there is four times as much water, so more lights open in it. They are in other places than the sun's own, and else like them
+function shines(s, n, bt){ if (bt >= DAY - 2 || ![0, 2, 5, 6, 8, 10, 11, 13, 15].includes(bt % 16)) return; const x = between(s, 60, s.W - 130), own = s.crumbs.findLast(c => c.sun); s.crumbs.push({ id:s.next++, x, y:s.top + 3, vx:0, vy:0, sun:true, hang:s.t + 2 * BEAT, shut:!!own && own.shut, born:s.t, rest:0 }); say(s, "glint", { x, at:bt / DAY }); }
 // the eggs hatch one by one, as they did the first time
 export const hatches = s => s.eyes.filter(e => e.mode === "egg").forEach((e, i) => { e.till = s.t + (4 + 2 * i) * BEAT; });
 // how one of them is to be looked at: whoever is part of the great one does what that does
