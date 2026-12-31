@@ -1,7 +1,7 @@
 # TTDB-RFC-0011: Precision Weighting and the Ignition Filter
 ### Signal Precision, Gain-Scaled Belief Update, and a Decaying Workspace for TTDB Agents and the Personal Grimoire
 
-**Version:** 0.1.11
+**Version:** 0.1.12
 **Status:** Proposed — the stage-2 offline replays PW-1, PW-2 and PW-4 have been run and passed
 as pre-registered (§8.1, §8.2). PW-3 has been run and **falsified the broadcast gate as
 specified in §6.3** (§8.3). PW-1b, a re-run of PW-1 with `pe_span` re-derived for open
@@ -11,7 +11,7 @@ has passed on the Cardputer** (§8.5): `@LAT108` is written there, observed and 
 every record a pull could check equals an independent refold. That pass needed three design
 changes and a corrected gate tool, all disclosed in §8.5. PW-5, PW-6 and stages 4–7 have not
 been run. `@LAT109` is **unwritten**. Outside the fleet, a game implements the filter in part, with four
-divergences; that is a report and not a result (§8.6).
+divergences, one of them fixed since; that is a report and not a result (§8.6).
 The arithmetic (§3–§4) is integer-only and testable offline before any firmware changes
 (§9, stage 2).
 **RFC Number:** 0011
@@ -796,11 +796,14 @@ by `G` (§6.5), although two eyes that verify each other resemble its reference 
 `@LAT108` and `@LAT109` are not written: the state lives in the game's own save.
 
 Candidate divergences (`lat 98`), reported here and not edited into the sections they concern:
-1. **Attention and valence reach learning by a side door.** The two eyes that looked log the same
-   evidence whether or not it ignites. But when it does ignite, the eyes beside them log that they
-   have seen it done (`π` = 32), and the night's fold uses that. A tap or hunger can bring about the
-   ignition, so they can change what the *neighbours* come to believe. That is against
-   the intent of §5.4 and §5.5, if not their letter, since neither enters §3.4 itself.
+1. **Attention and valence reached learning by a side door. Fixed on 2026-12-30.** The two eyes that
+   looked always logged the same evidence, whether or not it ignited. But the eyes beside them
+   logged that they had seen it done (`π` = 32) only if it did, and the night's fold uses that. A tap
+   or hunger could bring about the ignition, and so change what the *neighbours* came to
+   believe: against the intent of §5.4 and §5.5, if not their letter, since neither
+   enters §3.4 itself. Commit `e767458` still does this. Now the neighbours log it after every finished look, and a test holds
+   the same look with and without a tap, and with and without hunger, to the same log. What
+   remains is allowed: a tap can bring about a look, and a look is evidence (§5.6).
 2. **The licence to sum is not the gate of TTDB-RFC-0009.** §3.6 asks whether a channel changes what
    can be known. The game uses a learned belief that the pair has looked together with success,
    or has often enough seen its neighbours do so. No EXP-01 stands behind it.
@@ -937,6 +940,7 @@ Absent `precision`, a reader MUST behave as TTDB-RFC-0005 alone.
 | 2026-11-22 | 0.1.9 — Stage 3 result written back (§8.5): passed on the Cardputer on its third run, under a gate tool corrected after the run (as-run FAIL disclosed); runs 1–2 not passed as registered, which forced D3b, D7 and D8–D10; five `lat 98` divergences between §4 and the implementation reported, not edited into §4; open question 8 (`conf` rounding) added; Status updated, `@LAT108` now written on one node |
 | 2026-11-22 | 0.1.8 — PW-1b result written back (§8.4): INCONCLUSIVE as pre-registered (stability 68.8 %, one series across the tolerance); open question 6 answered for acoustic (241) and confirmed saturated for motion (251) and link (249); Q6's "from observed residual ranges" corrected; §9.1 `lane_classes` corrected to this fleet (`@LAT104` PROVENANCE, not FIELD; `@LAT108`/`@LAT109` added); Status notes stage 1 readers implemented |
 | 2026-12-30 | 0.1.11 — implementation note added (§8.6): the Eyequarium, a game, runs §3, §5 and parts of §6; four `lat 98` divergences reported; not a run of PW-6, and no result, reference value or stage changed |
+| 2026-12-30 | 0.1.12 — §8.6: the first of the four divergences is fixed in the Eyequarium (what neighbouring eyes learn no longer depends on ignition, and so not on attention or valence); no rule changed |
 
 ---
 

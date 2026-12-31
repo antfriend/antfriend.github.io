@@ -82,8 +82,9 @@ export function notices(s, n, bt){
     // two of them look at it. What they find out about it goes into the log, however little it weighs
     if (n - q.m < LOOKS) continue; if (far || !tells(a, b, c)){ if (n - q.m >= WAITS){ note(q, 0, by_a); over(q); say(s, "unsure", { id:q.a, to:q.b, k:q.k }); } continue; }
     const both = two(s, a, b, c, q.far), light = isLight(s, q.k), all = ignites(both.eps, heed(q, n), theta); note(q, 1, both, { light, by:q.by }); over(q); if (!light) c.seen = n;
-    // and if it ignites, all of them know: so it can go after it, and those who sit beside these two have seen how it is done
-    if (all){ if (light) mind(q, both, [q.a, q.b]); for (const [x, y] of [[q.a, q.b], [q.b, q.a]]) for (const z of beside(o, x)) if (z !== y) d.log.push({ n, way:key(x, z), hope:belief(s, x, z), plan:false, v:1, of:q.a }); } say(s, "verdict", { id:q.a, to:q.b, k:q.k, light, all, by:q.by, x:c.x, y:c.y });
+    // those who sit beside these two have seen how it is done. That is evidence, so it must not hang on whether it ignites: else a tap or hunger would decide what they learn (§5.4, §5.5)
+    // and if it ignites, all of them know, and it can go after it
+    for (const [x, y] of [[q.a, q.b], [q.b, q.a]]) for (const z of beside(o, x)) if (z !== y) d.log.push({ n, way:key(x, z), hope:belief(s, x, z), plan:false, v:1, of:q.a }); if (all && light) mind(q, both, [q.a, q.b]); say(s, "verdict", { id:q.a, to:q.b, k:q.k, light, all, by:q.by, x:c.x, y:c.y });
   }
   // and who sees something new, that none of the others is after already. Two who know that they can do it look whenever they like, but help is asked for with one thing at a time, not before it has been seen what came of the last one, and not when the sun is about to go down
   const busy = id => o.spots.some(q => q.a === id || q.b === id), held = holds(o.aware, n), taken = c => c.id === o.crumb || s.eyes.some(e => e.crumb === c.id) || o.spots.some(q => q.k === c.id) || n - (o.passed[c.id] ?? -999) < AGAIN || held.some(q => q.key === c.id), can = id => beside(o, id).some(m => !busy(m) && sure(s, id, m)), list = [];
