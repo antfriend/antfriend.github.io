@@ -8,6 +8,15 @@ To link to one toon, use its own address below.
 
 ## The toons
 
+### [Battle Hymn of the Republic](https://antfriend.github.io/toot_toot_toons/?toon=battle-hymn)
+
+A sing-along of Julia Ward Howe's Battle Hymn of the Republic, with all of its words. Every line is a record on the globe of a personal grimoire, which turns to it as it is sung, and Dot, an eyeball, follows the words and bounces on every syllable.
+
+- Length: 3:53, and about 18 seconds more for the opening and the ending
+- Kind: film, sung to the song Battle Hymn of the Republic
+- Recording: https://antfriend.github.io/sounds/hymn.MP3
+- Source: https://antfriend.github.io/personal_grimoire/examples/hymn_ttdb.md
+
 ### [The Star in the Leviathan's Eye](https://antfriend.github.io/toot_toot_toons/?toon=star-opera)
 
 A star sings for the joy of shining. In the deep, the Leviathan sees her through the water and rises to look, and a telescope slides out of a crater in the Moon and takes its picture. The telescope belongs to the Toot Toot Moon Lab Giant Robot, whose one eye is a stained-glass window, and inside it a Homunculus writes down what he saw: star light, reflected in the eye of the Leviathan.
@@ -34,17 +43,6 @@ A star sings for the joy of shining. In the deep, the Leviathan sees her through
   15. The Homunculus, face to face, tells us what he saw, and plays it on a little Verbalizer
   16. Through the Homunculus's own eyes: his arms turn the grimoire, it stops at one record, and the record opens on the picture
   17. The picture comes alive. In a twinkle of the Leviathan's eye the Star is there, singing, and we go in and in until there is nothing else
-
-### [Battle Hymn of the Republic](https://antfriend.github.io/toot_toot_toons/?toon=battle-hymn)
-
-A sing-along of Julia Ward Howe's Battle Hymn of the Republic, with all of its words. Every line is a record on the globe of a personal grimoire, which turns to it as it is sung, and Dot, an eyeball, follows the words and bounces on every syllable.
-
-- Length: 3:53, and about 18 seconds more for the opening and the ending
-- Kind: film, sung to the song Battle Hymn of the Republic
-- Recording: https://antfriend.github.io/sounds/hymn.MP3
-- Source: https://antfriend.github.io/personal_grimoire/examples/hymn_ttdb.md
-- Scenes:
-
 
 ### [Last Call at the Blink](https://antfriend.github.io/toot_toot_toons/?toon=last-call)
 

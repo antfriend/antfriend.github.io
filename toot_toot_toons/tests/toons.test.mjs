@@ -19,7 +19,7 @@ for (const t of TOONS){
   else { const b = BOOKS[t.story], n = read("../model_existence/" + b.dir + b.narrative), v = k => Number(new RegExp("^  " + k + ":\\s*([\\d.]+)", "m").exec(n)[1]); ok(STORY_SLUGS.includes(t.story), t.title + ": a story open to everybody"); ok(Math.abs(v("bars") * 60 / v("bpm") * v("beats_per_bar") - t.length) < 1.5, t.title + ": its length is its score's"); }
 }
 console.log("the games");
-ok(TOONS[0].slug === "star-opera", "the page opens on the space opera");
+ok(TOONS[0].slug === "battle-hymn", "the page opens on the Battle Hymn");
 ok(new Set(GAMES.map(g => g.scene)).size === GAMES.length, "every game has a name of its own");
 { const stage = read("toon-engine/stage.js"), shown = /const SCENES = \{([\s\S]*?)\};/.exec(stage)[1], html = read("index.html");
   for (const g of GAMES) ok(g.title && g.note && g.about && (g.page ? fs.existsSync(file(g.page)) && read(g.page).includes("<title>" + g.title) : ["scenes/" + g.scene + ".mjs", "stages/" + g.scene + ".js"].every(f => fs.existsSync(file("toon-engine/" + f))) && shown.includes(g.title)) && fs.existsSync(file(gameStill(g))) && html.includes(`href="${gameAt(g)}"`), g.title + ": " + (g.page ? "a page of its own" : "a scene, a stage") + ", a picture and a link"); 

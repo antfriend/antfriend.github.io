@@ -17,14 +17,14 @@
 const SONGS = "../personal_grimoire/examples/songs_ttdb.md", HYMN = "../personal_grimoire/examples/hymn_ttdb.md", SHOTS = "../personal_grimoire/stage/", ART = "../model_existence/stage/art/";
 
 export const TOONS = [
-  { slug:"star-opera", title:"The Star in the Leviathan's Eye", kind:"film", store:SONGS, scene:"WEAVE", length:287,
-    note:"A space opera, from a star to the sea bed to the inside of the Moon. Sung to WEAVE.",
-    about:"A star sings for the joy of shining. In the deep, the Leviathan sees her through the water and rises to look, and a telescope slides out of a crater in the Moon and takes its picture. The telescope belongs to the Toot Toot Moon Lab Giant Robot, whose one eye is a stained-glass window, and inside it a Homunculus writes down what he saw: star light, reflected in the eye of the Leviathan.",
-    still:SHOTS + "weave/08-atop-the-waves.svg", at:10.6 },
   { slug:"battle-hymn", title:"Battle Hymn of the Republic", kind:"globe", store:HYMN, scene:"Battle Hymn of the Republic", length:233,
     note:"Sing along: follow Dot, the bouncing eyeball, through all five verses.",
     about:"A sing-along of Julia Ward Howe's Battle Hymn of the Republic, with all of its words. Every line is a record on the globe of a personal grimoire, which turns to it as it is sung, and Dot, an eyeball, follows the words and bounces on every syllable.",
     at:28.6 },
+  { slug:"star-opera", title:"The Star in the Leviathan's Eye", kind:"film", store:SONGS, scene:"WEAVE", length:287,
+    note:"A space opera, from a star to the sea bed to the inside of the Moon. Sung to WEAVE.",
+    about:"A star sings for the joy of shining. In the deep, the Leviathan sees her through the water and rises to look, and a telescope slides out of a crater in the Moon and takes its picture. The telescope belongs to the Toot Toot Moon Lab Giant Robot, whose one eye is a stained-glass window, and inside it a Homunculus writes down what he saw: star light, reflected in the eye of the Leviathan.",
+    still:SHOTS + "weave/08-atop-the-waves.svg", at:10.6 },
   { slug:"last-call", title:"Last Call at the Blink", kind:"film", store:SONGS, scene:"LOUNGE", length:262,
     note:"A crooner, an empty chair, and a jealous coil of smoke. Sung to LOUNGE.",
     about:"Lash, an eyeball in a bow tie, sings in a night club to an empty chair until Velvet walks in and takes the rose. A jealous coil of smoke steals her away, the rain weeps for him, and they end up dancing under one umbrella.",
