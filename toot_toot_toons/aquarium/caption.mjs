@@ -1,7 +1,7 @@
 // The line under the tank: what is said, and for how long. Nothing here asks for anything in a hurry. A line stays at
 // least as long as it takes to read it, news that has had to wait too long is dropped, and at night the line keeps
 // to the dream. It knows only what sim.mjs says happened, so it can be checked without a page (tests/aquarium.test.mjs).
-import { BEAT, DAY, SLOT, PAGES, awake, beatOf, dayOf, inTurn, known, ripe, soFar, sunUp, who } from "./sim.mjs"; import { CAP, FIRST, census } from "./family.mjs"; import { SEASON, aboutOf, big, censusOf, count, eyes, lineOf, listed, grewOf, nth, number, outOf, someOf, waitOf, wayOf } from "./story.mjs"; import { EGGS, FIVE, WHOLE, chainOf, together5, tonight } from "./together.mjs"; import { COMES, SEWS, hunger, on, ready, round, sewn } from "./dock.mjs";
+import { BEAT, DAY, SLOT, PAGES, awake, beatOf, dayOf, inTurn, known, ripe, soFar, sunUp, who } from "./sim.mjs"; import { CAP, FIRST, census } from "./family.mjs"; import { SEASON, aboutOf, big, censusOf, count, eyes, lineOf, listed, grewOf, nth, number, outOf, someOf, waitOf, wayOf } from "./story.mjs"; import { EGGS, FIVE, LISTENS, WHOLE, chainOf, together5, tonight } from "./together.mjs"; import { COMES, SEWS, hunger, on, ready, round, sewn } from "./dock.mjs";
 
 export const need = t => t ? 1 + t.split(/\s+/).length / 3.2 : 0;                       // seconds to read it, for somebody who is also looking at the tank
 const WHERE = { up:"above", along:"in the current", down:"below" }, TO = { up:"up", along:"along the current", down:"down" };
@@ -59,6 +59,7 @@ export function makeTeller(){
       case "whee": if (!s.fam && once("whee" + e.id)) news(s, `${n} rides the bubbles to the top.`); break;
       case "pals": if (!known(s, e.a).adult && !known(s, e.b).adult && once("pals" + [e.a, e.b])) news(s, `${name(s, e.a)} and ${name(s, e.b)} keep bumping into each other.`); break;
       case "poke": if (s.share && s.hello && s.hello.id === e.id && !s.deals.some(d => d.kind === "meet" && [d.a, d.b].includes(e.id)) && s.eyes.some(q => q.id !== e.id && awake(q)) && times("hello", 4)){ soon(s, `${n} is listening. Say hello to another one, and they come together.`); break; }
+        if (!s.share){ const h = me.met, z = h && h.id !== e.id && s.t - h.t < LISTENS * BEAT && known(s, h.id); me.met = { id:e.id, t:s.t }; if (z && times(s.fam ? "wait" : "early", 3)){ me.met = null; soon(s, `It is too early to introduce ${z.name} and ${n}.`, s.fam ? "They have to live together until next spring." : "All five have to grow up first, and then a year has to pass."); break; } }          // nobody can hold hands yet, and whoever tries it should know why
         if (e.all){ if (once("look")) news(s, "All of them look at you."); break; } if (o.pokes === 2 && !o.adult && once("poke" + e.id)) news(s, `${n} knows you now.`); break;
       case "empty": if (once("empty")) news(s, "The feeder is empty. It fills again by itself."); break;
       case "hungry": if ((!o.adult || s.fam) && sunUp(s)) news(s, hungry(s, o), 1, 5); break;
