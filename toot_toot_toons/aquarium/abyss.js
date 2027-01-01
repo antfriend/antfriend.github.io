@@ -4,12 +4,12 @@
 // The dark is a sheet of its own, small and soft, with a hole in it for everything that gives light. It lies over the water and all who
 // swim there, and what gleams is drawn on top of it. When all five lamps burn it is only a shade, and one can see who has been lying there.
 import { INK, ball, bubble, creature, pagePaint, shapeOf } from "./art.js"; import { glow } from "./great.js"; import { dream } from "./dream.js"; import { lamp } from "./pier.js";
-import { BEAT, awake, who } from "./sim.mjs"; import { LISTENS } from "./together.mjs"; import { DARK, LAMPS, TELLS, elders, lampAt, learns, pupils, shines } from "./deep.mjs";
-const TAU = Math.PI * 2, { sin, cos, min, max, hypot, atan2, PI } = Math, mix = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => max(a, min(b, v)), soft = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, back = u => { u = clamp(u, 0, 1) - 1; return 1 + 2.7 * u ** 3 + 1.7 * u * u; }, FOLK = ["#9dffe0", "#ffd27a", "#b9b4ff", "#ff9fc4"];
+import { BEAT, awake, who } from "./sim.mjs"; import { LISTENS } from "./together.mjs"; import { DARK, LAMPS, TELLS, elders, lampAt, learns, pupils, shines } from "./deep.mjs"; import { at, bodies } from "./bodies.mjs";
+const TAU = Math.PI * 2, { sin, cos, min, max, hypot, atan2, PI } = Math, mix = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => max(a, min(b, v)), soft = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, back = u => { u = clamp(u, 0, 1) - 1; return Math.max(0, 1 + 2.7 * u ** 3 + 1.7 * u * u); }, FOLK = ["#9dffe0", "#ffd27a", "#b9b4ff", "#ff9fc4"];
 
 export function makeAbyss(c, v, { spark, ring, text }){
-  const me = {}, sheet = document.createElement("canvas"), sc = sheet.getContext("2d"); let L, eye; me.clear = () => { L = LAMPS.map(() => null); eye = null; me.names = {}; }; me.clear();
-  const burns = (s, i) => s.deep && s.deep.lamps[i] !== null, power = (s, i) => (L[i] ??= burns(s, i) ? 1 : 0), all = s => s.deep && s.deep.bright !== null ? soft((s.t - s.deep.bright - 1.5) / 7) : 0, at = (s, id) => { const e = who(s, id); return e && e.mode === "one" ? s.one : e; };
+  const me = {}, sheet = document.createElement("canvas"), sc = sheet.getContext("2d"); let L, eye, face; me.clear = () => { L = LAMPS.map(() => null); eye = null; face = { lid:.3, low:.3, pupil:1.15 }; me.names = {}; }; me.clear();
+  const burns = (s, i) => s.deep && s.deep.lamps[i] !== null, power = (s, i) => (L[i] ??= burns(s, i) ? 1 : 0), all = s => s.deep && s.deep.bright !== null ? soft((s.t - s.deep.bright - 1.5) / 7) : 0;
   const pupil = s => s.deep && s.deep.lesson ? at(s, s.deep.lesson.id) : null;
   me.looks = s => { const e = pupil(s); return e && s.deep.lesson.at !== null ? [e.x, e.y] : null; };          // an elder that tells something looks at whoever it tells it to
   me.hear = (e, s) => {
@@ -21,14 +21,14 @@ export function makeAbyss(c, v, { spark, ring, text }){
       case "kindle": L[e.i] = 0; spark(e.x, e.y, 34, "#ffe27a", 230, 3.6); ring(e.x, e.y, 10, 300, 1.6, "rgba(255,226,130,.9)", 8); break; case "ember": spark(e.x, e.y, 5, "#ffe27a", 50, 2.2); break;
     }
   };
-  me.live = (s, dt) => { if (!s.big) return; LAMPS.forEach((_, i) => { const p = power(s, i), to = burns(s, i) ? 1 : 0; L[i] = p + clamp(to - p, -dt, dt * .7); }); for (const k in me.names) me.names[k] = max(0, me.names[k] - dt); };
+  me.live = (s, dt) => { if (!s.big) return; { const to = { lid:.3, low:.3, pupil:1.15 }, is = v.lab.eye(s); for (const k in to) face[k] += ((is[k] || to[k]) - face[k]) * (1 - Math.exp(-5 * dt)); } LAMPS.forEach((_, i) => { const p = power(s, i), to = burns(s, i) ? 1 : 0; L[i] = p + clamp(to - p, -dt, dt * .7); }); for (const k in me.names) me.names[k] = max(0, me.names[k] - dt); };
 
   /* ---- what is down there. Before the dark ---- */
   // somebody huge has always been lying there, half in the sand
   const sleeper = s => ({ x:s.W * .61, y:s.bed + 34 - 62 * all(s), r:min(118, s.W * .1) });
   me.under = s => {
-    if (!s.big) return; const k = all(s), q = sleeper(s), l = s.eyes.filter(e => awake(e)).sort((a, b) => hypot(a.x - q.x, a.y - q.y) - hypot(b.x - q.x, b.y - q.y))[0] || s.one, to = l ? atan2(l.y - q.y, l.x - q.x) : -PI / 2; eye = eye === null || v.calm ? to : eye + atan2(sin(to - eye), cos(to - eye)) * .03;
-    c.save(); c.translate(q.x, q.y); c.scale(1 + .008 * sin(v.t * .7), 1 + .012 * sin(v.t * .7)); ball(c, { cap:3, iris:1, mark:0, r:q.r, t:v.t, turn:0, gaze:eye, out:.25, lid:k > .02 ? v.t % 9 < .26 ? 1 : mix(1, .3, k) : 1, low:.3 * k, pupil:1.15 }); c.restore();
+    if (!s.big) return; const k = all(s), q = sleeper(s), l = s.eyes.filter(e => awake(e)).sort((a, b) => hypot(a.x - q.x, a.y - q.y) - hypot(b.x - q.x, b.y - q.y))[0] || s.one, at = k > .9 && v.lab.gaze(s), to = at ? atan2(at[1] - q.y, at[0] - q.x) : l ? atan2(l.y - q.y, l.x - q.x) : -PI / 2; eye = eye === null || v.calm ? to : eye + atan2(sin(to - eye), cos(to - eye)) * .03;
+    c.save(); c.translate(q.x, q.y); c.scale(1 + .008 * sin(v.t * .7), 1 + .012 * sin(v.t * .7)); ball(c, { cap:3, iris:1, mark:0, r:q.r, t:v.t, turn:0, gaze:eye, out:.25, lid:k > .02 ? v.t % 9 < .26 && face.lid > .2 ? 1 : mix(1, face.lid, k) : 1, low:face.low * k, pupil:face.pupil }); c.restore();
     s.deep && LAMPS.forEach((_, i) => { const [x, y] = lampAt(s, i); c.lineCap = "round"; for (const [w, col] of [[11, INK], [6, "#6d5444"]]){ c.beginPath(); c.moveTo(x + 26, s.bed + 8); c.quadraticCurveTo(x + 32, y - 44, x, y - 42); c.lineWidth = w; c.strokeStyle = col; c.stroke(); } });
   };
   function folk(s, i, p){               // whoever comes to a lamp that burns: they make a little light of their own, and nobody eats them
@@ -41,7 +41,7 @@ export function makeAbyss(c, v, { spark, ring, text }){
     if (!s.big || !s.deep) return; const k = 7, w = Math.ceil(s.W / k), h = Math.ceil(s.H / k), deep = s.bed - s.top, y0 = s.top + deep * (DARK - .15), full = 1 - .72 * all(s); if (sheet.width !== w || sheet.height !== h){ sheet.width = w; sheet.height = h; }
     sc.globalCompositeOperation = "source-over"; sc.setTransform(1, 0, 0, 1, 0, 0); sc.clearRect(0, 0, w, h); sc.setTransform(1 / k, 0, 0, 1 / k, 0, 0); const g = sc.createLinearGradient(0, y0, 0, s.top + deep * .9); g.addColorStop(0, "rgba(5,7,36,0)"); g.addColorStop(.5, `rgba(5,7,36,${.6 * full})`); g.addColorStop(1, `rgba(4,5,28,${.93 * full})`); sc.fillStyle = g; sc.fillRect(0, y0, s.W, s.H - y0);
     sc.globalCompositeOperation = "destination-out"; const hole = (x, y, r, a) => { if (y + r < y0 || a <= 0) return; const q = sc.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(0,0,0,${a})`); q.addColorStop(.45, `rgba(0,0,0,${a * .72})`); q.addColorStop(1, "rgba(0,0,0,0)"); sc.fillStyle = q; sc.fillRect(x - r, y - r, 2 * r, 2 * r); }, d = s.deep.dive;
-    LAMPS.forEach((_, i) => hole(...lampAt(s, i), 310, .96 * power(s, i))); for (const e of s.eyes) if (e.mode !== "one") hole(e.x, e.y, d && d.ids.includes(e.id) ? 210 : shines(s, e.id) ? 135 : 74, shines(s, e.id) ? .95 : .72); if (s.one) hole(s.one.x, s.one.y, s.one.R * (s.one.ids.some(id => shines(s, id)) ? 3.6 : 2.2), .9); for (const q of s.crumbs) hole(q.x, q.y, 70, .7);
+    LAMPS.forEach((_, i) => hole(...lampAt(s, i), 310, .96 * power(s, i))); for (const e of s.eyes) if (e.mode !== "one") hole(e.x, e.y, d && d.ids.includes(e.id) ? 210 : shines(s, e.id) ? 135 : 74, shines(s, e.id) ? .95 : .72); if (s.one) hole(s.one.x, s.one.y, s.one.R * (s.one.ids.some(id => shines(s, id)) ? 3.6 : 2.2), .9); for (const b of bodies(s)) hole(b.x, b.y, b.R * 2.6, .9); for (const q of s.crumbs) hole(q.x, q.y, 70, .7);
     c.drawImage(sheet, 0, 0, w * k, h * k);
     LAMPS.forEach((_, i) => { const [x, y] = lampAt(s, i), p = power(s, i), u = (v.t * .23 + i * .37) % 1, blink = v.calm ? .5 : u < .5 ? sin(u * TAU) ** 2 : 0; if (p > .01) glow(c, x, y - 6, 190 * p * (1 + .02 * sin(v.t * 6 + i)), .32); c.save(); c.globalAlpha = mix(.3, 1, max(p, all(s))); lamp(c, x, y - 42, p, v.t + i, 2.2); c.restore(); if (p < .99){ c.save(); c.globalAlpha = 1 - p; glow(c, x, y - 6, 34 + 30 * blink, .3 + .5 * blink); c.restore(); } if (p > .3) folk(s, i, (p - .3) / .7); });
     for (const e of s.eyes) if (e.mode !== "one" && shines(s, e.id) && e.mode !== "egg"){ const low = clamp((e.y - y0) / (deep * .2), 0, 1), on = d && d.ids.includes(e.id) ? 1 : max(.34, low * .8, night * .6); glow(c, e.x, e.y, e.r * (2.3 + .12 * sin(v.t * 2.2 + e.id)), .34 * on); } if (s.one && s.one.ids.filter(id => shines(s, id)).length > 1 && s.one.mode !== "ring") glow(c, s.one.x, s.one.y, s.one.R * 2.2, .2);

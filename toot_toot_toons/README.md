@@ -108,9 +108,30 @@ parents, and what one eye of a great one learns, all of its eyes know. Nobody se
 not drawn to the bubble. To go down takes two who shine, or a great one that has two such eyes and is not hungry. A tap on what gleams sends them, and
 each can go once a day. What gleams is an old lamp. It burns from then on, and lets go of a light now and then. If nobody can go, the line under the tank says why. As long as fewer than
 two can shine, an elder goes on calling somebody by itself, on every other day and whenever the player taps what gleams. Whoever is greeted has a dotted line to the elder that could teach it. When
-all five lamps burn it is light down there, and somebody very big, who has been lying in the sand all the time, opens its eye. Who that is, is for a later stage.
+all five lamps burn it is light down there, and somebody very big, who has been lying in the sand all the time, opens its eye.
 
-This is [TTDB-RFC-0011](../RFCs/TTDB-RFC-0011-Precision-Weighting-and-the-Ignition-Filter.md), the ignition filter. What an eye sees weighs as much as it is
+It does not know a word of theirs. So from then on a great one that could go over the dock has a choice, and the game asks the player: over to the next tank, or down to the big eye, to try and talk
+to it. The great one thinks of a story, the big eye shows what it has understood, and at night they sleep on it. As soon as they understand each other, the great one tells it every
+story that its eyes know, and in the night after that it shows it how to read the stars, which are the stories of everybody who ever lived here. (What somebody knows of the world is its umwelt:
+TTDB-RFC-0006, §4.)
+
+Then the big eye is a teacher. Every day it calls the young ones, each of them reads a star in it, and after a night's sleep it can do what that story is about. And they hear how two become one. Two who
+hold hands can have one body from then on, and a third and a fourth can join them. They have one stomach, and their eyes look together. Whether they are happy is a belief, and it is learned like
+everything else here: what happens by day goes into a log, where a light from the player counts four times as much as one from the sun, and at night they sleep on it. Those who are sure of it
+stay together and do not grow old. Those who are not sure after three days let go of each other, and the line under the tank says why. Some who stay want a child. That is what makes them grow old, and a few days later they go
+up to the stars, all of it together, unless five eyes hold on to each other by then and become a great one.
+
+There are things in the sand of the big tank, and each of them is for a certain kind of body: a mirror for somebody who is alone and knows a lot, a glass with two holes for two in one body, a prism for three, a music box
+with four handles for four, and a ring for blowing bubbles, for those who have a hole in what they know. For what they know has a shape, and everybody can see it in the kaleidoscope. Each eye is a dot, a story
+that two of them know is a line, one that three of them know is a face, and what stays open in the middle is what none of them could tell the others (TTDB-RFC-0009). The third leaf of the sky keeps a book of
+all the shapes that somebody has seen. There is no end to them.
+
+The last of these things is a bottle with a picture in it, and that is for one of them only: for somebody who has the colour and the eye of the one in the toon "The Star in the Leviathan's Eye", who is alone, and who has seen
+itself in the mirror. It sleeps on it, and in the morning it finds out how to get over the dock in a bubble. In the next tank stands the giant robot from the toon. The two of them fly to the Moon, and when
+they fall into it the game is in the toon, at exactly that moment, and plays it to its end. After that the tank goes on. As long as somebody is about to leave, no ring closes, and on that
+day no small body goes up to the stars, so that the player does not miss it.
+
+How a great one tells a light from a glimmer is [TTDB-RFC-0011](../RFCs/TTDB-RFC-0011-Precision-Weighting-and-the-Ignition-Filter.md), the ignition filter. What an eye sees weighs as much as it is
 surprised, times how good it is (§3), and two add up only if they are known to see more than one does (§3.6). A light sets the whole creature going only if it
 weighs enough (§5.1). When one eye asks the other, both of them notice more for a moment, and believe no more than before (§5.4). Hunger makes it take less (§5.5), and what
 ignites has to find room in a small mind that forgets (§5.3). Which two eyes look into the bubble is a matter of what a look would buy (§6.5): the more, the less sure they are. Every look is in the log, noticed or not (§6.2), the second eye counts for no more than the first one trusts it
@@ -131,17 +152,24 @@ that leaves) the camera steps back by itself, and comes near again afterwards.
 | `aquarium/together.mjs` | Asking and giving, trust, holding hands, and the great one with its eggs |
 | `aquarium/dock.mjs` | The dock: how it comes, the glimmers, looking with two eyes, the seams, the bubble, what a great one needs, and the way over |
 | `aquarium/deep.mjs` | The deep in the big tank: the elders and their lessons, who can shine, going down in twos, and the lamps |
+| `aquarium/lab.mjs` | The big eye: the choice, how the two of them learn to talk, what it is told, the stars, and its class |
+| `aquarium/bodies.mjs` | Two, three or four in one body: how they get together, whether they are happy, their children, and how it ends |
+| `aquarium/finds.mjs` | What lies in the sand and whom it is for, the shape of what somebody knows, and the one who leaves |
+| `aquarium/trial.mjs` | Tanks that are already some way on, for the addresses below |
 | `aquarium/ignite.mjs` | The ignition filter, as TTDB-RFC-0011 has it: what something weighs, what two of them make of it, and what stays in mind |
 | `aquarium/story.mjs` | The words of the pages, the titles and the endings. A line may only say what its page knows to be true |
 | `aquarium/caption.mjs` | What is said under the tank, and for how long: at least as long as it takes to read |
-| `aquarium/score.mjs` | What each happening sounds like, and the songs |
+| `aquarium/lines.mjs` | What there is to say about the big eye and all that comes of it, and how much each of it matters. `caption.mjs` decides when it is its turn |
+| `aquarium/score.mjs`, `voices.mjs` | What each happening sounds like, and the songs. The second one is for the big eye and what comes of it |
 | `aquarium/sound.js` | Plays that, in time with the clockwork |
 | `aquarium/view.js`, `machine.js`, `art.js`, `dream.js` | The tank, the clockwork behind it, the eyeballs, and what they dream |
 | `aquarium/company.js`, `great.js` | The same for what they do together, and for the great one |
 | `aquarium/pier.js` | The same for the dock, for what lives under it, for the bubble with the tank next door in it, and for what there is outside |
 | `aquarium/abyss.js` | The same for the deep: the dark, the lamps, whoever shines, and the elder's story |
+| `aquarium/lab.js`, `things.js`, `shapes.js` | The same for the big eye and its class, for what lies in the sand, and for the shape of what somebody knows |
+| `aquarium/robot.js`, `flight.js`, `voyage.js` | The giant robot, how it flies to the Moon with the one who has left, and how the game goes over into the toon |
 | `aquarium/gauges.js` | The instruments. They read the tank, and the tank never reads them |
-| `aquarium/sky.js` | The night sky, the numbers and the chart of a year |
+| `aquarium/sky.js`, `notebook.js` | The night sky, the numbers and the chart of a year, and the third leaf: the book of shapes, the things in the sand, and everybody who has lived in one body |
 | `aquarium/main.js`, `index.html`, `aquarium.css` | The page: taps, keys, cards, the round windows and the books |
 | `tests/tank-bots.mjs` | Players that are not people: `node tests/tank-bots.mjs 20` raises 20 tanks with each, and `node tests/tank-bots.mjs together` follows some through all of their lives |
 | `tests/learning.mjs` | What learning is worth to them, measured against others that do not learn |
@@ -150,6 +178,8 @@ that leaves) the camera steps back by itself, and comes near again afterwards.
 A day and a night are 128 beats at 90 to the minute. `aquarium/index.html?seed=7` always starts with the same five, and
 `?grown=7` with five that have just grown up, so that the families begin at once. With `?together=7` they have a year behind them,
 and can share from the next sunrise. `?dock=7` begins in the night in which the dock comes, `?second=7` on the morning of the second great one, `?third=7` on that of the third, and `?big=7` in the big tank.
+`?thing=7` begins on the morning on which a great one has the choice, `?class=7` on the day on which the big eye has become a teacher, and `?moon=7` on the morning on which somebody leaves. These tanks have been lived through
+from the first egg on, so the later ones take some seconds.
 All but the first leave the player's own tank alone. To try it before it is live, serve the
 repo's root [the way the toon engine needs it](toon-engine/README.md).
 
@@ -164,8 +194,10 @@ node tools/aquarium-sounds.mjs <verbalize.wasm> [folder]
 node tests/aquarium.test.mjs
 ```
 
-The test runs in parts, and the name of one (`together`, say) runs only that. `dock` and `over` are about the dock, `big` is about the big tank, `deep` about what is at the bottom of it, and `pictures` opens a tank
-again at some hundreds of moments and draws it on a canvas that takes nothing that is not a number.
+The test runs in parts, and the name of one (`together`, say) runs only that. `dock` and `over` are about the dock, `big` is about the big tank, `deep` about what is at the bottom of it,
+`talk` and `class` about the big eye, `bodies`, `finds` and `moon` about what comes of that, and `stages` about the addresses above. `words` looks at whether everything that matters is told, and stays until one has read it. `pictures` and `scenes` open a tank
+again at some hundreds of moments and draw it on a canvas that takes nothing that is not a number, and in `living` one page stays open for many days. `page` looks at the page itself, and also for code that stands behind a comment on the same line,
+where it would never run.
 
 ## Turning, and things to click
 

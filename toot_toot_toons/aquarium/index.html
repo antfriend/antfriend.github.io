@@ -123,7 +123,7 @@
   <div id="knobs"><span id="day"></span><button id="sound" aria-pressed="true" aria-label="Sound" title="Sound">♪</button><button id="pause" aria-label="Pause" title="Pause" disabled><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z" fill="currentColor"/></svg></button></div>
 </header>
 <div id="tank">
-  <canvas id="water" tabindex="0" role="application" aria-label="The tank. The arrow keys aim, space drops a light, and 1 to 8 say hello to an eyeball. When they can share, say hello to two of them, one after the other, and they come together. In the big tank, E says hello to an elder, and space sends two of them to what gleams in the dark where one aims. C is for the magnifying glass, I for the instruments, S for the sky and the numbers."></canvas>
+  <canvas id="water" tabindex="0" role="application" aria-label="The tank. The arrow keys aim, space drops a light, and 1 to 9 say hello to an eyeball. When they can share, say hello to two of them, one after the other, and they come together. In the big tank, E says hello to an elder, and space sends two of them to what gleams in the dark where one aims, or whoever you have said hello to, to what lies there. C is for the magnifying glass, I for the instruments, S for the sky and the numbers."></canvas>
   <div id="tools">
     <button id="panel" aria-pressed="false" aria-label="Instruments: off" title="Instruments: off" disabled><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 17a8.5 8.5 0 1 1 16 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M12 15.5 16 9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="16" r="2.3" fill="currentColor"/></svg></button>
     <button id="stars" aria-label="The sky and the numbers" title="The sky and the numbers" disabled><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="m12 2.6 2.8 6.2 6.7.7-5 4.6 1.4 6.7L12 17.4l-5.9 3.4 1.4-6.7-5-4.6 6.7-.7z" fill="currentColor"/></svg></button>
@@ -152,7 +152,7 @@
     <li>There is nothing to install, no account and no advertising.</li>
     <li>A day in the tank takes about a minute and a half. The clock waits while you are away.</li>
     <li>Your tank is kept in this browser, on this device, and is sent nowhere.</li>
-    <li>It works with a finger, a mouse or the keyboard: the arrow keys aim, space drops a light, 1 to 8 say hello, and Escape pauses.</li>
+    <li>It works with a finger, a mouse or the keyboard: the arrow keys aim, space drops a light, 1 to 9 say hello, and Escape pauses.</li>
     <li>There is no music apart from what happens. Every sound is a voice of the <a href="../../verbalizer/index.html">Verbalizer</a>, a synthesizer that speaks.</li>
   </ul>
   <p>The eyeballs really do learn where to look. <a href="../../RFCs/index.html?rfc=TTDB-RFC-0012-Learning-from-Action.md">Learning from Action</a> says how, and what it is worth to them.</p>
@@ -173,9 +173,10 @@
   <div class="row"><button id="before"></button><button class="main" id="close">Close the book</button><button id="after"></button></div>
 </dialog>
 <dialog id="sky" aria-label="The sky and the numbers">
-  <div id="tabs" role="tablist"><button role="tab" id="tab-map" aria-controls="map">The sky</button><button role="tab" id="tab-numbers" aria-controls="numbers">The numbers</button></div>
+  <div id="tabs" role="tablist"><button role="tab" id="tab-map" aria-controls="map">The sky</button><button role="tab" id="tab-numbers" aria-controls="numbers">The numbers</button><button role="tab" id="tab-shapes" aria-controls="shapes" hidden>The shapes</button></div>
   <div id="map" role="tabpanel" aria-labelledby="tab-map"><p>Everybody who has lived here. A line goes from a parent to its child. Those with a ring still swim, and the others are stars now.<span id="figures" hidden> A golden figure is made of those who went together.</span><span id="flags" hidden> Those with a flag went over the dock.</span></p><div id="lens"><div id="heaven"></div><div id="nearer"><button id="out" aria-label="Further away" title="Further away">−</button><button id="in" aria-label="Closer" title="Closer">+</button></div></div><div id="chosen"><div id="star" aria-live="polite"></div><div class="row"><button id="read">Open its book</button><button id="whole" hidden></button></div></div></div>
   <div id="numbers" role="tabpanel" aria-labelledby="tab-numbers" hidden></div>
+  <div id="shapes" role="tabpanel" aria-labelledby="tab-shapes" hidden></div>
   <div class="row"><button class="main">Back to the tank</button></div>
 </dialog>
 <script type="module" src="main.js"></script>

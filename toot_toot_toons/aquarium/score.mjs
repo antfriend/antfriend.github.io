@@ -6,7 +6,7 @@
 //
 // A note is { s (which sound), t (seconds after the event), n (the pitch, if it is moved to one), v (how loud), x (left
 // -1 to right 1), air (above the water), far (in a dream), slow (seconds to come in), cut (seconds until it is let go) }.
-import { BEAT, DAY, TURN, beatOf, inTurn, known } from "./sim.mjs";  import { TIMES } from "./sound-times.js"; import { BUBBLE } from "./dock.mjs";
+import { BEAT, DAY, TURN, beatOf, inTurn, known } from "./sim.mjs";  import { TIMES } from "./sound-times.js"; import { BUBBLE } from "./dock.mjs"; import { voices } from "./voices.mjs";
 
 export const HOME = [0, 1, 2, 3, 4].map(i => TIMES["name" + i + i][2]);                  // the note that goes with each colour
 const called = e => "name" + e.cap + e.iris, tone = e => e.gen ? Math.round(-9 * Math.log2(e.big || 1)) + (e.adult ? 0 : 3) : 0, noteOf = e => HOME[e.cap] + tone(e);      // the small ones have high voices, and the first five are neither small nor big
@@ -158,7 +158,7 @@ function notesOf(e, s){
     // all five at once, each a bar behind the one before: a round
     case "all": return s.eyes.flatMap((q, i) => sung(q, .42, side(s, q.x), 2 * i * BEAT)).concat([48, 55, 60, 64, 67].map((n, i) => ({ s:"sing" + [2, 1, 4, 0, 3][i], n, t:17 * BEAT, v:.4, x:(i - 2) * .3 })), [{ s:"toot", t:19 * BEAT, v:.4, air:true }]);
   }
-  return [];
+  return s.lab ? voices(e, s, { o, x, own, home, tones, says, called, noteOf, near, deg, tuneOf, rootOf, sung, side }) : [];          // and everything that has to do with the big eye
 }
 // bubbles going up, its own name in its sleep, and then what happened
 function dreamt(e, s, o, x, home, own){

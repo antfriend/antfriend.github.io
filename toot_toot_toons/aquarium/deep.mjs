@@ -15,7 +15,7 @@
 // has it from there.
 //
 // A tank that is not big has no `deep`, and then nothing in here does anything at all.
-import { BEAT, DAY, STEP, awake, clamp, dayOf, mix, rnd, say, set, who } from "./sim.mjs"; import { SURE, UNSURE, fold } from "./learn.mjs"; import { needs } from "./dock.mjs";
+import { BEAT, DAY, STEP, awake, clamp, dayOf, mix, rnd, say, set, who } from "./sim.mjs"; import { SURE, UNSURE, fold } from "./learn.mjs"; import { needs } from "./dock.mjs"; import { at, bodyOf } from "./bodies.mjs"; import { engaged } from "./lab.mjs";
 const { hypot, sin, max, min, floor, atan2 } = Math, soft = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, beat = s => floor(s.t / BEAT + 1e-7);
 
 export const DARK = .73, LAMPS = [[.1, .88], [.3, .93], [.52, .86], [.7, .94], [.88, .87]], TELLS = 13, SWIMS = 26, KINDLES = 4, NEAR = 60, WELL = .5, EASY = .4;       // from how deep on it is dark; where the lamps are; for how many beats an elder tells, somebody swims to it at most, and two of them look at a lamp before it burns; how near they get; and how full a great one is when it goes down, and how little it may need food when it goes to an elder
@@ -27,9 +27,9 @@ export function elders(s){
   if (!s.big) return []; const all = s.great.filter(g => g.here), last = all.find(g => g.carried), t = (s.t - (last ? last.at : 0)) / BEAT, k = soft((t - 1) / 9), out = all.filter(g => g !== last).slice(-2).map((g, i) => ({ no:g.no, name:g.name, g, R:60, x:s.W * (i ? .3 : .74), y:s.top + (s.bed - s.top) * .5 + 6 * sin(s.t * .9 + i) }));
   if (last) out.push({ no:last.no, name:last.name, g:last, R:74, x:mix(74 * 2.2, s.W * .47, k), y:mix(s.top + 74 * 1.6, s.top + (s.bed - s.top) * .54, k) + 6 * sin(s.t * .8) }); return out;
 }
-const great = s => s.one && ["swim", "gulp"].includes(s.one.mode) ? s.one : null, idle = (s, e) => !!e && (e.mode === "one" ? !!great(s) : e.mode === "swim" && e.mate === null), at = (s, id) => { const e = who(s, id); return e && e.mode === "one" ? s.one : e; };
+const great = s => s.one && ["swim", "gulp"].includes(s.one.mode) ? s.one : null, idle = (s, e) => !!e && (e.mode === "one" ? !!great(s) && bodyOf(s, e) === s.one : e.mode === "swim" && e.mate === null), mine = (s, id) => !!s.one && s.one.ids.includes(id);
 // whoever is on such an errand has no time for anything else
-export const away = (s, id) => { const d = s.deep; if (!d) return false; const l = d.lesson ? [d.lesson.id] : []; if (d.dive) l.push(...d.dive.ids); return l.includes(id) || who(s, id)?.mode === "one" && l.some(q => who(s, q)?.mode === "one"); };
+export const away = (s, id) => { const d = s.deep; if (!d) return false; const l = d.lesson ? [d.lesson.id] : []; if (d.dive) l.push(...d.dive.ids); return l.includes(id) || mine(s, id) && l.some(q => mine(s, q)) || engaged(s, id); };
 
 // and its mind is on that at once, or it would see a light in that very moment and swim after it
 const minds = (s, id) => { const e = who(s, id); if (e && e.mode === "swim"){ e.look = "you"; e.next = beat(s) + 2; } };
@@ -85,11 +85,11 @@ export function deepens(s, n, bt){
   const o = great(s); if (o && bt >= 12 && bt < DAY - 26 && bt % 4 === 0 && d.bright === null && !d.lesson && dayOf(s) > o.day && !o.drawn && needs(s, n).food < EASY && o.ids.filter(id => shines(s, id)).length < 2){ const id = o.ids.find(id => learns(s, id)); if (id !== undefined) teach(s, id, elders(s).at(-1).no, false, true); }
   if (bt < DAY - 6) d.lamps.forEach((t, i) => { if (t !== null && (n + 13 * i) % 64 === 0){ const [x, y] = lampAt(s, i); s.crumbs.push({ id:s.next++, x, y:y - 46, vx:0, vy:-30, sun:true, hang:0, shut:false, born:s.t, rest:0 }); say(s, "ember", { i, x, y:y - 46 }); } });
   // they look where they are going, and at nothing else
-  for (const e of s.eyes) if (away(s, e.id)) minds(s, e.id);
+  for (const e of s.eyes) if (e.mode === "swim" && away(s, e.id)) minds(s, e.id);
 }
 const where = s => { const d = s.deep, out = []; if (d.lesson){ const o = elders(s).find(q => q.no === d.lesson.no), e = at(s, d.lesson.id); if (o && e) out.push([d.lesson.id, o.x + (e.x < o.x ? -1 : 1) * (o.R + (e.R || e.r) + 34), o.y - 10, o.x, o.y]); } if (d.dive){ const [x, y] = lampAt(s, d.dive.i); d.dive.ids.forEach((id, k) => { const e = at(s, id); if (e) out.push([id, x + (e.R ? 0 : k ? 62 : -62), y - (e.R ? e.R * 1.1 : 26), x, y]); }); } return out; };
 export function sinks(s){
   if (!s.deep || !s.deep.lesson && !s.deep.dive) return; const k = STEP * 5; for (const [id, x, y, gx, gy] of where(s)){ const e = who(s, id); if (!e || e.mode !== "swim") continue; const dx = x - e.x, dy = y - e.y, q = hypot(dx, dy) || 1, v = min(250, q * 1.8); e.vx += (dx / q * v - e.vx) * k; e.vy += (dy / q * v - e.vy) * k; e.g = atan2(gy - e.y, gx - e.x); }
 }
 // the same for a great one: the way it swims now, or nothing if it has nowhere to go
-export function leads(s){ if (!s.deep || !s.one) return null; const q = where(s).find(([id]) => who(s, id)?.mode === "one"); if (!q) return null; const dx = q[1] - s.one.x, dy = q[2] - s.one.y, d = hypot(dx, dy) || 1, v = min(190, d * 1.4); return [dx / d * v, dy / d * v]; }
+export function leads(s){ if (!s.deep || !s.one) return null; const q = where(s).find(([id]) => mine(s, id)); if (!q) return null; const dx = q[1] - s.one.x, dy = q[2] - s.one.y, d = hypot(dx, dy) || 1, v = min(190, d * 1.4); return [dx / d * v, dy / d * v]; }

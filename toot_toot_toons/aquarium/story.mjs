@@ -2,7 +2,7 @@
 // to the body, and gives a name to what comes out of the cocoon. A line may only say what the page knows to be true,
 // and a line that knows more is told before one that would do for anybody. A page that was handed down (family.mjs) is
 // still about the one it happened to, but what it does, it does to the one who has it now.
-import { bodyFor } from "./sim.mjs";
+import { bodyFor } from "./sim.mjs"; import { bodyOf } from "./bodies.mjs";
 
 export const COLOR = ["rose", "blue", "violet", "green", "orange"];                      // whose ring is which, by `cap`: as in art.js
 const WHEN = { morning:"One morning", noon:"At noon", evening:"As the sun went down", night:"In the night" }, TIMES = ["", "once", "twice", "three times", "four times", "five times", "six times"];
@@ -49,6 +49,7 @@ export const waitOf = e => `${e.name} has a whole story, but is too hungry to ch
 
 // what one of them tells a child, in few words: the whole story is in the book. And whose it is, for the book
 const ABOUT = { up:"the light above", along:"the light in the current", down:"the light below", ride:"the bubbles", moon:"the moon", hungry:"the hungry day", you:"you" };
+export const WHAT = { ...ABOUT, friend:"friends", hungry:"being hungry" };          // and in one word, for somebody who has to learn all of them
 export function aboutOf(p, from){ const what = p.kind === "friend" ? p.o.name : ABOUT[p.kind]; return p.by.id === from.id ? what : p.o && p.o.id === from.id && p.kind === "friend" ? p.by.name : `${p.by.name} and ${what}`; }
 export const from = p => !p.told ? "" : p.by.name === p.via ? `Told by ${p.via}` : `${p.by.name}'s story, told by ${p.via}`;
 // the seasons, and who lives in the tank
@@ -58,10 +59,10 @@ export const big = t => t[0].toUpperCase() + t.slice(1), someOf = n => number(n)
 export const censusOf = q => big(listed(Object.keys(NOUN).filter(w => q[w]).map(w => count(q[w], NOUN[w]))));
 export { NOUN };
 // the great one: how many of what it is made of, and which egg this is
-export const madeOf = list => censusOf(list.reduce((a, e) => (a[wayOf(e)]++, a), { up:0, along:0, down:0 })) + ", all in one", nth = n => ["", "first", "second", "third", "fourth", "fifth"][n], eyes = n => count(n, "eye");
+export const madeOf = list => censusOf(list.reduce((a, e) => (a[wayOf(e)]++, a), { up:0, along:0, down:0 })) + (list.length < 5 ? ", in one body" : ", all in one"), nth = n => ["", "first", "second", "third", "fourth", "fifth"][n], eyes = n => count(n, "eye");
 
 // how one of them is, in a few words, for its button
 export function moodOf(e, s = null){
-  if (e.mode === "one") return "part of " + (s && s.one ? s.one.name : "a great one"); if (e.mode === "egg") return "not hatched yet"; if (e.mode === "cocoon") return "in a cocoon"; if (e.mode === "out") return "too weak to move. Drop a light on it"; if (e.mode === "sleep") return "asleep"; if (e.mode === "emerge") return "coming out"; if (e.mode === "rise") return "on its way up, to be a star"; if (e.mode === "star") return "a star now";
+  if (e.mode === "one"){ const b = s && bodyOf(s, e); return b && b.mode === "exit" ? "on its way to the next tank" : "part of " + (b ? b.name : "a great one"); } if (e.mode === "moon") return "on the Moon now"; if (e.mode === "egg") return "not hatched yet"; if (e.mode === "cocoon") return "in a cocoon"; if (e.mode === "out") return "too weak to move. Drop a light on it"; if (e.mode === "sleep") return "asleep"; if (e.mode === "emerge") return "coming out"; if (e.mode === "rise") return "on its way up, to be a star"; if (e.mode === "star") return "a star now";
   const hungry = e.energy < .12 ? "very hungry" : e.energy < .3 ? "hungry" : e.energy > .86 ? "full" : ""; return hungry || (e.old ? "old" : e.bud >= 1 ? "with something to spare for a child" : e.adult ? "grown up" : e.gen ? "a child" : "awake");
 }

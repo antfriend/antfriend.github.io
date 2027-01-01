@@ -31,7 +31,7 @@
 // up to the stars. It can climb out, arm by arm, and crawl along the dock to the next Eyequarium.
 //
 // A tank without a dock has `dock` null, and then nothing in here does anything at all.
-import { BEAT, CONE, DAY, STEP, clamp, current, dayOf, mix, rnd, say, sight, turnTo, who } from "./sim.mjs"; import { SURE, UNSURE, fold } from "./learn.mjs"; import { HALF, PREC, admit, attention, buys, felt, fuse, heard, holds, ignites, surprise, threshold, weight } from "./ignite.mjs";
+import { BEAT, CONE, DAY, STEP, clamp, current, dayOf, mix, rnd, say, sight, turnTo, who } from "./sim.mjs"; import { SURE, UNSURE, fold } from "./learn.mjs"; import { bodies } from "./bodies.mjs"; import { HALF, PREC, admit, attention, buys, felt, fuse, heard, holds, ignites, surprise, threshold, weight } from "./ignite.mjs";
 const TAU = Math.PI * 2, { cos, sin, atan2, hypot, min, max, abs, floor } = Math, soft = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, dist = (a, b) => hypot(a.x - b.x, a.y - b.y), beat = s => floor(s.t / BEAT + 1e-7);
 
 /* ---- how it came: all in beats, from the first knock on ---- */
@@ -75,10 +75,12 @@ export function berth(s){ const o = s.one, b = bubble(s), q = b.r + o.R * CLOAK 
    keeps itself in balance: when it has eaten it has time for the bubble, and when it is hungry it leaves the bubble alone and hunts. What it has seen of the bubble stays in its mind
    for a while, and the more of that has faded, the more it is drawn there again */
 export const FED = .9, FAINT = .3, DRAWS = 110, MOST = .8, WORTH = 90, PEERS = 3;                      // how full it wants to be, and when it can think of nothing else; how much a tiny bubble draws it, out of 255, and how much a need for it can be at most; from what on it is worth going there; and for how many beats two of them look
-export const draws = (s, n) => s.one && on(s) ? floor((DRAWS + (255 - DRAWS) * (s.one.air || 0)) * (1 - 2 ** (-max(0, n - (s.one.peered ?? -999)) / HALF))) : 0;
+// (When it has gone down to talk to the big eye, that is what it wants, and not the bubble: lab.mjs)
+const elsewhere = s => !!s.lab && s.lab.down;
+export const draws = (s, n) => s.one && on(s) && !elsewhere(s) ? floor((DRAWS + (255 - DRAWS) * (s.one.air || 0)) * (1 - 2 ** (-max(0, n - (s.one.peered ?? -999)) / HALF))) : 0;
 export const needs = (s, n = beat(s)) => ({ food:clamp((FED - s.one.energy) / (FED - FAINT), 0, 1), room:MOST * draws(s, n) / 255 });
 // and how far it goes away from it, when it is after nothing: from 0, wherever it likes, to 1, not at all. The bigger the bubble, the smaller is the water that it swims in; and if it is hungry, that is all of it again
-export const tether = s => s.one && s.one.air ? .85 * s.one.air * (1 - needs(s).food) : 0;
+export const tether = s => s.one && s.one.air && !elsewhere(s) ? .85 * s.one.air * (1 - needs(s).food) : 0;
 
 /* ---- what gleams: the lights, and the glimmers, as long as nobody has seen through them ---- */
 export const isLight = (s, id) => s.crumbs.some(c => c.id === id), thing = (s, id) => id === BUBBLE ? bubble(s) : s.crumbs.find(c => c.id === id) || s.dock && s.dock.glims.find(g => g.id === id) || undefined;
@@ -98,7 +100,7 @@ export function weighs(s, q){ const c = thing(s, q.k), a = who(s, q.a), b = q.b 
 /* A beat of it. What comes back is what it goes after now, if there is something: the strongest thing in its mind */
 export function notices(s, n, bt){
   const o = s.one, d = s.dock; if (!HUNTS.includes(o.mode) || bt >= DAY){ o.spots = []; o.drawn = false; return null; } o.spots ||= []; o.aware ||= []; o.passed ||= {};
-  const want = needs(s, n), was = o.drawn; if (o.mode === "swim") o.drawn = bt < DAY - ASKS && draws(s, n) >= WORTH && want.room > want.food + (was ? -.06 : .04);          // is it the bubble now, or food? (Once it is on its way it does not turn round for every little thing, and in the evening it goes to sleep)
+  const want = needs(s, n), was = o.drawn; if (o.mode === "swim") o.drawn = bt < DAY - ASKS && !(s.lab && s.lab.exit && !s.lab.exit.gone) && draws(s, n) >= WORTH && want.room > want.food + (was ? -.06 : .04);          // is it the bubble now, or food? (Once it is on its way it does not turn round for every little thing, and in the evening it goes to sleep. And when somebody else needs the bubbles, it makes room)
   if (o.drawn && !was) say(s, "lure", { ids:o.keen && o.keen.length ? [...o.keen] : [o.lead], air:o.air || 0, x:o.x });
   const theta = threshold(hunger(o.energy)), over = q => { o.spots.splice(o.spots.indexOf(q), 1); if (q.k === BUBBLE){ o.peered = n; return; } o.passed[q.k] = n; if (q.help) o.calm = n + CALM; };
   const note = (q, v, w, more) => d.log.push({ n, way:q.b === null ? null : key(q.a, q.b), ...(q.b === null ? { a:q.a } : { hope:belief(s, q.a, q.b), plan:q.by === "sure" }), v, pe:w.pe, eps:w.eps, ...more }), mind = (q, w, by) => admit(o.aware, { key:q.k, by, pe:w.pe, prec:w.prec, eps:w.eps }, n);
@@ -163,7 +165,7 @@ export function docks(s, n, bt){
   for (const g of d.glims) if (!g.home && !(up && bt < DAY && o.spots && o.spots.some(q => q.k === g.id)) && (!up || bt >= DAY - 8 || g.seen && n - g.seen > 6 || n - g.at > 60)) g.home = true;
 }
 // the window has changed (fit in sim.mjs)
-export function refit(s){ const d = s.dock; if (!d || d.W === s.W && d.H === s.H) return; const k = (s.bed - s.top) / (d.H - s.H + s.bed - s.top); for (const g of [...d.glims, ...(s.one && s.one.over ? [s.one.over] : [])]){ g.x *= s.W / d.W; g.y = s.top + (g.y - s.top) * k; } d.W = s.W; d.H = s.H; }
+export function refit(s){ const d = s.dock; if (!d || d.W === s.W && d.H === s.H) return; const k = (s.bed - s.top) / (d.H - s.H + s.bed - s.top); for (const g of [...d.glims, ...(s.one && s.one.over ? [s.one.over] : []), ...bodies(s)]){ g.x *= s.W / d.W; g.y = s.top + (g.y - s.top) * k; if (g.x0 !== undefined){ g.x0 *= s.W / d.W; g.y0 = s.top + (g.y0 - s.top) * k; } } d.W = s.W; d.H = s.H; }
 export function floats(s){
   refit(s); const d = s.dock, o = s.one, f = pier(s).foam, k = 1 - Math.exp(-STEP * 2.6);
   for (const g of d.glims){
