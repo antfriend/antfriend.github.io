@@ -15,7 +15,7 @@ export function makeAbyss(c, v, { spark, ring, text }){
   me.hear = (e, s) => {
     switch (e.type){
       case "elder": { const o = elders(s).find(q => q.no === e.no); me.names[e.no] = 4; if (o) ring(o.x, o.y, o.R, o.R * 2, .7, "rgba(255,240,170,.85)", 5); break; }
-      case "pupil": me.names[e.no] = 5; if (!e.called) v.whom = e.id; break; case "taught": { const q = at(s, e.id); if (q){ ring(q.x, q.y, q.r || q.R, (q.r || q.R) * 3, .9, "rgba(255,240,170,.9)", 5); spark(q.x, q.y, 14, "#fff0a8", 120, 3); } break; }
+      case "pupil": me.names[e.no] = 5; if (!e.called && !e.own) v.whom = e.id; break; case "taught": { const q = at(s, e.id); if (q){ ring(q.x, q.y, q.r || q.R, (q.r || q.R) * 3, .9, "rgba(255,240,170,.9)", 5); spark(q.x, q.y, 14, "#fff0a8", 120, 3); } break; }
       case "shine": for (const id of e.ids){ const q = at(s, id); if (q){ ring(q.x, q.y, 20, 150, 1.2, "rgba(255,240,170,.9)", 6); spark(q.x, q.y, 16, "#fff0a8", 150, 3); } } break;
       case "dive": v.whom = e.ids[0]; ring(e.x, e.y, 60, 8, .8, "rgba(255,240,170,.9)", 4); break; case "nodive": { const [x, y] = lampAt(s, e.i); ring(x, y, 8, 40, .5, "rgba(255,240,170,.6)", 3); break; }
       case "kindle": L[e.i] = 0; spark(e.x, e.y, 34, "#ffe27a", 230, 3.6); ring(e.x, e.y, 10, 300, 1.6, "rgba(255,226,130,.9)", 8); break; case "ember": spark(e.x, e.y, 5, "#ffe27a", 50, 2.2); break;
@@ -48,7 +48,7 @@ export function makeAbyss(c, v, { spark, ring, text }){
   };
 
   // two that the picture has to have both of: whoever may go to an elder, or is on its way to it or with it, and the elder
-  const greeted = s => { const h = s.hello, e = h && h.id !== undefined && s.t / BEAT - h.at < LISTENS && who(s, h.id); return e && awakeish(e) && learns(s, e.id) && !s.deep.lesson && s.deep.bright === null ? e : null; }, awakeish = e => e.mode === "one" || awake(e);
+  const greeted = s => { const h = s.hello, e = h && h.id !== undefined && s.t / BEAT - h.at < LISTENS && who(s, h.id); return e && awake(e) && learns(s, e.id) && !s.deep.lesson && s.deep.bright === null ? e : null; };          // (a great one goes there when it wants to, so nobody is shown how to send it)
   me.pair = s => { if (!s.big || !s.deep) return null; const l = s.deep.lesson, g = l ? null : greeted(s), e = l ? pupil(s) : g && at(s, g.id), o = e && elders(s).find((q, i, all) => l ? q.no === l.no : i === all.length - 1); return e && o ? { e, o, first:!!l && !s.deep.told } : null; };
   // somebody small with a light of its own, as an elder thinks of it
   const shiner = (x, y, r, k = 1) => { glow(c, x, y, r * 2.6 * k, .75 * k); c.save(); c.translate(x, y); creature(c, { cap:0, iris:1, mark:0, r:r * .62, t:v.t, turn:0, gaze:-PI / 2, out:.4, lid:.1, low:.5, pupil:1, shape:shapeOf({ up:0, along:0, down:0 }), gifts:{}, con:.1 * sin(v.t * 2), night:0, glow:0 }); c.restore(); };

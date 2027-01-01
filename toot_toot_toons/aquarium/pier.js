@@ -4,8 +4,10 @@
 // `back` is what is behind those who swim, and `front` what is before them. Outside there is the sea, and one Eyequarium after the
 // other stands in it, up to its rim. That is to be seen only while somebody is on the way through it: then the camera goes along
 // (`camera`), `abroad` draws the world behind the tank, and in the end it comes back to the five eggs.
+//
+// And there is the bubble that a great one is drawn to. How big it is, is in the tank's state as well. What one can see in it is the tank next door.
 import { INK, PAINT, bubble, creature, light, shapeOf } from "./art.js"; import { dayLight, place, pump, skyAt, tint } from "./machine.js"; import { glow } from "./great.js"; import { portrait } from "./company.js";
-import { BEAT, CRUMB, beatOf, current, dayOf, inTurn } from "./sim.mjs"; import { elders } from "./deep.mjs"; import { ALL, CLIMB, CRAWL, FAR, HOME, REACH, foamy, on, pier, sewn, way } from "./dock.mjs";
+import { BEAT, CRUMB, beatOf, current, dayOf, inTurn } from "./sim.mjs"; import { elders } from "./deep.mjs"; import { ALL, CLIMB, CRAWL, FAR, HOME, REACH, draws, hangs, on, pier, sewn, way } from "./dock.mjs";
 const TAU = Math.PI * 2, { sin, cos, abs, min, max, hypot, floor, exp, log, sqrt, atan2, PI } = Math, mix = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => max(a, min(b, v)), soft = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, back = u => { u = clamp(u, 0, 1) - 1; return 1 + 2.7 * u ** 3 + 1.7 * u * u; }, any = (a, b) => a + (b - a) * Math.random();
 const RIM = 84, SEA = 100, PLANK = 17, WOOD = ["#d99a5b", "#e6ac6c", "#cf8f50", "#dda262"], BEAM = "#7a4526", BRASS = "#d9a441", PALE = "#ffe08a", TEAL = "#3c8f9c", STAYS = 7.5;          // STAYS: for how many beats the camera is still out there when it has arrived
 const flat = (c, fill, w = 3) => { if (fill){ c.fillStyle = fill; c.fill(); } c.lineWidth = w; c.strokeStyle = INK; c.stroke(); }, hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), blend = (a, b, k) => { a = hex(a); b = hex(b); return `rgb(${a.map((q, i) => Math.round(mix(q, b[i], k))).join(",")})`; };
@@ -57,7 +59,7 @@ function boat(c, x, y, t, lit){
 
 export function makePier(c, v, { spark, ring, puff, splash, text, far, floorArt }){
   const haze = (x, y, w, a, col = "150,190,255") => { const g = c.createRadialGradient(x, y, 0, x, y, w); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(.45, `rgba(${col},${a * .42})`); g.addColorStop(1, `rgba(${col},0)`); c.globalCompositeOperation = "lighter"; c.fillStyle = g; c.fillRect(x - w, y - w, 2 * w, 2 * w); c.globalCompositeOperation = "source-over"; };
-  const me = {}; let P; me.clear = () => { P = { dust:[], drops:[], nail:null, knock:0, saw:0, blow:[], hook:null, rope:null, jolt:0, dip:0, dv:0, foam:-1, big:0, blown:0, sawn:0, R:0, faces:new Map(), folk:null }; }; me.clear();
+  const me = {}; let P; me.clear = () => { P = { dust:[], drops:[], nail:null, knock:0, saw:0, blow:[], hook:null, rope:null, jolt:0, dip:0, dv:0, foam:-1, big:0, there:null, want:0, blown:0, sawn:0, R:0, faces:new Map(), folk:null }; }; me.clear();
   const wave = s => { let q = 0; for (let i = 58; i < 76; i++) q += v.h[i]; return q / 18; }, sway = s => {          // how far it is from its place just now. It falls, goes under, comes up again and rocks
     const d = s.dock; if (!d) return null; if (d.fell === null){ const u = (beatOf(s) - d.from - 31.45) / .55; return u < 0 ? null : { y:-430 * (1 - u * u), a:-.09 * (1 - u) }; } const t = s.t - d.fell, e = exp(-1.55 * t); return { y:(e > .004 ? 44 * e * sin(4.7 * t) : 0) + .5 * wave(s) + 1.3 * sin(v.t * 1.3) + P.dip, a:(e > .004 ? .1 * e * sin(3.6 * t + .5) : 0) + .006 * sin(v.t * .9) };
   };
@@ -86,6 +88,8 @@ export function makePier(c, v, { spark, ring, puff, splash, text, far, floorArt 
       case "tickle": spark(e.x, e.y, 7, "#d8fbec", 80, 2.4); ring(e.x, e.y, 8, 34, .45, "rgba(216,251,236,.95)", 3); if (face) face.t = 0; break;
       case "verdict": if (!e.light){ ring(e.x, e.y, 8, 40, .5, "rgba(216,251,236,.95)", 3.5); spark(e.x, e.y, 8, "#d8fbec", 90, 2.6); } break;
       case "burst": spark(e.x, e.y, 14, "#eafaff", 170, 2.8); ring(e.x, e.y, 9, 46, .35, "rgba(255,255,255,.95)", 4); for (let i = 0; i < 6; i++) v.bubbles.push(puff(e.x + any(-9, 9), e.y + any(-9, 9), any(1.6, 4))); break;
+      case "room": { const q = bigOne(s); P.blown = max(P.blown, .7); if (q) ring(q.x, q.y, q.r * .95, q.r * 1.32, .7, "rgba(226,246,255,.9)", 4); break; }          // two of its eyes have looked into it, and touched it
+      case "drop": { const q = bigOne(s); if (q && !q.k && hypot(e.x - q.x, e.y - q.y) < q.r) P.blown = max(P.blown, .8); break; } case "crossed": P.there = P.big = 0; break;
       case "sewn": P.blown = 1; for (let i = 0; i < 4; i++) v.bubbles.push(puff(p.foam[0] + any(-30, 0), p.foam[1] + any(-6, 14), any(1.6, 3.4), -40, 0)); break;
       case "hold": P.dv += 90; splash(p.left - 10, 7, s); break;
       case "heave": P.dv += 70; splash(p.left - 6, 6, s); drip(e.x, p.y, 7, p.left); break;
@@ -105,9 +109,9 @@ export function makePier(c, v, { spark, ring, puff, splash, text, far, floorArt 
     for (const q of P.dust){ q.t += dt; if (q.kind === "saw"){ if (q.y < s.top - 1.5){ q.y += q.vy * dt; q.x += (q.vx + 22 * sin(q.t * 5 + q.w)) * dt; } else { q.y = s.top - 1.5 + v.h[clamp(Math.round(q.x / s.W * 79), 0, 79)]; q.x += (current(s, q.x, s.top + 8)[0] * .5 - 3) * dt; } } else { q.x += q.vx * dt; q.y = max(s.top + 2, q.y + q.vy * dt); } } P.dust = P.dust.filter(q => q.t < q.last && (q.kind === "saw" || q.y > s.top + 3));
     for (const q of P.drops){ q.vy += 780 * dt; q.x += q.vx * dt; q.y += q.vy * dt; if (q.vy > 0 && q.y > (q.land !== undefined && q.x > q.land ? p.y - 6 : s.top)){ q.dead = true; if (q.r > 3 && !q.out && q.x < s.W) splash(q.x, q.r * .4, s); } } P.drops = P.drops.filter(q => !q.dead);
     P.dv += (-P.dip * 90 - P.dv * 6) * dt; P.dip = clamp(P.dip + P.dv * dt, -9, 13);
-    // the foam comes little by little, for three mornings; and for each seam that is sewn the glimmers blow the big bubble a little bigger
-    const days = foamy(s), had = on(s) ? clamp(dayOf(s) - s.dock.day - (inTurn(s) < 14 ? 1 : 0), 0, 3) : 0, full = had * FOAM.length / 3; P.foam = P.foam < 0 ? full : ease(P.foam, full, .7);
-    const o = s.one, big = o && !["ring", "cocoon"].includes(o.mode) && days ? sewn(s) / o.ids.length : 0; P.big = ease(P.big, big, 1.4); if (o) P.R = o.R;
+    // the foam comes little by little, for three mornings; and the glimmers blow the bubble: a tiny one as soon as there is a great one, and for each seam that is sewn a little bigger
+    const had = on(s) ? clamp(dayOf(s) - s.dock.day - (inTurn(s) < 14 ? 1 : 0), 0, 3) : 0, full = had * FOAM.length / 3; P.foam = P.foam < 0 ? full : ease(P.foam, full, .7);
+    const o = s.one, there = on(s) && o && o.day !== null ? 1 : 0, big = there ? sewn(s) / o.ids.length : 0; if (P.there === null){ P.there = there; P.big = big; } P.there = ease(P.there, there, 1.6); if (there || P.there < .02) P.big = ease(P.big, big, 1.4); P.want = ease(P.want, there && o.drawn ? 1 : 0, 2.2); if (o) P.R = o.R;
     if (s.dock) for (const g of s.dock.glims){ const f = P.faces.get(g.id) || P.faces.set(g.id, { k:g.seen || g.bare ? 1 : 0 }).get(g.id); f.k = ease(f.k, g.seen || g.bare ? 1 : 0, 7); } if (P.faces.size > 12) for (const id of P.faces.keys()) if (!s.dock.glims.some(g => g.id === id)) P.faces.delete(id);
   };
 
@@ -131,8 +135,10 @@ export function makePier(c, v, { spark, ring, puff, splash, text, far, floorArt 
     const [fx, fy] = p.foam, out = s.dock.glims.length, busy = s.one && s.one.mode !== "ring" ? s.one : null; for (const f of FOAM){ const k = back(clamp((P.foam - f.i) * .9, 0, 1)); if (k < .02) continue; const x = fx + f.x + 1.6 * sin(v.t * .9 + f.i), z = max(s.top + 13 + f.r * .5, fy + 8 + f.y + 1.6 * cos(v.t * 1.1 + f.i * 2)) + q.y * .6, r = f.r * k;
       if (f.door < 0){ bubble(c, x, z, r, .72); continue; } const home = f.door < HOME - out, a = busy ? atan2(busy.y - z, busy.x - x) : 1.6 + sin(v.t * .5 + f.i), shut = sin(v.t * .7 + f.i * 3) > .985; glow(c, x, z, r * 1.7, (.16 + .5 * night) * (home ? 1 : .5)); c.beginPath(); c.arc(x, z, r, 0, TAU); c.fillStyle = `rgba(255,236,178,${(.2 + .3 * night) * (home ? 1 : .45)})`; c.fill(); bubble(c, x, z, r, .95);
       if (home){ const up = r * (.1 + .1 * sin(v.t * .8 + f.i * 2)); c.save(); c.beginPath(); c.arc(x, z, r * .86, 0, TAU); c.clip(); c.beginPath(); c.arc(x, z + r * .62 - up, r * .62, 0, TAU); flat(c, "#d8fbec", 1.8); c.fillStyle = INK; for (const e of [-1, 1]){ c.beginPath(); c.ellipse(x + e * r * .21 + cos(a) * r * .1, z + r * .4 - up + sin(a) * r * .07, r * .09, shut ? .7 : r * .14, 0, 0, TAU); c.fill(); } c.restore(); } }
-    { const q = bigOne(s); if (q && !q.k){ water(q); skin(q); } }
+    imagined(s);
   };
+  // the bubble hangs in front of all of them, for one can see through it
+  me.hung = (s, night) => { const q = P.foam < .05 ? null : bigOne(s); if (!q || q.k || q.r < .5) return; const o = s.one && s.one.mode !== "ring" ? s.one : null; glow(c, q.x, q.y, q.r * 1.55, .05 + .2 * night + .12 * P.want); water(q); within(q, o); skin(q); };
   me.front = (s, night) => {
     const q = sway(s); if (!q) return; const p = pier(s), L = p.left, y = p.y, l = lit(s, night), cam = v.cam && v.cam.out > 0; c.save(); c.translate(L + p.w / 2, y + q.y); c.rotate(cam ? q.a * .2 : q.a); c.translate(-L - p.w / 2, -y);
     if (cam) jetty(s, s.W - 2, s.W + FAR + 30, y, l, L); post(c, L + 12, y, 42); lamp(c, L - 7, y - 41, l, v.t); c.beginPath(); c.moveTo(L + 12, y - 38); c.lineTo(L - 8, y - 38); c.lineWidth = 6; c.strokeStyle = INK; c.stroke(); c.lineWidth = 2.6; c.strokeStyle = "#a8683a"; c.stroke(); sign(c, L + 50, y); deck(c, L, s.W + 6, y, L); ladder(c, L + 13, y, 50); flags(c, s, L + 30, s.W - 26, y + 14, v.t); c.restore();
@@ -145,7 +151,7 @@ export function makePier(c, v, { spark, ring, puff, splash, text, far, floorArt 
 
   /* ---- the big bubble. Under the dock it waits, and up there it is what the great one wears, with its water in it ---- */
   const LAST = REACH + CLIMB + CRAWL + 2, PUTS = REACH - 2.2; function bigOne(s){          // where it is, how big, how much of it is put on, and how high the water stands in it
-    const o = s.one, p = pier(s), b = o && o.over && o.mode === "rise" ? (s.t - o.since) / BEAT : -1; if (!on(s) || P.big < .02 && b < 0 || b >= LAST) return null; const n = 6 + 30 * P.big + 2.5 * P.blown * sin(P.blown * 20), home = [p.left + 30, s.top + 17 + n + sway(s).y * .5], k = b < 0 ? 0 : soft((b - PUTS) / 2.6); if (!k) return { x:home[0], y:home[1], r:n, k, dry:0, tilt:0 };
+    const o = s.one, b = o && o.over && o.mode === "rise" ? (s.t - o.since) / BEAT : -1; if (!on(s) || !(P.there > .02) && b < 0 || b >= LAST) return null; const h = hangs(s, P.R, P.big), n = max(0, h.r * back(P.there)) + (1.6 + h.r * .045) * P.blown * sin(P.blown * 20), home = [h.x + (h.r - n) * .42, h.y - h.r + n + sway(s).y * .5], k = b < 0 ? 0 : soft((b - PUTS) / 2.6); if (!k) return { x:home[0], y:home[1], r:n, k, dry:0, tilt:0 };
     const B = v.company.size(), wide = max(o.R * 1.62, B ? B.W * 1.1 : 0), y = mix(home[1], o.y + o.R * .92 - wide, k), r = mix(n, wide, back(k)); return { x:mix(home[0], o.x, k), y, r:r * (1 + .012 * sin(v.t * 3)), k, dry:clamp((s.top - y + r) / r, 0, 1) * k, tilt:clamp(-o.vx * .0012, -.16, .16) + .05 * sin(v.t * 3.1) };
   }
   function water({ x, y, r, dry, tilt }){    // out of the tank one can see how high it stands inside
@@ -154,8 +160,17 @@ export function makePier(c, v, { spark, ring, puff, splash, text, far, floorArt 
   function skin({ x, y, r, k }){
     c.beginPath(); c.arc(x, y, r, 0, TAU); const g = c.createRadialGradient(x - r * .3, y - r * .35, r * .3, x, y, r); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(.84, "rgba(214,240,255,.05)"); g.addColorStop(1, "rgba(226,246,255,.5)"); c.fillStyle = g; c.fill(); c.lineWidth = mix(2.4, 4.5, k); c.strokeStyle = "rgba(240,251,255,.95)"; c.stroke(); c.lineCap = "round"; c.beginPath(); c.arc(x, y, r * .85, 3.5, 4.35); c.lineWidth = max(1.8, r * .05); c.strokeStyle = "rgba(255,255,255,.85)"; c.stroke(); c.beginPath(); c.arc(x, y, r * .85, .5, .85); c.lineWidth = max(1.4, r * .035); c.stroke();
   }
+  // what one can see in it: small and far away, a tank that is not this one, and somebody lives there. Whoever looks at it is looked at
+  function within({ x, y, r }, o, a = 1){
+    const t = v.t, w = r * .6, h = r * .41, z = r / 60; c.save(); c.beginPath(); c.arc(x, y, r * .86, 0, TAU); c.clip(); c.translate(x + r * .035 * sin(t * .7), y + r * (.07 + .03 * sin(t * .9))); c.globalAlpha = a * (.42 + .22 * P.big + .2 * P.want); c.lineJoin = "round";
+    c.beginPath(); c.roundRect(-w, -h, 2 * w, 2 * h, 4 * z); const g = c.createLinearGradient(0, -h, 0, h); g.addColorStop(0, "#bfeaf6"); g.addColorStop(.22, "#7fcfe6"); g.addColorStop(1, "#2a6fa8"); c.fillStyle = g; c.fill(); c.save(); c.clip(); c.fillStyle = "#e2bd86"; c.beginPath(); c.moveTo(-w, h * .8); c.quadraticCurveTo(0, h * .66, w, h * .82); c.lineTo(w, h); c.lineTo(-w, h); c.closePath(); c.fill(); c.beginPath(); c.moveTo(-w, -h * .62); for (let i = 1; i <= 8; i++) c.lineTo(-w + w * i / 4, -h * .62 + 1.2 * z * sin(i * 1.9 + t * 2)); c.lineWidth = 2 * z; c.strokeStyle = "#fff"; c.stroke();
+    for (const [i, [u, m, q, cap]] of [[-.56, -.06, 1, 0], [.02, .3, 1.15, 2], [.56, -.14, .9, 4]].entries()){ const X = u * w + 2.4 * z * sin(t * .8 + i * 2), Y = m * h + 2.4 * z * sin(t * 1.1 + i * 1.7), R = 7.6 * z * q, to = o ? atan2(o.y - y - Y, o.x - x - X) : 1.6 + sin(t * .4 + i); c.lineCap = "round"; c.lineWidth = 2.6 * z; c.strokeStyle = PAINT[cap].skin; c.beginPath(); for (const k of [-.6, 0, .6]){ c.moveTo(X + k * R, Y + R * .7); c.quadraticCurveTo(X + k * R * 1.3, Y + R * 1.6, X + k * R * 1.1 + 2 * z * sin(t * 2 + i + k * 3), Y + R * 2.1); } c.stroke(); c.beginPath(); c.arc(X, Y, R, 0, TAU); c.fillStyle = PAINT[cap].skin; c.fill(); c.lineWidth = 1.5 * z; c.strokeStyle = INK; c.stroke(); c.beginPath(); c.arc(X + cos(to) * R * .24, Y + sin(to) * R * .24, R * .66, 0, TAU); c.fillStyle = "#fffdf4"; c.fill(); c.beginPath(); c.arc(X + cos(to) * R * .46, Y + sin(to) * R * .46, R * .32, 0, TAU); c.fillStyle = INK; c.fill(); } c.restore();
+    c.beginPath(); c.roundRect(-w, -h, 2 * w, 2 * h, 4 * z); c.lineWidth = 4.4 * z; c.strokeStyle = INK; c.stroke(); c.lineWidth = 2 * z; c.strokeStyle = PALE; c.stroke(); c.restore();
+  }
+  // and when the great one is drawn to it, one can see what it has in mind: how big the bubble would have to be for all of it
+  function imagined(s){ const a = P.want * clamp((1 - P.big) * 5, 0, 1); if (a < .03) return; const q = hangs(s, P.R, 1); c.save(); c.globalAlpha = .75 * a; c.setLineDash([9, 11]); c.lineDashOffset = -v.t * 12; c.lineCap = "round"; for (const [w, col] of [[5, "rgba(23,20,43,.35)"], [2.4, "#ffe9a8"]]){ c.beginPath(); c.arc(q.x, q.y + sway(s).y * .5, q.r, 0, TAU); c.lineWidth = w; c.strokeStyle = col; c.stroke(); } c.restore(); }
   // behind the great one that has it on (0), and before it (1)
-  me.helm = (s, side) => { const q = bigOne(s); if (q && q.k) (side ? skin : water)(q); };
+  me.helm = (s, side) => { const q = bigOne(s); if (!q || !q.k) return; if (side) return skin(q); water(q); if (q.k < .4) within(q, s.one, 1 - q.k / .4); };
   me.wet = s => { for (const q of P.drops){ const a = atan2(q.vy, q.vx), k = clamp(hypot(q.vx, q.vy) / 420, 0, 1); c.save(); c.translate(q.x, q.y); c.rotate(a); c.beginPath(); c.ellipse(0, 0, q.r * (1 + .8 * k), q.r * (1 - .25 * k), 0, 0, TAU); c.fillStyle = "rgba(196,236,255,.92)"; c.fill(); c.lineWidth = 1.4; c.strokeStyle = "rgba(255,255,255,.95)"; c.stroke(); c.restore(); } };
 
   /* ---- the glimmers that are out ---- */
@@ -166,11 +181,14 @@ export function makePier(c, v, { spark, ring, puff, splash, text, far, floorArt 
   me.trip = s => { const q = on_(s); return !!q && q.b >= 4.5; };
   // In the new tank everything is measured from its own left side, and it is twice as big: so the camera goes on from where it was, and then takes all of it in
   me.camera = s => {
-    const f = s.big ? 2 : 1, q = on_(s), W = s.W, H = s.H; if (!me.trip(s)) return P.jolt > .01 && !v.calm ? { x:W / 2 + 8 * P.jolt * sin(v.t * 57), y:H / 2 + 9 * P.jolt * cos(v.t * 49), z:1.035, out:0 } : null;
+    const f = s.big ? 2 : 1, q = on_(s), W = s.W, H = s.H; if (!me.trip(s)) return null;
     const { b, R } = q, k = (a, z) => { const u = (b - a) / (z - a); return v.calm ? u > .5 ? 1 : 0 : soft(u); }, X = W + FAR, Z = clamp(W / 1600, .54, .64), to = (A, B, u) => ({ x:mix(A.x, B.x, u), y:mix(A.y, B.y, u), z:exp(mix(log(A.z), log(B.z), u)) }), rest = { x:W / 2, y:H / 2, z:1 }, near = .78 * f, top = pier(s).y - 3.85 * R - 14;
     if (q.g && q.g.carried){ const home = k(ALL + 1.5, ALL + STAYS), C = to({ x:min(W / f * .46, 330), y:H / f / 2 - 50, z:.74 * f }, rest, home); C.out = 1 - k(ALL + STAYS - 1.2, ALL + STAYS); return C; }
     let C = to(rest, { x:W + min(240, W / f * .2) - W / 2 / near, y:min(H / 2, top + H / 2 / near), z:near }, k(4.5, 12)); C = to(C, { x:q.at[0] + .05 * W / Z, y:RIM - 10, z:Z * f }, k(17, 23)); C = to(C, { x:X + min(W / f * .46, 330), y:H / f / 2 - 50, z:.74 * f }, k(29.5, 34)); const home = k(ALL + 2.5, ALL + STAYS); C = to(C, rest, home); C.z *= 1 - .22 * sin(home * PI) / f; C.out = k(4.5, 7.5) * (1 - k(ALL + STAYS - 1.2, ALL + STAYS)); return C;
   };
+
+  // when it falls into the water everything shakes, also for somebody who is looking from near
+  me.shaken = (s, C) => { if (P.jolt <= .01 || v.calm) return C; const { x, y, z, out } = C || { x:s.W / 2, y:s.H / 2, z:1, out:0 }; return { x:x + 8 * P.jolt * sin(v.t * 57) / z, y:y + 9 * P.jolt * cos(v.t * 49) / z, z:z * 1.035, out }; };
 
   /* ---- outside ---- */
   const LOOKS = [{ now:"summer", old:"summer", k:1 }, { now:"spring", old:"spring", k:1 }, { now:"winter", old:"winter", k:1 }, { now:"autumn", old:"autumn", k:1 }];
@@ -184,7 +202,7 @@ export function makePier(c, v, { spark, ring, puff, splash, text, far, floorArt 
   function other(s, X, n, b, u, night, day, q){
     if (n === 1 && q && q.takes) s = { ...s, W:s.W * 2, H:s.H * 2, bed:s.H * 2 - 58, horn:s.W * 2 - 66, takes:true };          // the one it takes its eggs to
     const W = s.W, H = s.H, look = LOOKS[(abs(s.seed) + n) % 4], up = q ? q.b : 0; c.save(); c.translate(X, 0); haze(W / 2, H * .5, max(W, H) * .95, .14 + .16 * night); c.save(); c.beginPath(); c.rect(0, RIM, W, H - RIM); c.clip(); c.drawImage(far, 0, 0, W, H); const g = c.createLinearGradient(0, s.top, 0, s.bed + 20); { const [a, m, z] = tint(u, look); g.addColorStop(0, a); g.addColorStop(.55, m); g.addColorStop(1, z); } c.fillStyle = g; c.fillRect(0, s.top, W, H);
-    c.save(); c.translate(W, 0); c.scale(-1, 1); const deep = floorArt.height / v.k; c.drawImage(floorArt, 0, H - deep, W, deep); c.restore(); c.fillStyle = `rgba(8,10,46,${.5 * (1 - day)})`; c.fillRect(0, s.bed - 2, W, H);
+    c.save(); c.translate(W, 0); c.scale(-1, 1); c.drawImage(floorArt, 0, H - v.deep, W, v.deep); c.restore(); c.fillStyle = `rgba(8,10,46,${.5 * (1 - day)})`; c.fillRect(0, s.bed - 2, W, H);
     const m = n === 1 && q ? [q.at[0] - X, q.at[1]] : [W * .5, H * .4], before = n === 1 ? s.great.filter(g => g.over && !g.here && !(q && q.g === g)).slice(-2) : []; before.forEach((g, i) => guest(s, g, W * (i ? .3 : .74), mix(s.top, s.bed, .5) + 6 * sin(v.t * .9 + i), 60, night, m, up, i));
     if (!s.takes && (!before.length || n > 1)) folk(s).forEach((e, i) => { const wakes = n === 1 ? soft((up - 25 - i * 1.1) / 1.6) : 0, near = n === 1 ? soft((up - ALL) / 5) * .3 : 0, x = mix(W * (n > 1 ? 1 - e.x : e.x), m[0] + (e.x - .5) * 520, near), y = mix(mix(s.top, s.bed, e.y), m[1] + (e.y - .5) * 260, near) + 5 * sin(v.t * 1.1 + i * 2), blink = (v.t + i * .8) % 3.6 < .13; c.save(); c.translate(clamp(x, 50, W - 50), y); creature(c, { cap:(e.cap + n * 2) % 5, iris:(e.iris + n) % 5, mark:e.mark, r:e.r, t:v.t + e.t, turn:.1 * sin(v.t * .7 + i), gaze:atan2(m[1] - y, m[0] - x), out:.3, lid:wakes < .02 || blink ? 1 : mix(1, .08, wakes), low:up > ALL - 1 ? .5 * wakes : 0, pupil:1.3, shape:e.shape, gifts:{}, con:.12 * sin(v.t * 2 + i), night, glow:.35 * night }); c.restore(); });
     if (q && q.g && n === 1){ const k = soft((q.b - ALL) / 6); guest(s, q.g, mix(m[0], W * .46, k), mix(m[1], mix(s.top, s.bed, .52), k), q.R, night, [W * .5 + 200 * sin(v.t), H * .3], 99, 0); }
@@ -217,7 +235,10 @@ export function makePier(c, v, { spark, ring, puff, splash, text, far, floorArt 
   const blend_ = (a, b, k) => "#" + hex(a).map((q, i) => Math.round(mix(q, hex(b)[i], k)).toString(16).padStart(2, "0")).join("");
   me.vessel = vessel; me.lit = lit;
   // where there are only lines (gauges.js)
-  me.draft = (s, px) => { const q = sway(s); if (!q) return; const p = pier(s), y = p.y + q.y; c.save(); c.strokeStyle = "#8b95b8"; c.lineWidth = 1.6; c.strokeRect(p.left, y - 6, p.w + 4, 16); c.beginPath(); for (let x = p.left + PLANK; x < s.W; x += PLANK){ c.moveTo(x, y - 6); c.lineTo(x, y + 4); } for (const u of [.16, .52, .87]) c.roundRect(p.left + p.w * u - 23, y + 11, 46, 20, 8); c.globalAlpha = .7; c.stroke(); c.restore(); };
+  me.draft = (s, px) => { const q = sway(s); if (!q) return; const p = pier(s), y = p.y + q.y, b = bigOne(s), o = s.one; c.save();
+    // the bubble, how big it has to get, and how much it draws: the thicker the line, the more
+    if (b && !b.k && o){ const h = hangs(s, o.R, 1), dx = o.x - b.x, dy = o.y - b.y, d = hypot(dx, dy) || 1, k = draws(s, floor(beatOf(s))) / 255; c.strokeStyle = o.drawn ? "#9fdcf5" : "#54718f"; c.lineCap = "round"; if (k > .02 && d > b.r + o.R * 1.3){ c.beginPath(); c.moveTo(b.x + dx / d * (b.r + 4), b.y + dy / d * (b.r + 4)); c.lineTo(o.x - dx / d * (o.R * 1.3 + 6), o.y - dy / d * (o.R * 1.3 + 6)); c.lineWidth = (1 + 7 * k) * px; c.globalAlpha = .75; c.stroke(); c.globalAlpha = 1; } c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = "rgba(159,220,245,.12)"; c.fill(); c.lineWidth = 2.4 * px; c.strokeStyle = "#9fdcf5"; c.stroke(); if (P.big < .99){ c.setLineDash([5 * px, 6 * px]); c.beginPath(); c.arc(h.x, h.y, h.r, 0, TAU); c.lineWidth = 1.4 * px; c.strokeStyle = "#54718f"; c.stroke(); c.setLineDash([]); } }
+    c.strokeStyle = "#8b95b8"; c.lineWidth = 1.6; c.strokeRect(p.left, y - 6, p.w + 4, 16); c.beginPath(); for (let x = p.left + PLANK; x < s.W; x += PLANK){ c.moveTo(x, y - 6); c.lineTo(x, y + 4); } for (const u of [.16, .52, .87]) c.roundRect(p.left + p.w * u - 23, y + 11, 46, 20, 8); c.globalAlpha = .7; c.stroke(); c.restore(); };
   return me;
 }
 export { RIM, glimmer };

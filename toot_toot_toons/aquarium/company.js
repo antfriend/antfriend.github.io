@@ -2,13 +2,13 @@
 // hold, and the great one (great.js) with its arms in the water. What there is to see is in the tank's own state (together.mjs).
 // Here is only how it looks, and nothing that happens depends on it.
 //
-// When there is a dock (dock.mjs) one can also see what its eyes are up to: a question mark over one that wonders, dotted rings round
-// the two beside it, two lines of sight that cross where the thing is, an arm from each of the two when they are sure, and
-// a golden seam between those who have learned to look together.
+// When there is a dock (dock.mjs) one can also see what its eyes are up to: a question mark over one that wonders, a spark that goes to the
+// one beside it when it asks that one, two lines of sight that cross where the thing is, an arm from each of the two when they are sure or when
+// they touch the bubble, and a golden seam between those who have learned to look together. It does all of that by itself, so there is nothing here that asks to be tapped.
 import { ball, cocoon, light, PAINT, INK } from "./art.js"; import { JOINTS, build, clasp, cloak, egg, eggAt, glow, hangAll } from "./great.js"; import { seatAt } from "./machine.js";
-import { BEAT, CRUMB, beatOf, current, known, turnTo, who } from "./sim.mjs"; import { FIRST } from "./family.mjs"; import { LISTENS, drawn, seats } from "./together.mjs"; import { CLIMB, CRAWL, LOOKS, REACH, belief, beside, heaveAt, key, on, pier, round as inRound, seams, thing, whereabouts } from "./dock.mjs"; import { SURE, UNSURE } from "./learn.mjs";
+import { BEAT, CRUMB, beatOf, current, known, turnTo, who } from "./sim.mjs"; import { FIRST } from "./family.mjs"; import { LISTENS, drawn, seats } from "./together.mjs"; import { BUBBLE, CLIMB, CRAWL, LOOKS, PEERS, REACH, belief, beside, bubble, heaveAt, key, on, pier, round as inRound, seams, thing, whereabouts } from "./dock.mjs"; import { SURE, UNSURE } from "./learn.mjs";
 const TAU = Math.PI * 2, { sin, cos, abs, min, max, hypot, exp, floor, round, sign, PI } = Math, mix = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => max(a, min(b, v)), soft = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, back = u => { u = clamp(u, 0, 1) - 1; return 1 + 2.7 * u ** 3 + 1.7 * u * u; };
-const HUNTS = ["wind", "jet", "grab"], GOLD = "rgba(255,240,170,.95)", LOVE = "#ff6f9f";
+const HUNTS = ["wind", "jet", "grab"], GOLD = "rgba(255,240,170,.95)", AIR = "rgba(220,244,255,.95)", LOVE = "#ff6f9f";
 
 export function makeCompany(c, v, { body, spark, ring, puff, splash, squeeze, text }){
   const me = {}; let G = null, words = []; const turnOf = o => turnTo(0, o.a + PI / 2), has = (s, e) => e.mode === "one" && s.one ? s.one.energy : e.energy;
@@ -36,7 +36,11 @@ export function makeCompany(c, v, { body, spark, ring, puff, splash, squeeze, te
       case "spot": for (const id of e.by) { const p = known(s, id); ring(p.x, p.y, p.r, p.r * 2.3, .45, "rgba(255,226,130,.95)", 4); } break;
       // two of them look at one thing
       case "wonder": ring(o.x, o.y, o.r, o.r * 1.8, .4, "rgba(255,255,255,.8)", 3); b.says = { t:0, far:26 }; break;
-      case "both": ring(z.x, z.y, z.r, z.r * 2, .45, GOLD, 4); body(z).pleased = .5; squeeze(body(z), 0, -3); break;
+      case "both": ring(z.x, z.y, z.r, z.r * (e.by === "sure" ? 1.7 : 2), .45, GOLD, 4); squeeze(body(z), 0, -3); if (e.k === BUBBLE) ring(o.x, o.y, o.r, o.r * 1.7, .45, GOLD, 4); else body(z).pleased = .5; if (G && e.by === "self" && e.k !== BUBBLE) G.ask = { t:0, from:e.id, to:e.to }; break;
+      // the bubble has caught its eye: that of everyone who knows what it means. And when two of them have looked into it, those beside them have seen that
+      case "lure": for (const id of e.ids){ const p = known(s, id); if (p) ring(p.x, p.y, p.r, p.r * 1.9, .6, AIR, 3.4); } break;
+      case "room": for (const p of [o, z]) if (p){ body(p).pleased = 1.2; ring(p.x, p.y, p.r, p.r * 2.1, .6, AIR, 4); } if (G && q && z) G.lit = { t:0, ids:[e.id, e.to], to:[...new Set([e.id, e.to].flatMap(id => beside(q, id)))] }; break;
+      case "linger": if (G) G.label = 5; ring(e.x, q ? q.y : s.H / 2, 60, 170, 1, AIR, 5); break;
       case "verdict": for (const p of [o, z]){ body(p).pleased = 1.2; ring(p.x, p.y, p.r, p.r * (e.light ? 2.6 : 1.8), .5, e.light ? GOLD : "rgba(216,251,236,.95)", 4); } if (G && e.all && e.light) G.lit = { t:0, ids:[e.id, e.to] }; if (!e.light && z) hearts(z, 2); break;
       case "alone": ring(o.x, o.y, o.r, o.r * 2.2, .4, "rgba(255,150,90,.95)", 4); break;
       case "unsure": case "vanish": squeeze(b, 0, 2); break;
@@ -61,7 +65,7 @@ export function makeCompany(c, v, { body, spark, ring, puff, splash, squeeze, te
   me.live = (s, dt, night) => {
     for (const w of words) w.t += dt; words = words.filter(w => w.t < 2); const o = s.one; if (!me.is(s)){ G = null; return; } const ease = (a, z, k) => a + (z - a) * (1 - exp(-k * dt)), key = o.no + ":" + o.ids.length;
     if (!G || G.key !== key) G = { con:0, wound:0, spin:0, pleased:0, label:0, reach:0, beads:9, fed:null, ...G, key, B:build(o.seats.map((q, i) => { const e = who(s, o.ids[i]); return { ...q, cap:e.cap, form:e.form || "along" }; }), o.heart), arms:null };
-    G.wound = ease(G.wound, o.mode === "wind" ? 1 : 0, 9); G.con = drawn(o, s.t) - .36 * G.wound + (o.mode === "sleep" ? .09 : .05) * sin(v.t * 1.4) + climbing(s, o); G.spin += dt * (.13 + .8 * max(0, G.con)); G.label = max(0, G.label - dt); G.beads += dt; if (G.fed && (G.fed.t += dt) > 1.1) G.fed = null; if (G.lit && (G.lit.t += dt) > .9) G.lit = null; if (G.sewn && (G.sewn.t += dt) > 1.4) G.sewn = null;
+    G.wound = ease(G.wound, o.mode === "wind" ? 1 : 0, 9); G.con = drawn(o, s.t) - .36 * G.wound + (o.mode === "sleep" ? .09 : .05) * sin(v.t * 1.4) + climbing(s, o); G.spin += dt * (.13 + .8 * max(0, G.con)); G.label = max(0, G.label - dt); G.beads += dt; if (G.fed && (G.fed.t += dt) > 1.1) G.fed = null; if (G.lit && (G.lit.t += dt) > .9) G.lit = null; if (G.sewn && (G.sewn.t += dt) > 1.4) G.sewn = null; if (G.ask && (G.ask.t += dt) > .5) G.ask = null;
     G.pleased = ease(G.pleased, G.fed || G.beads < 1.2 ? 1 : 0, 5); G.unfurl = o.mode === "cocoon" ? 0 : o.mode === "emerge" ? soft((s.t - o.since) / 2.2) : ease(G.unfurl ?? 1, 1, 3); if (o.mode === "cocoon") G.arms = null; else water(s, o, dt);
   };
   // it draws itself together before each heave
@@ -73,11 +77,11 @@ export function makeCompany(c, v, { body, spark, ring, puff, splash, squeeze, te
     if (b < REACH + CLIMB){ const h = heaveAt(o, b) - inRound(o).indexOf(o.ids[a.i]); if (h < 0) return null; const x = max(p.left + 5 + i * 2, p.left + B.R * 1.05 + sin(a.at) * B.R * 1.4), k = soft(h / .34); return { x, y:y - (1 - k) * B.R * .9, k:k * k }; }
     const q = b - REACH - CLIMB, f = (((i + 1) >> 1) + i) % 2, m = floor((q + f) / 2), w = q + f - 2 * m, at = n => whereabouts(s, o, REACH + CLIMB + clamp(2 * n - f + 1, 0, CRAWL - .01))[0] + sin(a.at) * B.R * 1.4, u = soft((w - 1.1) / .9); return { x:mix(at(m), at(m + 1), u), y:y - sin(u * PI) * B.R * .42, k:1 };
   }
-  // its arms are chains of points like everybody's, only longer. And when it has seen a light, the nearest of them goes there: one from each of the eyes that saw it
-  const HANDS = (s, o, q, root) => { const ids = o.by && o.by.length ? o.by : [null], got = []; for (const id of ids){ let near = 1e9, best = -1; const part = id === null ? -1 : o.ids.indexOf(id); G.B.arms.forEach((a, i) => { if (got.includes(i) || part >= 0 && a.i !== part) return; const [x, y] = root(a), d = hypot(q.x - x, q.y - y) - a.len * .5; if (d < near){ near = d; best = i; } }); if (best >= 0) got.push(best); } return got; };
+  // its arms are chains of points like everybody's, only longer. And when it has seen a light, the nearest of them goes there: one from each of the eyes that saw it. Two that look into the bubble touch it, as well as they can from where it is
+  const HANDS = (s, o, q, root, by) => { const ids = by && by.length ? by : [null], got = []; for (const id of ids){ let near = 1e9, best = -1; const part = id === null ? -1 : o.ids.indexOf(id); G.B.arms.forEach((a, i) => { if (got.includes(i) || part >= 0 && a.i !== part) return; const [x, y] = root(a), d = hypot(q.x - x, q.y - y) - a.len * .5; if (d < near){ near = d; best = i; } }); if (best >= 0) got.push(best); } return got; };
   function water(s, o, dt){
     const B = G.B, turn = turnOf(o), ct = cos(turn), st = sin(turn), k0 = 1 - .11 * max(0, G.con), root = a => [o.x + (a.x * ct - a.y * st) * k0, o.y + (a.x * st + a.y * ct) * k0]; if (!G.arms || G.arms.length !== B.arms.length){ G.arms = hangAll(B, v.t, turn).map((p, i) => { const [x, y] = root(B.arms[i]); return p.map((q, k) => k % 2 ? y + (q - p[1]) * G.unfurl : x + (q - p[0]) * G.unfurl); }); G.old = G.arms.map(p => [...p]); }
-    const [cu, cv] = current(s, o.x, o.y), wu = cu / 70, wv = cv / 70, q = o.crumb && thing(s, o.crumb), after = q && (o.mode === "jet" || o.mode === "grab"), b = beatsOver(s, o); G.reach += ((after ? 1 : 0) - G.reach) * (1 - exp(-7 * dt)); if (!after) G.hands = null; else G.hands ||= HANDS(s, o, q, root);
+    const [cu, cv] = current(s, o.x, o.y), wu = cu / 70, wv = cv / 70, prey = o.crumb && thing(s, o.crumb), look = prey || !o.spots ? null : o.spots.find(q => q.k === BUBBLE), skin = look && bubble(s), q = prey || skin && (d => ({ x:skin.x + (o.x - skin.x) / d * (skin.r - 2), y:skin.y + (o.y - skin.y) / d * (skin.r - 2) }))(hypot(o.x - skin.x, o.y - skin.y) || 1), after = q && (look || o.mode === "jet" || o.mode === "grab"), b = beatsOver(s, o); G.reach += ((after ? 1 : 0) - G.reach) * (1 - exp(-7 * dt)); if (!after) G.hands = null; else if (!G.hands || G.hands.of !== (look ? BUBBLE : o.crumb)) G.hands = Object.assign(HANDS(s, o, q, root, look ? [look.a, look.b] : o.by), { of:look ? BUBBLE : o.crumb });
     for (let n = dt > 0 ? min(4, max(1, round(dt * 60))) : 0; n > 0; n--) B.arms.forEach((a, i) => {
       const p = G.arms[i], old = G.old[i], step = a.len / (JOINTS - 1) * G.unfurl, [x0, y0] = root(a), far = q ? hypot(q.x - x0, q.y - y0) : 0, holds = after && G.hands.includes(i), F = b < 0 ? null : foot(s, o, i, b); if (F && F.k > .02) return stand(p, old, a, x0, y0, F, B.R, i); let dir = a.at * (1 + a.fan) * (1 - .35 * max(0, G.con)), px = x0, py = y0, sx = 0, sy = 0; old[0] = p[0] = px; old[1] = p[1] = py;
       for (let j = 1; j < JOINTS; j++){ const k = 2 * j, u = j / JOINTS, wag = sin(v.t * 1.6 - j * .42 + i * 1.3) * .2 * (v.calm ? .3 : 1); dir += sign(a.at || .3) * a.curl * u * .9 - dir * .13; const lx = sin(dir), ly = cos(dir), dx = lx * ct - ly * st, dy = lx * st + ly * ct; let vx = (p[k] - old[k]) * .955, vy = (p[k + 1] - old[k + 1]) * .955; vx += (wu - vx) * .07; vy += (wv - vy) * .07 + .016; old[k] = p[k]; old[k + 1] = p[k + 1];
@@ -98,7 +102,9 @@ export function makeCompany(c, v, { body, spark, ring, puff, splash, squeeze, te
     // what one of them has caught goes to the heart, and from there to all of them
     if (G.fed){ const u = G.fed.t, e = who(s, G.fed.id), k = 1 - .11 * max(0, G.con), hx = o.x + (B.heart.x * cos(turn) - B.heart.y * sin(turn)) * k, hy = o.y + (B.heart.x * sin(turn) + B.heart.y * cos(turn)) * k; if (e && u < .32) glow(c, mix(e.x, hx, soft(u / .32)), mix(e.y, hy, soft(u / .32)), 34, 1); else if (e && u < .85) for (const q of list) if (q !== e) glow(c, mix(hx, q.x, soft((u - .32) / .5)), mix(hy, q.y, soft((u - .32) / .5)), 30, 1 - .6 * soft((u - .6) / .25)); }
     // what two of them have found out goes to the heart as well, and lights up all the eyes
-    if (G.lit){ const u = G.lit.t, k = 1 - .11 * max(0, G.con), hx = o.x + (B.heart.x * cos(turn) - B.heart.y * sin(turn)) * k, hy = o.y + (B.heart.x * sin(turn) + B.heart.y * cos(turn)) * k; for (const id of G.lit.ids){ const e = who(s, id); if (e && u < .3) glow(c, mix(e.x, hx, soft(u / .3)), mix(e.y, hy, soft(u / .3)), 38, 1); } if (u > .26) for (const e of list) glow(c, e.x, e.y, e.r * 2.1, .55 * (1 - soft((u - .3) / .6))); }
+    if (G.lit){ const u = G.lit.t, k = 1 - .11 * max(0, G.con), hx = o.x + (B.heart.x * cos(turn) - B.heart.y * sin(turn)) * k, hy = o.y + (B.heart.x * sin(turn) + B.heart.y * cos(turn)) * k; for (const id of G.lit.ids){ const e = who(s, id); if (e && u < .3) glow(c, mix(e.x, hx, soft(u / .3)), mix(e.y, hy, soft(u / .3)), 38, 1); } if (u > .26) for (const e of list) if (!G.lit.to || G.lit.to.includes(e.id)) glow(c, e.x, e.y, e.r * 2.1, .55 * (1 - soft((u - .3) / .6))); }
+    // one asks the other: it is only a spark, and it goes along the skin
+    if (G.ask){ const a = who(s, G.ask.from), b = who(s, G.ask.to), u = soft(G.ask.t / .4); if (a && b){ const x = mix(a.x, b.x, u), y = mix(a.y, b.y, u), dx = x - o.x, dy = y - o.y, d = hypot(dx, dy) || 1, out = 16 * sin(u * PI); glow(c, x + dx / d * out, y + dy / d * out, 26, 1 - .4 * u); } }
     const q = o.crumb && thing(s, o.crumb); if (q && o.mode === "grab"){ if (q.r) v.pier.glim(s, q); else light(c, q.x, q.y, CRUMB, v.t + q.id, 1); } if (o.mode === "emerge" && t < 1.7){ c.save(); c.translate(o.x, o.y); pod(max(.02, t / 1.7), 1); c.restore(); }
     for (const e of list) voice(s, e);
   };
@@ -143,11 +149,11 @@ export function makeCompany(c, v, { body, spark, ring, puff, splash, squeeze, te
   me.dots = dots; me.halo = halo;
   // where the mark of one of them is: outside, on the side where it sits
   const over = (s, e) => { const o = s.one, dx = e.x - o.x, dy = e.y - o.y, d = hypot(dx, dy), a = d < 14 ? -PI / 2 : Math.atan2(dy, dx), r = e.r + 27; return [clamp(e.x + cos(a) * r, 26, s.W - 26), clamp(e.y + sin(a) * r + 11, s.top + 30, s.bed - 8)]; };
-  me.marks = (s, only) => {                  // and `only` one of the two beside it, when the tank waits for you to tap that one
+  me.marks = s => {
     const o = s.one; if (!on(s) || !me.is(s) || !o.spots) return; const n = beatOf(s); for (const q of o.spots){
-      const a = who(s, q.a), b = q.b === null ? null : who(s, q.b), g = thing(s, q.k); if (!a || !g) continue; const u = min(1, (n - q.at) * 1.6), from = e => { const d = hypot(g.x - e.x, g.y - e.y) || 1; return [e.x + (g.x - e.x) / d * e.r, e.y + (g.y - e.y) / d * e.r]; }, r = g.r || CRUMB; { const [x, y] = from(a); dots(x, y, mix(x, g.x, u), mix(y, g.y, u), b ? "#ffe27a" : "#fffdf0", 3.4, v.t * 26); }
-      if (b){ const w = min(1, (n - q.m) * 2.2), [x, y] = from(b), k = clamp((n - q.m) / LOOKS, 0, 1); dots(x, y, mix(x, g.x, w), mix(y, g.y, w), "#ffe27a", 3.4, v.t * 26); c.beginPath(); c.arc(g.x, g.y, mix(46, r + 9, soft(k)), 0, TAU); c.lineWidth = 6; c.strokeStyle = INK; c.stroke(); c.lineWidth = 3; c.strokeStyle = "#ffe27a"; c.stroke(); continue; }
-      const [x, y] = over(s, a); text("?", x, y + 3 * sin(v.t * 6), 42 * back(u), 1, "#fff6c8"); if (q.help) for (const id of beside(o, q.a)) if ((only === undefined || only === id) && !o.spots.some(z => z.a === id || z.b === id)){ const e = who(s, id); halo(e.x, e.y, e.r * 1.16, min(1, (n - q.at) * .9)); }
+      const a = who(s, q.a), b = q.b === null ? null : who(s, q.b), g = thing(s, q.k); if (!a || !g) continue; const room = q.k === BUBBLE, u = min(1, (n - q.at) * 1.6), from = e => { const d = hypot(g.x - e.x, g.y - e.y) || 1; return [e.x + (g.x - e.x) / d * e.r, e.y + (g.y - e.y) / d * e.r]; }, r = g.r || CRUMB; { const [x, y] = from(a); dots(x, y, mix(x, g.x, u), mix(y, g.y, u), b ? "#ffe27a" : "#fffdf0", 3.4, v.t * 26); }
+      if (b){ const w = min(1, (n - q.m) * 2.2), [x, y] = from(b), k = clamp((n - q.m) / (room ? PEERS : LOOKS), 0, 1); dots(x, y, mix(x, g.x, w), mix(y, g.y, w), "#ffe27a", 3.4, v.t * 26); c.beginPath(); c.arc(g.x, g.y, mix(room ? r + 34 : 46, r + 9, soft(k)), 0, TAU); c.lineWidth = 6; c.strokeStyle = INK; c.stroke(); c.lineWidth = 3; c.strokeStyle = "#ffe27a"; c.stroke(); continue; }
+      const [x, y] = over(s, a); text("?", x, y + 3 * sin(v.t * 6), 42 * back(u), 1, "#fff6c8");
     }
   };
   me.words = () => { for (const w of words){ const u = w.t / 2; text(w.say, w.x, w.y - 34 * soft(u * 1.3), 34 * back(min(1, w.t * 4)), 1 - u ** 4, PAINT[w.cap].light); } };

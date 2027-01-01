@@ -86,31 +86,42 @@ up as a constellation, and there is a tank with five eggs at the bottom of it.
 In the night after the first one has gone up there are noises: somebody knocks, saws, hammers and turns a winch, and then a boat dock
 falls into the water on the right. On the next mornings foam gathers under it, and glimmers live in there. They shine almost like a light,
 and there is nothing to eat in them. So from now on one eye of a great one is not enough. When it sees something it wonders, and an eye that
-sits beside it has to look as well. The player can call that one by tapping it, and what the two have found out together is remembered as a seam between them.
-By night the seams are sewn. If all of them are, on the evening of its five eggs the great one does not go up. It puts on
-a bubble, climbs onto the dock and walks over to the next Eyequarium. If not, it goes up as before.
+sits beside it has to look as well. What two of them have found out together is remembered as a seam between them, and by night the seams are sewn.
+
+The player cannot teach it that, and need not. Under the front end of the dock hangs a bubble, and in it one sees the tank next door. For every seam
+that is sewn the glimmers blow it a little bigger. One eye sees a bubble there, two of them see how deep it is, and so this is where the great one practises, by
+itself, each time with the two eyes that are the least sure. It has two needs, food and the bubble, and it goes after the one that is further from where it should
+be. The bigger the bubble gets, the more it is drawn there, and hunger draws it away again. All that the player can do for it is to feed it.
+
+When all of the seams are sewn there is room in the bubble for all of its eyes. On the evening of its five eggs the great one does not go up then. It puts the bubble
+on, climbs onto the dock and walks over to the next Eyequarium. If the seams are not all sewn by that evening, but it has learned something that day, it stays one
+day longer and sleeps on it first. And if it has not learned anything either, it goes up as before.
 
 From the third great one on, one that goes over the dock does not lay its eggs first. It takes them along, and the tank it gets to is twice as wide
 and twice as deep. The game goes on in there. Whoever stayed behind has the first tank to itself, and those who went over the dock before are already in the
-new one, in the back. More lights open in it, and the eyes of a great one see further, or they would go hungry in so much water. The magnifying glass, or the
-key C, looks closer, and stays with whoever was said hello to last.
+new one, in the back. More lights open in it, and the eyes of a great one see further, or they would go hungry in so much water.
 
 The bottom of the big tank is dark, and something gleams in there. The great ones in the back are the teachers. On the first day one of them calls somebody by itself and
 tells it a story out of its own life, and how one makes a light of one's own. Then the tank stops once and shows the two taps with which the player sends somebody: a tap on one of them, and then on an elder
 (or the key E). A lesson only goes into the log, and whoever is sure enough after a night's sleep can shine, as in TTDB-RFC-0012. A child has it from its
-parents, and what one eye of a great one learns, all of its eyes know. To go down takes two who shine, or a great one with two such eyes. A tap on what gleams sends them, and
+parents, and what one eye of a great one learns, all of its eyes know. Nobody sends a great one to an elder. From its second day on it goes there of its own accord, when it has eaten and is
+not drawn to the bubble. To go down takes two who shine, or a great one that has two such eyes and is not hungry. A tap on what gleams sends them, and
 each can go once a day. What gleams is an old lamp. It burns from then on, and lets go of a light now and then. If nobody can go, the line under the tank says why. As long as fewer than
 two can shine, an elder goes on calling somebody by itself, on every other day and whenever the player taps what gleams. Whoever is greeted has a dotted line to the elder that could teach it. When
 all five lamps burn it is light down there, and somebody very big, who has been lying in the sand all the time, opens its eye. Who that is, is for a later stage.
 
 This is [TTDB-RFC-0011](../RFCs/TTDB-RFC-0011-Precision-Weighting-and-the-Ignition-Filter.md), the ignition filter. What an eye sees weighs as much as it is
 surprised, times how good it is (§3), and two add up only if they are known to see more than one does (§3.6). A light sets the whole creature going only if it
-weighs enough (§5.1). To be called makes it count for more for a moment (§5.4), hunger makes it take less (§5.5), and what
-ignites has to find room in a small mind that forgets (§5.3). Every look is in the log, noticed or not (§6.2), the second eye counts for no more than the first one trusts it
+weighs enough (§5.1). When one eye asks the other, both of them notice more for a moment, and believe no more than before (§5.4). Hunger makes it take less (§5.5), and what
+ignites has to find room in a small mind that forgets (§5.3). Which two eyes look into the bubble is a matter of what a look would buy (§6.5): the more, the less sure they are. Every look is in the log, noticed or not (§6.2), the second eye counts for no more than the first one trusts it
 (§6.4), and nobody notices anything asleep (§6.6). Left out are a precision that each eye learns for itself (§4), and the gate of §6.3, which the RFC itself reports as falsified.
 
-Three buttons on the stones, or the keys I, S and F: the instruments, which show the same tank as a grid of lamps or as a dial
-for each of them; the sky, with everybody who has ever lived, which two fingers, the wheel or the two buttons bring nearer, and the numbers; and a clock that runs four times as fast.
+Four buttons on the stones, or the keys I, S, C and F: the instruments, which show the same tank as a grid of lamps or as a dial
+for each of them; the sky, with everybody who has ever lived, which two fingers, the wheel or the two buttons bring nearer, and the numbers; the magnifying glass; and, once there are families, a clock that runs four times as fast.
+
+The magnifying glass is there from the first day. It makes everything twice as big, and stays with whoever was said hello to last, or with the great one. In the big tank everything is half
+as big, so the glass has one more step there, to four times. The keys + and − do the same. For what is to be seen as a whole (a dream, a birth, the dock when it comes, a great one
+that leaves) the camera steps back by itself, and comes near again afterwards.
 
 | File | What it is |
 |---|---|
@@ -118,7 +129,7 @@ for each of them; the sky, with everybody who has ever lived, which two fingers,
 | `aquarium/learn.mjs` | How a look, what came of it and a night's sleep become a hope and a plan |
 | `aquarium/family.mjs` | Children, what is handed down to them, the seasons, and growing old |
 | `aquarium/together.mjs` | Asking and giving, trust, holding hands, and the great one with its eggs |
-| `aquarium/dock.mjs` | The dock: how it comes, the glimmers, looking with two eyes, the seams, and the way over |
+| `aquarium/dock.mjs` | The dock: how it comes, the glimmers, looking with two eyes, the seams, the bubble, what a great one needs, and the way over |
 | `aquarium/deep.mjs` | The deep in the big tank: the elders and their lessons, who can shine, going down in twos, and the lamps |
 | `aquarium/ignite.mjs` | The ignition filter, as TTDB-RFC-0011 has it: what something weighs, what two of them make of it, and what stays in mind |
 | `aquarium/story.mjs` | The words of the pages, the titles and the endings. A line may only say what its page knows to be true |
@@ -127,7 +138,7 @@ for each of them; the sky, with everybody who has ever lived, which two fingers,
 | `aquarium/sound.js` | Plays that, in time with the clockwork |
 | `aquarium/view.js`, `machine.js`, `art.js`, `dream.js` | The tank, the clockwork behind it, the eyeballs, and what they dream |
 | `aquarium/company.js`, `great.js` | The same for what they do together, and for the great one |
-| `aquarium/pier.js` | The same for the dock, for what lives under it, and for what there is outside |
+| `aquarium/pier.js` | The same for the dock, for what lives under it, for the bubble with the tank next door in it, and for what there is outside |
 | `aquarium/abyss.js` | The same for the deep: the dark, the lamps, whoever shines, and the elder's story |
 | `aquarium/gauges.js` | The instruments. They read the tank, and the tank never reads them |
 | `aquarium/sky.js` | The night sky, the numbers and the chart of a year |

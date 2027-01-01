@@ -6,7 +6,7 @@
 //
 // A note is { s (which sound), t (seconds after the event), n (the pitch, if it is moved to one), v (how loud), x (left
 // -1 to right 1), air (above the water), far (in a dream), slow (seconds to come in), cut (seconds until it is let go) }.
-import { BEAT, DAY, TURN, beatOf, inTurn, known } from "./sim.mjs";  import { TIMES } from "./sound-times.js";
+import { BEAT, DAY, TURN, beatOf, inTurn, known } from "./sim.mjs";  import { TIMES } from "./sound-times.js"; import { BUBBLE } from "./dock.mjs";
 
 export const HOME = [0, 1, 2, 3, 4].map(i => TIMES["name" + i + i][2]);                  // the note that goes with each colour
 const called = e => "name" + e.cap + e.iris, tone = e => e.gen ? Math.round(-9 * Math.log2(e.big || 1)) + (e.adult ? 0 : 3) : 0, noteOf = e => HOME[e.cap] + tone(e);      // the small ones have high voices, and the first five are neither small nor big
@@ -112,7 +112,11 @@ function notesOf(e, s){
     case "glim": return [{ s:"pop", n:72, v:.2, x }, { s:"peek", t:.24, n:76 + e.k % 3 * 2, v:.34, x }];
     case "tickle": return [{ s:"tee", v:.46, x }];
     case "wonder": return [{ s:"hm", n:home, v:e.help ? .5 : .2, x }];
-    case "both": { const q = known(s, e.to); return q ? [{ s:"hm", n:Math.round(60 + (noteOf(q) - 60) * .6) + 2, v:e.by === "sure" ? .22 : .46, x:side(s, q.x) }] : []; }
+    case "both": { const q = known(s, e.to); return q ? [{ s:"hm", n:Math.round(60 + (noteOf(q) - 60) * .6) + 2, v:e.k === BUBBLE ? .16 : e.by === "sure" ? .22 : .46, x:side(s, q.x) }] : []; }
+    // the bubble: the bigger it is, the lower it sounds, and the more of its eyes say ooh. And when two of them have looked into it, they say so once more
+    case "lure": return [{ s:"bloop3", n:near(Math.round(66 - 16 * e.air), tones), v:.2, x:.5 }, ...e.ids.slice(0, 8).map((id, i) => ({ s:"see", n:near(Math.round(57 + (noteOf(known(s, id)) - 60) * .6), tones), t:.2 + .11 * i, v:.2, x }))];
+    case "room": { const q = known(s, e.to), air = s.one ? s.one.air || 0 : 0; return [{ s:"bloop2", n:near(Math.round(69 - 16 * air), tones), v:.24, x:.45 }, { s:"see", n:near(home, tones), t:.14, v:.22, x }, ...(q ? [{ s:"see", n:near(Math.round(60 + (noteOf(q) - 60) * .6) + 4, tones), t:.24, v:.2, x:side(s, q.x) }] : [])]; }
+    case "linger": return [{ s:"morning", n:50, v:.32, x }, ...[0, 2, 4].map((d, i) => ({ s:"ting", n:deg(67, d), t:(1 + i / 2) * BEAT, v:.13, x }))];
     case "verdict": { const q = known(s, e.to), n = q ? Math.round(60 + (noteOf(q) - 60) * .6) : home; return e.light ? [{ s:"aha", n:near(home, tones), v:.36, x }, { s:"aha", n:near(n + 4, tones), t:.09, v:.32, x }, ...(e.all ? [{ s:"ting", n:79, t:.34, v:.14, x }] : [])] : [{ s:"tee", v:.44, x }, { s:"see", n:home - 3, t:.34, v:.2, x }, { s:"see", n:n - 3, t:.42, v:.18, x }]; }
     case "unsure": return [{ s:"hmpf", n:home - 5, v:.16, x }];
     case "vanish": return [{ s:"huh", n:home - 4, v:.16, x }];

@@ -20,6 +20,8 @@ export const surprise = (seen, expected, span = 255) => min(255, floor(abs(seen 
 export const gain = (prec, conf) => prec + conf ? floor(255 * prec / (prec + conf)) : 128;                                         // §3.3
 export const weight = (pe, prec) => floor(pe * prec / 255);                                                                        // §3.5, ε
 export const heard = (claimed, trust) => min(claimed, trust);                                                                      // §6.4: nobody counts for more than they are trusted, whatever they say of themselves
+/* §6.5, where to look: G, what a look would buy. That is the more, the more there is to see (`sal`), and the less sure one is of it so far (`conf`). The best of all looks is taken, if it is worth one. If not, it rests */
+export const buys = (sal, conf, prec) => weight(weight(sal, 255 - conf), prec);
 /* §3.6: several of them about one thing, [{ pe, prec }, …]. `apart` is whether they have been shown to see more than one of them does (TTDB-RFC-0009, §5.2) */
 export function fuse(list, apart){ const all = list.reduce((a, q) => a + q.prec, 0), prec = apart ? min(255, all) : max(...list.map(q => q.prec)), pe = all ? floor(list.reduce((a, q) => a + q.pe * q.prec, 0) / all) : 0; return { pe, prec, eps:weight(pe, prec) }; }
 /* §5.4: to be called makes it notice more, for a while. It does not make it believe more: this goes into nothing but `ignites` */

@@ -25,7 +25,7 @@ function tank(W = 730, H = 547.5, head = 55, feet = 45){
 
 // the stage and nothing else: the page is served with this added to it
 const keep = t => "<script>localStorage.setItem('eyequarium', " + JSON.stringify(t).replace(/</g, "\\u003c") + ")</script>", TITLE = `<style>body::after{content:"The Eyequarium";position:fixed;z-index:10;inset:52px 0 auto;text-align:center;font:700 128px/1 "Cooper Black","Rockwell Extra Bold",Rockwell,Georgia,serif;color:#fff3d6;-webkit-text-stroke:20px #17131c;paint-order:stroke fill;text-shadow:0 9px 0 #e2231a}</style>`;
-const BARE = "<style>body{overflow:hidden}#veil,#panel,#stars,#fast{display:none!important}#house,#tank{position:fixed!important;inset:0;z-index:9;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}</style>", only = process.argv[3], kept = !only || only === "aquarium" ? keep(tank()) : "", title = !only || only === "aquarium" ? TITLE + keep(tank(1087, 571, 235, 60)) : "";
+const BARE = "<style>body{overflow:hidden}#veil,#tools{display:none!important}#house,#tank{position:fixed!important;inset:0;z-index:9;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}</style>", only = process.argv[3], kept = !only || only === "aquarium" ? keep(tank()) : "", title = !only || only === "aquarium" ? TITLE + keep(tank(1087, 571, 235, 60)) : "";
 const server = http.createServer((q, r) => {
   const f = path.join(ROOT, decodeURIComponent(new URL(q.url, "http://x").pathname));
   if (!f.startsWith(ROOT + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()){ r.writeHead(404); return r.end(); }
