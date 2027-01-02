@@ -1,17 +1,17 @@
 // Tanks that are already some way on, for trying what comes later. main.js makes one of them if the address asks for it:
 //
-//   ?grown=7      a tank that has been looked after until all five were grown       ?together=7   a year later, when they can share
-//   ?dock=7       the night after the first great one has gone                      ?second=7     the morning on which there is a second one
-//   ?third=7      and a third one                                                   ?big=7        the tank that it takes its eggs to
-//   ?thing=7      the big tank on the morning on which a great one has the choice   ?class=7      the day on which the big eye has become a teacher
-//   ?moon=7       the morning on which somebody finds out how to leave
+//   ?grown=7      a tank that has been looked after until all five were grown       ?year=7       the last night of their first year
+//   ?together=7   a year later, when they can share                                 ?dock=7       the night after the first great one has gone
+//   ?second=7     the morning on which there is a second one                        ?third=7      and a third one
+//   ?big=7        the tank that it takes its eggs to                                ?thing=7      that tank on the morning on which a great one has the choice
+//   ?class=7      the day on which the big eye has become a teacher                 ?moon=7       the morning on which somebody finds out how to leave
 //
 // The number is the seed. Nobody has made these up: each of them has been lived through from the first egg on, with somebody at the glass who has time. Only what would take many days is given to
 // them here and there, and it says so where that is done. It takes some seconds, for they are some weeks old
-import { advance, awake, dayOf, feed, inTurn, lookAngle, newTank, poke, sunUp, turnTo, who, TURN, WAYS } from "./sim.mjs"; import { christen, nameOf, settle } from "./family.mjs"; import { EGGS, chainOf } from "./together.mjs"; import { key, ready, seams } from "./dock.mjs"; import { small } from "./bodies.mjs"; import { choose, choosing } from "./lab.mjs"; import { EMBER, GREEN, isIt, loose } from "./finds.mjs";
+import { advance, awake, dayOf, feed, inTurn, lookAngle, newTank, poke, sunUp, turnTo, who, TURN, WAYS } from "./sim.mjs"; import { christen, nameOf, seasonOf, settle } from "./family.mjs"; import { EGGS, chainOf } from "./together.mjs"; import { key, ready, seams } from "./dock.mjs"; import { small } from "./bodies.mjs"; import { choose, choosing } from "./lab.mjs"; import { EMBER, GREEN, isIt, loose } from "./finds.mjs";
 const { cos, sin, abs, floor, max } = Math;
 
-export const STAGES = ["grown", "together", "dock", "second", "third", "big", "thing", "class", "moon"], BIG = STAGES.indexOf("big");
+export const STAGES = ["grown", "year", "together", "dock", "second", "third", "big", "thing", "class", "moon"];
 export const past = (stage, than) => STAGES.indexOf(stage) > STAGES.indexOf(than);
 
 // drops a light in front of whoever is hungry and looks that way
@@ -46,7 +46,8 @@ function shown(q, e){
 }
 
 export function trial(stage, seed){
-  const q = raised(seed), n = STAGES.indexOf(stage); if (!n) return q; settle(q); q.fam.years = 1; q.said = []; if (n < 2) return q;          // for a tank in which they can share, the year is taken as read
-  const big = n >= BIG, there = () => big ? !!q.big : stage === "dock" ? q.great.length > 0 : q.great.length > (stage === "third" ? 1 : 0) && !!q.one && q.one.mode === "swim"; company(q, there, () => { if (big && q.one && q.one.no > 2) sewnUp(q); });
-  q.cards = ["share", "one", ...(n > 3 ? ["dock"] : [])]; if (n > BIG) laboratory(q, stage); q.said = []; for (const g of q.great) g.seen = true; return q;
+  const q = raised(seed); if (stage === "grown") return q; settle(q); if (stage === "year"){ company(q, () => seasonOf(q, dayOf(q) + 1) === "spring" && seasonOf(q) === "winter" && inTurn(q) > TURN - 5); q.said = []; return q; }
+  q.fam.years = 1; q.said = []; if (stage === "together") return q;          // for a tank in which they can share, the year is taken as read
+  const big = past(stage, "third"), there = () => big ? !!q.big : stage === "dock" ? q.great.length > 0 : q.great.length > (stage === "third" ? 1 : 0) && !!q.one && q.one.mode === "swim"; company(q, there, () => { if (big && q.one && q.one.no > 2) sewnUp(q); });
+  q.cards = ["share", "one", ...(past(stage, "second") ? ["dock"] : [])]; if (past(stage, "big")) laboratory(q, stage); q.said = []; for (const g of q.great) g.seen = true; return q;
 }

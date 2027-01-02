@@ -70,8 +70,19 @@ export function voices(e, s, H){
     case "pops": return [{ s:"pop", n:72, v:.46, x }, { s:"aww", n:home - 5, t:.5, v:.3, x }];
     case "wraps": return bubbles(14, .3, .15, .36);
     case "holds": return [{ s:"open", n:67, v:.34, x }, { s:"tada", t:.5, v:.4, x }, { s:"giggle", n:home, t:2.5 * BEAT, v:.3, x }];
-    case "rolls": return [{ s:"boing", n:55, v:.3, x:.2, air:true }, { s:"whee", n:home - 3, t:.2, v:.34, x:.2, air:true }];
-    case "roll": return [{ s:"boing", n:near(52 + e.i % 4 * 2, tones), v:.17, x:.15, air:true }, { s:"bass", n:[43, 48, 50, 48][e.i % 4], v:.26, x:0, air:true }, ...(e.i === 13 ? [{ s:"toot", v:.4, x:.2, air:true }] : [])];
+    // first a hand that feels about, and then the other one. It pulls, and its hands slip
+    case "reaches": return [{ s:"plip", n:67, v:.2, x:.3 }, { s:"hm", n:home, t:BEAT, v:.26, x:.3 }];
+    case "slap": return [{ s:"slap", n:[50, 52, 53][e.i], v:.5, x:.3, air:true }, { s:"plip", n:near(70, tones), t:.16, v:.1, x:.3 }];
+    case "peeps": return [{ s:"hup", n:near(50, tones), v:.5, x:.3, air:true }, { s:"see", n:home, t:1.2 * BEAT, v:.34, x:.3, air:true }];
+    case "slips": return [{ s:"skid", v:.4, x:.3, air:true }, { s:"huh", n:home + 2, t:.2, v:.4, x:.3, air:true }]; case "falls": return [{ s:"splash", v:.46, x:.3 }, { s:"plop", n:50, t:.08, v:.34, x:.3 }, ...bubbles(8, .2, .14), { s:"hmpf", n:home, t:1.6 * BEAT, v:.4, x:.3 }];
+    case "clings": return [{ s:"slap", n:55, v:.44, x:.3, air:true }, { s:"aha", n:home, t:.12, v:.3, x:.3, air:true }];
+    case "haul": return [{ s:"hup", n:near(50 + 3 * e.i, tones), v:.6, x:.3, air:true }, { s:"slap", n:48 + 2 * e.i, t:.36, v:.34, x:.3, air:true }, { s:"bass", n:[43, 45, 48][e.i], v:.34, x:.1, air:true }];
+    case "flops": return [{ s:"plop", n:48, v:.5, x:.25, air:true }, { s:"dunk", n:43, t:.03, v:.4, x:.25, air:true }, { s:"twang", n:45, t:.1, v:.3, x:.35, air:true }]; case "shakes": return [{ s:"brr", n:home, t:.05, v:.34, x:.2, air:true }, ...Array.from({ length:7 }, (_, i) => ({ s:"plip", n:near(60 + (i * 5) % 13, tones), t:.06 + i * .07, v:.13, x:.2 + .1 * (i % 3), air:true }))];
+    // it calls its own name once more, and those who are awake call back
+    case "waves": return [says(o, .4, .2, { t:.1, air:true }), ...all(e.ids).map((q, i) => says(q, .32, side(s, q.x), { t:(1.25 + .75 * i) * BEAT }))];
+    case "pad": return [{ s:"slap", n:e.i % 2 ? 53 : 48, v:.3, x:.2, air:true }, { s:"bass", n:[43, 48, 50, 48][e.i % 4], v:.28, x:0, air:true }, { s:"hup", n:near(55 + 2 * (e.i % 2), tones), t:BEAT / 2, v:.14, x:.2, air:true }];
+    case "rolls": return [{ s:"boing", n:55, v:.34, x:.2, air:true }, { s:"huh", n:home + 3, t:.12, v:.4, x:.2, air:true }]; case "runs": return [{ s:"giggle", n:home, v:.36, x:.2, air:true }, { s:"whee", n:home - 3, t:BEAT, v:.34, x:.2, air:true }];
+    case "roll": return [{ s:"boing", n:near(52 + e.i % 4 * 2, tones), v:.17, x:.15, air:true }, { s:"bass", n:[43, 48, 50, 48][e.i % 4], v:.26, x:0, air:true }, ...(e.i === 2 ? [{ s:"toot", v:.4, x:.2, air:true }] : [])];
     case "leaps": return [{ s:"whee", n:home, v:.4, x:.1, air:true }, { s:"crash", n:57, t:2.6 * BEAT, v:.3, x:.1, air:true }];
   }
   return [];

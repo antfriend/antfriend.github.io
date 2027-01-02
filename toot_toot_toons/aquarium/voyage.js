@@ -1,11 +1,12 @@
-// From the tank into the toon. First comes the flight (flight.js), which is drawn here and goes by the beat of the tank. In the end the Moon's hole is all there is to be seen, and it is black. So it is in the toon
-// "The Star in the Leviathan's Eye", 161.78 seconds after it has begun, and from there on it is the toon: to its end, and then to the ending that all of them have. Nobody has to do anything. One can stop it, go
-// on to the next part, or be back in the tank at any time.
+// From the tank into the toon. First comes the flight (flight.js), which is drawn here and goes by the beat of the tank. Its last picture is the Moon with the hole in it. The very same picture is in the toon
+// "The Star in the Leviathan's Eye", 111.51 seconds after it has begun, where a telescope is about to come out of that hole. So the one melts into the other, and from there on it is the toon: to its end, and then to
+// the ending that all of them have. Nobody has to do anything. One can stop it, go on to the next part, or be back in the tank at any time.
 //
-// The song of the toon is got ready behind the flight, where nobody hears it. Its next bar begins .399 seconds after the cut, and that is exactly when the 48 beats of the flight are over: it stays in time.
+// The song of the toon is got ready behind the flight, where nobody hears it. There is a storm in it until that very moment, and then a new round of it begins, softly, on the first beat after the 60 of the flight.
+// So nobody must hear it a moment too early.
 import { BEAT, clamp } from "./sim.mjs"; import { BEATS, LINES, draw, notes } from "./flight.js"; import { make } from "./sky.js"; import { ENDING, TOONS, filmOf } from "../toons.js";
-export const CUT = 161.78, BAR = 162.179, OVER = BEATS * BEAT - (BAR - CUT);
-const EARLY = 2.6, AHEAD = .3, FADE = .8, SHUT = .15, EMPTY = 600, APART = 78, { max, min, abs } = Math, TOON = TOONS.find(t => t.slug === "star-opera");
+export const CUT = 111.51, BAR = 111.5127, OVER = BEATS * BEAT - (BAR - CUT);
+const EARLY = 2.6, AHEAD = .3, MELTS = .8, FADE = .8, SHUT = .15, EMPTY = 600, APART = 78, { max, min, abs } = Math, TOON = TOONS.find(t => t.slug === "star-opera");
 const PAUSE = "M3 2h4v12H3zM9 2h4v12H9z", GO = "M4 2l10 6-10 6z", sign = d => make("svg", { viewBox:"0 0 16 16", width:16, height:16, "aria-hidden":"true" }, make("path", { d, fill:"currentColor" }));
 
 /* ---- the drawings of a toon, as the player of the toons shows them (player.js): each is an image, begun at any moment of it, and what goes on all through a shot is done only once ---- */
@@ -22,11 +23,11 @@ const files = new Map(), far = url => new URL(url, location.href).href;
    `sound` is that of the tank, which `quiet` turns on and off. What comes back is "seen", "skipped", or "no" if the toon would not come */
 export function voyage({ who, name, stars = [], audio, sound, quiet, calm = false }){ return new Promise(done => {
   const now = () => performance.now() / 1000, score = notes(who), page = document.querySelectorAll("main, #about"), toFront = window === parent || document.hasFocus();
-  let part = "flight", film = null, held = false, at = 0, from = now(), next = 0, line = null, cued = false, ready = 0, tries = 0, silent = false, shot = null, turn = null, drawn = 0, waiting = null, slow = 0, sharp = 1, was = now();
+  let part = "flight", film = null, held = false, at = 0, from = now(), next = 0, line = null, cued = false, ready = 0, tries = 0, silent = false, shot = null, turn = null, drawn = 0, waiting = null, slow = 0, sharp = 1, was = now(), soon = false, melting = false;
 
   /* ---- what one sees of it ---- */
   const canvas = make("canvas", { role:"img", "aria-label":`${name} comes to a giant robot, goes in, and the two of them fly to the Moon` }), c = canvas.getContext("2d"), sheet = make("div", { class:"sheet", hidden:"" }), dark = make("div", { class:"dark" }), big = make("div", { class:"held", hidden:"" }, sign(GO)), stage = make("div", { class:"stage", on:{ click:() => pause() } }, canvas, sheet, dark, big);
-  const plate = make("p", { class:"line", "aria-live":"polite" }), on = make("button", { class:"small", "aria-label":"Sound", title:"Sound", "aria-pressed":String(sound.on), on:{ click:() => { quiet(!sound.on); on.setAttribute("aria-pressed", String(sound.on)); audio.muted = part === "flight" || !sound.on; if (sound.on) sound.wake(); } } }, "♪"), stopper = make("button", { class:"small", on:{ click:() => pause() } }), onward = make("button", { on:{ click:() => skip() } }, "Skip to the Moon");
+  const plate = make("p", { class:"line", "aria-live":"polite" }), on = make("button", { class:"small", "aria-label":"Sound", title:"Sound", "aria-pressed":String(sound.on), on:{ click:() => { quiet(!sound.on); on.setAttribute("aria-pressed", String(sound.on)); audio.muted = part === "flight" || soon || !sound.on; if (sound.on) sound.wake(); } } }, "♪"), stopper = make("button", { class:"small", on:{ click:() => pause() } }), onward = make("button", { on:{ click:() => skip() } }, "Skip to the Moon");
   const box = make("div", { id:"voyage", role:"dialog", "aria-modal":"true", "aria-label":"The way to the Moon" }, stage, make("div", { class:"deck" }, onward, plate, make("div", { class:"two" }, on, stopper)));
   const size = () => {
     const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; const k = min(2, devicePixelRatio || 1, Math.sqrt(2.6e6 / (w * h))) * sharp, W = Math.round(w * k), H = Math.round(h * k); if (canvas.width !== W || canvas.height !== H){ canvas.width = W; canvas.height = H; } if (part === "flight") look();
@@ -55,19 +56,22 @@ export function voyage({ who, name, stars = [], audio, sound, quiet, calm = fals
     if (!film) return; if (!cued && t > OVER - EARLY){ cued = true; ready = tries = 0; start(film.sound, CUT - OVER + t, true).then(() => { ready = now(); }); }
     else if (cued && ready && !silent && tries < 3 && now() - ready > .4){ const late = CUT - OVER + t - audio.currentTime; if (abs(late) > .04){ tries++; ready = now(); audio.currentTime += late + .02; } }
   }
-  const got = text("../" + TOON.store).then(t => { const f = filmOf(t, TOON.scene, "../" + TOON.store); return Promise.all(f.shots.filter(q => q.to > CUT).slice(0, 2).map(q => text(q.drawing))).then(() => { film = f; for (const q of f.shots.filter(q => q.to > CUT)) text(q.drawing).catch(() => {}); text("../" + ENDING.drawing).catch(() => {}); }); }); got.catch(() => {});
+  const got = text("../" + TOON.store).then(t => { const f = filmOf(t, TOON.scene, "../" + TOON.store); f.shots = f.shots.filter(q => q.to > CUT); return Promise.all(f.shots.slice(0, 2).map(q => text(q.drawing))).then(() => { film = f; for (const q of f.shots) text(q.drawing).catch(() => {}); text("../" + ENDING.drawing).catch(() => {}); }); }); got.catch(() => {});
 
   /* ---- the toon ---- */
   async function enter(){
-    if (part !== "flight") return; const t = time(), inTime = cued && ready && !silent && !audio.paused && abs(audio.currentTime - CUT - t + OVER) < .3; part = "dark"; c.fillStyle = "#0b0716"; c.fillRect(0, 0, canvas.width, canvas.height); plate.textContent = ""; box.classList.add("toon"); onward.textContent = "Back to the tank"; if (t < OVER - .1) sound.hush();
+    if (part !== "flight") return; const t = time(), inTime = cued && ready && !silent && !audio.paused && abs(audio.currentTime - CUT - t + OVER) < .3; part = "dark"; plate.textContent = ""; box.classList.add("toon"); onward.textContent = "Back to the tank";
+    // the last picture stays until the toon lies on top of it. But if somebody has skipped the rest it is another one, and that goes dark first
+    if (t < OVER - .1){ sound.hush(); canvas.classList.add("gone"); }
     try { await got; } catch (e){ console.warn(e); return over("no"); } if (part !== "dark") return; if (held) await new Promise(r => { waiting = r; }); if (part !== "dark") return;
-    if (inTime) audio.muted = !sound.on; else await start(film.sound, CUT); if (part !== "dark") return; part = "toon"; sheet.hidden = false; show(!held);
+    soon = true; if (!inTime) await start(film.sound, CUT, true); if (part !== "dark") return; part = "toon"; sheet.hidden = false; show(!held); aloud();
   }
+  const aloud = () => { if (soon && (silent || audio.currentTime >= CUT - .004)){ soon = false; audio.muted = !sound.on; } };
   async function show(playing){
     const t = time(), i = max(0, film.shots.findIndex(q => t < q.to)), s = film.shots[i] || film.shots.at(-1), old = film.shots[i - 1], n = ++drawn, t0 = now(), turning = s.turn && t - s.from < s.turn && !calm && old; shot = s;
     try {
       const [svg, last] = await Promise.all([text(s.drawing), turning ? text(old.drawing) : null]); if (n !== drawn || part !== "toon") return; const a = t - s.from + (playing ? now() - t0 : 0), [img, gone] = await Promise.all([picture(svg, a, playing, s.to - s.from), turning ? picture(last, old.to - old.from - .03, false, old.to - old.from) : null]); if (n !== drawn || part !== "toon") return;
-      turn = turning ? { ...s, img, gone } : null; sheet.classList.toggle("turning", !!turn); if (gone){ gone.alt = ""; spin(a); } sheet.replaceChildren(...(gone ? [gone, img] : [img])); canvas.hidden = true;
+      turn = turning ? { ...s, img, gone } : null; sheet.classList.toggle("turning", !!turn); if (gone){ gone.alt = ""; spin(a); } sheet.replaceChildren(...(gone ? [gone, img] : [img])); if (!melting){ melting = true; sheet.classList.add("melts"); setTimeout(() => { canvas.hidden = true; sheet.classList.remove("melts"); }, 1000 * MELTS + 60); }
     } catch (e){ console.warn(e); }          // then the one before it stays
   }
   // the drawings are records on a globe, and it turns from one to the next
@@ -89,7 +93,7 @@ export function voyage({ who, name, stars = [], audio, sound, quiet, calm = fals
   const key = e => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === "Escape") skip(); else if ((e.key === " " || e.key === "k") && e.target.tagName !== "BUTTON") pause(); else return; e.preventDefault(); e.stopPropagation(); };
   const away = () => { if (document.hidden && !held) pause(); }, late = () => { if (part === "toon" && !held && !silent && shot) show(false); }, again = () => { if (part === "toon" && !held && shot) show(true); }, seen = new ResizeObserver(size);
   function over(how){ if (part === "over") return; part = "over"; drawn++; audio.pause(); sound.hush(); seen.disconnect(); removeEventListener("keydown", key, true); document.removeEventListener("visibilitychange", away); audio.removeEventListener("waiting", late); audio.removeEventListener("playing", again); for (const q of page) q.inert = false; document.body.classList.remove("film"); box.remove(); done(how); }
-  function frame(){ if (part === "over") return; requestAnimationFrame(frame); const t = now(), dt = min(.2, t - was); was = t; if (held) return; if (part === "flight"){ fly(); slow += (dt - slow) * .03; if (slow > .04 && sharp > .5){ sharp *= .8; slow = .016; size(); } } else if (part === "toon") roll(); }
+  function frame(){ if (part === "over") return; requestAnimationFrame(frame); const t = now(), dt = min(.2, t - was); was = t; if (held) return; if (part === "flight"){ fly(); slow += (dt - slow) * .03; if (slow > .04 && sharp > .5){ sharp *= .8; slow = .016; size(); } } else if (part === "toon"){ aloud(); roll(); } }
   addEventListener("keydown", key, true); document.addEventListener("visibilitychange", away); audio.addEventListener("waiting", late); audio.addEventListener("playing", again); audio.pause(); for (const q of page) q.inert = true; document.body.classList.add("film"); document.body.append(box); shown(); seen.observe(stage); size(); sound.wake(); if (toFront) stopper.focus({ preventScroll:true }); frame();
   // for the checks: where it is, and a way to get to another place in it
   box.voyage = { get part(){ return part === "toon" && film.last ? "ending" : part; }, get time(){ return time(); }, get held(){ return held; }, get silent(){ return silent; }, get shot(){ return shot && shot.drawing; }, get tries(){ return tries; }, audio, seek(t){ if (part === "flight" || silent){ at = t; from = now(); if (part === "flight"){ next = max(0, score.findIndex(q => q.t >= t)); if (held) look(); } } else audio.currentTime = t; } };

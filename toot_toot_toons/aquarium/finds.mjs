@@ -17,7 +17,7 @@
 // by two, but none that all three of them know, are a ring with nothing in the middle. (A child that has one story from each of its parents is like that, if those two share another one that
 // they did not tell it.) That is what TTDB-RFC-0009 calls the shape of what a group does not know. It is the nerve of their umwelts, for whoever wants to look it up.
 // And it grows with what they learn and with what they tell each other: two who share three stories have another shape than they had with two. So there is no end to the shapes.
-import { BEAT, DAY, STEP, TURN, awake, clamp, dayOf, mix, rnd, say, set, snap, who } from "./sim.mjs"; import { star } from "./family.mjs"; import { LISTENS, busy, free } from "./together.mjs"; import { FAR, pier } from "./dock.mjs"; import { bodies, bodyOf, gladden, keyOf, party, small } from "./bodies.mjs"; import { arrived, pairs } from "./lab.mjs";
+import { BEAT, DAY, STEP, TURN, awake, clamp, dayOf, mix, rnd, say, set, snap, who } from "./sim.mjs"; import { star } from "./family.mjs"; import { LISTENS, busy, free } from "./together.mjs"; import { pier } from "./dock.mjs"; import { CUES, GONE, onward, tilt } from "./crawl.mjs"; import { bodies, bodyOf, gladden, keyOf, party, small } from "./bodies.mjs"; import { arrived, pairs } from "./lab.mjs";
 const { cos, sin, hypot, min, max, abs, floor, PI } = Math, beat = s => floor(s.t / BEAT + 1e-7), soft = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
 
 export const TOOLS = ["scope", "mirror", "stereo", "prism", "box", "ring"], KNOWS = 4, LOOKS = 6, GREEN = 3, EMBER = 1;      // how many kinds of story one has to know to see itself; for how long one looks; and whom the picture in the bottle shows: the colour and the eye of the one in the toon
@@ -103,32 +103,27 @@ function works(s, n, bt){
 }
 
 /* ---- the one that the picture is of ----
-   It knows who it is, and that somebody is waiting for it, and it sleeps on that. In the morning it finds out how the bubbles under the dock can carry it: the first one bursts, and the
-   second one does not. In that it goes up the post and rolls along the dock to the next tank */
-export const WAITS = 8, STARTS = 14, SWIMS = 10, POPS = 15, WRAPS = 25, HOPS = 32, ROLLS = 47, LEAPS = 50, BALL = 1.72;
+   It knows who it is, and that somebody is waiting for it, and it sleeps on that. In the morning it finds out how one gets out of the tank in a bubble, and along the dock to the next one. What it does
+   there, beat by beat, stands in crawl.mjs */
+export const WAITS = 8, STARTS = 13;
 export const leaver = s => s.lab && s.lab.exit ? bodies(s).find(b => b.mode === "exit") || null : null;
 // somebody knows that it is waited for, or is on its way already. Everybody looks at that one, and whatever else is as big as that waits until it has left
 export const going = s => !!s.lab && (!!s.lab.me && !s.lab.exit || !!leaver(s));
 function begins(s, n, bt){
   const l = s.lab; if (!l.me || l.exit) return; const e = who(s, l.me.id); if (!e){ l.me = null; delete l.finds.note; return; } if (n - l.me.at < 5 || bt < WAITS || bt > STARTS || !awake(e) || e.mate !== null || s.one && ["lay", "rise", "ring"].includes(s.one.mode)) return;
   if (e.mode !== "swim") return; loose(s, e.id); e.crumb = null; e.act = null;
-  l.exit = { id:e.id, name:e.name, from:s.t, n:-1 }; l.bodies.push({ no:0, name:e.name, ids:[e.id], guests:[], mode:"exit", since:s.t, till:1e9, x:e.x, y:e.y, x0:e.x, y0:e.y, vx:0, vy:0, a:-PI / 2, w:0, seats:[{ x:0, y:0, r:e.r }], heart:{ x:0, y:0 }, R:e.r, energy:1, crumb:null, side:1, pulse:s.t - 9, push:0, look:0, joy:255, log:[], sure:1, day:dayOf(s), from:dayOf(s), kids:[], leave:null, last:false, most:1, fed:0, was:[] }); set(s, e, "one"); say(s, "exit", { id:e.id, name:e.name });
+  l.exit = { id:e.id, name:e.name, from:s.t, q:-1 }; l.bodies.push({ no:0, name:e.name, ids:[e.id], guests:[], mode:"exit", since:s.t, till:1e9, x:e.x, y:e.y, x0:e.x, y0:e.y, vx:0, vy:0, a:-PI / 2, w:0, seats:[{ x:0, y:0, r:e.r }], heart:{ x:0, y:0 }, R:e.r, energy:1, crumb:null, side:1, pulse:s.t - 9, push:0, look:0, joy:255, log:[], sure:1, day:dayOf(s), from:dayOf(s), kids:[], leave:null, last:false, most:1, fed:0, was:[] }); set(s, e, "one"); say(s, "exit", { id:e.id, name:e.name });
 }
-// where it is, after so many beats
-export function onward(s, b, at){
-  const p = pier(s), R = b.R * BALL, post = [p.left - R * .9, s.top + R * 1.5], up = [p.left + R * .8, p.y - R], end = [s.W + FAR - R * .6, p.y - R], into = [s.W + FAR + R * 3, s.top + R * 1.4], go = ([a, z], [c, d], k, m = k) => [mix(a, c, k), mix(z, d, m)];
-  if (at < SWIMS) return go([b.x0, b.y0], [p.left - R * .4, s.top + R * 1.9], soft(at / SWIMS)); if (at < POPS){ const u = at - SWIMS, k = u < 3.4 ? soft(u / 3.4) * .6 : .6 - soft((u - 3.4) / 1.6) * .6; return go([p.left - R * .4, s.top + R * 1.9], [p.left - R * .8, s.top + R * .9], k); } if (at < WRAPS) return go([p.left - R * .4, s.top + R * 1.9], post, soft((at - POPS) / 7));
-  if (at < HOPS){ const u = (at - WRAPS) / (HOPS - WRAPS); return u < .5 ? go(post, [post[0], up[1] - R * .5], soft(u * 2)) : go([post[0], up[1] - R * .5], up, soft(u * 2 - 1), soft(u * 2 - 1) ** 2); } if (at < ROLLS){ const u = (at - HOPS) / (ROLLS - HOPS), [x, y] = go(up, end, soft(u) * .35 + u * .65); return [x, y - R * .16 * abs(sin(at * PI))]; } const u = min(1, (at - ROLLS) / (LEAPS - ROLLS)), [x, y] = go(end, into, u, u * u); return [x, y - R * 5 * u * (1 - u)];
+const since = s => (s.t - s.lab.exit.from) / BEAT;
+function exits(s){
+  const l = s.lab, b = leaver(s); if (!b) return void (l.exit = l.exit && !l.exit.gone ? null : l.exit); const e = who(s, b.ids[0]); if (!e || since(s) < GONE - 1e-6) return;
+  l.exit.gone = dayOf(s); l.exit.look = { cap:e.cap, iris:e.iris, mark:e.mark || 0, r:e.r }; l.bodies = l.bodies.filter(q => q !== b); star(s, e); s.said.pop(); s.gone.at(-1).mode = "moon"; say(s, "moon", { id:e.id, name:e.name, x:b.x, y:b.y });
 }
-function exits(s, n){
-  const l = s.lab, b = leaver(s); if (!b) return void (l.exit = l.exit && !l.exit.gone ? null : l.exit); const i = floor((s.t - l.exit.from) / BEAT + 1e-6), e = who(s, b.ids[0]), was = l.exit.n; if (i === was || !e) return; l.exit.n = i; const at = { id:e.id, name:e.name, x:b.x, y:b.y };
-  if (i === SWIMS) say(s, "bubbles", at); if (i === SWIMS + 4) say(s, "pops", at); if (i === POPS) say(s, "wraps", at); if (i === WRAPS) say(s, "holds", at); if (i === HOPS) say(s, "rolls", at); if (i > HOPS && i < ROLLS) say(s, "roll", { ...at, i:i - HOPS }); if (i === ROLLS) say(s, "leaps", at);
-  if (i >= LEAPS){ l.exit.gone = dayOf(s); l.exit.look = { cap:e.cap, iris:e.iris, mark:e.mark || 0, r:e.r }; l.bodies = l.bodies.filter(q => q !== b); star(s, e); s.said.pop(); s.gone.at(-1).mode = "moon"; say(s, "moon", at); }
+// where it is just now. And it is told what it does there, to a quarter of a beat (in a tank that has been kept since before there was anything to tell, what has been is not told again)
+export function carries(s){
+  const b = leaver(s); if (!b) return; const at = since(s), [x, y] = onward(s, b, at), q = floor(at * 4 + 1e-5), was = s.lab.exit.q ?? q; b.vx = (x - b.x) / STEP; b.vy = (y - b.y) / STEP; b.x = x; b.y = y; b.side = 1; b.a = -PI / 2 - tilt(at);
+  if (q !== was) for (const [when, type, i] of CUES) if (when * 4 > was && when * 4 <= q) say(s, type, { id:b.ids[0], name:b.name, x, y, ...(i === undefined ? {} : { i }), ...(type === "waves" ? { ids:s.eyes.filter(e => e.mode === "swim" && e.id !== b.ids[0]).slice(0, 3).map(e => e.id) } : {}) }); s.lab.exit.q = q;
 }
-export function carries(s){ const b = leaver(s); if (!b) return; const at = (s.t - s.lab.exit.from) / BEAT, [x, y] = onward(s, b, at); b.vx = (x - b.x) / STEP; b.vy = (y - b.y) / STEP; b.x = x; b.y = y; b.side = 1; b.a = -PI / 2; }
-
-// and where it looks: at the bubbles, as long as it is in the water, and then along the dock
-export const heads = (s, e) => { const p = pier(s), at = (s.t - s.lab.exit.from) / BEAT; return at < WRAPS ? Math.atan2(s.top + 34 - e.y, p.left + 30 - e.x) : 0; };
 
 /* ---- each beat ---- */
 export function finds(s, n, bt){ works(s, n, bt); visits(s, n); curious(s, n, bt); begins(s, n, bt); exits(s, n); }

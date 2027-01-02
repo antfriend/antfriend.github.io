@@ -4,7 +4,7 @@
 import { BEAT, known, sunUp } from "./sim.mjs"; import { WHAT, aboutOf, big, eyes, grewOf, listed, number, someOf } from "./story.mjs"; import { bodies, bodyOf } from "./bodies.mjs"; import { wise } from "./lab.mjs"; import { LAMPS, lit } from "./deep.mjs";
 
 const KINDS = 8, ANY = { id:-1 };
-export const ALONE = new Set(["exit", "bubbles", "pops", "wraps", "holds", "rolls", "leaps", "moon"]);          // while the one who leaves is on its way, nobody talks about anything else
+export const ALONE = new Set(["exit", "bubbles", "pops", "wraps", "holds", "slap", "slips", "clings", "haul", "waves", "pad", "rolls", "leaps", "moon"]);          // while the one who leaves is on its way, nobody talks about anything else
 // but what happens meanwhile, and is still so when it has left, is told afterwards: who has become one, who has a child, and what has been found for the first time. All of that may come late, if there is much going on (for so many seconds)
 export const DAYLONG = 80;
 export const lasts = e => ["unite", "parted", "steady", "aged"].includes(e.type) || e.type === "born" && e.body !== undefined || ["find", "self"].includes(e.type) && !!e.first || e.type === "shape" && !e.again;
@@ -85,8 +85,14 @@ export function tells(e, s, T){
     case "pops": put(s, "But the first one bursts.", "", 2, "pops"); break;
     case "wraps": under("pops", "So it takes more of them."); break;
     case "holds": put(s, "And that one holds.", "", 2, "wrapped"); break;
-    case "rolls": put(s, `${e.name} rolls along the dock, to the next Eyequarium.`, "", 2, "rolls", 8); break;
-    case "leaps": put(s, "And in it goes.", "", 2, "leaps", 8); break;
+    case "slap": if (e.i === 1) put(s, "It gets hold of the dock.", "", 2, "grips"); break;
+    case "slips": put(s, "But wet wood is slippery.", "", 2, "slips"); break;
+    case "clings": put(s, "So it takes the post.", "", 2, "clings"); break;
+    case "haul": if (e.i === 2) put(s, "And up it gets, bubble and all.", "", 2, "upthere"); break;
+    case "waves": put(s, "It looks back once more.", "", 2, "waves"); break;
+    case "pad": if (!e.i) put(s, "And off it goes, hand over hand.", "", 2, "crawls", 4); break;
+    case "rolls": put(s, "It falls over, and finds out that it can roll.", "", 2, "rolls", 6); break;
+    case "leaps": put(s, "And into the next Eyequarium it goes.", "", 2, "leaps", 8); break;
     case "moon": story(s, `${e.name} is on the Moon now.`, "And here it is getting dark.", "moon", 0, 2.7, 45); break;          // (this is read after the flight, when one is back at the tank)
   }
 }

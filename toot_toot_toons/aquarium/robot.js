@@ -37,8 +37,9 @@ export function giant(c, t, { lit = 1, lid = .2, look = [0, .08], open = 0, toot
 }
 
 /* The Moon of the toon, 184 from its middle to its rim. It has no face. On its right side there is a deep crater, and that is where one gets in */
-const PITS = [[-96, -84, 22], [-134, 2, 17], [-70, 104, 28], [24, 138, 17], [22, -138, 19], [-30, -116, 9], [-38, 14, 34], [-76, -26, 11], [6, 84, 13], [-14, -58, 15], [-118, 62, 10], [92, -82, 12]]; export const MOUTH = [92, 20];
-export function luna(c){
-  c.save(); c.lineJoin = c.lineCap = "round"; disc(c, 0, 0, 184, "#f1e6c0", 8); c.globalAlpha = .75; put(c, "M184 0A184 184 0 0 1-120 140A200 200 0 0 0 150-106A184 184 0 0 1 184 0Z", "#c9b47e"); c.globalAlpha = 1; for (const [x, y, r] of PITS){ disc(c, x, y, r, "#d3c090", max(2, r * .14), "#a8935c"); c.beginPath(); c.arc(x, y, r * .7, 2.5, 4.4); c.lineWidth = max(1.6, r * .12); c.strokeStyle = "#f7efd2"; c.stroke(); }
-  c.translate(...MOUTH); c.rotate(.21); c.beginPath(); c.ellipse(0, 0, 58, 65, 0, 0, TAU); c.fillStyle = "#d3c090"; c.fill(); c.lineWidth = 6; c.strokeStyle = INK; c.stroke(); c.beginPath(); c.ellipse(0, 0, 44, 50, 0, 0, TAU); c.fillStyle = "#140c0a"; c.fill(); c.stroke(); c.restore();
+export const PITS = [[-96, -84, 22], [-134, 2, 17], [-70, 104, 28], [24, 138, 17], [22, -138, 19], [-30, -116, 9], [-38, 14, 34], [-76, -26, 11], [6, 84, 13], [-14, -58, 15], [-118, 62, 10], [92, -82, 12]], MOUTH = [92, 20], HOLE = [44, 50], LEANS = PI / 15;
+export function luna(c, inside = null){
+  c.save(); c.lineJoin = c.lineCap = "round"; disc(c, 0, 0, 184, "#f1e6c0", 8); c.globalAlpha = .75; put(c, "M184 0A184 184 0 0 1-120 140A200 200 0 0 0 150-106A184 184 0 0 1 184 0Z", "#c9b47e"); c.globalAlpha = 1; for (const [x, y, r] of PITS){ c.beginPath(); c.ellipse(x, y, r, r * .86, 0, 0, TAU); c.fillStyle = "#d3c090"; c.fill(); c.lineWidth = 5; c.strokeStyle = "#a8935c"; c.stroke(); c.beginPath(); c.moveTo(x - r * .6, y - r * .1); c.quadraticCurveTo(x - r * .3, y - r * .62, x + r * .35, y - r * .5); c.lineWidth = 4; c.strokeStyle = "#b7a26a"; c.stroke(); }
+  // and the deep one. `inside` draws what there is in it: round 0, 0, and nothing of it is outside of the hole
+  c.translate(...MOUTH); c.rotate(LEANS); c.beginPath(); c.ellipse(0, 0, 58, 65, 0, 0, TAU); c.fillStyle = "#d3c090"; c.fill(); c.lineWidth = 6; c.strokeStyle = INK; c.stroke(); put(c, "M-46-22Q-30-58 6-58", null, 6, "#fff6da"); c.beginPath(); c.ellipse(0, 0, HOLE[0], HOLE[1], 0, 0, TAU); c.fillStyle = "#140c0a"; c.fill(); if (inside){ c.save(); c.clip(); inside(); c.restore(); c.beginPath(); c.ellipse(0, 0, HOLE[0], HOLE[1], 0, 0, TAU); } c.lineWidth = 5; c.strokeStyle = INK; c.stroke(); put(c, "M0-50A44 50 0 0 0 0 50", null, 6); c.restore();
 }

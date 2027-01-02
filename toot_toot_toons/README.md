@@ -72,7 +72,10 @@ third it lives itself. The old ones go up and become stars. Now the year turns a
 lights float in summer, hang in the water in autumn and sink in winter, so a body that is good for one is poor for another. Whoever eats well
 has more children, and nobody chooses which stories last.
 
-After their first year they find out that they can give. One that is hungry asks, and one that has plenty may hand it a light.
+When the first year is over, a card with five round windows comes up. Their shutters open a crack, one after the other, and shut again before one knows what that was. Behind each of them is something that comes later, and under
+it stands a question. None of them is answered there. Whoever taps on a window may have another look.
+
+After that year they find out that they can give. One that is hungry asks, and one that has plenty may hand it a light.
 What came of asking goes into a log and is slept on, like what came of a look, so in time some of them trust each other, and
 those take hands. They swim to one beat then, what one of them eats feeds the others, and nobody who is held grows old. The player
 can also introduce two of them, by saying hello to one and then to the other.
@@ -127,9 +130,10 @@ that two of them know is a line, one that three of them know is a face, and what
 all the shapes that somebody has seen. There is no end to them.
 
 The last of these things is a bottle with a picture in it, and that is for one of them only: for somebody who has the colour and the eye of the one in the toon "The Star in the Leviathan's Eye", who is alone, and who has seen
-itself in the mirror. It sleeps on it, and in the morning it finds out how to get over the dock in a bubble. In the next tank stands the giant robot from the toon. The two of them fly to the Moon, and when
-they fall into it the game is in the toon, at exactly that moment, and plays it to its end. After that the tank goes on. As long as somebody is about to leave, no ring closes, and on that
-day no small body goes up to the stars, so that the player does not miss it.
+itself in the mirror. It sleeps on it, and in the morning it finds out how to get over the dock in a bubble. The first one bursts. In the second one it gets hold of the planks and slips off again, for they are wet, pulls itself up
+by the post, looks back once more, crawls, falls over, and finds out that it can roll. In the next tank stands the giant robot from the toon. The two of them fly to the Moon, go round it, and land behind it, where nobody sees
+them. Then light comes out of the crater in front, and one hears them build something in there, in the time of the toon's song. When that is done, the telescope comes out of the Moon, and that is the toon already: the last picture of the flight is
+the first one of that drawing. It is played to its end, and after that the tank goes on. As long as somebody is about to leave, no ring closes, and on that day no small body goes up to the stars, so that the player does not miss it.
 
 How a great one tells a light from a glimmer is [TTDB-RFC-0011](../RFCs/TTDB-RFC-0011-Precision-Weighting-and-the-Ignition-Filter.md), the ignition filter. What an eye sees weighs as much as it is
 surprised, times how good it is (§3), and two add up only if they are known to see more than one does (§3.6). A light sets the whole creature going only if it
@@ -155,6 +159,7 @@ that leaves) the camera steps back by itself, and comes near again afterwards.
 | `aquarium/lab.mjs` | The big eye: the choice, how the two of them learn to talk, what it is told, the stars, and its class |
 | `aquarium/bodies.mjs` | Two, three or four in one body: how they get together, whether they are happy, their children, and how it ends |
 | `aquarium/finds.mjs` | What lies in the sand and whom it is for, the shape of what somebody knows, and the one who leaves |
+| `aquarium/crawl.mjs` | How that one gets out of the water and along the dock, beat by beat: where it is, what its hands hold on to, and the face it makes |
 | `aquarium/trial.mjs` | Tanks that are already some way on, for the addresses below |
 | `aquarium/ignite.mjs` | The ignition filter, as TTDB-RFC-0011 has it: what something weighs, what two of them make of it, and what stays in mind |
 | `aquarium/story.mjs` | The words of the pages, the titles and the endings. A line may only say what its page knows to be true |
@@ -167,7 +172,8 @@ that leaves) the camera steps back by itself, and comes near again afterwards.
 | `aquarium/pier.js` | The same for the dock, for what lives under it, for the bubble with the tank next door in it, and for what there is outside |
 | `aquarium/abyss.js` | The same for the deep: the dark, the lamps, whoever shines, and the elder's story |
 | `aquarium/lab.js`, `things.js`, `shapes.js` | The same for the big eye and its class, for what lies in the sand, and for the shape of what somebody knows |
-| `aquarium/robot.js`, `flight.js`, `voyage.js` | The giant robot, how it flies to the Moon with the one who has left, and how the game goes over into the toon |
+| `aquarium/robot.js`, `flight.js`, `voyage.js` | The giant robot, how it flies round the Moon with the one who has left and lands behind it, and how the game goes over into the toon. `CUT` in the last one is where the toon goes on |
+| `aquarium/teaser.js` | The five windows on the card at the end of the first year |
 | `aquarium/gauges.js` | The instruments. They read the tank, and the tank never reads them |
 | `aquarium/sky.js`, `notebook.js` | The night sky, the numbers and the chart of a year, and the third leaf: the book of shapes, the things in the sand, and everybody who has lived in one body |
 | `aquarium/main.js`, `index.html`, `aquarium.css` | The page: taps, keys, cards, the round windows and the books |
@@ -176,7 +182,7 @@ that leaves) the camera steps back by itself, and comes near again afterwards.
 | `tests/old-tanks.json` | Tanks that earlier versions of the game have saved, to see that they are still taken along |
 
 A day and a night are 128 beats at 90 to the minute. `aquarium/index.html?seed=7` always starts with the same five, and
-`?grown=7` with five that have just grown up, so that the families begin at once. With `?together=7` they have a year behind them,
+`?grown=7` with five that have just grown up, so that the families begin at once. `?year=7` begins some seconds before their first year is over. With `?together=7` they have that behind them,
 and can share from the next sunrise. `?dock=7` begins in the night in which the dock comes, `?second=7` on the morning of the second great one, `?third=7` on that of the third, and `?big=7` in the big tank.
 `?thing=7` begins on the morning on which a great one has the choice, `?class=7` on the day on which the big eye has become a teacher, and `?moon=7` on the morning on which somebody leaves. These tanks have been lived through
 from the first egg on, so the later ones take some seconds.
@@ -196,7 +202,7 @@ node tests/aquarium.test.mjs
 
 The test runs in parts, and the name of one (`together`, say) runs only that. `dock` and `over` are about the dock, `big` is about the big tank, `deep` about what is at the bottom of it,
 `talk` and `class` about the big eye, `bodies`, `finds` and `moon` about what comes of that, and `stages` about the addresses above. `words` looks at whether everything that matters is told, and stays until one has read it. `pictures` and `scenes` open a tank
-again at some hundreds of moments and draw it on a canvas that takes nothing that is not a number, and in `living` one page stays open for many days. `page` looks at the page itself, and also for code that stands behind a comment on the same line,
+again at some hundreds of moments and draw it on a canvas that takes nothing that is not a number, and in `living` one page stays open for many days. `page` looks at the page itself and at the five windows, and also for code that stands behind a comment on the same line,
 where it would never run.
 
 ## Turning, and things to click

@@ -1,7 +1,7 @@
 // The tank, drawn. sim.mjs says what is there and what happens; everything that only the eye needs is made here:
 // arms that trail in the water, lids, bubbles, ripples, light, and the feeder's arm.
 import { creature, cocoon, light, seed, bubble, star, heart, shapeOf, hang, rootOf, lengthOf, PAINT, INK, ARMS, NODES, pagePaint } from "./art.js";
-import { backdrop, tint, shine, pump, horn, dayLight, nightLight, place, gone } from "./machine.js"; import { dream } from "./dream.js"; import { makeGauges } from "./gauges.js"; import { HUNTS, makeCompany } from "./company.js"; import { RIM, makePier } from "./pier.js"; import { makeAbyss } from "./abyss.js"; import { makeLab } from "./lab.js"; import { as, rests } from "./together.mjs"; import { BESIDE, CLOAK, bubble as air, range } from "./dock.mjs"; import { bodies, bodyOf as partOf, small } from "./bodies.mjs"; import { leaver } from "./finds.mjs";
+import { backdrop, tint, shine, pump, horn, dayLight, nightLight, place, gone } from "./machine.js"; import { dream } from "./dream.js"; import { makeGauges } from "./gauges.js"; import { HUNTS, makeCompany } from "./company.js"; import { RIM, makePier } from "./pier.js"; import { makeAbyss } from "./abyss.js"; import { makeLab } from "./lab.js"; import { as, rests } from "./together.mjs"; import { BESIDE, CLOAK, bubble as air, range } from "./dock.mjs"; import { bodies, bodyOf as partOf, small } from "./bodies.mjs"; import { leaver } from "./finds.mjs"; import { face, hands } from "./crawl.mjs";
 import { BEAT, SLOT, GROW, CONE, CRUMB, HOLDS, WAYS, beatOf, current, turnTo, inTurn, awake, who, known } from "./sim.mjs"; import { wayOf } from "./story.mjs";
 const TAU = Math.PI * 2, UP = -Math.PI / 2, { sin, cos, abs, min, max, hypot, floor, exp, PI } = Math, mix = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => max(a, min(b, v)), soft = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
 const back = u => { u = clamp(u, 0, 1) - 1; return Math.max(0, 1 + 2.7 * u ** 3 + 1.7 * u * u); }, any = (a, b) => a + (b - a) * Math.random(), FONT = `"Cooper Black","Rockwell Extra Bold",Rockwell,Georgia,serif`, GIFTS = ["friend", "ride", "moon", "hungry", "you"];
@@ -153,7 +153,8 @@ export function makeView(canvas, { calm = false } = {}){
     for (const p of v.sparks){ p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= exp(-2.6 * dt); p.vy = p.vy * exp(-2.6 * dt) - 7 * dt; } v.sparks = v.sparks.filter(p => p.age < p.life); for (const r of v.rings) r.age += dt; v.rings = v.rings.filter(r => r.age < r.secs);
 
     for (const e of s.eyes){
-      const b = body(e), mode = as(s, e), up = ["swim", "wind", "jet", "gulp", "rise"].includes(mode), hungry = mode !== "rise" && (e.energy < .3 && !e.adult || e.energy < .2), asleep = mode === "sleep" || mode === "egg", chase = mode === "wind" || mode === "jet", mine = v.dream && v.dream.id === e.id;
+      // (the one that gets out of the tank by itself has its hands full, and one can see in its eye how that goes)
+      const b = body(e), mode = as(s, e), exit = e.mode === "one" && leaver(s), at = exit && exit.ids[0] === e.id ? (s.t - s.lab.exit.from) / BEAT : -1, f = at < 0 ? null : face(at), was = f && { lid:b.lid, low:b.low, pupil:b.pupil, sad:b.sad }, up = ["swim", "wind", "jet", "gulp", "rise"].includes(mode), hungry = mode !== "rise" && (e.energy < .3 && !e.adult || e.energy < .2), asleep = mode === "sleep" || mode === "egg", chase = mode === "wind" || mode === "jet", mine = v.dream && v.dream.id === e.id;
       b.r = ease(b.r, e.r, 3); b.pulsed += dt; b.pleased = max(0, b.pleased - dt); b.shake = max(0, (b.shake || 0) - dt); b.hunts = e.mode === "one" && HUNTS.includes(partOf(s, e)?.mode); b.label = max(0, b.label - dt); if (b.peek && (b.peek.t -= dt) <= 0 || !asleep) b.peek = null; b.read = max(0, (b.read || 0) - dt); if (b.says && (b.says.t += dt) > 1.1) b.says = null; if (b.gulp !== undefined && (b.gulp += dt) > .4) b.gulp = undefined; if (b.beads !== undefined && (b.beads += dt) > 1.3) b.beads = undefined; if (b.wrap !== undefined && b.wrap < 1) b.wrap = min(1, b.wrap + dt / 2.2); if (b.split !== undefined && (b.split += dt / 1.3) > 1) b.split = undefined;
       b.unfurl = ease(b.unfurl, mode === "egg" ? .3 : mode === "out" ? .6 : 1, mode === "emerge" ? 1.5 : 2.4);
       // it draws in fast and lets go slowly, the way a jellyfish does; and before a jet it opens wide
@@ -167,25 +168,29 @@ export function makeView(canvas, { calm = false } = {}){
       // what it is turning into: each page brings something of its own, and what it does most to eat is the biggest. (All of that grows like a spring, and in short steps too, or it would run away when the days go by fast on a slow phone)
       const has = grown(e, v.tale && v.tale.to === e.id && v.tale.t < 2.8 ? v.tale.page : null); for (let n = Math.ceil(dt * 30), q = dt / n; n > 0; n--) for (const w of WAYS){ const to = has.form[w]; b.fv[w] += ((to - b.form[w]) * 60 - b.fv[w] * 9) * q; b.form[w] = clamp(b.form[w] + b.fv[w] * q, 0, 1.2); }
       const friend = e.pages.find(p => p.kind === "friend"); if (friend) b.gifts.who = friend.o.cap; for (let n = Math.ceil(dt * 30), q = dt / n; n > 0; n--) for (const k of GIFTS){ const to = has.gifts[k]; b.gv[k] += ((to - b.gifts[k]) * 90 - b.gv[k] * 9) * q; b.gifts[k] = clamp(b.gifts[k] + b.gv[k] * q, 0, 1.25); }
-      const n = min(4, max(1, Math.round(dt * 60))); if (company.within(s, e)) b.arms = null; else arms(s, e, b, n);
+      if (f) for (const k in f) b[k] = ease(was[k], f[k], 14); const n = min(4, max(1, Math.round(dt * 60))); if (company.within(s, e)) b.arms = null; else arms(s, e, b, n, at < 0 ? null : hands(s, exit, at));
     }
     // the feeder: its carriage follows the pointer, and its arm comes down to where you tapped
     const f = v.feeder; f.no = max(0, (f.no || 0) - dt); f.open = max(0, f.open - dt * 2.2);
     if (f.drop){ const d = f.drop; d.t += dt; const down = soft(d.t / .24), away = soft((d.t - .34) / .42); f.x = mix(d.x0, d.x, back(min(1, d.t / .2) * .999)); f.tip = mix(d.y0, d.y - s.top, down) * (1 - away); if (d.t > .76) f.drop = null; } else { f.tip = ease(f.tip, 0, 9); const w = cos(v.t * .23) * .3 + .45, to = ui.aim ? ui.aim.x : s.W * w; f.x = ease(f.x, clamp(to, 40, s.W - 120), ui.aim ? 7 : .8); }
   }
 
-  /* The arms: each a chain of points that the water pulls at, pinned to the ball at one end */
-  function arms(s, e, b, steps){
+  /* The arms: each a chain of points that the water pulls at, pinned to the ball at one end. If it `holds` on to something it is pinned there too, and the water has no say in it */
+  function arms(s, e, b, steps, holds = null){
     const sh = shapeOf(b.form), turn = e.a + PI / 2, ct = cos(turn), st = sin(turn), r = b.r; b.shape = sh;
     if (!b.arms){ b.arms = hang(r * .999, sh, v.t, turn).map(p => p.map((q, i) => q + (i % 2 ? e.y : e.x))); b.old = b.arms.map(p => [...p]); }
     const [cu, cv] = current(s, e.x, e.y), wu = cu / 60, wv = cv / 60;
     for (let n = 0; n < steps; n++) for (let i = 0; i < ARMS; i++){
-      const p = b.arms[i], q = b.old[i], [a, x, y] = rootOf(sh, i, b.con), step = lengthOf(sh, i) * r / (NODES - 1) * b.unfurl; let dir = a * (1 + sh.fan) * (1 - .3 * max(0, b.con)), px = e.x + (x * ct - y * st) * r, py = e.y + (x * st + y * ct) * r; q[0] = p[0] = px; q[1] = p[1] = py;
+      const p = b.arms[i], q = b.old[i], [a, x, y] = rootOf(sh, i, b.con), step = lengthOf(sh, i) * r / (NODES - 1) * b.unfurl; let dir = a * (1 + sh.fan) * (1 - .3 * max(0, b.con)), px = e.x + (x * ct - y * st) * r, py = e.y + (x * st + y * ct) * r; q[0] = p[0] = px; q[1] = p[1] = py; const F = holds && holds[i]; if (F && F.k > .02){ grip(p, q, px, py, F); continue; }
       for (let j = 1; j < NODES; j++){ const k = 2 * j, u = j / NODES, wag = sin(v.t * 2.1 - j * .72 + i * 1.3 + e.id) * .0034 * r * (v.calm ? .3 : 1); dir += Math.sign(a || .3) * sh.curl * u * 1.5; const lx = sin(dir), ly = cos(dir), dx = lx * ct - ly * st, dy = lx * st + ly * ct;
         let vx = (p[k] - q[k]) * .955, vy = (p[k + 1] - q[k + 1]) * .955; vx += (wu - vx) * .09; vy += (wv - vy) * .09 + .012; q[k] = p[k]; q[k + 1] = p[k + 1]; const hold = sh.stiff * (1 - u) ** 1.4 + .012; let nx = p[k] + vx + (px + dx * step - p[k]) * hold + dy * wag, ny = p[k + 1] + vy + (py + dy * step - p[k + 1]) * hold - dx * wag;
         if (ny > s.bed - 3) ny = s.bed - 3; const ex = nx - px, ey = ny - py, d = hypot(ex, ey) || 1; p[k] = px = px + ex / d * step; p[k + 1] = py = py + ey / d * step; }
     }
   }
+
+  // from its root round the bend to where it holds on. And the one that has got hold of the post is wound round it
+  const WOUND = [[-6, -5], [7, 1], [-7, 6], [6, 11]];
+  function grip(p, q, x0, y0, F){ const n = F.post ? NODES - WOUND.length : NODES - 1; for (let j = 1; j < NODES; j++){ const u = min(1, j / n), w = 1 - u, k = 2 * j, [a, z] = j > n ? WOUND[j - n - 1] : [0, 0], X = w * w * x0 + 2 * w * u * F.kx + u * u * F.x + a, Y = w * w * y0 + 2 * w * u * F.ky + u * u * F.y + z; p[k] += (X - p[k]) * .38 * F.k; p[k + 1] += (Y - p[k + 1]) * .38 * F.k; q[k] = p[k]; q[k + 1] = p[k + 1]; } }
 
   function draw(s, e, night){
     const b = body(e), turn = turnTo(0, e.a + PI / 2); c.save(); c.translate(e.x + (b.shake > 0 ? 5 * b.shake * sin(v.t * 30) : 0), e.y);

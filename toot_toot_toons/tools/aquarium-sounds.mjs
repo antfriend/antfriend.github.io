@@ -99,6 +99,16 @@ add("blow", 52, `_ 6 -4 ; F 70 -4 ; OO 170 0 ; OO 170 4 ; OO 160 9 ; PP 14 ; _ 1
 both("slap", 50, .9, [0, 52, 1, `_ 6 0 ; F 14 ; L 10 0 ; AH 36 -3 ; PP 14 ; _ 10`], [0, 43, .7, `_ 6 0 ; D 12 ; AO 40 -4 ; _ 10`]);
 add("hup", 55, `_ 6 0 ; H 46 ; UH 80 5 ; PP 16 ; _ 10`, .95);
 SOUNDS.hello = some(1, ...[[0, 60], [.09, 67], [.2, 64], [.34, 72], [.5, 55]].map(([t, n], i) => [t, n, 1 - .1 * i, `_ 6 0 ; H 36 ; EH 80 0 ; L 46 2 ; OH 170 5 ; OH 170 4 ; OO 60 2 ; _ 40`]));
+// wet hands that let go of wet wood, a wet somebody who shakes itself, and a post that springs back
+SOUNDS.skid = some(.8, [0, 62, 1, `_ 6 7 ; EE 150 7 ; EE 120 0 ; _ 10`], [0, 50, .8, `_ 6 0 ; S 40 ; SH 210 ; H 60 ; _ 10`]);
+add("brr", 57, `_ 6 0 ; B 12 0 ; RR 60 0 ; B 12 ; RR 56 3 ; B 12 ; RR 52 5 ; B 12 ; RR 52 3 ; B 12 ; RR 52 0 ; PP 12 ; _ 10`, .8);
+both("twang", 45, .9, [0, 45, 1, `_ 6 0 ; D 12 ; AE 40 5 ; NG 60 -2 ; NG 60 4 ; NG 60 -1 ; NG 70 3 ; NG 80 0 ; NG 130 1 ; _ 30`], [0, 38, .7, `_ 6 0 ; D 14 ; AO 50 -4 ; _ 10`]);
+// somebody comes down inside the Moon, and then somebody is at work in there. The clank is that of the toon, in which the telescope comes out of the Moon
+both("clank", 45, 1, [0, 45, 1, `KK 14 ; D 16 ; AE 50 4 ; NG 340 3`], [0, 31, .8, `B 14 ; D 26 -8`]);
+both("clunk", 40, 1, [0, 40, 1, `KK 14 ; D 18 ; UH 60 -1 ; NG 190 -3 ; _ 10`], [0, 31, 1, `B 14 ; D 30 -9 ; AO 40 -12`]);
+both("thud", 36, 1, [0, 36, 1, `_ 6 5 ; B 14 5 ; OO 90 -3 ; OO 210 -9 ; M 200 -12 ; _ 30`], [0, 45, .8, `_ 6 0 ; D 14 ; AO 60 -6 ; _ 10`], [.02, 50, .5, `_ 6 0 ; PP 14 ; SH 120 ; H 200 ; _ 10`], ...[.34, .47, .56, .72, .93].map((t, i) => [t, 50 + [0, 7, 3, 9, 5][i], .34 - .05 * i, `_ 6 0 ; T 10 ; UH 20 0 ; NG 50 0 ; _ 10`]));
+add("sproing", 52, `_ 6 0 ; S 40 ; PP 12 ; RR 40 0 ; AO 60 5 ; IH 50 12 ; NG 80 7 ; NG 80 14 ; NG 80 8 ; NG 90 15 ; NG 130 11 ; _ 40`, .9);
+add("psst", 60, `_ 6 0 ; PP 12 ; S 150 ; SH 190 ; H 120 ; _ 20`, .5);                                        // steam
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href){
   if (!process.argv[2]){ console.error("usage: node tools/aquarium-sounds.mjs <verbalize.wasm> [folder]"); process.exit(2); }
